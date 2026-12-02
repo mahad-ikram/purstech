@@ -11,7 +11,7 @@ const FAQS = [
   },
   {
     "q": "Where should I place the generated JSON-LD script?",
-    "a": "Paste the <script type='application/ld+json'> block inside your HTML <head> or Next.js Server Component so crawlers read it on initial HTML fetch."
+    "a": "Paste the &lt;script type=&apos;application/ld+json&apos;&gt; block inside your HTML <head> or Next.js Server Component so crawlers read it on initial HTML fetch."
   },
   {
     "q": "Can a single page include more than one JSON-LD schema?",
@@ -234,8 +234,8 @@ ${JSON.stringify(buildJsonLd(), null, 2)}
             </div>
             <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
               <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
-              <h3 className="text-sm font-bold text-white mb-1">Copy & Embed in <head></h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Paste the <script type='application/ld+json'> tag into your page and validate in Google.</p>
+              <h3 className="text-sm font-bold text-white mb-1">Copy &amp; Embed in &lt;head&gt;</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Paste the &lt;script type=&apos;application/ld+json&apos;&gt; tag into your page and validate in Google.</p>
             </div>
             </div>
           </div>
@@ -263,7 +263,7 @@ ${JSON.stringify(buildJsonLd(), null, 2)}
           <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
             <h2 className="text-xl font-extrabold text-white">Why Clean JSON-LD Drives Both Google Rich Snippets & AI Citations</h2>
           <p className="text-sm text-gray-400 leading-relaxed">Google explicitly recommends JSON-LD over legacy Microdata and RDFa because it keeps your machine-readable entity graph decoupled from visual CSS layouts. When Googlebot, Bingbot, PerplexityBot, or ChatGPT Search crawls a page, clean JSON-LD confirms who authored the page, whether a tool is free, and which questions are answered directly.</p>
-          <p className="text-sm text-gray-400 leading-relaxed">PursTech Schema.org JSON-LD Builder generates strict, syntax-clean <script type='application/ld+json'> blocks without trailing commas or invalid nesting. Every schema type follows Google Search Central's current 2026–2027 structured data guidelines.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">PursTech Schema.org JSON-LD Builder generates strict, syntax-clean &lt;script type=&apos;application/ld+json&apos;&gt; blocks without trailing commas or invalid nesting. Every schema type follows Google Search Central's current 2026–2027 structured data guidelines.</p>
           <p className="text-sm text-gray-400 leading-relaxed">For maximum organic CTR, pair your JSON-LD markup with pixel-checked title tags in our Google SERP Previewer and an AI-ready directory in our llms.txt Generator.</p>
             <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
             <div className="space-y-2.5">
