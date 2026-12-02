@@ -21,9 +21,7 @@ const SAMPLE_CSV = `id,tool,category,free
 3,SERP Preview,seo,true`;
 
 function parseCsv(text: string): Record<string, string>[] {
-  const lines = text.trim().split(/
-?
-/).filter(Boolean);
+  const lines = text.trim().split(/\r?\n/).filter(Boolean);
   if (lines.length < 2) return [];
   const splitRow = (row: string) => {
     const out: string[] = [];
