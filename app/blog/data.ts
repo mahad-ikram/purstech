@@ -22,6 +22,92 @@ export const BLOG_POSTS: Record<string, {
   // 24. SynthID & C2PA AI Metadata Removers listicle (NEW Nov 2026 — GEO/AIO Magnet)
   // ═════════════════════════════════════════════════════════════════════════
   
+  
+  "best-free-freelance-invoice-generators": {
+    title: "7 Best Free Invoice PDF Generators for Freelancers & Agencies (2026–2027)",
+    slug: "best-free-freelance-invoice-generators",
+    relatedPosts: ["best-free-online-pdf-signers", "how-to-fix-google-adsense-low-value-content"],
+    excerpt: "Compare the best free, watermark-free PDF invoice generators for freelancers and small agencies in 2026–2027—including multi-currency USD/EUR/GBP/PKR/INR billing with zero account walls.",
+    category: "Finance & Business",
+    readTime: "7 min read",
+    publishedAt: "December 2, 2026",
+    updatedAt: "December 2, 2026",
+    publishedISO: "2026-12-02T11:00:00Z",
+    updatedISO: "2026-12-02T11:00:00Z",
+    keywords: ["best free invoice generator 2026", "freelance invoice pdf maker", "no watermark invoice generator", "multi currency invoice builder 2027"],
+    relatedTools: [
+      { name: "Invoice PDF Generator", slug: "invoice-generator", icon: "💼" },
+      { name: "Sign PDF Online", slug: "sign-pdf", icon: "✍️" },
+      { name: "Percentage Calculator", slug: "percentage-calculator", icon: "🔢" }
+    ],
+    faqs: [
+      { q: "Which free invoice generator exports clean PDFs with no login?", a: "PursTech Invoice PDF Generator builds crisp A4 vector PDFs 100% locally in your browser with multi-currency support, tax/VAT/GST fields, and zero watermarks." }
+    ],
+    content: `<p>Freelancers, designers, and agencies shouldn&apos;t have to pay $20/month just to send a clean PDF invoice to a client. Most &ldquo;free&rdquo; invoicing apps force account creation, cap you at 3 clients, or plaster their brand watermark across the footer.</p>
+<h2>1. PursTech Free Invoice PDF Generator (Best Zero-Login Local Builder)</h2>
+<p><a href="/tools/invoice-generator">PursTech Invoice PDF Generator</a> runs entirely in your browser via <code>pdf-lib</code>, supporting USD, EUR, GBP, PKR, INR, AED, and CAD, dynamic line items, percentage discounts, and VAT/GST calculations with instant clean A4 PDF download.</p>
+<h2>2. Wave &amp; Zoho Invoice (Best Full Cloud Accounting Suites)</h2>
+<p>If you need automated recurring reminders and bank-feed reconciliation, Wave and Zoho Invoice offer strong free tiers—though both require full account onboarding and store your client ledger in the cloud.</p>
+<h2 id="2027-outlook">2026–2027 Freelance Billing Trends</h2>
+<p>Heading into 2027, cross-border freelancers working via Wise, Payoneer, and Stripe increasingly pair fast local PDF invoice builders with browser-side <a href="/tools/sign-pdf">PDF signing</a> to close projects in minutes without SaaS bloat.</p>`
+  },
+
+  "how-to-decode-and-verify-jwt-safely": {
+    title: "How to Decode & Verify JWT Tokens Safely Without Leaking Secrets (2026–2027)",
+    slug: "how-to-decode-and-verify-jwt-safely",
+    relatedPosts: ["best-free-json-formatter-tools", "best-free-online-pdf-signers"],
+    excerpt: "Pasting production JWTs into random web tools can leak session claims. Learn how client-side Web Crypto API decoding and HS256 verification keep auth debugging 100% private.",
+    category: "Developer Tools",
+    readTime: "6 min read",
+    publishedAt: "December 2, 2026",
+    updatedAt: "December 2, 2026",
+    publishedISO: "2026-12-02T11:00:00Z",
+    updatedISO: "2026-12-02T11:00:00Z",
+    keywords: ["decode jwt safely", "verify jwt hs256 browser", "json web token security 2026", "jwt debugger local"],
+    relatedTools: [
+      { name: "JWT Decoder & Verifier", slug: "jwt-decoder", icon: "🔐" },
+      { name: "CSV/JSON/YAML/SQL Studio", slug: "data-converter", icon: "⚡" },
+      { name: "JSON Formatter", slug: "json-formatter", icon: "💻" }
+    ],
+    faqs: [
+      { q: "Are JWT payloads encrypted?", a: "No. Standard JWS tokens are only Base64URL-encoded—anyone holding the token can decode its claims, while the HMAC/RSA signature proves the payload has not been tampered with." }
+    ],
+    content: `<p>Every backend engineer has pasted a staging or production Bearer token into an online debugger during an auth outage. Because JWTs carry user IDs, roles, and sometimes PII, using a 100% client-side debugger is essential.</p>
+<h2>100% Local Decoding &amp; Web Crypto HS256 Verification</h2>
+<p><a href="/tools/jwt-decoder">PursTech JWT Decoder &amp; HS256 Verifier</a> parses headers and claims locally in memory, flags expired <code>exp</code> timestamps automatically, and verifies HMAC-SHA256 signatures via your browser&apos;s native <code>crypto.subtle</code> API without making a single network request.</p>
+<h2 id="2027-outlook">2026–2027 Auth Debugging Checklist</h2>
+<p>Always validate <code>alg</code> allowlists on the server (rejecting <code>alg: "none"</code>), enforce short access-token TTLs, and pair local JWT inspection with <a href="/tools/data-converter">PursTech&apos;s CSV/JSON/YAML/SQL Studio</a> when auditing exported auth logs.</p>`
+  },
+
+  "schema-markup-and-serp-ctr-guide": {
+    title: "Schema.org JSON-LD & Pixel-Perfect SERP Snippets: Complete CTR Guide (2026–2027)",
+    slug: "schema-markup-and-serp-ctr-guide",
+    relatedPosts: ["how-to-fix-google-adsense-low-value-content", "best-free-word-counter-tools"],
+    excerpt: "Learn how to combine valid Schema.org JSON-LD (Article, FAQPage, Product, SoftwareApplication) with 580px pixel-checked title tags to lift both Google organic CTR and AI Overview citations.",
+    category: "SEO Guides",
+    readTime: "7 min read",
+    publishedAt: "December 2, 2026",
+    updatedAt: "December 2, 2026",
+    publishedISO: "2026-12-02T11:00:00Z",
+    updatedISO: "2026-12-02T11:00:00Z",
+    keywords: ["schema markup guide 2026", "google serp pixel width", "json ld rich results 2027", "improve organic ctr"],
+    relatedTools: [
+      { name: "Schema.org JSON-LD Builder", slug: "schema-generator", icon: "📋" },
+      { name: "Google SERP Previewer", slug: "serp-preview", icon: "🔎" },
+      { name: "AdSense Readiness Checker", slug: "adsense-checker", icon: "🛡️" }
+    ],
+    faqs: [
+      { q: "What is the maximum desktop pixel width for Google title tags?", a: "Google truncates desktop titles around 580–600 pixels in 20px Arial, and meta descriptions around 920 pixels." }
+    ],
+    content: `<p>Ranking on page one is only half the battle—if Google clips your title tag mid-word or lacks structured entity signals, competitors below you steal the click.</p>
+<h2>Step 1: Measure Title &amp; Description Pixel Width</h2>
+<p>Before publishing any page, test your headline inside <a href="/tools/serp-preview">PursTech Google SERP Previewer</a> to stay under <strong>580px</strong> for titles and <strong>920px</strong> for descriptions across both desktop and mobile viewports.</p>
+<h2>Step 2: Ship Clean JSON-LD Structured Data</h2>
+<p>Use <a href="/tools/schema-generator">PursTech Schema.org JSON-LD Builder</a> to generate error-free <code>Article</code>, <code>FAQPage</code>, <code>Product</code>, and <code>SoftwareApplication</code> scripts so both Googlebot and Generative AI Overviews understand your page unambiguously.</p>
+<h2 id="2027-outlook">2026–2027 Outlook: Dual SEO + GEO Visibility</h2>
+<p>Sites that pair pixel-clean SERP snippets with verified JSON-LD schemas and an up-to-date <code>llms.txt</code> consistently capture higher click-through rates and stronger AI citation share heading into 2027.</p>`
+  },
+
   "best-free-online-pdf-signers": {
     title: "7 Best Free Online PDF Signers Without Watermarks (2026–2027)",
     slug: "best-free-online-pdf-signers",
