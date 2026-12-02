@@ -1,3 +1,4 @@
+import AdSlot from "@/components/AdSlot";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -221,6 +222,8 @@ export default async function BlogPostPage(
               className="blog-content"
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
+
+            <AdSlot slot="9578227560" variant="in-article" />
 
             {post.relatedTools.length > 0 && (
               <div className="mt-12 bg-[#13131F] border border-white/5 rounded-2xl p-6">

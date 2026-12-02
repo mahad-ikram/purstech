@@ -1,4 +1,5 @@
 "use client";
+import AdSlot from "@/components/AdSlot";
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
@@ -612,6 +613,8 @@ export default function MetaTagGeneratorClient({ children }: { children?: React.
             </Link>
           </div>
         </section>
+
+        <AdSlot slot="1704266115" variant="display" />
 
         {/* Editorial E-E-A-T & Verification Attribution */}
         <div className="mt-10 bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
