@@ -34,6 +34,9 @@ const ALL_TOOLS = [
   { icon:"🔍", name:"AI Image Upscaler (4×)",     slug:"image-upscaler",            category:"image",    badge:"🆕 New"   },
   { icon:"🎨", name:"AI Photo Colorizer",         slug:"image-colorizer",           category:"image",    badge:"🆕 New"   },
   { icon:"🛡️", name:"SynthID & C2PA Remover",     slug:"synthid-remover",           category:"image",    badge:"🆕 New"   },
+  { icon:"🪪", name:"Passport Photo Maker",       slug:"passport-photo-maker",      category:"image",    badge:"🆕 New"   },
+  { icon:"🎯", name:"Compress Image to KB",       slug:"compress-image-to-kb",      category:"image",    badge:"🆕 New"   },
+  { icon:"🔄", name:"Batch Image Converter",      slug:"image-converter",           category:"image",    badge:"🆕 New"   },
   { icon:"🏷",  name:"Favicon Generator",          slug:"favicon-generator",         category:"image",    badge:""        },
   { icon:"📷", name:"Image to Text (OCR)",        slug:"image-to-text",             category:"image",    badge:"🔥 Hot"  },
   // SEO (6)
@@ -61,6 +64,8 @@ const ALL_TOOLS = [
   { icon:"🌐", name:"IP Address Lookup",          slug:"ip-lookup",                 category:"security", badge:"🆕 New"  },
   // PDF (5)
   { icon:"🗜️", name:"PDF Compressor",             slug:"pdf-compressor",            category:"pdf",      badge:"🆕 New"  },
+  { icon:"✍️", name:"Sign PDF Online",            slug:"sign-pdf",                  category:"pdf",      badge:"🆕 New"  },
+  { icon:"📑", name:"Organize & Watermark PDF",   slug:"organize-pdf",              category:"pdf",      badge:"🆕 New"  },
   { icon:"📑", name:"PDF Merger",                 slug:"pdf-merger",                category:"pdf",      badge:"🆕 New"  },
   { icon:"✂️", name:"PDF Splitter",               slug:"pdf-splitter",              category:"pdf",      badge:"🆕 New"  },
   { icon:"📝", name:"PDF to Word",                slug:"pdf-to-word",               category:"pdf",      badge:"🆕 New"  },

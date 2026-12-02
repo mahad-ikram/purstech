@@ -61,6 +61,11 @@ const ALL_TOOLS = [
   { icon:"🔒", name:"SSL Certificate Checker",    slug:"ssl-checker",                category:"security", badge:"🆕 New",  desc:"Check SSL grade A+ to F, expiry countdown and TLS cipher details."              },
   { icon:"🌐", name:"IP Address Lookup",          slug:"ip-lookup",                  category:"security", badge:"🆕 New",  desc:"Look up any IP — location, ISP, risk score and reverse DNS."                   },
   // ── PDF (5) ───────────────────────────────────────────────────────────────
+  { icon:"✍️", name:"Sign PDF Online",            slug:"sign-pdf",                   category:"pdf",      badge:"🆕 New",  desc:"Draw, type, or upload signatures onto PDFs locally with zero watermarks."         },
+  { icon:"📑", name:"Organize & Watermark PDF",   slug:"organize-pdf",               category:"pdf",      badge:"🆕 New",  desc:"Reorder, rotate, delete pages, add page numbers, and stamp watermarks."           },
+  { icon:"🪪", name:"Passport Photo Maker",       slug:"passport-photo-maker",       category:"image",    badge:"🆕 New",  desc:"300 DPI US 2×2 in & 35×45 mm passport photos + 4×6 inch printable sheets."       },
+  { icon:"🎯", name:"Compress Image to KB",       slug:"compress-image-to-kb",       category:"image",    badge:"🆕 New",  desc:"Compress images to exact 20KB, 50KB, 100KB, or 200KB portal limits."             },
+  { icon:"🔄", name:"Batch Image Converter",      slug:"image-converter",            category:"image",    badge:"🆕 New",  desc:"Convert WEBP, PNG, and JPG images in batch with 1-click ZIP download."           },
   { icon:"🗜", name:"PDF Compressor",             slug:"pdf-compressor",             category:"pdf",      badge:"🆕 New",  desc:"Compress PDFs by up to 80% with three compression levels."                      },
   { icon:"📑", name:"PDF Merger",                 slug:"pdf-merger",                 category:"pdf",      badge:"🆕 New",  desc:"Merge multiple PDFs with drag-to-reorder and custom page ranges."               },
   { icon:"✂️",  name:"PDF Splitter",               slug:"pdf-splitter",               category:"pdf",      badge:"🆕 New",  desc:"Split PDFs every page, by range or extract specific pages."                    },

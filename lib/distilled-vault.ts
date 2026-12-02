@@ -11,6 +11,41 @@ export interface ToolCatalogItem {
 
 export const PURSTECH_TOOL_CATALOG: ToolCatalogItem[] = [
   {
+    "icon": "✍️",
+    "name": "Sign PDF Online",
+    "slug": "sign-pdf",
+    "category": "pdf",
+    "description": "Draw, type, or upload signatures onto any PDF page locally with zero watermarks."
+  },
+  {
+    "icon": "📑",
+    "name": "Organize & Watermark PDF",
+    "slug": "organize-pdf",
+    "category": "pdf",
+    "description": "Reorder, rotate, delete PDF pages, add page numbers, and stamp custom watermarks."
+  },
+  {
+    "icon": "🪪",
+    "name": "Passport Photo Maker",
+    "slug": "passport-photo-maker",
+    "category": "image",
+    "description": "Create 300 DPI US 2x2 in and 35x45 mm passport photos plus 4x6 printable sheets."
+  },
+  {
+    "icon": "🎯",
+    "name": "Compress Image to KB",
+    "slug": "compress-image-to-kb",
+    "category": "image",
+    "description": "Compress JPG/PNG/WebP to exact 20KB, 50KB, 100KB, or custom KB portal limits."
+  },
+  {
+    "icon": "🔄",
+    "name": "Batch Image Converter",
+    "slug": "image-converter",
+    "category": "image",
+    "description": "Batch convert WEBP, PNG, JPG, and BMP locally with custom matte fill and ZIP download."
+  },
+  {
     "icon": "📝",
     "name": "Word Counter",
     "slug": "word-counter",

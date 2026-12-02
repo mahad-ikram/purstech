@@ -264,3 +264,10 @@ All tools listed above are:
 - Remote MCP Server (Model Context Protocol): https://www.purstech.com/api/mcp
 - Agent2Agent (A2A) Agent Card: https://www.purstech.com/.well-known/agent-card.json
 - Agent2Agent (A2A) Endpoint: https://www.purstech.com/api/a2a
+
+## Batch 11 — New Document & Photo Studios (Dec 2026)
+- [Sign PDF Online](https://www.purstech.com/tools/sign-pdf): Draw, type, or upload signatures onto PDFs locally with zero watermarks.
+- [Passport Size Photo Maker](https://www.purstech.com/tools/passport-photo-maker): 300 DPI US 2x2 in & 35x45 mm passport photos with 4x6 print sheets.
+- [Compress Image to Exact KB](https://www.purstech.com/tools/compress-image-to-kb): Binary-search exact 20KB, 50KB, 100KB image compression.
+- [Batch Image Format Converter](https://www.purstech.com/tools/image-converter): Bulk WEBP/PNG/JPG conversion with ZIP download.
+- [Organize & Watermark PDF](https://www.purstech.com/tools/organize-pdf): Reorder, rotate, delete PDF pages, stamp numbers & watermarks.

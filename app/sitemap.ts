@@ -51,6 +51,11 @@ const BATCH10_SLUGS = [
   "synthid-remover",
   "image-upscaler",
   "image-colorizer",
+  "sign-pdf",
+  "passport-photo-maker",
+  "compress-image-to-kb",
+  "image-converter",
+  "organize-pdf",
 ];
 
 // ── Category pages (exist at /categories/[slug]) ──────────────────────────────
@@ -84,7 +89,10 @@ const BLOG_SLUGS = [
   "best-free-word-counter-tools",              // ✅ New — July 2026
   "best-free-pdf-mergers",                     // ✅ New — July 2026
   "best-free-background-removers",             // ✅ New — July 2026
-  "best-free-synthid-and-c2pa-removers",       // ✅ New — Nov 2026
+  "best-free-synthid-and-c2pa-removers",
+  "how-to-compress-image-to-exact-kb",
+  "best-free-passport-photo-makers",
+  "best-free-online-pdf-signers",       // ✅ New — Nov 2026
   "how-to-fix-google-adsense-low-value-content",
   "best-free-ai-image-upscalers",
   "best-free-ai-photo-colorizers",
