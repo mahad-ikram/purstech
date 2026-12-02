@@ -8,11 +8,23 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 const FAQS = [
   {
     "q": "Can I delete, reorder, rotate, and watermark PDF pages in one pass?",
-    "a": "Yes. Upload any PDF to move pages up or down, rotate individual pages by 90\u00b0, delete unwanted blank pages, optionally stamp page numbers and a diagonal text watermark, and export cleanly in one step."
+    "a": "Yes. Upload your PDF once to reorder pages, rotate sideways pages by 90°, remove unwanted pages, stamp page numbers, and add a diagonal text watermark in a single export."
   },
   {
-    "q": "Does this preserve vector text and links inside my PDF?",
-    "a": "Yes. Because PursTech uses pdf-lib's native page-tree copy APIs instead of rasterizing pages to images, all vector fonts and sharp graphics stay intact."
+    "q": "Does organizing or rotating a PDF reduce text quality?",
+    "a": "No. PursTech uses pdf-lib's native page-tree copy APIs instead of rasterizing pages, preserving 100% of vector fonts and graphics."
+  },
+  {
+    "q": "Can I reverse the page order of a backwards scanned PDF?",
+    "a": "Yes. Click the 'Reverse Order' button once to flip the entire document from last page to first."
+  },
+  {
+    "q": "Are my PDFs uploaded to a server when watermarking?",
+    "a": "Never. All page operations execute locally in your browser with zero server uploads."
+  },
+  {
+    "q": "Why won't my password-protected PDF open?",
+    "a": "Encrypted PDFs require decryption before modifying page trees; unlock the PDF first, then drop the unlocked copy here."
   }
 ];
 
@@ -211,18 +223,67 @@ export default function OrganizePdfClient() {
           {status && <p className="text-xs text-[#00D4FF]">{status}</p>}
         </div>
 
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">Lossless Page-Tree Reorganization in the Browser</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Reordering, rotating, or deleting PDF pages does not require re-encoding your document. PursTech manipulates the internal PDF page tree directly in browser memory via <code className="text-[#00D4FF]">pdf-lib</code>, preserving crisp vector typography, hyperlinks, and print resolution.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Upload Any PDF</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Load multi-page reports, scans, or contracts locally via pdf-lib.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Reorder, Rotate or Delete</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Move pages left/right, reverse order, rotate sideways scans 90°, or delete blank pages.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Add Numbers & Watermark</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Optionally stamp 'Page 1 of N' footers and a semi-transparent diagonal watermark.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Export Vector-Safe PDF</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Download your reorganized PDF with original fonts and sharp graphics intact.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">PDF Page-Tree Operations & Quality Preservation Guide</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Operation</th><th className="py-2.5 px-3 text-left font-bold text-white">How PursTech Executes It</th><th className="py-2.5 px-3 text-left font-bold text-white">Vector Text Preserved?</th><th className="py-2.5 px-3 text-left font-bold text-white">Typical Use Case</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Reorder / Reverse Pages</td><td className="py-2.5 px-3 text-gray-300">Native pdf-lib page-tree index copy</td><td className="py-2.5 px-3 text-gray-300">Yes (100% Lossless)</td><td className="py-2.5 px-3 text-gray-300">Fixing upside-down duplex scanner batches</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Rotate 90° / 180° / 270°</td><td className="py-2.5 px-3 text-gray-300">Updates page /Rotate metadata</td><td className="py-2.5 px-3 text-gray-300">Yes (100% Lossless)</td><td className="py-2.5 px-3 text-gray-300">Straightening landscape tables or phone scans</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Delete Blank Pages</td><td className="py-2.5 px-3 text-gray-300">Omits unwanted page nodes on save</td><td className="py-2.5 px-3 text-gray-300">Yes (100% Lossless)</td><td className="py-2.5 px-3 text-gray-300">Cleaning scanner separator sheets</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Diagonal Watermark & Numbers</td><td className="py-2.5 px-3 text-gray-300">Draws vector Helvetica overlay at 25% opacity</td><td className="py-2.5 px-3 text-gray-300">Yes (100% Lossless)</td><td className="py-2.5 px-3 text-gray-300">Marking DRAFT, CONFIDENTIAL, or client proofs</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">Lossless Page-Tree Reorganization vs. Destructive PDF Re-Encoding</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">Many web-based PDF editors convert every page into a raster image before rotating or watermarking it—inflating file sizes and making selectable text blurry. PursTech Organize PDF operates directly on the native PDF page tree inside browser memory using pdf-lib.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Every move, rotation, deletion, page number stamp, and diagonal watermark preserves crisp vector typography and print resolution. Best of all, your confidential business proposals, bank statements, and legal exhibits never touch a third-party server.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Need to sign the final document or shrink it for email? Pair this studio with PursTech Sign PDF Online and PursTech PDF Compressor.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

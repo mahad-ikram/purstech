@@ -7,11 +7,23 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 const FAQS = [
   {
     "q": "Why does Google truncate titles by pixels instead of character count?",
-    "a": "Google renders desktop SERP titles in 20px Arial up to ~580\u2013600 pixels wide. Wide letters like W and M consume more pixels than i or l, so measuring actual pixel width prevents ugly '...' truncation."
+    "a": "Google renders desktop titles in proportional 20px Arial up to ~580–600px wide, so wide letters like W and M take far more horizontal space than i or l."
   },
   {
-    "q": "What is the ideal meta description length for 2026\u20132027?",
-    "a": "Aim for 140\u2013155 characters (under ~920px on desktop) with your primary answer and call-to-action in the first 120 characters so mobile searchers see the hook immediately."
+    "q": "What is the ideal meta description length for 2026–2027?",
+    "a": "Aim for 140–155 characters (under 920px on desktop) and place your core hook inside the first 120 characters for mobile searchers."
+  },
+  {
+    "q": "Why does Google sometimes rewrite my title tag anyway?",
+    "a": "Google rewrites titles when they are overly long, keyword-stuffed, missing the page H1 topic, or mismatched with the user's query intent."
+  },
+  {
+    "q": "Should I include the year (2026 or 2027) in my SEO title?",
+    "a": "Yes for comparison guides, benchmarks, and software roundups where searchers specifically want up-to-date recommendations."
+  },
+  {
+    "q": "How do I pair SERP optimization with Schema markup?",
+    "a": "After perfecting your title and meta description here, generate Article or FAQPage JSON-LD in PursTech Schema.org Builder to strengthen rich snippet eligibility."
   }
 ];
 
@@ -117,18 +129,66 @@ export default function SerpPreviewClient() {
           </div>
         </div>
 
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">Optimizing Title Tags &amp; Meta Descriptions for Higher CTR</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Front-load your primary keyword and year (such as 2026–2027) within the first 45 characters of your title tag so mobile searchers never miss the core value proposition. Keep desktop titles under <strong>580px</strong> and meta descriptions under <strong>920px</strong> to avoid Google rewriting or clipping your snippet.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Enter Title & Description</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Type your SEO title tag, meta description, and canonical page URL.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Check Pixel Width Meters</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Keep titles under ~580px (green) and meta descriptions under ~920px to prevent clipping.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Toggle Desktop & Mobile</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Switch viewports to verify how Google wraps your snippet on smartphones.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Refine for Higher CTR</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Front-load your keyword, year (2026–2027), and primary benefit in the first 45 chars.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">Google Search SERP Pixel Width & Truncation Reference (2026–2027)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Snippet Element</th><th className="py-2.5 px-3 text-left font-bold text-white">Desktop Limit</th><th className="py-2.5 px-3 text-left font-bold text-white">Mobile Limit</th><th className="py-2.5 px-3 text-left font-bold text-white">Ideal Length</th><th className="py-2.5 px-3 text-left font-bold text-white">CTR Best Practice</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Title Tag</td><td className="py-2.5 px-3 text-gray-300">~580–600 px</td><td className="py-2.5 px-3 text-gray-300">~55–60 chars (2 lines)</td><td className="py-2.5 px-3 text-gray-300">50–60 chars</td><td className="py-2.5 px-3 text-gray-300">Put primary keyword + benefit before pixel 420</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Meta Description</td><td className="py-2.5 px-3 text-gray-300">~920 px</td><td className="py-2.5 px-3 text-gray-300">~680 px (~120 chars)</td><td className="py-2.5 px-3 text-gray-300">140–155 chars</td><td className="py-2.5 px-3 text-gray-300">Answer the query directly in sentence 1</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">URL Breadcrumb</td><td className="py-2.5 px-3 text-gray-300">~380 px</td><td className="py-2.5 px-3 text-gray-300">Domain + 2 segments</td><td className="py-2.5 px-3 text-gray-300">Short hyphenated</td><td className="py-2.5 px-3 text-gray-300">Avoid dates or query parameters in slugs</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">Pixel Width vs. Character Count: Why Titles Get Cut Off on Google</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">Many SEO checklists tell you to keep titles under 60 characters—yet a 55-character title full of uppercase letters and wide glyphs like W or M will still get clipped with '...' on Google Desktop, while a 64-character title with narrow letters like i, l, and t fits cleanly.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">That is because Google measures desktop SERP titles in pixels (~580–600px in 20px Arial) rather than raw character count. PursTech Google SERP Previewer calculates proportional character pixel widths in real time so you can tighten headlines before publishing.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Once your title and description sit comfortably in the green zone across both Desktop and Mobile previews, pair them with valid JSON-LD markup from our Schema.org Builder to maximize clicks.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

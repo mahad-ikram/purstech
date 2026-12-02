@@ -7,20 +7,24 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 
 const FAQS = [
   {
-    "q": "Is signing a PDF on PursTech private and secure?",
-    "a": "Yes. Your PDF document and signature PNG are processed 100% locally inside your browser using pdf-lib. Neither your contract nor your signature is ever uploaded to a server."
+    "q": "Is signing a PDF on PursTech 100% private and secure?",
+    "a": "Yes. Both your PDF document and your signature image stay completely inside your local browser memory via pdf-lib—nothing is ever uploaded to a remote server."
   },
   {
-    "q": "Can I draw, type, or upload my own signature?",
-    "a": "Yes. You can draw a smooth handwritten signature with mouse or touch, type your name in four calligraphic styles, or upload a transparent PNG scan of your wet-ink signature."
+    "q": "Are browser-signed PDFs legally binding for contracts and NDAs?",
+    "a": "Yes. Under the US ESIGN Act, UETA, and EU eIDAS standard electronic signature rules, drawn or typed signatures applied with intent to sign are legally valid for everyday business contracts, NDAs, and freelance agreements."
   },
   {
-    "q": "Does PursTech add any watermark to signed PDFs?",
-    "a": "No. Signed PDFs are exported completely clean with zero watermarks, zero sign-up walls, and unlimited daily uses."
+    "q": "Can I draw, type in cursive, or upload a transparent PNG signature?",
+    "a": "Yes. Switch between Draw (with 4 ink colors and stroke thickness), Type (4 calligraphic styles), and Upload PNG modes in one click."
   },
   {
-    "q": "Can I choose which page and exact corner to place the signature?",
-    "a": "Yes. Choose any page number (or the last page automatically), pick quick presets like Bottom-Right or Bottom-Left, fine-tune X/Y coordinates and scale, and optionally stamp today's date below your signature."
+    "q": "Does PursTech add a watermark or limit how many PDFs I can sign?",
+    "a": "No. Exports are 100% watermark-free with unlimited daily uses and zero account registration."
+  },
+  {
+    "q": "Can I sign a specific page and add today's date automatically?",
+    "a": "Yes. Choose any page number from 1 to N, snap to Bottom-Left/Center/Right or drag the X/Y sliders, and toggle the automatic ISO date stamp."
   }
 ];
 
@@ -387,18 +391,66 @@ export default function SignPdfClient() {
         </div>
 
         {/* Technical Guide & FAQs */}
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">How Client-Side PDF Signing Protects Confidential Contracts</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Most online PDF signing platforms upload your NDA, employment offer, lease agreement, or tax form to remote cloud servers before placing a signature image onto the page. PursTech&apos;s PDF Signer runs entirely inside your browser&apos;s local memory using <code className="text-[#00D4FF]">pdf-lib</code>: your signature is rasterized to a crisp transparent PNG stream, embedded directly into the target PDF page coordinate space, and downloaded straight to your device with zero server logs or watermarks.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Upload PDF Locally</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Drop any contract, NDA, or form—processed 100% in browser memory via pdf-lib.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Draw, Type or Upload</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Create a crisp handwritten stroke, pick 1 of 4 cursive styles, or upload a transparent PNG.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Position & Date Stamp</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Pick the target page, snap to a corner preset, fine-tune X/Y & width, and add an ISO date.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Download Clean PDF</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Export instantly with zero watermarks, zero signups, and zero server uploads.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">Electronic PDF Signature Comparison & Legal Standards (2026–2027)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Signature Type</th><th className="py-2.5 px-3 text-left font-bold text-white">Legal Framework</th><th className="py-2.5 px-3 text-left font-bold text-white">Privacy Level</th><th className="py-2.5 px-3 text-left font-bold text-white">Best Use Cases</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Drawn / Typed Browser Signature</td><td className="py-2.5 px-3 text-gray-300">US ESIGN Act, UETA, EU eIDAS (SES)</td><td className="py-2.5 px-3 text-gray-300">100% Local (Zero Upload)</td><td className="py-2.5 px-3 text-gray-300">Freelance contracts, NDAs, leases, vendor forms</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Transparent PNG Wet-Ink Stamp</td><td className="py-2.5 px-3 text-gray-300">ESIGN / UETA Compliant</td><td className="py-2.5 px-3 text-gray-300">100% Local (Zero Upload)</td><td className="py-2.5 px-3 text-gray-300">Executive letters, official approvals, invoices</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Cloud SaaS Audit-Trail Sign</td><td className="py-2.5 px-3 text-gray-300">eIDAS AdES / QES</td><td className="py-2.5 px-3 text-gray-300">Remote Cloud Server</td><td className="py-2.5 px-3 text-gray-300">Enterprise mortgages, regulated banking closings</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">How Client-Side PDF Signing Protects Confidential Contracts & NDAs</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">Most online PDF signing platforms upload your unredacted NDA, employment offer, lease agreement, or tax return to third-party cloud servers before stamping a signature image onto the document. That creates unnecessary data-retention risk and typically locks you behind a 3-document monthly limit.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">PursTech Sign PDF Online runs completely inside your browser tab using the open-source pdf-lib engine. Whether you draw with a mouse or touch screen, type your name in calligraphic ink, or upload a transparent PNG scan, your signature is rasterized locally and embedded directly into the PDF's vector coordinate space without altering original fonts or links.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">For complete end-to-end document workflows, you can remove blank or sideways pages first in our Organize & Watermark PDF tool, stamp your signature and ISO date here, and shrink large scanned attachments in our local PDF Compressor.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

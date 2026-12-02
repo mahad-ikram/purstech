@@ -34,23 +34,39 @@ const faqSchema = {
     "name": "Which passport and visa photo sizes are supported?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "PursTech includes official 300 DPI presets for US Passport (2\u00d72 in / 600\u00d7600px), UK/EU/Schengen/Pakistan/India (35\u00d745 mm), Canada (50\u00d770 mm), and China (33\u00d748 mm)."
+      "text": "PursTech includes official 300 DPI presets for US Passport (2×2 in / 600×600px), UK/EU/Schengen/Pakistan/India (35×45 mm / 413×531px), Canada (50×70 mm), and China (33×48 mm)."
     }
   },
   {
     "@type": "Question",
-    "name": "Can I replace the background with pure white or light blue automatically?",
+    "name": "How do I print multiple passport photos on one 4×6 sheet?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. Click 'Remove Background (AI)' to run PursTech's in-browser ONNX portrait matting model, then switch between Pure White, Off-White, Light Blue, or Passport Gray instantly."
+      "text": "Click 'Download 4×6 Print Sheet' to export a 1800×1200px (300 DPI) JPEG with crisp cut guides that costs under $0.40 at any photo kiosk."
     }
   },
   {
     "@type": "Question",
-    "name": "How do I print multiple passport photos on one 4\u00d76 sheet?",
+    "name": "How do I turn a bedroom background into pure white?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Click 'Download 4\u00d76 Print Sheet (6 Photos)' to export a print-ready 1800\u00d71200px (300 DPI) JPEG sheet with subtle cut guides that costs pennies to print at any photo kiosk."
+      "text": "Strip the background locally in our 9-Model AI Background Remover (using MODNet or BiRefNet v2), then drop the transparent PNG into Passport Photo Maker and select Pure White."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Are my biometric portrait photos uploaded to your servers?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Never. All cropping, brightness adjustments, and 4×6 sheet tiling execute 100% locally on your device's HTML5 Canvas."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "What if my visa portal rejects files over 50KB or 100KB?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Pass your exported 300 DPI passport JPEG through PursTech Compress Image to Exact KB to hit the exact portal byte ceiling with maximum sharpness."
     }
   }
 ],

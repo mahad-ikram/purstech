@@ -6,12 +6,24 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 
 const FAQS = [
   {
-    "q": "Which developer data formats can I convert?",
-    "a": "Convert CSV to JSON, JSON to CSV, JSON to YAML, and JSON/CSV to SQL INSERT statements instantaneously inside your browser with zero server uploads."
+    "q": "Which developer data formats can I convert here?",
+    "a": "Convert CSV to JSON, JSON to CSV, JSON/CSV to YAML, and JSON/CSV to SQL INSERT statements instantly inside your browser."
   },
   {
-    "q": "Does it handle quoted CSV cells with commas inside?",
-    "a": "Yes. Our RFC-4180 aware parser respects double-quoted CSV fields containing commas and automatically escapes single quotes when generating SQL INSERT rows."
+    "q": "Does the CSV parser handle commas inside quoted text fields?",
+    "a": "Yes. Our RFC-4180 aware parser tracks quoted strings so fields like 'Karachi, Pakistan' stay intact inside a single cell."
+  },
+  {
+    "q": "How does the SQL INSERT generator handle single quotes and NULL values?",
+    "a": "Strings are wrapped in single quotes with internal quotes escaped as '', while numeric, boolean, and null values serialize natively for PostgreSQL, MySQL, and SQLite."
+  },
+  {
+    "q": "Are my CSV or JSON datasets uploaded to a server?",
+    "a": "Never. All parsing and conversion run 100% client-side in your browser memory."
+  },
+  {
+    "q": "Can I convert CSV directly to SQL INSERT or YAML in one step?",
+    "a": "Yes. Paste CSV into the input box and switch directly to YAML or SQL INSERT mode—the converter parses CSV automatically."
   }
 ];
 
@@ -182,18 +194,67 @@ export default function DataConverterClient() {
           </div>
         </div>
 
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">Local-First Data Transformation for Sensitive Tables</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Never paste production customer CSV exports or internal API JSON payloads into ad-heavy converters that log request bodies. PursTech runs deterministic CSV, JSON, YAML, and SQL serialization directly inside your browser tab.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Pick Conversion Direction</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Choose CSV→JSON, JSON→CSV, JSON/CSV→YAML, or JSON/CSV→SQL INSERT.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Paste Raw Data Locally</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Drop comma-separated rows or JSON arrays directly inside your browser tab.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Set SQL Table Name (Optional)</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">When exporting SQL, enter your exact target table name for ready-to-run INSERTs.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Copy Clean Output</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Grab properly escaped JSON, RFC-4180 CSV, YAML, or SQL in one click.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">Developer Data Serialization Formats Comparison (2026–2027)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Format</th><th className="py-2.5 px-3 text-left font-bold text-white">Human Readability</th><th className="py-2.5 px-3 text-left font-bold text-white">Schema / Nesting</th><th className="py-2.5 px-3 text-left font-bold text-white">Primary Ecosystem Use</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">JSON (.json)</td><td className="py-2.5 px-3 text-gray-300">High</td><td className="py-2.5 px-3 text-gray-300">Full nested objects & arrays</td><td className="py-2.5 px-3 text-gray-300">REST APIs, Next.js, NoSQL databases, webhooks</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">CSV (.csv)</td><td className="py-2.5 px-3 text-gray-300">Medium (Tabular)</td><td className="py-2.5 px-3 text-gray-300">Flat 2D rows & columns</td><td className="py-2.5 px-3 text-gray-300">Excel, Google Sheets, analytics exports, bulk imports</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">YAML (.yaml)</td><td className="py-2.5 px-3 text-gray-300">Very High</td><td className="py-2.5 px-3 text-gray-300">Nested objects & comments</td><td className="py-2.5 px-3 text-gray-300">GitHub Actions, Docker Compose, Kubernetes configs</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">SQL INSERT (.sql)</td><td className="py-2.5 px-3 text-gray-300">High</td><td className="py-2.5 px-3 text-gray-300">Relational typed columns</td><td className="py-2.5 px-3 text-gray-300">PostgreSQL, MySQL, Supabase, SQLite database seeding</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">100% Local Data Conversion for Sensitive Exports & Database Seeding</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">Converting an analytics CSV into a JSON fixture, turning a JSON API response into a spreadsheet, or generating PostgreSQL/Supabase INSERT seed statements is a daily engineering task—yet pasting production customer tables into server-backed converters risks leaking confidential PII.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">PursTech CSV ↔ JSON ↔ YAML ↔ SQL Studio parses and serializes every record strictly inside your browser's JavaScript runtime. Our RFC-4180 aware CSV parser respects double-quoted cells containing commas, and our SQL generator automatically escapes single quotes and maps booleans, numbers, and NULL values cleanly.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Need to inspect complex JSON payloads or verify API authentication tokens alongside your data? Open our JSON Formatter or JWT Decoder & Verifier.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

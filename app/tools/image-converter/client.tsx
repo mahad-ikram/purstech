@@ -8,11 +8,23 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 const FAQS = [
   {
     "q": "Which image formats can I convert in batch?",
-    "a": "You can convert PNG, JPG/JPEG, WebP, GIF, BMP, and SVG files into JPG, PNG, or WebP in bulk right inside your browser, and download all results in one ZIP archive."
+    "a": "You can convert WEBP, PNG, JPG/JPEG, BMP, and GIF images into JPG, PNG, or WebP in bulk right inside your browser."
   },
   {
-    "q": "What happens to transparent PNG backgrounds when converting to JPG?",
-    "a": "Because JPG does not support transparency, PursTech lets you pick a clean background matte color (Pure White, Black, or Custom) instead of turning transparent areas ugly black."
+    "q": "Why do transparent PNGs turn black in other JPG converters?",
+    "a": "JPG does not support alpha transparency, so naive encoders fill transparent pixels with 0 (black). PursTech lets you pick Pure White or any custom background fill color."
+  },
+  {
+    "q": "Can I download 20 converted images at once?",
+    "a": "Yes. Whenever you convert 2 or more files, a 'Download All as ZIP' button bundles them locally via JSZip."
+  },
+  {
+    "q": "Does converting PNG to WebP reduce quality?",
+    "a": "At 90–92% quality, WebP preserves near-identical visual sharpness while cutting file weight by 25–35% for faster web loading."
+  },
+  {
+    "q": "Is there a file count or file size limit?",
+    "a": "No artificial server limits—everything runs locally using your device's browser memory."
   }
 ];
 
@@ -163,18 +175,66 @@ export default function ImageConverterClient() {
           )}
         </div>
 
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">When to Use JPG vs. PNG vs. WebP</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Use <strong>WebP</strong> for modern websites (25–35% smaller than JPG at equal sharpness), <strong>PNG</strong> for lossless logos, screenshots, and transparent UI icons, and <strong>JPG</strong> for legacy portals or print workflows that reject WebP uploads.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Pick Output Format</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Choose JPG (universal), PNG (lossless transparency), or WebP (smallest web size).</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Set Quality & Matte</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Adjust compression quality (40–100%) and pick a background fill for PNG-to-JPG.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Drop 1 or 50+ Files</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Select multiple WEBP, PNG, JPG, BMP, or GIF files for parallel local conversion.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Download Individual or ZIP</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Save individual images or grab the entire batch in one ZIP archive.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">Image Format Comparison Matrix: JPG vs. PNG vs. WebP (2026–2027)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Format</th><th className="py-2.5 px-3 text-left font-bold text-white">Compression</th><th className="py-2.5 px-3 text-left font-bold text-white">Transparency</th><th className="py-2.5 px-3 text-left font-bold text-white">Average Size</th><th className="py-2.5 px-3 text-left font-bold text-white">Best Use Case</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">WebP (.webp)</td><td className="py-2.5 px-3 text-gray-300">Lossy / Lossless</td><td className="py-2.5 px-3 text-gray-300">Yes (Alpha)</td><td className="py-2.5 px-3 text-gray-300">25–35% smaller than JPG</td><td className="py-2.5 px-3 text-gray-300">Fast websites, blogs, Core Web Vitals</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">JPG (.jpg)</td><td className="py-2.5 px-3 text-gray-300">Lossy</td><td className="py-2.5 px-3 text-gray-300">No (Uses Matte Fill)</td><td className="py-2.5 px-3 text-gray-300">Compact</td><td className="py-2.5 px-3 text-gray-300">Photos, legacy government/job portals, print</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">PNG (.png)</td><td className="py-2.5 px-3 text-gray-300">Lossless</td><td className="py-2.5 px-3 text-gray-300">Yes (Full Alpha)</td><td className="py-2.5 px-3 text-gray-300">Larger</td><td className="py-2.5 px-3 text-gray-300">Logos, UI screenshots, transparent cutouts</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">Clean Batch Image Conversion Without Server Upload Limits</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">Web browsers increasingly save downloaded graphics as .webp files that older office apps, print shops, and upload portals refuse to open. Conversely, converting transparent PNG logos into JPG with basic scripts often turns transparent backgrounds ugly pitch black.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">PursTech Batch Image Format Converter processes entire folders directly in your browser Canvas using JSZip for 1-click archive packaging. When flattening transparent PNGs to JPG, you can pick Pure White or any custom brand hex matte color so edges stay clean.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Because zero files ever leave your computer, you can batch-convert confidential client mockups, product catalogs, and screenshots with no daily file caps.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

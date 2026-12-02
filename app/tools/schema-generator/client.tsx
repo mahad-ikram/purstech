@@ -6,12 +6,24 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 
 const FAQS = [
   {
-    "q": "Which Google Rich Results schemas can I build here?",
-    "a": "Generate clean, Google-compliant JSON-LD for Article, FAQPage, Product, LocalBusiness, HowTo, and SoftwareApplication schemas with 1-click copy."
+    "q": "Which Google Rich Results schemas can I generate here?",
+    "a": "You can build valid JSON-LD for Article, FAQPage, Product, LocalBusiness, and SoftwareApplication schemas with 1-click copy."
   },
   {
-    "q": "Where do I paste the generated JSON-LD script on my site?",
-    "a": "Paste the <script type=\"application/ld+json\"> block inside your HTML <head> or Next.js page component, then validate it with Google's Rich Results Test."
+    "q": "Where should I place the generated JSON-LD script?",
+    "a": "Paste the <script type='application/ld+json'> block inside your HTML <head> or Next.js Server Component so crawlers read it on initial HTML fetch."
+  },
+  {
+    "q": "Can a single page include more than one JSON-LD schema?",
+    "a": "Yes. Combining SoftwareApplication + FAQPage (for tools) or Article + FAQPage (for blogs) is standard best practice as long as all marked-up text is visible to users."
+  },
+  {
+    "q": "Does JSON-LD help with Google AI Overviews and GEO?",
+    "a": "Yes. Structured entities, authorship, pricing, and FAQ pairs make it much easier for AI search engines to extract and cite your site accurately."
+  },
+  {
+    "q": "How do I test my schema after deploying?",
+    "a": "Paste your live URL or generated snippet into Google's Rich Results Test or Schema.org Validator to confirm zero errors."
   }
 ];
 
@@ -200,18 +212,68 @@ ${JSON.stringify(buildJsonLd(), null, 2)}
           </div>
         </div>
 
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">Boosting Google Rich Results &amp; AI Citations With JSON-LD</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Google recommends JSON-LD over Microdata and RDFa because it decouples structured entity graphs from visual HTML layouts. Pairing <code className="text-[#00D4FF]">Article</code>, <code className="text-[#00D4FF]">FAQPage</code>, and <code className="text-[#00D4FF]">SoftwareApplication</code> schemas with clean semantic headings improves both traditional SERP CTR and Generative AI Overviews grounding.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Select Schema Type</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Choose Article, FAQPage, Product, LocalBusiness, or SoftwareApplication.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Fill Entity Fields</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Enter your canonical URL, headline, author, pricing, or FAQ question/answer.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Inspect Live JSON-LD</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Review valid, properly escaped Schema.org JSON-LD generated in real time.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Copy & Embed in <head></h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Paste the <script type='application/ld+json'> tag into your page and validate in Google.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">Google Rich Results & AI Overview JSON-LD Schema Matrix (2026–2027)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Schema Type</th><th className="py-2.5 px-3 text-left font-bold text-white">Primary Page Target</th><th className="py-2.5 px-3 text-left font-bold text-white">Key Required / Recommended Properties</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Article</td><td className="py-2.5 px-3 text-gray-300">Blog posts, guides, news</td><td className="py-2.5 px-3 text-gray-300">headline, author.name, datePublished, dateModified, url</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">FAQPage</td><td className="py-2.5 px-3 text-gray-300">Guides, tool pages, help centers</td><td className="py-2.5 px-3 text-gray-300">mainEntity[].name + acceptedAnswer.text (visible on page)</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">SoftwareApplication</td><td className="py-2.5 px-3 text-gray-300">Online tools, SaaS, web apps</td><td className="py-2.5 px-3 text-gray-300">name, applicationCategory, operatingSystem, offers.price</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Product</td><td className="py-2.5 px-3 text-gray-300">E-commerce & digital goods</td><td className="py-2.5 px-3 text-gray-300">name, description, offers.price, priceCurrency, availability</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">LocalBusiness</td><td className="py-2.5 px-3 text-gray-300">Agencies, studios, clinics</td><td className="py-2.5 px-3 text-gray-300">name, url, description, address, areaServed</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">Why Clean JSON-LD Drives Both Google Rich Snippets & AI Citations</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">Google explicitly recommends JSON-LD over legacy Microdata and RDFa because it keeps your machine-readable entity graph decoupled from visual CSS layouts. When Googlebot, Bingbot, PerplexityBot, or ChatGPT Search crawls a page, clean JSON-LD confirms who authored the page, whether a tool is free, and which questions are answered directly.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">PursTech Schema.org JSON-LD Builder generates strict, syntax-clean <script type='application/ld+json'> blocks without trailing commas or invalid nesting. Every schema type follows Google Search Central's current 2026–2027 structured data guidelines.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">For maximum organic CTR, pair your JSON-LD markup with pixel-checked title tags in our Google SERP Previewer and an AI-ready directory in our llms.txt Generator.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

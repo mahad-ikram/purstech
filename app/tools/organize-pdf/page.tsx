@@ -34,15 +34,39 @@ const faqSchema = {
     "name": "Can I delete, reorder, rotate, and watermark PDF pages in one pass?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. Upload any PDF to move pages up or down, rotate individual pages by 90\u00b0, delete unwanted blank pages, optionally stamp page numbers and a diagonal text watermark, and export cleanly in one step."
+      "text": "Yes. Upload your PDF once to reorder pages, rotate sideways pages by 90°, remove unwanted pages, stamp page numbers, and add a diagonal text watermark in a single export."
     }
   },
   {
     "@type": "Question",
-    "name": "Does this preserve vector text and links inside my PDF?",
+    "name": "Does organizing or rotating a PDF reduce text quality?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. Because PursTech uses pdf-lib's native page-tree copy APIs instead of rasterizing pages to images, all vector fonts and sharp graphics stay intact."
+      "text": "No. PursTech uses pdf-lib's native page-tree copy APIs instead of rasterizing pages, preserving 100% of vector fonts and graphics."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Can I reverse the page order of a backwards scanned PDF?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Click the 'Reverse Order' button once to flip the entire document from last page to first."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Are my PDFs uploaded to a server when watermarking?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Never. All page operations execute locally in your browser with zero server uploads."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Why won't my password-protected PDF open?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Encrypted PDFs require decryption before modifying page trees; unlock the PDF first, then drop the unlocked copy here."
     }
   }
 ],

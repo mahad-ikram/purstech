@@ -34,15 +34,39 @@ const faqSchema = {
     "name": "Why does Google truncate titles by pixels instead of character count?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Google renders desktop SERP titles in 20px Arial up to ~580\u2013600 pixels wide. Wide letters like W and M consume more pixels than i or l, so measuring actual pixel width prevents ugly '...' truncation."
+      "text": "Google renders desktop titles in proportional 20px Arial up to ~580–600px wide, so wide letters like W and M take far more horizontal space than i or l."
     }
   },
   {
     "@type": "Question",
-    "name": "What is the ideal meta description length for 2026\u20132027?",
+    "name": "What is the ideal meta description length for 2026–2027?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Aim for 140\u2013155 characters (under ~920px on desktop) with your primary answer and call-to-action in the first 120 characters so mobile searchers see the hook immediately."
+      "text": "Aim for 140–155 characters (under 920px on desktop) and place your core hook inside the first 120 characters for mobile searchers."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Why does Google sometimes rewrite my title tag anyway?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Google rewrites titles when they are overly long, keyword-stuffed, missing the page H1 topic, or mismatched with the user's query intent."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Should I include the year (2026 or 2027) in my SEO title?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes for comparison guides, benchmarks, and software roundups where searchers specifically want up-to-date recommendations."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "How do I pair SERP optimization with Schema markup?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "After perfecting your title and meta description here, generate Article or FAQPage JSON-LD in PursTech Schema.org Builder to strengthen rich snippet eligibility."
     }
   }
 ],

@@ -7,11 +7,23 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 const FAQS = [
   {
     "q": "How does PursTech hit an exact 20KB, 50KB, or 100KB target?",
-    "a": "Instead of guessing a random quality percentage, our engine runs an automated binary search over JPEG/WebP compression levels (and gently scales dimensions only if needed) to land right under your exact KB ceiling with maximum sharpness."
+    "a": "Our browser engine runs an 8-step binary search over JPEG/WebP quality curves (and only scales dimensions when required) to land right beneath your exact KB limit at peak sharpness."
   },
   {
-    "q": "Why do visa, passport, and scholarship portals require 20KB or 50KB photos?",
-    "a": "Online exam, HEC, government ID, and visa portals enforce strict 20KB\u2013100KB limits to reduce database storage. Our binary-search encoder preserves facial clarity and signature legibility while guaranteeing portal acceptance."
+    "q": "Should I pick JPG or WebP for university and visa portals?",
+    "a": "Always pick JPG for government, exam, and scholarship portals since older validators often reject WebP. Use WebP for websites and blogs."
+  },
+  {
+    "q": "Does exact-KB compression strip hidden EXIF GPS metadata?",
+    "a": "Yes. Re-encoding through the browser Canvas automatically strips camera EXIF, GPS location, and oversized ICC profiles."
+  },
+  {
+    "q": "Can I compress a scanned handwritten signature to under 20KB?",
+    "a": "Yes. Select the 20 KB preset (or type 15 KB) and upload your tightly cropped signature photo for crisp, portal-ready output."
+  },
+  {
+    "q": "Are my ID cards or photos uploaded to any cloud server?",
+    "a": "No. Every compression pass runs 100% locally inside your browser with zero file uploads."
   }
 ];
 
@@ -209,18 +221,68 @@ export default function CompressToKbClient() {
           )}
         </div>
 
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">Binary-Search Precision vs. Blind Compression</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Standard compressors force you to guess a quality slider until your file drops under 50 KB. PursTech&apos;s exact-KB solver performs an 8-step binary search across encoder quantization levels and only downscales pixel dimensions if the minimum quality floor still exceeds your limit—keeping faces, IDs, and scanned signatures crisp.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Choose Target KB</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Pick 20 KB, 50 KB, 100 KB, 200 KB, 500 KB, or type any custom KB limit.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Select Output Format</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Pick JPG for universal government/exam portal compatibility or WebP for websites.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Upload Image Locally</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Our 8-step binary search strips EXIF bloat and finds the sharpest quality under your cap.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Verify & Download</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Inspect the exact output KB and pixel dimensions, then download in one click.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">Exact KB Portal Upload Requirements Reference (2026–2027)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Document / Portal Type</th><th className="py-2.5 px-3 text-left font-bold text-white">Typical KB Cap</th><th className="py-2.5 px-3 text-left font-bold text-white">Recommended Format</th><th className="py-2.5 px-3 text-left font-bold text-white">Key Optimization Tip</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Scanned Signature</td><td className="py-2.5 px-3 text-gray-300">10 KB – 20 KB</td><td className="py-2.5 px-3 text-gray-300">JPG</td><td className="py-2.5 px-3 text-gray-300">Crop tight around ink so white margins don't waste bytes</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Exam / Job Application Photo</td><td className="py-2.5 px-3 text-gray-300">20 KB – 50 KB</td><td className="py-2.5 px-3 text-gray-300">JPG</td><td className="py-2.5 px-3 text-gray-300">Canvas re-encode strips 30+ KB of hidden EXIF thumbnails</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Embassy / E-Visa Portrait</td><td className="py-2.5 px-3 text-gray-300">50 KB – 200 KB</td><td className="py-2.5 px-3 text-gray-300">JPG (300 DPI)</td><td className="py-2.5 px-3 text-gray-300">Crop in Passport Photo Maker first, then solve to 100 KB</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Scanned ID / Transcript</td><td className="py-2.5 px-3 text-gray-300">200 KB – 500 KB</td><td className="py-2.5 px-3 text-gray-300">JPG</td><td className="py-2.5 px-3 text-gray-300">Keep text legible with binary-search quality solving</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Blog / Web Hero Image</td><td className="py-2.5 px-3 text-gray-300">60 KB – 120 KB</td><td className="py-2.5 px-3 text-gray-300">WebP</td><td className="py-2.5 px-3 text-gray-300">WebP delivers ~30% higher sharpness per KB than JPG</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">Why Binary-Search Exact-KB Compression Beats Guessing Quality Sliders</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">Modern smartphone photos routinely weigh 3 MB to 7 MB, while university scholarship portals, competitive exam forms, and government visa websites enforce rigid 20 KB, 50 KB, or 100 KB ceilings. Dragging a blind quality slider wastes time and frequently produces blurry artifacts.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">PursTech Compress Image to Exact KB solves this deterministically inside your browser. First, drawing the image onto a fresh Canvas removes bloated camera EXIF headers, GPS tags, and embedded thumbnails—often reclaiming 20–40 KB before any pixel compression begins.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Next, an 8-step binary search tests quantization levels between 8% and 96% to find the highest visual sharpness that stays strictly under your KB limit, stepping down pixel dimensions only if the quality floor still exceeds your target.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

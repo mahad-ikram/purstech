@@ -31,18 +31,42 @@ const faqSchema = {
   mainEntity: [
   {
     "@type": "Question",
-    "name": "Which developer data formats can I convert?",
+    "name": "Which developer data formats can I convert here?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Convert CSV to JSON, JSON to CSV, JSON to YAML, and JSON/CSV to SQL INSERT statements instantaneously inside your browser with zero server uploads."
+      "text": "Convert CSV to JSON, JSON to CSV, JSON/CSV to YAML, and JSON/CSV to SQL INSERT statements instantly inside your browser."
     }
   },
   {
     "@type": "Question",
-    "name": "Does it handle quoted CSV cells with commas inside?",
+    "name": "Does the CSV parser handle commas inside quoted text fields?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. Our RFC-4180 aware parser respects double-quoted CSV fields containing commas and automatically escapes single quotes when generating SQL INSERT rows."
+      "text": "Yes. Our RFC-4180 aware parser tracks quoted strings so fields like 'Karachi, Pakistan' stay intact inside a single cell."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "How does the SQL INSERT generator handle single quotes and NULL values?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Strings are wrapped in single quotes with internal quotes escaped as '', while numeric, boolean, and null values serialize natively for PostgreSQL, MySQL, and SQLite."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Are my CSV or JSON datasets uploaded to a server?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Never. All parsing and conversion run 100% client-side in your browser memory."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Can I convert CSV directly to SQL INSERT or YAML in one step?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Paste CSV into the input box and switch directly to YAML or SQL INSERT mode—the converter parses CSV automatically."
     }
   }
 ],

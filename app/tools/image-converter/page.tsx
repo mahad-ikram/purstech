@@ -34,15 +34,39 @@ const faqSchema = {
     "name": "Which image formats can I convert in batch?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "You can convert PNG, JPG/JPEG, WebP, GIF, BMP, and SVG files into JPG, PNG, or WebP in bulk right inside your browser, and download all results in one ZIP archive."
+      "text": "You can convert WEBP, PNG, JPG/JPEG, BMP, and GIF images into JPG, PNG, or WebP in bulk right inside your browser."
     }
   },
   {
     "@type": "Question",
-    "name": "What happens to transparent PNG backgrounds when converting to JPG?",
+    "name": "Why do transparent PNGs turn black in other JPG converters?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Because JPG does not support transparency, PursTech lets you pick a clean background matte color (Pure White, Black, or Custom) instead of turning transparent areas ugly black."
+      "text": "JPG does not support alpha transparency, so naive encoders fill transparent pixels with 0 (black). PursTech lets you pick Pure White or any custom background fill color."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Can I download 20 converted images at once?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Whenever you convert 2 or more files, a 'Download All as ZIP' button bundles them locally via JSZip."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Does converting PNG to WebP reduce quality?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "At 90–92% quality, WebP preserves near-identical visual sharpness while cutting file weight by 25–35% for faster web loading."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Is there a file count or file size limit?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No artificial server limits—everything runs locally using your device's browser memory."
     }
   }
 ],

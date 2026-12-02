@@ -31,34 +31,42 @@ const faqSchema = {
   mainEntity: [
   {
     "@type": "Question",
-    "name": "Is signing a PDF on PursTech private and secure?",
+    "name": "Is signing a PDF on PursTech 100% private and secure?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. Your PDF document and signature PNG are processed 100% locally inside your browser using pdf-lib. Neither your contract nor your signature is ever uploaded to a server."
+      "text": "Yes. Both your PDF document and your signature image stay completely inside your local browser memory via pdf-lib—nothing is ever uploaded to a remote server."
     }
   },
   {
     "@type": "Question",
-    "name": "Can I draw, type, or upload my own signature?",
+    "name": "Are browser-signed PDFs legally binding for contracts and NDAs?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. You can draw a smooth handwritten signature with mouse or touch, type your name in four calligraphic styles, or upload a transparent PNG scan of your wet-ink signature."
+      "text": "Yes. Under the US ESIGN Act, UETA, and EU eIDAS standard electronic signature rules, drawn or typed signatures applied with intent to sign are legally valid for everyday business contracts, NDAs, and freelance agreements."
     }
   },
   {
     "@type": "Question",
-    "name": "Does PursTech add any watermark to signed PDFs?",
+    "name": "Can I draw, type in cursive, or upload a transparent PNG signature?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "No. Signed PDFs are exported completely clean with zero watermarks, zero sign-up walls, and unlimited daily uses."
+      "text": "Yes. Switch between Draw (with 4 ink colors and stroke thickness), Type (4 calligraphic styles), and Upload PNG modes in one click."
     }
   },
   {
     "@type": "Question",
-    "name": "Can I choose which page and exact corner to place the signature?",
+    "name": "Does PursTech add a watermark or limit how many PDFs I can sign?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. Choose any page number (or the last page automatically), pick quick presets like Bottom-Right or Bottom-Left, fine-tune X/Y coordinates and scale, and optionally stamp today's date below your signature."
+      "text": "No. Exports are 100% watermark-free with unlimited daily uses and zero account registration."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Can I sign a specific page and add today's date automatically?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Choose any page number from 1 to N, snap to Bottom-Left/Center/Right or drag the X/Y sliders, and toggle the automatic ISO date stamp."
     }
   }
 ],

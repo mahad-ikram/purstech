@@ -31,10 +31,18 @@ const faqSchema = {
   mainEntity: [
   {
     "@type": "Question",
-    "name": "Is it safe to paste production JWTs into PursTech's JWT Decoder?",
+    "name": "Is it safe to paste production JWTs into PursTech JWT Decoder?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. Base64URL decoding and Web Crypto HS256 HMAC verification execute 100% locally inside your browser tab\u2014no token or signing secret is ever transmitted over the network."
+      "text": "Yes. All Base64URL decoding and Web Crypto HS256 verification run strictly inside your local browser tab with zero network requests."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Are JWT payloads encrypted?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Standard JWTs (JWS) are only Base64URL-encoded—anyone can read the payload, while the signature guarantees the claims were not tampered with."
     }
   },
   {
@@ -42,7 +50,23 @@ const faqSchema = {
     "name": "How does HS256 signature verification work in the browser?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "PursTech uses the native browser SubtleCrypto API (crypto.subtle.importKey + sign) to compute the exact HMAC-SHA256 digest of header.payload and compare it against your JWT signature."
+      "text": "PursTech calls the native browser Web Crypto API (crypto.subtle.importKey + sign) to compute the exact HMAC-SHA256 signature of header.payload and compare it to the token's third segment."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Why does my JWT show Expired even if the signature is valid?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The exp (expiration) claim is a Unix timestamp in seconds. Once current UTC time passes exp, compliant servers reject the token even when its cryptographic signature matches."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "How do I prevent the 'alg: none' JWT bypass vulnerability?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Always pass an explicit algorithm allowlist (e.g., algorithms: ['HS256']) to your server-side JWT verifier so unsigned tokens are rejected unconditionally."
     }
   }
 ],

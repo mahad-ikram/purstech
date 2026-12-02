@@ -6,12 +6,24 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 
 const FAQS = [
   {
-    "q": "Is it safe to paste production JWTs into PursTech's JWT Decoder?",
-    "a": "Yes. Base64URL decoding and Web Crypto HS256 HMAC verification execute 100% locally inside your browser tab\u2014no token or signing secret is ever transmitted over the network."
+    "q": "Is it safe to paste production JWTs into PursTech JWT Decoder?",
+    "a": "Yes. All Base64URL decoding and Web Crypto HS256 verification run strictly inside your local browser tab with zero network requests."
+  },
+  {
+    "q": "Are JWT payloads encrypted?",
+    "a": "No. Standard JWTs (JWS) are only Base64URL-encoded—anyone can read the payload, while the signature guarantees the claims were not tampered with."
   },
   {
     "q": "How does HS256 signature verification work in the browser?",
-    "a": "PursTech uses the native browser SubtleCrypto API (crypto.subtle.importKey + sign) to compute the exact HMAC-SHA256 digest of header.payload and compare it against your JWT signature."
+    "a": "PursTech calls the native browser Web Crypto API (crypto.subtle.importKey + sign) to compute the exact HMAC-SHA256 signature of header.payload and compare it to the token's third segment."
+  },
+  {
+    "q": "Why does my JWT show Expired even if the signature is valid?",
+    "a": "The exp (expiration) claim is a Unix timestamp in seconds. Once current UTC time passes exp, compliant servers reject the token even when its cryptographic signature matches."
+  },
+  {
+    "q": "How do I prevent the 'alg: none' JWT bypass vulnerability?",
+    "a": "Always pass an explicit algorithm allowlist (e.g., algorithms: ['HS256']) to your server-side JWT verifier so unsigned tokens are rejected unconditionally."
   }
 ];
 
@@ -195,18 +207,67 @@ export default function JwtDecoderClient() {
           </div>
         </div>
 
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">JWT Anatomy: Header, Claims &amp; HMAC-SHA256 Signatures</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            A JSON Web Token consists of three Base64URL-encoded segments separated by dots: the <strong>Header</strong> (algorithm and token type), the <strong>Payload</strong> (user claims like <code className="text-[#00D4FF]">sub</code>, <code className="text-[#00D4FF]">iat</code>, and <code className="text-[#00D4FF]">exp</code>), and the cryptographic <strong>Signature</strong>. Always remember that standard JWT payloads are encoded—not encrypted—so never store raw passwords inside JWT claims.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Paste Encoded JWT</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Drop any 3-part header.payload.signature Bearer token locally in your tab.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Inspect Claims & Expiry</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Read formatted Header/Payload JSON and check the live Valid/Expired exp badge.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Verify HS256 Signature</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Enter your HMAC secret to validate the cryptographic signature via Web Crypto API.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Sign Fresh Test Tokens</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Edit payload claims or secret and click 'Sign with Secret' to mint a valid HS256 JWT.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">JWT Signing Algorithms & Security Properties Reference (2026–2027)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Algorithm</th><th className="py-2.5 px-3 text-left font-bold text-white">Cryptography Type</th><th className="py-2.5 px-3 text-left font-bold text-white">Key Setup</th><th className="py-2.5 px-3 text-left font-bold text-white">Best Architecture</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">HS256</td><td className="py-2.5 px-3 text-gray-300">Symmetric HMAC-SHA256</td><td className="py-2.5 px-3 text-gray-300">Single shared secret (256-bit+)</td><td className="py-2.5 px-3 text-gray-300">Internal backend services & monolithic apps</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">RS256</td><td className="py-2.5 px-3 text-gray-300">Asymmetric RSA-SHA256</td><td className="py-2.5 px-3 text-gray-300">Private signing key + Public JWKS</td><td className="py-2.5 px-3 text-gray-300">OAuth2 / OIDC identity providers & third-party APIs</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">ES256 / EdDSA</td><td className="py-2.5 px-3 text-gray-300">Elliptic Curve (ECDSA / Ed25519)</td><td className="py-2.5 px-3 text-gray-300">Compact Private/Public key pair</td><td className="py-2.5 px-3 text-gray-300">High-throughput edge auth & mobile APIs</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">none (UNSAFE)</td><td className="py-2.5 px-3 text-gray-300">No Signature</td><td className="py-2.5 px-3 text-gray-300">None — NEVER ACCEPT</td><td className="py-2.5 px-3 text-gray-300">Must be explicitly blocked in server allowlists</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">Debugging Production JWTs Safely With Native Browser Web Crypto</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">JSON Web Tokens (RFC 7519) power authentication across modern Next.js, Node.js, Go, and Python APIs—yet pasting a live staging or production Bearer token into an unknown cloud debugger can leak user IDs, email addresses, admin roles, or HMAC signing secrets into server logs.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">PursTech JWT Decoder & HS256 Verifier runs 100% locally inside your browser tab with zero network requests. It decodes Base64URL header and payload JSON in real time, converts Unix exp timestamps into human-readable ISO dates, and uses window.crypto.subtle (SubtleCrypto) to verify or sign HS256 tokens directly in memory.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Remember that standard JWS payloads are Base64URL-encoded rather than encrypted: anyone holding the token can read its claims, so never store raw passwords or secret API keys inside JWT payloads, and always generate 256-bit signing secrets using a cryptographically secure generator.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

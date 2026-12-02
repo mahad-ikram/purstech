@@ -31,18 +31,42 @@ const faqSchema = {
   mainEntity: [
   {
     "@type": "Question",
-    "name": "Is PursTech's Invoice Generator completely free with no watermarks?",
+    "name": "Is PursTech Invoice Generator 100% free with no watermarks?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. You can create unlimited multi-currency PDF invoices with custom line items, tax/GST/VAT rates, discounts, and bank payment notes with zero watermarks and zero account signup."
+      "text": "Yes. Create unlimited multi-currency A4 PDF invoices with zero watermarks, zero branding footers, and zero account signup."
     }
   },
   {
     "@type": "Question",
-    "name": "Are my client names and billing amounts stored on your server?",
+    "name": "Are my client names, rates, and bank details stored on your server?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "No. Your PDF invoice is generated 100% locally in your browser using pdf-lib, so private client billing records never leave your device."
+      "text": "No. Your invoice PDF is compiled 100% locally in your browser via pdf-lib so sensitive financial data never leaves your device."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Which currencies are supported?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Built-in support for USD ($), EUR, GBP, PKR, INR, AED, and CAD with automatic 2-decimal formatting."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Can I include both a percentage discount and VAT/GST tax?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Discounts are deducted from the subtotal first, and Tax/VAT/GST is automatically calculated on the discounted taxable amount."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "What paper size does the exported PDF use?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Standard international A4 (595.28 × 841.89 pt) vector PDF that prints cleanly on both A4 and US Letter printers."
     }
   }
 ],

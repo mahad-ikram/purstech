@@ -7,12 +7,24 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 
 const FAQS = [
   {
-    "q": "Is PursTech's Invoice Generator completely free with no watermarks?",
-    "a": "Yes. You can create unlimited multi-currency PDF invoices with custom line items, tax/GST/VAT rates, discounts, and bank payment notes with zero watermarks and zero account signup."
+    "q": "Is PursTech Invoice Generator 100% free with no watermarks?",
+    "a": "Yes. Create unlimited multi-currency A4 PDF invoices with zero watermarks, zero branding footers, and zero account signup."
   },
   {
-    "q": "Are my client names and billing amounts stored on your server?",
-    "a": "No. Your PDF invoice is generated 100% locally in your browser using pdf-lib, so private client billing records never leave your device."
+    "q": "Are my client names, rates, and bank details stored on your server?",
+    "a": "No. Your invoice PDF is compiled 100% locally in your browser via pdf-lib so sensitive financial data never leaves your device."
+  },
+  {
+    "q": "Which currencies are supported?",
+    "a": "Built-in support for USD ($), EUR, GBP, PKR, INR, AED, and CAD with automatic 2-decimal formatting."
+  },
+  {
+    "q": "Can I include both a percentage discount and VAT/GST tax?",
+    "a": "Yes. Discounts are deducted from the subtotal first, and Tax/VAT/GST is automatically calculated on the discounted taxable amount."
+  },
+  {
+    "q": "What paper size does the exported PDF use?",
+    "a": "Standard international A4 (595.28 × 841.89 pt) vector PDF that prints cleanly on both A4 and US Letter printers."
   }
 ];
 
@@ -293,18 +305,68 @@ export default function InvoiceGeneratorClient() {
           </div>
         </div>
 
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">Why Freelancers &amp; Agencies Use Client-Side PDF Invoicing</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Cloud accounting platforms lock simple PDF exports behind $15–$30/month subscriptions or stamp their logo across your client bills. PursTech builds clean A4 vector invoices directly inside your browser via <code className="text-[#00D4FF]">pdf-lib</code>, keeping client rates, tax IDs, and bank transfer details completely private.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Set Invoice ID & Currency</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Pick USD, EUR, GBP, PKR, INR, AED, or CAD and set sequential numbering & due dates.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Add Studio & Client Info</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Enter your business name, email, address, and client billing details.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Itemize Deliverables</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Add unlimited line items with quantity, unit rate, percentage discount, and VAT/GST.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Export Vector A4 PDF</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Download a watermark-free, print-ready A4 PDF generated 100% locally via pdf-lib.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">Essential Cross-Border Freelance & Agency Invoice Checklist (2026–2027)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Invoice Field</th><th className="py-2.5 px-3 text-left font-bold text-white">Recommended Format</th><th className="py-2.5 px-3 text-left font-bold text-white">Why Clients & Accountants Require It</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Invoice Number</td><td className="py-2.5 px-3 text-gray-300">INV-2026-001 (Sequential)</td><td className="py-2.5 px-3 text-gray-300">Prevents duplicate payouts and satisfies tax audits</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Currency & Payment Terms</td><td className="py-2.5 px-3 text-gray-300">USD / EUR / GBP · Net 14</td><td className="py-2.5 px-3 text-gray-300">Eliminates FX ambiguity and speeds up AP approval</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Itemized Line Items</td><td className="py-2.5 px-3 text-gray-300">Deliverable + Qty + Unit Rate</td><td className="py-2.5 px-3 text-gray-300">Shows transparent scope for milestone or hourly billing</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Tax / VAT / GST & Discount</td><td className="py-2.5 px-3 text-gray-300">Explicit % + Calculated Amount</td><td className="py-2.5 px-3 text-gray-300">Required for B2B bookkeeping and input tax credits</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Payment Instructions</td><td className="py-2.5 px-3 text-gray-300">Wise / Payoneer / IBAN / SWIFT</td><td className="py-2.5 px-3 text-gray-300">Lets clients wire funds immediately without follow-up emails</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">Why Freelancers & Agencies Choose Local Vector PDF Invoicing</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">Cloud accounting suites charge $15 to $35 per month just to remove watermarks or send more than three invoices, while storing every client rate and bank routing number on external servers. PursTech Invoice PDF Generator builds crisp A4 vector PDFs directly in your browser using pdf-lib with zero account walls.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Because totals, percentage discounts, and VAT/GST taxes recalculate live as you type, you eliminate manual spreadsheet math errors. Whether you bill international clients in USD, GBP, or EUR or local clients in PKR, INR, or AED, your exported invoice opens cleanly on every desktop and mobile PDF reader.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">Pair your invoice with a locally signed contract using PursTech Sign PDF Online or calculate project margins first in our Percentage Calculator.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

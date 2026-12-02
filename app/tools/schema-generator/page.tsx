@@ -31,18 +31,42 @@ const faqSchema = {
   mainEntity: [
   {
     "@type": "Question",
-    "name": "Which Google Rich Results schemas can I build here?",
+    "name": "Which Google Rich Results schemas can I generate here?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Generate clean, Google-compliant JSON-LD for Article, FAQPage, Product, LocalBusiness, HowTo, and SoftwareApplication schemas with 1-click copy."
+      "text": "You can build valid JSON-LD for Article, FAQPage, Product, LocalBusiness, and SoftwareApplication schemas with 1-click copy."
     }
   },
   {
     "@type": "Question",
-    "name": "Where do I paste the generated JSON-LD script on my site?",
+    "name": "Where should I place the generated JSON-LD script?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Paste the <script type=\"application/ld+json\"> block inside your HTML <head> or Next.js page component, then validate it with Google's Rich Results Test."
+      "text": "Paste the <script type='application/ld+json'> block inside your HTML <head> or Next.js Server Component so crawlers read it on initial HTML fetch."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Can a single page include more than one JSON-LD schema?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Combining SoftwareApplication + FAQPage (for tools) or Article + FAQPage (for blogs) is standard best practice as long as all marked-up text is visible to users."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Does JSON-LD help with Google AI Overviews and GEO?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Structured entities, authorship, pricing, and FAQ pairs make it much easier for AI search engines to extract and cite your site accurately."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "How do I test my schema after deploying?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Paste your live URL or generated snippet into Google's Rich Results Test or Schema.org Validator to confirm zero errors."
     }
   }
 ],

@@ -7,15 +7,23 @@ import { useTrackTool } from "@/hooks/useTrackTool";
 const FAQS = [
   {
     "q": "Which passport and visa photo sizes are supported?",
-    "a": "PursTech includes official 300 DPI presets for US Passport (2\u00d72 in / 600\u00d7600px), UK/EU/Schengen/Pakistan/India (35\u00d745 mm), Canada (50\u00d770 mm), and China (33\u00d748 mm)."
+    "a": "PursTech includes official 300 DPI presets for US Passport (2×2 in / 600×600px), UK/EU/Schengen/Pakistan/India (35×45 mm / 413×531px), Canada (50×70 mm), and China (33×48 mm)."
   },
   {
-    "q": "Can I replace the background with pure white or light blue automatically?",
-    "a": "Yes. Click 'Remove Background (AI)' to run PursTech's in-browser ONNX portrait matting model, then switch between Pure White, Off-White, Light Blue, or Passport Gray instantly."
+    "q": "How do I print multiple passport photos on one 4×6 sheet?",
+    "a": "Click 'Download 4×6 Print Sheet' to export a 1800×1200px (300 DPI) JPEG with crisp cut guides that costs under $0.40 at any photo kiosk."
   },
   {
-    "q": "How do I print multiple passport photos on one 4\u00d76 sheet?",
-    "a": "Click 'Download 4\u00d76 Print Sheet (6 Photos)' to export a print-ready 1800\u00d71200px (300 DPI) JPEG sheet with subtle cut guides that costs pennies to print at any photo kiosk."
+    "q": "How do I turn a bedroom background into pure white?",
+    "a": "Strip the background locally in our 9-Model AI Background Remover (using MODNet or BiRefNet v2), then drop the transparent PNG into Passport Photo Maker and select Pure White."
+  },
+  {
+    "q": "Are my biometric portrait photos uploaded to your servers?",
+    "a": "Never. All cropping, brightness adjustments, and 4×6 sheet tiling execute 100% locally on your device's HTML5 Canvas."
+  },
+  {
+    "q": "What if my visa portal rejects files over 50KB or 100KB?",
+    "a": "Pass your exported 300 DPI passport JPEG through PursTech Compress Image to Exact KB to hit the exact portal byte ceiling with maximum sharpness."
   }
 ];
 
@@ -241,18 +249,68 @@ export default function PassportPhotoClient() {
           </div>
         </div>
 
-        <section className="mt-14 bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-white">Official Passport &amp; Visa Photo Specifications (2026–2027)</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            Government portals and photo kiosks require exact 300 DPI pixel dimensions: <strong>600×600 pixels</strong> for US passports/visas (2×2 inches) and <strong>413×531 pixels</strong> for UK, Schengen, Pakistan, and Indian passports (35×45 mm). PursTech renders every export at full 300 DPI inside your browser and tiles multiple copies onto a standard 1800×1200px (4×6 inch) sheet with crisp cut guides.
-          </p>
-          <div className="space-y-2.5 pt-2">
-            {FAQS.map((f) => (
-              <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-              </details>
-            ))}
+        <section className="mt-14 space-y-10">
+          {/* 4-Step How-To Guide */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Upload Your Portrait</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Upload any bright, front-facing smartphone photo or transparent PNG cutout.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Pick Country Preset</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Select US 2×2 in (600×600px), UK/EU/Pakistan/India 35×45 mm (413×531px), Canada, or China.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Adjust Crop & Background</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Zoom, pan, tune brightness, and switch between Pure White, Off-White, or Passport Blue.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Export Single or 4×6 Sheet</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Download a single 300 DPI digital JPEG or a tiled 1800×1200px 4×6 inch printable sheet.</p>
+            </div>
+            </div>
+          </div>
+
+          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-extrabold text-white mb-4">Official 300 DPI Passport & Visa Photo Specifications (2026–2027)</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
+              <table className="w-full text-xs">
+                <thead className="bg-white/5">
+                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Country / Document</th><th className="py-2.5 px-3 text-left font-bold text-white">Physical Size</th><th className="py-2.5 px-3 text-left font-bold text-white">300 DPI Pixels</th><th className="py-2.5 px-3 text-left font-bold text-white">Background Color</th><th className="py-2.5 px-3 text-left font-bold text-white">Sheet Yield</th></tr>
+                </thead>
+                <tbody>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">United States (Passport / DS-160)</td><td className="py-2.5 px-3 text-gray-300">2 × 2 inches</td><td className="py-2.5 px-3 text-gray-300">600 × 600 px</td><td className="py-2.5 px-3 text-gray-300">Plain White / Off-White</td><td className="py-2.5 px-3 text-gray-300">4–6 per 4×6"</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">UK, EU & Schengen Visa</td><td className="py-2.5 px-3 text-gray-300">35 × 45 mm</td><td className="py-2.5 px-3 text-gray-300">413 × 531 px</td><td className="py-2.5 px-3 text-gray-300">Light Gray / Off-White</td><td className="py-2.5 px-3 text-gray-300">8 per 4×6"</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Pakistan / India Passport</td><td className="py-2.5 px-3 text-gray-300">35 × 45 mm</td><td className="py-2.5 px-3 text-gray-300">413 × 531 px</td><td className="py-2.5 px-3 text-gray-300">Pure White or Light Blue</td><td className="py-2.5 px-3 text-gray-300">8 per 4×6"</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Canada Passport</td><td className="py-2.5 px-3 text-gray-300">50 × 70 mm</td><td className="py-2.5 px-3 text-gray-300">591 × 827 px</td><td className="py-2.5 px-3 text-gray-300">Plain White / Light</td><td className="py-2.5 px-3 text-gray-300">3–4 per 4×6"</td></tr>
+                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">China Visa</td><td className="py-2.5 px-3 text-gray-300">33 × 48 mm</td><td className="py-2.5 px-3 text-gray-300">390 × 567 px</td><td className="py-2.5 px-3 text-gray-300">Pure White</td><td className="py-2.5 px-3 text-gray-300">8 per 4×6"</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Deep Technical Guide & Conversational FAQs */}
+          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
+            <h2 className="text-xl font-extrabold text-white">How to Pass Biometric Passport & E-Visa Validators Without Paying Studio Fees</h2>
+          <p className="text-sm text-gray-400 leading-relaxed">Pharmacy and studio passport services charge $15 to $18 for two basic prints, while many 'free' online photo croppers lock the 300 DPI download behind a paywall. PursTech renders exact 300 DPI digital photos and multi-up 4×6 inch (1800×1200px) print sheets completely free inside your browser.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">To pass strict 2026–2027 automated biometric checks, face a natural daylight window so no harsh shadows fall behind your ears or chin, remove eyeglasses, and keep a neutral expression. If your background wall is cluttered, run the portrait through our 9-Model AI Background Remover first and drop the transparent PNG here to apply pure white.</p>
+          <p className="text-sm text-gray-400 leading-relaxed">When uploading to government or e-visa portals that enforce strict 50 KB or 100 KB caps, finish your exported 300 DPI photo in our Compress Image to Exact KB solver so it passes portal validation on the first attempt.</p>
+            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
+            <div className="space-y-2.5">
+              {FAQS.map((f) => (
+                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
+                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 
