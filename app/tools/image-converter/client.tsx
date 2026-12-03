@@ -41,6 +41,7 @@ export default function ImageConverterClient() {
   const [targetMime, setTargetMime] = useState<"image/jpeg" | "image/png" | "image/webp">("image/jpeg");
   const [quality, setQuality] = useState(92);
   const [matteColor, setMatteColor] = useState("#ffffff");
+  const [maxWidth, setMaxWidth] = useState<number>(0);
   const [items, setItems] = useState<ConvertedItem[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -58,14 +59,15 @@ export default function ImageConverterClient() {
         img.src = URL.createObjectURL(file);
         await new Promise((r, rej) => { img.onload = r; img.onerror = rej; });
         const c = document.createElement("canvas");
-        c.width = img.naturalWidth;
-        c.height = img.naturalHeight;
+        const scale = maxWidth > 0 && img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
         const ctx = c.getContext("2d")!;
         if (targetMime === "image/jpeg") {
           ctx.fillStyle = matteColor;
           ctx.fillRect(0, 0, c.width, c.height);
         }
-        ctx.drawImage(img, 0, 0);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
         const blob: Blob = await new Promise((res, rej) =>
           c.toBlob((b) => (b ? res(b) : rej(new Error("Convert failed"))), targetMime, quality / 100)
         );
@@ -146,6 +148,15 @@ export default function ImageConverterClient() {
                 <input type="color" value={matteColor} onChange={(e) => setMatteColor(e.target.value)} className="h-9 w-12 rounded bg-transparent cursor-pointer" />
                 <span className="font-mono text-gray-300">{matteColor}</span>
               </div>
+            </div>
+            <div>
+              <label className="block text-gray-400 font-bold mb-1.5">Max Width Resize</label>
+              <select value={maxWidth} onChange={(e) => setMaxWidth(Number(e.target.value))} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white">
+                <option value={0}>Keep Original Width</option>
+                <option value={1920}>Max 1920px (Full HD)</option>
+                <option value={1280}>Max 1280px (Blog / Web)</option>
+                <option value={800}>Max 800px (Thumbnails)</option>
+              </select>
             </div>
           </div>
 

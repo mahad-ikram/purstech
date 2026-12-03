@@ -1,112 +1,141 @@
 "use client";
 import AdSlot from "@/components/AdSlot";
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useTrackTool } from "@/hooks/useTrackTool";
 
 const FAQS = [
   {
-    "q": "Which Google Rich Results schemas can I generate here?",
-    "a": "You can build valid JSON-LD for Article, FAQPage, Product, LocalBusiness, and SoftwareApplication schemas with 1-click copy."
+    "q": "Which Schema.org format does Google recommend in 2026–2027?",
+    "a": "Google officially recommends JSON-LD over Microdata or RDFa because it stays cleanly separated from HTML layout markup and is easy for search engines and AI crawlers to parse."
   },
   {
-    "q": "Where should I place the generated JSON-LD script?",
-    "a": "Paste the &lt;script type=&apos;application/ld+json&apos;&gt; block inside your HTML <head> or Next.js Server Component so crawlers read it on initial HTML fetch."
+    "q": "Where do I paste the generated JSON-LD snippet?",
+    "a": "Paste the JSON-LD script block inside your HTML head or Next.js Server Component so crawlers read it on initial HTML fetch."
   },
   {
-    "q": "Can a single page include more than one JSON-LD schema?",
-    "a": "Yes. Combining SoftwareApplication + FAQPage (for tools) or Article + FAQPage (for blogs) is standard best practice as long as all marked-up text is visible to users."
+    "q": "Why use Connected @graph mode instead of separate snippets?",
+    "a": "A connected @graph links your Organization, WebPage, and primary entity (Article, Product, FAQPage, or SoftwareApplication) via @id references so Google and AI Overviews understand entity ownership cleanly."
   },
   {
-    "q": "Does JSON-LD help with Google AI Overviews and GEO?",
-    "a": "Yes. Structured entities, authorship, pricing, and FAQ pairs make it much easier for AI search engines to extract and cite your site accurately."
+    "q": "Does FAQPage schema still help with AI Overviews and Bing Copilot?",
+    "a": "Yes. Even though Google limits visual FAQ dropdowns to authoritative sites, structured FAQPage Q&A pairs remain one of the clearest signals for Generative AI answer extraction."
   },
   {
-    "q": "How do I test my schema after deploying?",
-    "a": "Paste your live URL or generated snippet into Google's Rich Results Test or Schema.org Validator to confirm zero errors."
+    "q": "How do I validate my generated JSON-LD before deploying?",
+    "a": "Click the built-in Google Rich Results Test or Schema.org Validator buttons right below the code output to verify zero syntax errors and rich-result eligibility."
   }
 ];
 
-type SchemaType = "Article" | "FAQPage" | "Product" | "LocalBusiness" | "SoftwareApplication";
+type SchemaType = "Article" | "FAQPage" | "Product" | "SoftwareApplication" | "LocalBusiness";
 
 export default function SchemaGeneratorClient() {
   useTrackTool("schema-generator", "seo");
 
   const [type, setType] = useState<SchemaType>("Article");
-  const [name, setName] = useState("How to Optimize Core Web Vitals in 2026");
-  const [url, setUrl] = useState("https://www.purstech.com/blog/example");
-  const [desc, setDesc] = useState("A practical step-by-step guide to sub-second LCP and zero layout shift.");
+  const [name, setName] = useState("70+ Free Online Tools — Complete 2026–2027 Guide");
+  const [url, setUrl] = useState("https://www.purstech.com/tools");
+  const [desc, setDesc] = useState("Run 70+ free browser-based PDF, AI image, SEO, developer, and finance tools locally with zero uploads.");
   const [author, setAuthor] = useState("Mahad Ikram");
+  const [orgName, setOrgName] = useState("PursTech");
   const [price, setPrice] = useState("0");
   const [currency, setCurrency] = useState("USD");
-  const [q1, setQ1] = useState("Is Schema.org JSON-LD required for AI Overviews?");
-  const [a1, setA1] = useState("Structured JSON-LD helps Googlebot and AI answer engines extract verified entities, pricing, and FAQs cleanly.");
+  const [faqs, setFaqs] = useState<{ q: string; a: string }[]>([
+    { q: "Is this tool free to use?", a: "Yes, 100% free with zero login and local browser execution." },
+    { q: "Are my files uploaded to a server?", a: "No, all processing stays inside your local browser tab." },
+  ]);
+  const [useGraph, setUseGraph] = useState(true);
+  const [outputMode, setOutputMode] = useState<"html" | "nextjs">("html");
   const [copied, setCopied] = useState(false);
 
-  const buildJsonLd = () => {
+  const { jsonLdObj, checks } = useMemo(() => {
+    let primary: Record<string, unknown> = {};
+    const c: { label: string; ok: boolean }[] = [
+      { label: "Valid HTTPS URL", ok: /^https:\/\//.test(url.trim()) },
+      { label: "Title / Name filled", ok: name.trim().length >= 3 },
+      { label: "Description filled", ok: desc.trim().length >= 15 },
+    ];
+
     if (type === "Article") {
-      return {
-        "@context": "https://schema.org",
+      c.push({ label: "Author specified", ok: author.trim().length >= 2 });
+      primary = {
         "@type": "Article",
         headline: name,
         description: desc,
-        url,
+        mainEntityOfPage: { "@id": `${url}#webpage` },
         author: { "@type": "Person", name: author },
-        datePublished: "2026-12-02",
-        dateModified: "2026-12-02",
+        publisher: { "@id": `${url}#organization` },
+        datePublished: "2026-12-03",
+        dateModified: "2026-12-03",
       };
-    }
-    if (type === "FAQPage") {
-      return {
-        "@context": "https://schema.org",
+    } else if (type === "FAQPage") {
+      const validFaqs = faqs.filter((f) => f.q.trim() && f.a.trim());
+      c.push({ label: "At least 2 Q&A pairs", ok: validFaqs.length >= 2 });
+      primary = {
         "@type": "FAQPage",
-        mainEntity: [
-          { "@type": "Question", name: q1, acceptedAnswer: { "@type": "Answer", text: a1 } },
-        ],
+        mainEntity: validFaqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
       };
-    }
-    if (type === "Product") {
-      return {
-        "@context": "https://schema.org",
+    } else if (type === "Product") {
+      c.push({ label: "Numeric Offer price", ok: !isNaN(Number(price)) && price.trim() !== "" });
+      primary = {
         "@type": "Product",
         name,
         description: desc,
-        url,
+        brand: { "@type": "Brand", name: orgName },
         offers: {
           "@type": "Offer",
-          price,
+          url,
           priceCurrency: currency,
+          price,
           availability: "https://schema.org/InStock",
         },
       };
-    }
-    if (type === "LocalBusiness") {
-      return {
-        "@context": "https://schema.org",
+    } else if (type === "SoftwareApplication") {
+      primary = {
+        "@type": "SoftwareApplication",
+        name,
+        url,
+        description: desc,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        offers: { "@type": "Offer", price, priceCurrency: currency },
+      };
+    } else {
+      primary = {
         "@type": "LocalBusiness",
         name,
-        description: desc,
         url,
+        description: desc,
+        priceRange: "$$",
       };
     }
-    return {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      name,
-      description: desc,
-      url,
-      applicationCategory: "UtilitiesApplication",
-      operatingSystem: "Any",
-      offers: { "@type": "Offer", price, priceCurrency: currency },
-    };
-  };
 
-  const scriptSnippet = `<script type="application/ld+json">
-${JSON.stringify(buildJsonLd(), null, 2)}
-</script>`;
+    const finalObj = useGraph
+      ? {
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Organization", "@id": `${url}#organization`, name: orgName, url },
+            { "@type": "WebPage", "@id": `${url}#webpage`, url, name, isPartOf: { "@id": `${url}#organization` } },
+            primary,
+          ],
+        }
+      : { "@context": "https://schema.org", ...primary };
 
-  const copyCode = () => {
-    navigator.clipboard.writeText(scriptSnippet);
+    return { jsonLdObj: finalObj, checks: c };
+  }, [type, name, url, desc, author, orgName, price, currency, faqs, useGraph]);
+
+  const jsonStr = JSON.stringify(jsonLdObj, null, 2);
+  const fullSnippet =
+    outputMode === "html"
+      ? `<script type="application/ld+json">\n${jsonStr}\n</script>`
+      : `<script\n  type="application/ld+json"\n  dangerouslySetInnerHTML={{ __html: JSON.stringify(${jsonStr}) }}\n/>`;
+
+  const copyOut = () => {
+    navigator.clipboard.writeText(fullSnippet);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -134,88 +163,112 @@ ${JSON.stringify(buildJsonLd(), null, 2)}
           <span aria-hidden="true">›</span>
           <span className="text-gray-300 font-medium">Schema.org JSON-LD Generator</span>
         </nav>
+
         <div className="mb-8">
           <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] border border-[#6C3AFF]/30 mb-3">
-            📋 SEO &amp; AI Overviews Schema Studio
+            🧩 Connected @graph Mode + Rich Results Validator + Next.js Export
           </span>
           <h1 className="text-3xl md:text-4xl font-black tracking-tight">Schema.org JSON-LD Generator</h1>
           <p className="text-gray-400 mt-2 max-w-2xl text-sm md:text-base">
-            Build clean, Google Rich Results-ready JSON-LD structured data for Articles, FAQPages, Products, Local Businesses, and Web Apps.
+            Build validated JSON-LD for Article, FAQPage, Product, SoftwareApplication, and LocalBusiness with connected @graph entities and instant HTML or Next.js export.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 bg-[#13131F] border border-white/10 rounded-2xl p-5 space-y-4 text-xs">
-            <div>
-              <label className="block text-gray-400 font-bold mb-1.5">Schema Type</label>
-              <div className="flex flex-wrap gap-1.5">
-                {(["Article", "FAQPage", "Product", "LocalBusiness", "SoftwareApplication"] as SchemaType[]).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setType(t)}
-                    className={`px-3 py-1.5 rounded-lg font-bold transition ${type === t ? "bg-[#6C3AFF] text-white" : "bg-[#0A0A14] text-gray-400 border border-white/10"}`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
+          <div className="lg:col-span-5 bg-[#13131F] border border-white/10 rounded-2xl p-5 space-y-3.5 text-xs">
+            <div className="flex flex-wrap gap-1.5">
+              {(["Article", "FAQPage", "Product", "SoftwareApplication", "LocalBusiness"] as SchemaType[]).map((t) => (
+                <button key={t} onClick={() => setType(t)} className={`px-3 py-1.5 rounded-lg font-bold transition ${type === t ? "bg-[#6C3AFF] text-white" : "bg-[#0A0A14] text-gray-400 border border-white/10"}`}>
+                  {t}
+                </button>
+              ))}
             </div>
 
-            {type === "FAQPage" ? (
-              <>
+            <label className="flex items-center gap-2 cursor-pointer text-[#00D4FF] font-semibold">
+              <input type="checkbox" checked={useGraph} onChange={(e) => setUseGraph(e.target.checked)} className="accent-[#6C3AFF]" />
+              Connected @graph Mode (Organization + WebPage + Entity)
+            </label>
+
+            <div>
+              <label className="block text-gray-400 font-bold mb-1">Entity Name / Headline</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label className="block text-gray-400 font-bold mb-1">Canonical URL</label>
+              <input value={url} onChange={(e) => setUrl(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white font-mono" />
+            </div>
+            <div>
+              <label className="block text-gray-400 font-bold mb-1">Description</label>
+              <textarea rows={2} value={desc} onChange={(e) => setDesc(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-gray-400 font-bold mb-1">Organization / Brand</label>
+                <input value={orgName} onChange={(e) => setOrgName(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
+              </div>
+              {type === "Article" ? (
                 <div>
-                  <label className="block text-gray-400 font-bold mb-1">Question</label>
-                  <input value={q1} onChange={(e) => setQ1(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
+                  <label className="block text-gray-400 font-bold mb-1">Author Name</label>
+                  <input value={author} onChange={(e) => setAuthor(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
                 </div>
-                <div>
-                  <label className="block text-gray-400 font-bold mb-1">Answer</label>
-                  <textarea rows={4} value={a1} onChange={(e) => setA1(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <label className="block text-gray-400 font-bold mb-1">Title / Name</label>
-                  <input value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
-                </div>
-                <div>
-                  <label className="block text-gray-400 font-bold mb-1">Canonical URL</label>
-                  <input value={url} onChange={(e) => setUrl(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
-                </div>
-                <div>
-                  <label className="block text-gray-400 font-bold mb-1">Description</label>
-                  <textarea rows={3} value={desc} onChange={(e) => setDesc(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
-                </div>
-                {type === "Article" && (
+              ) : (type === "Product" || type === "SoftwareApplication") ? (
+                <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-gray-400 font-bold mb-1">Author Name</label>
-                    <input value={author} onChange={(e) => setAuthor(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
+                    <label className="block text-gray-400 font-bold mb-1">Price</label>
+                    <input value={price} onChange={(e) => setPrice(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-2.5 py-2 text-white" />
                   </div>
-                )}
-                {(type === "Product" || type === "SoftwareApplication") && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-gray-400 font-bold mb-1">Price</label>
-                      <input value={price} onChange={(e) => setPrice(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
-                    </div>
-                    <div>
-                      <label className="block text-gray-400 font-bold mb-1">Currency</label>
-                      <input value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
-                    </div>
+                  <div>
+                    <label className="block text-gray-400 font-bold mb-1">Currency</label>
+                    <input value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-2.5 py-2 text-white" />
                   </div>
-                )}
-              </>
+                </div>
+              ) : <div />}
+            </div>
+
+            {type === "FAQPage" && (
+              <div className="space-y-2 pt-2 border-t border-white/10">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-gray-300">FAQ Pairs ({faqs.length})</span>
+                  <button onClick={() => setFaqs([...faqs, { q: "", a: "" }])} className="px-2.5 py-1 rounded bg-[#6C3AFF]/20 text-[#00D4FF] font-bold">+ Add Q&amp;A</button>
+                </div>
+                {faqs.map((item, idx) => (
+                  <div key={idx} className="rounded-xl bg-[#0A0A14] border border-white/10 p-2.5 space-y-1.5">
+                    <input value={item.q} onChange={(e) => setFaqs(faqs.map((f, i) => i === idx ? { ...f, q: e.target.value } : f))} placeholder="Question..." className="w-full bg-transparent border-b border-white/10 pb-1 text-white" />
+                    <input value={item.a} onChange={(e) => setFaqs(faqs.map((f, i) => i === idx ? { ...f, a: e.target.value } : f))} placeholder="Answer..." className="w-full bg-transparent text-gray-300" />
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 
-          <div className="lg:col-span-7 bg-[#13131F] border border-white/10 rounded-2xl p-5 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Generated JSON-LD Script</span>
-              <button onClick={copyCode} className="px-4 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5829E0] text-xs font-bold text-white">
+          <div className="lg:col-span-7 bg-[#13131F] border border-white/10 rounded-2xl p-5 flex flex-col gap-4 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex gap-1.5">
+                <button onClick={() => setOutputMode("html")} className={`px-3 py-1 rounded-lg font-bold ${outputMode === "html" ? "bg-[#6C3AFF] text-white" : "bg-[#0A0A14] text-gray-400"}`}>HTML Script Tag</button>
+                <button onClick={() => setOutputMode("nextjs")} className={`px-3 py-1 rounded-lg font-bold ${outputMode === "nextjs" ? "bg-[#6C3AFF] text-white" : "bg-[#0A0A14] text-gray-400"}`}>Next.js JSX</button>
+              </div>
+              <button onClick={copyOut} className="px-4 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5829E0] text-white font-bold">
                 {copied ? "✓ Copied!" : "Copy JSON-LD"}
               </button>
             </div>
-            <pre className="flex-1 rounded-xl bg-[#0A0A14] border border-white/10 p-4 font-mono text-xs text-[#00D4FF] overflow-x-auto">{scriptSnippet}</pre>
+
+            <pre className="flex-1 rounded-xl bg-[#0A0A14] border border-white/10 p-4 font-mono text-[11px] text-[#00D4FF] overflow-x-auto max-h-[380px]">{fullSnippet}</pre>
+
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-3.5 space-y-2">
+              <div className="font-bold text-gray-300">Live Required-Property Rich Results Checklist</div>
+              <div className="flex flex-wrap gap-2">
+                {checks.map((c) => (
+                  <span key={c.label} className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${c.ok ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-amber-500/10 border-amber-500/30 text-amber-300"}`}>
+                    {c.ok ? "✓ " : "! "}{c.label}
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener noreferrer" className="text-[#00D4FF] hover:underline font-semibold">Open Google Rich Results Test →</a>
+                <a href="https://validator.schema.org/" target="_blank" rel="noopener noreferrer" className="text-[#00D4FF] hover:underline font-semibold">Open Schema.org Validator →</a>
+              </div>
+            </div>
           </div>
         </div>
 

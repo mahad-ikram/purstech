@@ -1,121 +1,144 @@
 "use client";
 import AdSlot from "@/components/AdSlot";
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useTrackTool } from "@/hooks/useTrackTool";
 
 const FAQS = [
   {
-    "q": "Which developer data formats can I convert here?",
-    "a": "Convert CSV to JSON, JSON to CSV, JSON/CSV to YAML, and JSON/CSV to SQL INSERT statements instantly inside your browser."
+    "q": "Is it safe to convert production CSV or SQL dumps on PursTech?",
+    "a": "Yes. All parsing and serialization run strictly in your local browser JavaScript engine with zero server uploads."
   },
   {
-    "q": "Does the CSV parser handle commas inside quoted text fields?",
-    "a": "Yes. Our RFC-4180 aware parser tracks quoted strings so fields like 'Karachi, Pakistan' stay intact inside a single cell."
+    "q": "Can I convert semicolon- or tab-delimited European CSV exports?",
+    "a": "Yes. Switch the CSV Delimiter selector between Comma (,), Semicolon (;), Tab (TSV), or Pipe (|) and preview the parsed table live."
   },
   {
-    "q": "How does the SQL INSERT generator handle single quotes and NULL values?",
-    "a": "Strings are wrapped in single quotes with internal quotes escaped as '', while numeric, boolean, and null values serialize natively for PostgreSQL, MySQL, and SQLite."
+    "q": "Does SQL INSERT generation escape single quotes safely?",
+    "a": "Yes. String values are wrapped in single quotes with internal apostrophes doubled ('') per standard ANSI SQL escaping rules."
   },
   {
-    "q": "Are my CSV or JSON datasets uploaded to a server?",
-    "a": "Never. All parsing and conversion run 100% client-side in your browser memory."
+    "q": "Can I export parsed CSV or JSON directly as a Markdown table?",
+    "a": "Yes. Select the CSV/JSON → Markdown Table mode to generate GitHub-Flavored Markdown tables ready for READMEs and docs."
   },
   {
-    "q": "Can I convert CSV directly to SQL INSERT or YAML in one step?",
-    "a": "Yes. Paste CSV into the input box and switch directly to YAML or SQL INSERT mode—the converter parses CSV automatically."
+    "q": "Is there a row or file-size cap?",
+    "a": "There are no artificial server limits—processing speed is bounded only by your local browser tab memory."
   }
 ];
 
-const SAMPLE_CSV = `id,tool,category,free
-1,Sign PDF Online,pdf,true
-2,JWT Decoder,dev,true
-3,SERP Preview,seo,true`;
+const SAMPLE_CSV = `id,name,role,plan,monthly_usd
+1,Mahad Ikram,Founder,Pro,29
+2,Sara Ali,Designer,Free,0
+3,David Chen,Engineer,Enterprise,99`;
 
-function parseCsv(text: string): Record<string, string>[] {
+function parseDelimited(text: string, delim: string): Record<string, string>[] {
   const lines = text.trim().split(/\r?\n/).filter(Boolean);
   if (lines.length < 2) return [];
-  const splitRow = (row: string) => {
+  const splitLine = (ln: string) => {
     const out: string[] = [];
     let cur = "";
     let inQ = false;
-    for (let i = 0; i < row.length; i++) {
-      const ch = row[i];
-      if (ch === '"') { inQ = !inQ; }
-      else if (ch === "," && !inQ) { out.push(cur.trim()); cur = ""; }
-      else { cur += ch; }
+    for (let i = 0; i < ln.length; i++) {
+      const ch = ln[i];
+      if (ch === '"') { inQ = !inQ; continue; }
+      if (ch === delim && !inQ) { out.push(cur.trim()); cur = ""; continue; }
+      cur += ch;
     }
     out.push(cur.trim());
     return out;
   };
-  const headers = splitRow(lines[0]);
-  return lines.slice(1).map((line) => {
-    const vals = splitRow(line);
+  const headers = splitLine(lines[0]);
+  return lines.slice(1).map((ln) => {
+    const vals = splitLine(ln);
     const obj: Record<string, string> = {};
-    headers.forEach((h, i) => (obj[h] = vals[i] ?? ""));
+    headers.forEach((h, i) => { obj[h || `col_${i + 1}`] = vals[i] ?? ""; });
     return obj;
   });
 }
 
-function toCsv(rows: Record<string, unknown>[]): string {
-  if (!rows.length) return "";
-  const keys = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
-  const esc = (v: unknown) => {
-    const s = String(v ?? "");
-    return s.includes(",") || s.includes('"') || s.includes("\n") ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  return [keys.join(","), ...rows.map((r) => keys.map((k) => esc(r[k])).join(","))].join("\n");
-}
-
-function toYaml(rows: Record<string, unknown>[]): string {
-  return rows
-    .map((r) =>
-      Object.entries(r)
-        .map(([k, v], idx) => `${idx === 0 ? "- " : "  "}${k}: ${JSON.stringify(v)}`)
-        .join("\n")
-    )
-    .join("\n");
-}
-
-function toSql(rows: Record<string, unknown>[], tableName: string): string {
-  if (!rows.length) return "";
-  const cols = Object.keys(rows[0]);
-  return rows
-    .map((r) => {
-      const vals = cols.map((c) => {
-        const v = r[c];
-        if (v === null || v === undefined) return "NULL";
-        if (typeof v === "number" || typeof v === "boolean") return String(v);
-        return `'${String(v).replace(/'/g, "''")}'`;
-      });
-      return `INSERT INTO ${tableName} (${cols.join(", ")}) VALUES (${vals.join(", ")});`;
-    })
-    .join("\n");
-}
+type ConvMode = "csv-json" | "csv-sql" | "csv-yaml" | "csv-md" | "json-csv";
 
 export default function DataConverterClient() {
   useTrackTool("data-converter", "dev");
 
-  const [mode, setMode] = useState<"csv2json" | "json2csv" | "json2yaml" | "json2sql">("csv2json");
+  const [mode, setMode] = useState<ConvMode>("csv-json");
+  const [delim, setDelim] = useState<"," | ";" | "\t" | "|">(",");
   const [input, setInput] = useState(SAMPLE_CSV);
-  const [tableName, setTableName] = useState("purstech_items");
+  const [tableName, setTableName] = useState("users");
+  const [showTable, setShowTable] = useState(true);
   const [copied, setCopied] = useState(false);
 
-  let output = "";
-  let error = "";
-  try {
-    if (mode === "csv2json") {
-      output = JSON.stringify(parseCsv(input), null, 2);
-    } else {
-      const parsed = input.trim().startsWith("[") ? JSON.parse(input) : parseCsv(input);
-      const arr = Array.isArray(parsed) ? parsed : [parsed];
-      if (mode === "json2csv") output = toCsv(arr);
-      else if (mode === "json2yaml") output = toYaml(arr);
-      else output = toSql(arr, tableName || "records");
+  const { output, rows, error } = useMemo(() => {
+    try {
+      if (mode === "json-csv") {
+        const arr = JSON.parse(input);
+        if (!Array.isArray(arr) || arr.length === 0) return { output: "", rows: [] as Record<string, string>[], error: "Provide a non-empty JSON array of objects." };
+        const keys = Array.from(new Set(arr.flatMap((o: Record<string, unknown>) => Object.keys(o))));
+        const esc = (v: unknown) => {
+          const s = String(v ?? "");
+          return s.includes(delim) || s.includes('"') || s.includes("\n") ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const csvLines = [keys.join(delim), ...arr.map((o: Record<string, unknown>) => keys.map((k) => esc(o[k])).join(delim))];
+        const normRows = arr.map((o: Record<string, unknown>) => Object.fromEntries(keys.map((k) => [k, String(o[k] ?? "")])));
+        return { output: csvLines.join("\n"), rows: normRows, error: "" };
+      }
+
+      const parsed = parseDelimited(input, delim);
+      if (parsed.length === 0) return { output: "", rows: [] as Record<string, string>[], error: "Enter at least a header row and one data row." };
+
+      if (mode === "csv-json") {
+        return { output: JSON.stringify(parsed, null, 2), rows: parsed, error: "" };
+      }
+      if (mode === "csv-yaml") {
+        const yaml = parsed.map((r) => "- " + Object.entries(r).map(([k, v], i) => `${i === 0 ? "" : "  "}${k}: ${JSON.stringify(v)}`).join("\n")).join("\n");
+        return { output: yaml, rows: parsed, error: "" };
+      }
+      if (mode === "csv-md") {
+        const keys = Object.keys(parsed[0]);
+        const head = `| ${keys.join(" | ")} |`;
+        const sep = `| ${keys.map(() => "---").join(" | ")} |`;
+        const body = parsed.map((r) => `| ${keys.map((k) => (r[k] || "").replace(/\|/g, "\\|")).join(" | ")} |`);
+        return { output: [head, sep, ...body].join("\n"), rows: parsed, error: "" };
+      }
+      // csv-sql
+      const tbl = tableName.replace(/[^a-zA-Z0-9_]/g, "") || "records";
+      const keys = Object.keys(parsed[0]);
+      const sql = parsed.map((r) => {
+        const vals = keys.map((k) => {
+          const v = r[k];
+          return v !== "" && !isNaN(Number(v)) ? v : `'${v.replace(/'/g, "''")}'`;
+        });
+        return `INSERT INTO ${tbl} (${keys.join(", ")}) VALUES (${vals.join(", ")});`;
+      }).join("\n");
+      return { output: sql, rows: parsed, error: "" };
+    } catch {
+      return { output: "", rows: [] as Record<string, string>[], error: "Invalid input syntax for the selected mode." };
     }
-  } catch (e) {
-    error = e instanceof Error ? e.message : "Invalid input format";
-  }
+  }, [mode, delim, input, tableName]);
+
+  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => setInput(String(reader.result || ""));
+    reader.readAsText(f);
+  };
+
+  const downloadOutput = () => {
+    const ext = mode === "csv-json" ? "json" : mode === "csv-sql" ? "sql" : mode === "csv-yaml" ? "yaml" : mode === "csv-md" ? "md" : "csv";
+    const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `purstech-converted.${ext}`;
+    a.click();
+  };
+
+  const copyOut = () => {
+    navigator.clipboard.writeText(output);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
 
   return (
     <div className="min-h-screen bg-[#0A0A14] text-white flex flex-col overflow-x-hidden">
@@ -140,65 +163,91 @@ export default function DataConverterClient() {
           <span aria-hidden="true">›</span>
           <span className="text-gray-300 font-medium">CSV / JSON / YAML / SQL Studio</span>
         </nav>
+
         <div className="mb-8">
           <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] border border-[#6C3AFF]/30 mb-3">
-            ⚡ Developer Data Studio · Zero Server Uploads
+            ⚡ 5-Format Converter + Custom Delimiters + Live Table Preview
           </span>
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight">CSV ↔ JSON ↔ YAML ↔ SQL Converter</h1>
+          <h1 className="text-3xl md:text-4xl font-black tracking-tight">CSV / JSON / YAML / SQL / Markdown Studio</h1>
           <p className="text-gray-400 mt-2 max-w-2xl text-sm md:text-base">
-            Transform datasets between CSV, JSON, YAML, and SQL INSERT statements instantaneously inside your browser.
+            Convert structured datasets locally between CSV, TSV, JSON, YAML, SQL INSERT, and Markdown Tables with live grid preview and zero server uploads.
           </p>
         </div>
 
-        <div className="bg-[#13131F] border border-white/10 rounded-2xl p-5 space-y-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            {[
-              { id: "csv2json", label: "CSV → JSON" },
-              { id: "json2csv", label: "JSON → CSV" },
-              { id: "json2yaml", label: "JSON/CSV → YAML" },
-              { id: "json2sql", label: "JSON/CSV → SQL INSERT" },
-            ].map((m) => (
-              <button
-                key={m.id}
-                onClick={() => setMode(m.id as "csv2json" | "json2csv" | "json2yaml" | "json2sql")}
-                className={`px-3.5 py-1.5 rounded-lg font-bold transition ${mode === m.id ? "bg-[#6C3AFF] text-white" : "bg-[#0A0A14] text-gray-400 border border-white/10"}`}
-              >
-                {m.label}
-              </button>
-            ))}
-            {mode === "json2sql" && (
-              <input
-                value={tableName}
-                onChange={(e) => setTableName(e.target.value)}
-                placeholder="SQL table name"
-                className="ml-auto rounded-lg bg-[#0A0A14] border border-white/10 px-3 py-1.5 font-mono text-xs text-white"
-              />
-            )}
+        <div className="bg-[#13131F] border border-white/10 rounded-2xl p-5 space-y-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {([
+                ["csv-json", "CSV → JSON"],
+                ["csv-sql", "CSV → SQL INSERT"],
+                ["csv-yaml", "CSV → YAML"],
+                ["csv-md", "CSV → Markdown"],
+                ["json-csv", "JSON → CSV"],
+              ] as [ConvMode, string][]).map(([m, lbl]) => (
+                <button key={m} onClick={() => setMode(m)} className={`px-3 py-1.5 rounded-lg font-bold transition ${mode === m ? "bg-[#6C3AFF] text-white" : "bg-[#0A0A14] text-gray-400 border border-white/10"}`}>
+                  {lbl}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select value={delim} onChange={(e) => setDelim(e.target.value as "," | ";" | "\t" | "|")} className="rounded-lg bg-[#0A0A14] border border-white/10 px-2.5 py-1.5 text-white">
+                <option value=",">Delimiter: Comma (,)</option>
+                <option value=";">Delimiter: Semicolon (;)</option>
+                <option value={"\t"}>Delimiter: Tab (TSV)</option>
+                <option value="|">Delimiter: Pipe (|)</option>
+              </select>
+              {mode === "csv-sql" && (
+                <input value={tableName} onChange={(e) => setTableName(e.target.value)} placeholder="SQL table" className="w-28 rounded-lg bg-[#0A0A14] border border-white/10 px-2.5 py-1.5 text-white font-mono" />
+              )}
+              <label className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-gray-200 font-bold cursor-pointer">
+                Upload File
+                <input type="file" accept=".csv,.tsv,.json,.txt" onChange={handleUpload} className="hidden" />
+              </label>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase text-gray-400 mb-1.5">Input Data</label>
-              <textarea
-                rows={12}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                className="w-full rounded-xl bg-[#0A0A14] border border-white/10 p-3.5 font-mono text-xs text-white"
-              />
+              <div className="text-gray-400 font-bold mb-1.5">Source Input</div>
+              <textarea rows={10} value={input} onChange={(e) => setInput(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 p-3 font-mono text-xs text-white" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold uppercase text-gray-400">Converted Output</label>
-                <button
-                  onClick={() => { navigator.clipboard.writeText(output); setCopied(true); setTimeout(() => setCopied(false), 1600); }}
-                  className="px-3 py-1 rounded-lg bg-[#6C3AFF] text-xs font-bold text-white"
-                >
-                  {copied ? "✓ Copied" : "Copy Output"}
-                </button>
+                <span className="text-gray-400 font-bold">Converted Output ({rows.length} rows)</span>
+                <div className="flex gap-2">
+                  <button onClick={copyOut} className="px-3 py-1 rounded-lg bg-[#6C3AFF] text-white font-bold">{copied ? "✓ Copied" : "Copy"}</button>
+                  <button onClick={downloadOutput} disabled={!output} className="px-3 py-1 rounded-lg bg-white/10 text-[#00D4FF] font-bold disabled:opacity-40">Download</button>
+                </div>
               </div>
-              <pre className="h-[268px] overflow-auto rounded-xl bg-[#0A0A14] border border-white/10 p-3.5 font-mono text-xs text-[#00D4FF]">{error || output}</pre>
+              <textarea rows={10} readOnly value={error || output} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 p-3 font-mono text-xs text-[#00D4FF]" />
             </div>
           </div>
+
+          {rows.length > 0 && (
+            <div className="pt-2 border-t border-white/10">
+              <button onClick={() => setShowTable(!showTable)} className="text-[#00D4FF] font-bold mb-2">
+                {showTable ? "▼ Hide Live Table Preview" : "▶ Show Live Table Preview"} ({rows.length} rows × {Object.keys(rows[0]).length} columns)
+              </button>
+              {showTable && (
+                <div className="overflow-x-auto rounded-xl border border-white/10 max-h-56">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[#0A0A14] text-gray-300 sticky top-0">
+                      <tr>
+                        {Object.keys(rows[0]).map((k) => <th key={k} className="px-3 py-2 font-bold border-b border-white/10">{k}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {rows.slice(0, 50).map((r, idx) => (
+                        <tr key={idx} className="hover:bg-white/5">
+                          {Object.keys(rows[0]).map((k) => <td key={k} className="px-3 py-1.5 text-gray-300 font-mono">{r[k]}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <section className="mt-14 space-y-10">
