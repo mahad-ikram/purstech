@@ -46,6 +46,41 @@ export const PURSTECH_TOOL_CATALOG: ToolCatalogItem[] = [
     "description": "Build 5-field cron expressions and simulate the next 10 UTC run timestamps."
   },
   {
+    "icon": "💼",
+    "name": "Invoice PDF Generator",
+    "slug": "invoice-generator",
+    "category": "finance",
+    "description": "Create watermark-free multi-currency A4 PDF invoices locally in your browser."
+  },
+  {
+    "icon": "🔐",
+    "name": "JWT Decoder & Verifier",
+    "slug": "jwt-decoder",
+    "category": "dev",
+    "description": "Decode JWT claims, inspect exp timestamps, and verify HS256 signatures locally."
+  },
+  {
+    "icon": "📋",
+    "name": "Schema.org JSON-LD Builder",
+    "slug": "schema-generator",
+    "category": "seo",
+    "description": "Generate valid Google Rich Results JSON-LD schemas for Article, FAQ, Product & LocalBusiness."
+  },
+  {
+    "icon": "🔎",
+    "name": "Google SERP Previewer",
+    "slug": "serp-preview",
+    "category": "seo",
+    "description": "Pixel-accurate desktop and mobile Google search snippet simulator."
+  },
+  {
+    "icon": "⚡",
+    "name": "CSV/JSON/YAML/SQL Studio",
+    "slug": "data-converter",
+    "category": "dev",
+    "description": "Convert datasets between CSV, JSON, YAML, and SQL INSERT statements locally."
+  },
+  {
     "icon": "✍️",
     "name": "Sign PDF Online",
     "slug": "sign-pdf",

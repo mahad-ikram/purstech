@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default:  "PursTech — 50+ Free Online Tools | No Login, No Limits",
+    default:  "PursTech — 70+ Free Online Tools | No Login, No Limits",
     template: "%s | PursTech",
   },
 
@@ -59,16 +59,16 @@ export const metadata: Metadata = {
     locale:      "en_US",
     url:         "https://www.purstech.com",
     siteName:    "PursTech",
-    title:       "PursTech — 50+ Free Online Tools. No Login. No Limits.",
+    title:       "PursTech — 70+ Free Online Tools. No Login. No Limits.",
     description: "PDF tools, image tools, grammar checker, JSON formatter, meta tag generator, SSL checker and 45+ more — all free, all browser-based, all with no account required.",
     images: [
-      { url: "/og-image.png", width: 1200, height: 630, alt: "PursTech — 50+ Free Online Tools" },
+      { url: "/og-image.png", width: 1200, height: 630, alt: "PursTech — 70+ Free Online Tools" },
     ],
   },
 
   twitter: {
     card:        "summary_large_image",
-    title:       "PursTech — 50+ Free Online Tools. No Login. No Limits.",
+    title:       "PursTech — 70+ Free Online Tools. No Login. No Limits.",
     description: "PDF compressor, grammar checker, image tools, SEO tools, dev tools and more — all free, all browser-based.",
     images:      ["/og-image.png"],
     creator:     "@purstech",
@@ -85,7 +85,7 @@ export const metadata: Metadata = {
   other: {
     "application-name": "PursTech",
     "description:extended":
-      "PursTech is a free online tool platform offering 50+ tools in 8 categories: " +
+      "PursTech is a free online tool platform offering 70+ tools in 8 categories: " +
       "text tools (word counter, case converter, lorem ipsum, diff checker, text to speech), " +
       "developer tools (JSON formatter, regex tester, base64 encoder, markdown editor, SVG editor, QR code generator), " +
       "image tools (image compressor, image resizer, background remover, favicon generator, OCR), " +
@@ -149,7 +149,7 @@ const TOOLS_LIST_SCHEMA = {
   "@type":       "ItemList",
   "@id":         "https://www.purstech.com/#toollist",
   name:          "All Free Tools — PursTech",
-  description:   "Complete list of all 50+ free online tools available on PursTech.",
+  description:   "Complete list of all 70+ free online tools available on PursTech.",
   numberOfItems: 55,
   itemListElement: [
     { "@type":"ListItem", position:1,  name:"Word Counter",                  url:"https://www.purstech.com/tools/word-counter"                 },

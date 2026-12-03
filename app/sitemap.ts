@@ -56,6 +56,16 @@ const BATCH10_SLUGS = [
   "compress-image-to-kb",
   "image-converter",
   "organize-pdf",
+  "data-converter",
+  "cron-generator",
+  "exif-viewer",
+  "css-studio",
+  "youtube-thumbnail-downloader",
+  "typing-speed-test",
+  "serp-preview",
+  "schema-generator",
+  "jwt-decoder",
+  "invoice-generator",
 ];
 
 // ── Category pages (exist at /categories/[slug]) ──────────────────────────────
@@ -92,7 +102,13 @@ const BLOG_SLUGS = [
   "best-free-synthid-and-c2pa-removers",
   "how-to-compress-image-to-exact-kb",
   "best-free-passport-photo-makers",
-  "best-free-online-pdf-signers",       // ✅ New — Nov 2026
+  "best-free-online-pdf-signers",
+  "schema-markup-and-serp-ctr-guide",
+  "how-to-check-and-remove-photo-exif-gps-data",
+  "youtube-thumbnail-size-and-ctr-guide",
+  "best-free-typing-speed-tests-for-developers",
+  "how-to-decode-and-verify-jwt-safely",
+  "best-free-freelance-invoice-generators",       // ✅ New — Nov 2026
   "how-to-fix-google-adsense-low-value-content",
   "best-free-ai-image-upscalers",
   "best-free-ai-photo-colorizers",
@@ -102,6 +118,9 @@ const BLOG_SLUGS = [
 // These are the 5 newest (June–July 2026) articles. Search engines weight fresh
 // content + weekly changeFrequency higher for new pages still gaining authority.
 const NEW_BLOG_SLUGS = new Set([
+  "how-to-check-and-remove-photo-exif-gps-data",
+  "youtube-thumbnail-size-and-ctr-guide",
+  "best-free-typing-speed-tests-for-developers",
   "best-free-synthid-and-c2pa-removers",
   "how-to-fix-google-adsense-low-value-content",
   "best-free-ai-image-upscalers",
@@ -123,10 +142,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Stable per-content dates so lastModified stops changing every request
   // (dynamic dates train Googlebot to ignore lastModified & waste crawl budget).
   // Bump these ONLY when the underlying pages actually change.
-  const TOOLS_REV      = new Date("2026-11-14");  // last tool-content revision (SEO batches)
+  const TOOLS_REV      = new Date("2026-12-03");  // last tool-content revision (SEO batches)
   const CATEGORIES_REV = new Date("2026-06-15");  // category pages last touched
   const STATIC_REV     = new Date("2026-06-15");  // about/privacy/terms rarely change
-  const BLOG_REV       = new Date("2026-11-14");  // newest blog batch (GIMP/Canva, TinyPNG)
+  const BLOG_REV       = new Date("2026-12-03");  // newest blog batch (GIMP/Canva, TinyPNG)
 
   // ── Core pages (8) ──────────────────────────────────────────────────────────
   const corePages: MetadataRoute.Sitemap = [

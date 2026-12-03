@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   twitter: {
     card:        "summary_large_image",
     title:       "About PursTech — Free Tool Platform",
-    description: "Who we are, what we built, and why 50+ free tools are available to everyone — no login, no limits.",
+    description: "Who we are, what we built, and why 70+ free tools are available to everyone — no login, no limits.",
     images:      ["/og-image.png"],
     creator:     "@purstech",
   },
@@ -51,7 +51,7 @@ const FAQ_SCHEMA = {
     { "@type": "Question", name: "Is PursTech safe to use with sensitive data?",
       acceptedAnswer: { "@type": "Answer", text: "Yes. All PursTech tools process data locally in your browser using client-side JavaScript. No files, text or data you enter into any tool is ever uploaded to our servers. We do not store, log or access your content. Your files and information remain entirely on your device." } },
     { "@type": "Question", name: "How many tools does PursTech have?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech currently has 50+ free tools across 8 categories: text tools (word counter, case converter, lorem ipsum), developer tools (JSON formatter, regex tester, SVG editor), image tools (compressor, background remover, OCR), SEO tools (meta tag generator, sitemap generator), PDF tools (compress, merge, split), finance tools (loan, mortgage, currency), security tools (password generator, SSL checker, IP lookup), and AI tools (grammar checker, readability checker)." } },
+      acceptedAnswer: { "@type": "Answer", text: "PursTech currently has 70+ free tools across 8 categories: text tools (word counter, case converter, lorem ipsum), developer tools (JSON formatter, regex tester, SVG editor), image tools (compressor, background remover, OCR), SEO tools (meta tag generator, sitemap generator), PDF tools (compress, merge, split), finance tools (loan, mortgage, currency), security tools (password generator, SSL checker, IP lookup), and AI tools (grammar checker, readability checker)." } },
   ],
 };
 
@@ -120,7 +120,7 @@ const FAQ_ITEMS = [
   { q: "Is PursTech safe to use with sensitive data?",
     a: "Yes. All PursTech tools process data locally in your browser. No files, text or data you enter into any tool is ever uploaded to our servers. We do not store, log or access your content. Your information remains entirely on your device." },
   { q: "How many tools does PursTech have?",
-    a: "PursTech currently has 50+ free tools across 8 categories: text tools, developer tools, image tools, SEO tools, PDF tools, finance tools, security tools and AI tools. We add new tools regularly and plan to expand significantly." },
+    a: "PursTech currently has 70+ free tools across 8 categories: text tools, developer tools, image tools, SEO tools, PDF tools, finance tools, security tools and AI tools. We add new tools regularly and plan to expand significantly." },
 ];
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -167,7 +167,7 @@ export default function AboutPage() {
           </h1>
 
           <h2 className="text-base font-semibold text-[#6C3AFF] mb-5">
-            50+ Free Online Tools · No Login · No Limits · 100% Browser-Based
+            70+ Free Online Tools · No Login · No Limits · 100% Browser-Based
           </h2>
 
           <p className="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
@@ -205,7 +205,7 @@ export default function AboutPage() {
               We started with the most-searched tools on the internet — from word counters and
               JSON formatters to QR code generators and password tools. Every single one was designed
               from scratch with three non-negotiable principles: it must be fast, it must be private,
-              and it must actually work. Today PursTech offers 50+ free tools across 8 categories.
+              and it must actually work. Today PursTech offers 70+ free tools across 8 categories.
             </p>
             {/* ✅ "190 countries" sentence REMOVED, replaced with honest growth statement */}
             <p>
@@ -259,7 +259,7 @@ export default function AboutPage() {
 
         <div className="mb-16">
           <h2 className="text-2xl font-extrabold text-white text-center mb-4">Try Our Most Popular Tools</h2>
-          <p className="text-gray-500 text-sm text-center mb-8">No login needed. Results in seconds. 50+ tools across 8 categories.</p>
+          <p className="text-gray-500 text-sm text-center mb-8">No login needed. Results in seconds. 70+ tools across 8 categories.</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {POPULAR_TOOLS.map((tool) => (
               <Link key={tool.slug} href={`/tools/${tool.slug}`}
@@ -271,7 +271,7 @@ export default function AboutPage() {
             ))}
           </div>
           <div className="text-center mt-6">
-            <Link href="/tools" className="text-sm text-[#6C3AFF] hover:text-[#00D4FF] font-semibold transition-colors">Browse all 50+ free tools →</Link>
+            <Link href="/tools" className="text-sm text-[#6C3AFF] hover:text-[#00D4FF] font-semibold transition-colors">Browse all 70+ free tools →</Link>
           </div>
         </div>
 
@@ -295,9 +295,9 @@ export default function AboutPage() {
 
         <div className="text-center bg-[#13131F] border border-white/5 rounded-3xl p-10">
           <h2 className="text-2xl font-extrabold text-white mb-3">Ready to Stop Searching?</h2>
-          <p className="text-gray-500 mb-8 max-w-md mx-auto">Browse our full collection of 50+ free tools — no account needed, no limits.</p>
+          <p className="text-gray-500 mb-8 max-w-md mx-auto">Browse our full collection of 70+ free tools — no account needed, no limits.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/tools" className="px-8 py-4 rounded-xl bg-[#6C3AFF] hover:bg-[#FF3A6C] text-white font-bold transition-all shadow-lg shadow-violet-900/30">Browse All 50+ Tools →</Link>
+            <Link href="/tools" className="px-8 py-4 rounded-xl bg-[#6C3AFF] hover:bg-[#FF3A6C] text-white font-bold transition-all shadow-lg shadow-violet-900/30">Browse All 70+ Tools →</Link>
             <Link href="/contact" className="px-8 py-4 rounded-xl bg-[#13131F] border border-white/10 hover:border-[#6C3AFF]/40 text-white font-bold transition-all">Get in Touch</Link>
           </div>
         </div>
