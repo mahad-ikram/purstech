@@ -56,11 +56,6 @@ const BATCH10_SLUGS = [
   "compress-image-to-kb",
   "image-converter",
   "organize-pdf",
-  "data-converter",
-  "serp-preview",
-  "schema-generator",
-  "jwt-decoder",
-  "invoice-generator",
 ];
 
 // ── Category pages (exist at /categories/[slug]) ──────────────────────────────
@@ -97,10 +92,7 @@ const BLOG_SLUGS = [
   "best-free-synthid-and-c2pa-removers",
   "how-to-compress-image-to-exact-kb",
   "best-free-passport-photo-makers",
-  "best-free-online-pdf-signers",
-  "schema-markup-and-serp-ctr-guide",
-  "how-to-decode-and-verify-jwt-safely",
-  "best-free-freelance-invoice-generators",       // ✅ New — Nov 2026
+  "best-free-online-pdf-signers",       // ✅ New — Nov 2026
   "how-to-fix-google-adsense-low-value-content",
   "best-free-ai-image-upscalers",
   "best-free-ai-photo-colorizers",

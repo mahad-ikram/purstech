@@ -11,6 +11,7 @@ const ALL_TOOLS = [
   { icon:"📄", name:"Lorem Ipsum Generator",      slug:"lorem-ipsum",               category:"text",     badge:""        },
   { icon:"🔍", name:"Diff Checker",               slug:"diff-checker",              category:"text",     badge:""        },
   { icon:"🔊", name:"Text to Speech",             slug:"text-to-speech",            category:"text",     badge:""        },
+  { icon:"⌨️", name:"Typing Speed & Code Test",   slug:"typing-speed-test",         category:"text",     badge:"🆕 New"  },
   // Dev (14)
   { icon:"💻", name:"JSON Formatter",             slug:"json-formatter",            category:"dev",      badge:"⭐ Top"  },
   { icon:"🔐", name:"Base64 Encoder",             slug:"base64-encoder",            category:"dev",      badge:""        },
@@ -26,8 +27,6 @@ const ALL_TOOLS = [
   { icon:"✍️", name:"Markdown Editor",            slug:"markdown-editor",           category:"dev",      badge:""        },
   { icon:"🎨", name:"Color Code Converter",       slug:"color-code-converter",      category:"dev",      badge:""        },
   { icon:"✦",  name:"SVG Editor",                 slug:"svg-editor",                category:"dev",      badge:"🆕 New"  },
-  { icon:"🔐", name:"JWT Decoder & Verifier",     slug:"jwt-decoder",               category:"dev",      badge:"🆕 New"  },
-  { icon:"⚡", name:"CSV/JSON/YAML/SQL Studio",   slug:"data-converter",            category:"dev",      badge:"🆕 New"  },
   // Image (6)
   { icon:"🎨", name:"Color Picker",               slug:"color-picker",              category:"image",    badge:""        },
   { icon:"🗜️", name:"Image Compressor",           slug:"image-compressor",          category:"image",    badge:""        },
@@ -39,6 +38,8 @@ const ALL_TOOLS = [
   { icon:"🪪", name:"Passport Photo Maker",       slug:"passport-photo-maker",      category:"image",    badge:"🆕 New"   },
   { icon:"🎯", name:"Compress Image to KB",       slug:"compress-image-to-kb",      category:"image",    badge:"🆕 New"   },
   { icon:"🔄", name:"Batch Image Converter",      slug:"image-converter",           category:"image",    badge:"🆕 New"   },
+  { icon:"▶️", name:"YouTube Thumbnail Studio",   slug:"youtube-thumbnail-downloader", category:"image", badge:"🆕 New"   },
+  { icon:"🔍", name:"EXIF & GPS Metadata Viewer", slug:"exif-viewer",               category:"image",    badge:"🆕 New"   },
   { icon:"🏷",  name:"Favicon Generator",          slug:"favicon-generator",         category:"image",    badge:""        },
   { icon:"📷", name:"Image to Text (OCR)",        slug:"image-to-text",             category:"image",    badge:"🔥 Hot"  },
   // SEO (6)
@@ -49,15 +50,12 @@ const ALL_TOOLS = [
   { icon:"🗺",  name:"Sitemap Generator",           slug:"sitemap-generator",         category:"seo",      badge:""        },
   { icon:"🧠", name:"llms.txt Generator",         slug:"llms-txt-generator",        category:"seo",      badge:"🆕 New"  },
   { icon:"🛡️", name:"AdSense Readiness Checker",  slug:"adsense-checker",           category:"seo",      badge:"🆕 New"  },
-  { icon:"📋", name:"Schema.org JSON-LD Builder", slug:"schema-generator",          category:"seo",      badge:"🆕 New"  },
-  { icon:"🔎", name:"Google SERP Previewer",      slug:"serp-preview",              category:"seo",      badge:"🆕 New"  },
   // Finance (10)
   { icon:"🎂", name:"Age Calculator",             slug:"age-calculator",            category:"finance",  badge:""        },
   { icon:"⚖️", name:"BMI Calculator",              slug:"bmi-calculator",            category:"finance",  badge:""        },
   { icon:"🔢", name:"Percentage Calculator",       slug:"percentage-calculator",     category:"finance",  badge:""        },
   { icon:"📏", name:"Unit Converter",              slug:"unit-converter",            category:"finance",  badge:""        },
   { icon:"💱", name:"Currency Converter",          slug:"currency-converter",        category:"finance",  badge:""        },
-  { icon:"💼", name:"Invoice PDF Generator",      slug:"invoice-generator",         category:"finance",  badge:"🆕 New"  },
   { icon:"🏦", name:"Loan Calculator",             slug:"loan-calculator",           category:"finance",  badge:""        },
   { icon:"📈", name:"Compound Interest Calc",     slug:"compound-interest-calculator",category:"finance", badge:""       },
   { icon:"🍽",  name:"Tip Calculator",              slug:"tip-calculator",            category:"finance",  badge:""        },

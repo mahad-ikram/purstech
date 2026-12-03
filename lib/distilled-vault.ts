@@ -11,39 +11,39 @@ export interface ToolCatalogItem {
 
 export const PURSTECH_TOOL_CATALOG: ToolCatalogItem[] = [
   {
-    "icon": "💼",
-    "name": "Invoice PDF Generator",
-    "slug": "invoice-generator",
-    "category": "finance",
-    "description": "Create watermark-free multi-currency A4 PDF invoices locally in your browser."
+    "icon": "⌨️",
+    "name": "Typing Speed & Code Test",
+    "slug": "typing-speed-test",
+    "category": "text",
+    "description": "Live WPM & accuracy test with English, JavaScript, and Python code modes."
   },
   {
-    "icon": "🔐",
-    "name": "JWT Decoder & Verifier",
-    "slug": "jwt-decoder",
+    "icon": "▶️",
+    "name": "YouTube Thumbnail Studio",
+    "slug": "youtube-thumbnail-downloader",
+    "category": "image",
+    "description": "Download HD 1280x720 YouTube thumbnails and preview draft thumbnails in live dark/light feeds."
+  },
+  {
+    "icon": "🎨",
+    "name": "CSS & Tailwind v4 Studio",
+    "slug": "css-studio",
     "category": "dev",
-    "description": "Decode JWT claims, inspect exp timestamps, and verify HS256 signatures locally."
+    "description": "Visual gradient, glassmorphism, and box-shadow generator with CSS & Tailwind v4 export."
   },
   {
-    "icon": "📋",
-    "name": "Schema.org JSON-LD Builder",
-    "slug": "schema-generator",
-    "category": "seo",
-    "description": "Generate valid Google Rich Results JSON-LD schemas for Article, FAQ, Product & LocalBusiness."
+    "icon": "🔍",
+    "name": "EXIF & GPS Metadata Viewer",
+    "slug": "exif-viewer",
+    "category": "image",
+    "description": "Inspect hidden EXIF camera tags, GPS blocks, and C2PA provenance headers locally."
   },
   {
-    "icon": "🔎",
-    "name": "Google SERP Previewer",
-    "slug": "serp-preview",
-    "category": "seo",
-    "description": "Pixel-accurate desktop and mobile Google search snippet simulator."
-  },
-  {
-    "icon": "⚡",
-    "name": "CSV/JSON/YAML/SQL Studio",
-    "slug": "data-converter",
+    "icon": "⏰",
+    "name": "Cron Schedule Simulator",
+    "slug": "cron-generator",
     "category": "dev",
-    "description": "Convert datasets between CSV, JSON, YAML, and SQL INSERT statements locally."
+    "description": "Build 5-field cron expressions and simulate the next 10 UTC run timestamps."
   },
   {
     "icon": "✍️",

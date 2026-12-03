@@ -272,9 +272,9 @@ All tools listed above are:
 - [Batch Image Format Converter](https://www.purstech.com/tools/image-converter): Bulk WEBP/PNG/JPG conversion with ZIP download.
 - [Organize & Watermark PDF](https://www.purstech.com/tools/organize-pdf): Reorder, rotate, delete PDF pages, stamp numbers & watermarks.
 
-## Batch 12 — High-CPC B2B, Dev & SEO Studios (Dec 2026)
-- [Invoice PDF Generator](https://www.purstech.com/tools/invoice-generator): Multi-currency A4 freelance & agency PDF invoices with zero watermarks.
-- [JWT Decoder & HS256 Verifier](https://www.purstech.com/tools/jwt-decoder): Local JWT claim inspection and Web Crypto HS256 verification.
-- [Schema.org JSON-LD Builder](https://www.purstech.com/tools/schema-generator): Google Rich Results JSON-LD generator for Article, FAQ, Product & SoftwareApp.
-- [Google SERP Previewer](https://www.purstech.com/tools/serp-preview): Pixel-accurate desktop & mobile Google snippet simulator.
-- [CSV/JSON/YAML/SQL Converter](https://www.purstech.com/tools/data-converter): Local developer data transformation studio.
+## Batch 13 — High-Engagement Creator & Dev Studios (Dec 2026)
+- [Typing Speed & Code WPM Test](https://www.purstech.com/tools/typing-speed-test): Live WPM & accuracy test across English, JavaScript & Python code modes.
+- [YouTube Thumbnail Studio](https://www.purstech.com/tools/youtube-thumbnail-downloader): Download HD 1280x720 thumbnails & preview dark/light YouTube feeds.
+- [CSS & Tailwind v4 Studio](https://www.purstech.com/tools/css-studio): Visual gradient, glassmorphism & box-shadow builder with CSS & Tailwind export.
+- [EXIF & GPS Metadata Viewer](https://www.purstech.com/tools/exif-viewer): Local binary JPEG/PNG metadata, GPS & C2PA provenance inspector.
+- [Cron Schedule Simulator](https://www.purstech.com/tools/cron-generator): 5-field cron expression builder with Next-10-Runs UTC simulator.
