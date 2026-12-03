@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     url: "https://www.purstech.com/tools/passport-photo-maker",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free AI Passport Size Photo Maker — 2×2 in, 35×45 mm & 4×6 Print Sheet | PursTech",
+    description: "Create official 300 DPI passport and visa photos locally in your browser. Includes US 2×2 in, UK/EU/Schengen/India/Pakistan 35×45 mm presets, AI background removal, and 4×6 printable sheets.",
+  },
 };
 
 const webAppSchema = {
@@ -72,11 +77,71 @@ const faqSchema = {
 ],
 };
 
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to Use Passport Photo Maker Free Online",
+  "description": "Create official 300 DPI passport and visa photos locally in your browser. Includes US 2×2 in, UK/EU/Schengen/India/Pakistan 35×45 mm presets, AI background removal, and 4×6 printable sheets.",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "position": 1,
+      "name": "Choose Country Standard",
+      "text": "Select US 2×2 in, UK/EU/Schengen 35×45mm, India, Canada, or custom visa dimensions."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 2,
+      "name": "Upload & Align Portrait",
+      "text": "Drop a front-facing portrait and align eyes/crown inside the biometric head-height guides."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 3,
+      "name": "Set Compliant Background",
+      "text": "Keep clean white or light-gray studio tones with exact 300 DPI print resolution."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 4,
+      "name": "Download Single or 4×6 Print Sheet",
+      "text": "Export either a digital visa JPG or a ready-to-print 4×6-inch multi-photo sheet."
+    }
+  ]
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://www.purstech.com"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Free Online Tools",
+      "item": "https://www.purstech.com/tools"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Passport Photo Maker",
+      "item": "https://www.purstech.com/tools/passport-photo-maker"
+    }
+  ]
+};
+
 export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <PassportPhotoClient />
     </>
   );

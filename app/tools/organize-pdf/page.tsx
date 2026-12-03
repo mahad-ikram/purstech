@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     url: "https://www.purstech.com/tools/organize-pdf",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Organize PDF Online — Delete, Reorder, Rotate, Number & Watermark Pages | PursTech",
+    description: "Reorder, rotate, delete PDF pages, add page numbers, and stamp custom diagonal watermarks 100% locally in your browser with zero file uploads.",
+  },
 };
 
 const webAppSchema = {
@@ -72,11 +77,71 @@ const faqSchema = {
 ],
 };
 
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to Use Organize & Watermark PDF Free Online",
+  "description": "Reorder, rotate, delete PDF pages, add page numbers, and stamp custom diagonal watermarks 100% locally in your browser with zero file uploads.",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "position": 1,
+      "name": "Load Your PDF",
+      "text": "Open any multi-page PDF locally in your browser with instant page thumbnail previews."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 2,
+      "name": "Reorder, Rotate, or Delete Pages",
+      "text": "Move pages up/down, rotate sideways scans 90°/180°, or remove blank pages."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 3,
+      "name": "Optional Text Watermark",
+      "text": "Stamp custom diagonal text (e.g., CONFIDENTIAL or DRAFT) with adjustable opacity."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 4,
+      "name": "Export Clean PDF",
+      "text": "Rebuild and download your reorganized PDF in seconds with zero watermarks or uploads."
+    }
+  ]
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://www.purstech.com"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Free Online Tools",
+      "item": "https://www.purstech.com/tools"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Organize & Watermark PDF",
+      "item": "https://www.purstech.com/tools/organize-pdf"
+    }
+  ]
+};
+
 export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <OrganizePdfClient />
     </>
   );

@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     url: "https://www.purstech.com/tools/sign-pdf",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Online PDF Signer — Draw, Type or Upload Signature (No Watermark) | PursTech",
+    description: "Sign any PDF document 100% locally in your browser. Draw a handwritten signature, type in cursive, or upload a PNG stamp with date stamping and zero server uploads.",
+  },
 };
 
 const webAppSchema = {
@@ -72,11 +77,71 @@ const faqSchema = {
 ],
 };
 
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to Use Sign PDF Online Free Online",
+  "description": "Sign any PDF document 100% locally in your browser. Draw a handwritten signature, type in cursive, or upload a PNG stamp with date stamping and zero server uploads.",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "position": 1,
+      "name": "Upload Your PDF Locally",
+      "text": "Drop any PDF contract, NDA, or form into the browser canvas—zero server uploads."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 2,
+      "name": "Create Your Signature",
+      "text": "Draw with mouse/touch, type in 4 cursive fonts, or upload a transparent PNG signature."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 3,
+      "name": "Position & Stamp Date",
+      "text": "Select the target page, place your signature with X/Y presets, and optionally toggle today's ISO date."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 4,
+      "name": "Download Watermark-Free PDF",
+      "text": "Export a flattened, legally valid signed PDF instantly using client-side pdf-lib."
+    }
+  ]
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://www.purstech.com"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Free Online Tools",
+      "item": "https://www.purstech.com/tools"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Sign PDF Online",
+      "item": "https://www.purstech.com/tools/sign-pdf"
+    }
+  ]
+};
+
 export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <SignPdfClient />
     </>
   );

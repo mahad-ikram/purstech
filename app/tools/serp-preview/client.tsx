@@ -1,6 +1,6 @@
 "use client";
 import AdSlot from "@/components/AdSlot";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useTrackTool } from "@/hooks/useTrackTool";
 
@@ -27,30 +27,84 @@ const FAQS = [
   }
 ];
 
-function estimatePx(text: string, fontSize: number): number {
+function measureCanvasPx(text: string, font: string): number {
+  if (typeof document !== "undefined") {
+    const c = document.createElement("canvas");
+    const ctx = c.getContext("2d");
+    if (ctx) {
+      ctx.font = font;
+      return Math.round(ctx.measureText(text).width);
+    }
+  }
+  const size = font.includes("20px") ? 20 : 14;
   let px = 0;
   for (const ch of text) {
-    if ("ilI1.,|:;'!".includes(ch)) px += fontSize * 0.28;
-    else if ("mwMW@%".includes(ch)) px += fontSize * 0.85;
-    else if (ch === " ") px += fontSize * 0.28;
-    else if (ch >= "A" && ch <= "Z") px += fontSize * 0.66;
-    else px += fontSize * 0.54;
+    if ("ilI1.,|:;'!".includes(ch)) px += size * 0.28;
+    else if ("mwMW@%".includes(ch)) px += size * 0.85;
+    else if (ch === " ") px += size * 0.28;
+    else if (ch >= "A" && ch <= "Z") px += size * 0.66;
+    else px += size * 0.54;
   }
   return Math.round(px);
+}
+
+function highlightQuery(text: string, query: string): React.ReactNode {
+  const terms = query.trim().split(/\s+/).filter((w) => w.length >= 2);
+  if (terms.length === 0) return text;
+  const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp(`(${escaped.join("|")})`, "gi");
+  const parts = text.split(re);
+  return parts.map((part, i) =>
+    terms.some((t) => t.toLowerCase() === part.toLowerCase()) ? (
+      <strong key={i} className="font-bold">{part}</strong>
+    ) : (
+      <React.Fragment key={i}>{part}</React.Fragment>
+    )
+  );
 }
 
 export default function SerpPreviewClient() {
   useTrackTool("serp-preview", "seo");
 
-  const [title, setTitle] = useState("60+ Free Online Tools — No Login, No Limits | PursTech");
-  const [desc, setDesc] = useState("Run 60+ free browser-based PDF, AI image, SEO, developer, and finance tools locally with zero uploads and zero signups.");
+  const [title, setTitle] = useState("70+ Free Online Tools — No Login, No Limits | PursTech");
+  const [desc, setDesc] = useState("Run 70+ free browser-based PDF, AI image, SEO, developer, and finance tools locally with zero uploads and zero signups.");
   const [url, setUrl] = useState("https://www.purstech.com/tools");
+  const [siteName, setSiteName] = useState("PursTech");
+  const [query, setQuery] = useState("free online tools");
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [serpTheme, setSerpTheme] = useState<"light" | "dark">("light");
+  const [showDate, setShowDate] = useState(true);
+  const [showRating, setShowRating] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [titlePx, setTitlePx] = useState(490);
+  const [descPx, setDescPx] = useState(740);
 
-  const titlePx = estimatePx(title, 20);
-  const descPx = estimatePx(desc, 14);
-  const titleOver = titlePx > 580;
-  const descOver = descPx > 920;
+  useEffect(() => {
+    setTitlePx(measureCanvasPx(title, "400 20px Arial, sans-serif"));
+    setDescPx(measureCanvasPx(desc, "400 14px Arial, sans-serif"));
+  }, [title, desc]);
+
+  const maxTitlePx = device === "desktop" ? 580 : 540;
+  const maxDescPx = device === "desktop" ? 920 : 680;
+  const titleOver = titlePx > maxTitlePx;
+  const descOver = descPx > maxDescPx;
+
+  let displayBreadcrumb = url;
+  try {
+    const u = new URL(url.startsWith("http") ? url : `https://${url}`);
+    const segs = u.pathname.split("/").filter(Boolean);
+    displayBreadcrumb = `${u.origin}${segs.length ? " › " + segs.join(" › ") : ""}`;
+  } catch {
+    displayBreadcrumb = url;
+  }
+
+  const metaHtml = `<title>${title}</title>\n<meta name="description" content="${desc.replace(/"/g, "&quot;")}" />\n<link rel="canonical" href="${url}" />`;
+
+  const copyMeta = () => {
+    navigator.clipboard.writeText(metaHtml);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
 
   return (
     <div className="min-h-screen bg-[#0A0A14] text-white flex flex-col overflow-x-hidden">
@@ -58,7 +112,7 @@ export default function SerpPreviewClient() {
         <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
             <span className="text-xl font-black tracking-tight text-white">Purs<span className="text-[#6C3AFF]">Tech</span></span>
-            <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] border border-[#6C3AFF]/30">60+ Tools</span>
+            <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] border border-[#6C3AFF]/30">70+ Tools</span>
           </Link>
           <div className="flex items-center gap-4 text-xs font-semibold text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">← All Tools</Link>
@@ -68,13 +122,20 @@ export default function SerpPreviewClient() {
       </nav>
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-10 min-w-0">
+        <nav aria-label="Breadcrumb" className="text-xs text-gray-500 mb-5 flex items-center gap-2 flex-wrap">
+          <Link href="/" className="hover:text-gray-300 transition-colors">Home</Link>
+          <span aria-hidden="true">›</span>
+          <Link href="/tools" className="hover:text-gray-300 transition-colors">Tools</Link>
+          <span aria-hidden="true">›</span>
+          <span className="text-gray-300 font-medium">Google SERP & Snippet Previewer</span>
+        </nav>
         <div className="mb-8">
           <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] border border-[#6C3AFF]/30 mb-3">
-            🔎 Pixel-Accurate Google SERP Simulator
+            🔎 Canvas Pixel-Accurate Google SERP Simulator
           </span>
           <h1 className="text-3xl md:text-4xl font-black tracking-tight">Google SERP &amp; Snippet Previewer</h1>
           <p className="text-gray-400 mt-2 max-w-2xl text-sm md:text-base">
-            Check exact pixel width (~580px title / ~920px meta description) to maximize click-through rate without truncation on Desktop or Mobile Google Search.
+            Measure real Arial pixel widths via HTML5 Canvas, test target keyword bolding, preview rich star ratings and dates, and compare Desktop vs. Mobile Google Search.
           </p>
         </div>
 
@@ -83,113 +144,112 @@ export default function SerpPreviewClient() {
             <div>
               <div className="flex justify-between mb-1">
                 <label className="text-gray-400 font-bold">SEO Title Tag</label>
-                <span className={titleOver ? "text-red-400 font-bold" : "text-emerald-400 font-bold"}>{title.length} chars · ~{titlePx}px / 580px</span>
+                <span className={titleOver ? "text-red-400 font-bold" : "text-emerald-400 font-bold"}>{title.length} chars · {titlePx}px / {maxTitlePx}px</span>
               </div>
               <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2.5 text-white" />
+              <div className="mt-1.5 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div className={`h-full transition-all ${titleOver ? "bg-red-500" : "bg-emerald-400"}`} style={{ width: `${Math.min(100, Math.round((titlePx / maxTitlePx) * 100))}%` }} />
+              </div>
             </div>
 
             <div>
               <div className="flex justify-between mb-1">
                 <label className="text-gray-400 font-bold">Meta Description</label>
-                <span className={descOver ? "text-red-400 font-bold" : "text-emerald-400 font-bold"}>{desc.length} chars · ~{descPx}px / 920px</span>
+                <span className={descOver ? "text-red-400 font-bold" : "text-emerald-400 font-bold"}>{desc.length} chars · {descPx}px / {maxDescPx}px</span>
               </div>
               <textarea rows={4} value={desc} onChange={(e) => setDesc(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2.5 text-white" />
+              <div className="mt-1.5 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div className={`h-full transition-all ${descOver ? "bg-red-500" : "bg-emerald-400"}`} style={{ width: `${Math.min(100, Math.round((descPx / maxDescPx) * 100))}%` }} />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-gray-400 font-bold mb-1">Site Name</label>
+                <input value={siteName} onChange={(e) => setSiteName(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label className="block text-gray-400 font-bold mb-1">Bold Query Keyword</label>
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. free pdf signer" className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white" />
+              </div>
             </div>
 
             <div>
-              <label className="block text-gray-400 font-bold mb-1">Page URL</label>
-              <input value={url} onChange={(e) => setUrl(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2.5 text-white font-mono" />
+              <label className="block text-gray-400 font-bold mb-1">Canonical Page URL</label>
+              <input value={url} onChange={(e) => setUrl(e.target.value)} className="w-full rounded-xl bg-[#0A0A14] border border-white/10 px-3 py-2 text-white font-mono" />
             </div>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <label className="flex items-center gap-2 cursor-pointer text-gray-300">
+                <input type="checkbox" checked={showDate} onChange={(e) => setShowDate(e.target.checked)} className="accent-[#6C3AFF]" />
+                Show Publish Date
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer text-gray-300">
+                <input type="checkbox" checked={showRating} onChange={(e) => setShowRating(e.target.checked)} className="accent-[#6C3AFF]" />
+                Rich Star Rating
+              </label>
+            </div>
+
+            <button onClick={copyMeta} className="w-full py-2.5 rounded-xl bg-[#6C3AFF] hover:bg-[#5829E0] text-white font-bold transition">
+              {copied ? "✓ Copied HTML Meta Tags!" : "Copy Ready HTML Meta Tags"}
+            </button>
           </div>
 
           <div className="lg:col-span-7 bg-[#13131F] border border-white/10 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Live Google Search Preview</span>
-              <div className="flex gap-1.5 text-xs">
+              <div className="flex flex-wrap gap-1.5 text-xs">
                 <button onClick={() => setDevice("desktop")} className={`px-3 py-1 rounded-lg font-bold ${device === "desktop" ? "bg-[#6C3AFF] text-white" : "bg-[#0A0A14] text-gray-400"}`}>Desktop</button>
                 <button onClick={() => setDevice("mobile")} className={`px-3 py-1 rounded-lg font-bold ${device === "mobile" ? "bg-[#6C3AFF] text-white" : "bg-[#0A0A14] text-gray-400"}`}>Mobile</button>
+                <button onClick={() => setSerpTheme(serpTheme === "light" ? "dark" : "light")} className="px-3 py-1 rounded-lg font-bold bg-[#0A0A14] text-gray-300 border border-white/10">
+                  {serpTheme === "light" ? "🌙 Dark SERP" : "☀️ Light SERP"}
+                </button>
               </div>
             </div>
 
-            <div className={`rounded-2xl bg-white p-5 text-left text-slate-900 shadow-xl mx-auto transition-all ${device === "mobile" ? "max-w-[360px]" : "w-full"}`}>
+            <div className={`rounded-xl p-5 transition-colors ${serpTheme === "light" ? "bg-white text-[#202124]" : "bg-[#1f1f1f] text-[#e8eaed]"} ${device === "mobile" ? "max-w-[380px] mx-auto border border-white/20" : "w-full"}`}>
               <div className="flex items-center gap-2.5 mb-1.5">
-                <div className="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-700">P</div>
-                <div className="min-w-0">
-                  <div className="text-xs font-medium text-slate-800 truncate">{url.replace(/^https?:\/\//, "").split("/")[0]}</div>
-                  <div className="text-[11px] text-slate-500 truncate">{url}</div>
+                <div className="w-7 h-7 rounded-full bg-[#6C3AFF] text-white text-xs font-black flex items-center justify-center flex-shrink-0">
+                  {(siteName || "P").slice(0, 1).toUpperCase()}
+                </div>
+                <div className="min-w-0 leading-tight">
+                  <div className={`text-xs font-medium truncate ${serpTheme === "light" ? "text-[#202124]" : "text-[#dadce0]"}`}>{siteName || "Website"}</div>
+                  <div className={`text-[11px] truncate ${serpTheme === "light" ? "text-[#4d5156]" : "text-[#bdc1c6]"}`}>{displayBreadcrumb}</div>
                 </div>
               </div>
-              <div className="text-[19px] leading-snug font-normal text-[#1a0dab] hover:underline cursor-pointer line-clamp-2">
-                {title || "Your SEO Page Title Appears Here"}
+
+              <div className={`text-[20px] leading-[1.3] font-normal hover:underline cursor-pointer mb-1 ${serpTheme === "light" ? "text-[#1a0dab]" : "text-[#8ab4f8]"} ${titleOver ? "line-clamp-1" : ""}`} style={{ fontFamily: "Arial, sans-serif" }}>
+                {title || "Enter an SEO title..."}
               </div>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#4d5156] line-clamp-3">
-                {desc || "Write a compelling meta description that summarizes the exact answer users are searching for."}
-              </p>
+
+              {showRating && (
+                <div className={`text-xs mb-1 flex items-center gap-1.5 ${serpTheme === "light" ? "text-[#4d5156]" : "text-[#bdc1c6]"}`}>
+                  <span className="text-amber-500">★★★★★</span>
+                  <span>Rating: 4.9 · 1,240 votes · Free</span>
+                </div>
+              )}
+
+              <div className={`text-[14px] leading-[1.58] ${serpTheme === "light" ? "text-[#4d5156]" : "text-[#bdc1c6]"} ${descOver ? "line-clamp-2" : ""}`} style={{ fontFamily: "Arial, sans-serif" }}>
+                {showDate && <span className="opacity-75">Dec 3, 2026 — </span>}
+                {highlightQuery(desc || "Enter a meta description...", query)}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className={`rounded-xl p-3 border ${titleOver ? "bg-red-500/10 border-red-500/30 text-red-300" : "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"}`}>
+                <strong>Title Pixel Status:</strong> {titleOver ? `Exceeds ${maxTitlePx}px by ${titlePx - maxTitlePx}px (likely truncated)` : `Fits cleanly with ${maxTitlePx - titlePx}px margin`}
+              </div>
+              <div className={`rounded-xl p-3 border ${descOver ? "bg-red-500/10 border-red-500/30 text-red-300" : "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"}`}>
+                <strong>Description Pixel Status:</strong> {descOver ? `Exceeds ${maxDescPx}px by ${descPx - maxDescPx}px (likely truncated)` : `Fits cleanly with ${maxDescPx - descPx}px margin`}
+              </div>
             </div>
           </div>
         </div>
 
-        <section className="mt-14 space-y-10">
-          {/* 4-Step How-To Guide */}
-          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
-            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
-              <h3 className="text-sm font-bold text-white mb-1">Enter Title & Description</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Type your SEO title tag, meta description, and canonical page URL.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
-              <h3 className="text-sm font-bold text-white mb-1">Check Pixel Width Meters</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Keep titles under ~580px (green) and meta descriptions under ~920px to prevent clipping.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
-              <h3 className="text-sm font-bold text-white mb-1">Toggle Desktop & Mobile</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Switch viewports to verify how Google wraps your snippet on smartphones.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
-              <h3 className="text-sm font-bold text-white mb-1">Refine for Higher CTR</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Front-load your keyword, year (2026–2027), and primary benefit in the first 45 chars.</p>
-            </div>
-            </div>
-          </div>
-
-          {/* Reference Specification Table (AEO / AI Overview Grounding) */}
-          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
-            <h2 className="text-xl font-extrabold text-white mb-4">Google Search SERP Pixel Width & Truncation Reference (2026–2027)</h2>
-            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A14]">
-              <table className="w-full text-xs">
-                <thead className="bg-white/5">
-                  <tr><th className="py-2.5 px-3 text-left font-bold text-white">Snippet Element</th><th className="py-2.5 px-3 text-left font-bold text-white">Desktop Limit</th><th className="py-2.5 px-3 text-left font-bold text-white">Mobile Limit</th><th className="py-2.5 px-3 text-left font-bold text-white">Ideal Length</th><th className="py-2.5 px-3 text-left font-bold text-white">CTR Best Practice</th></tr>
-                </thead>
-                <tbody>
-                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Title Tag</td><td className="py-2.5 px-3 text-gray-300">~580–600 px</td><td className="py-2.5 px-3 text-gray-300">~55–60 chars (2 lines)</td><td className="py-2.5 px-3 text-gray-300">50–60 chars</td><td className="py-2.5 px-3 text-gray-300">Put primary keyword + benefit before pixel 420</td></tr>
-                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">Meta Description</td><td className="py-2.5 px-3 text-gray-300">~920 px</td><td className="py-2.5 px-3 text-gray-300">~680 px (~120 chars)</td><td className="py-2.5 px-3 text-gray-300">140–155 chars</td><td className="py-2.5 px-3 text-gray-300">Answer the query directly in sentence 1</td></tr>
-                <tr className="border-t border-white/5"><td className="py-2.5 px-3 text-gray-300">URL Breadcrumb</td><td className="py-2.5 px-3 text-gray-300">~380 px</td><td className="py-2.5 px-3 text-gray-300">Domain + 2 segments</td><td className="py-2.5 px-3 text-gray-300">Short hyphenated</td><td className="py-2.5 px-3 text-gray-300">Avoid dates or query parameters in slugs</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Deep Technical Guide & Conversational FAQs */}
-          <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8 space-y-4">
-            <h2 className="text-xl font-extrabold text-white">Pixel Width vs. Character Count: Why Titles Get Cut Off on Google</h2>
-          <p className="text-sm text-gray-400 leading-relaxed">Many SEO checklists tell you to keep titles under 60 characters—yet a 55-character title full of uppercase letters and wide glyphs like W or M will still get clipped with '...' on Google Desktop, while a 64-character title with narrow letters like i, l, and t fits cleanly.</p>
-          <p className="text-sm text-gray-400 leading-relaxed">That is because Google measures desktop SERP titles in pixels (~580–600px in 20px Arial) rather than raw character count. PursTech Google SERP Previewer calculates proportional character pixel widths in real time so you can tighten headlines before publishing.</p>
-          <p className="text-sm text-gray-400 leading-relaxed">Once your title and description sit comfortably in the green zone across both Desktop and Mobile previews, pair them with valid JSON-LD markup from our Schema.org Builder to maximize clicks.</p>
-            <h3 className="text-lg font-extrabold text-white pt-4">Frequently Asked Questions</h3>
-            <div className="space-y-2.5">
-              {FAQS.map((f) => (
-                <details key={f.q} className="rounded-xl border border-white/10 bg-[#0A0A14] px-4 py-3">
-                  <summary className="cursor-pointer text-sm font-bold text-white">{f.q}</summary>
-                  <p className="mt-2 text-xs text-gray-400 leading-relaxed">{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
+        <section className="mt-10 rounded-2xl bg-gradient-to-br from-[#6C3AFF]/15 to-[#00D4FF]/5 border border-[#6C3AFF]/30 p-5 md:p-6">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#00D4FF] mb-1.5">⚡ Quick Answer &amp; Key Takeaway</div>
+          <h2 className="text-base md:text-lg font-extrabold text-white mb-2">What are the exact Google SERP pixel limits for SEO titles and meta descriptions in 2026–2027?</h2>
+          <p className="text-sm text-gray-200 leading-relaxed">Google truncates desktop titles around 580–600px (~55–60 characters in 20px Arial) and desktop meta descriptions around 920px (~150–155 characters in 14px Arial; ~680px / 120 characters on mobile). Measuring exact pixel width prevents awkward mid-word cutoffs.</p>
         </section>
 
         <AdSlot slot="1704266115" variant="display" />

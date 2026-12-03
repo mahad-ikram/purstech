@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     url: "https://www.purstech.com/tools/serp-preview",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Google SERP Snippet & Pixel Width Previewer (Desktop & Mobile 2026) | PursTech",
+    description: "Simulate how your title tag, meta description, and breadcrumb URL appear on Google Desktop and Mobile search results with real-time pixel width meters.",
+  },
 };
 
 const webAppSchema = {
@@ -72,11 +77,71 @@ const faqSchema = {
 ],
 };
 
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to Use Google SERP & Snippet Previewer Free Online",
+  "description": "Simulate how your title tag, meta description, and breadcrumb URL appear on Google Desktop and Mobile search results with real-time pixel width meters.",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "position": 1,
+      "name": "Enter Title, Meta Description & URL",
+      "text": "Type your SEO title, meta description, and canonical URL to see live pixel widths."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 2,
+      "name": "Test Target Query Bold Highlighting",
+      "text": "Add a search keyword to preview how Google bolds matching terms in your snippet."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 3,
+      "name": "Toggle Rich Snippets & Theme",
+      "text": "Switch between Desktop and Mobile, Dark/Light SERP themes, star ratings, and dates."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 4,
+      "name": "Copy Ready HTML Meta Tags",
+      "text": "Export exact title and meta description tags once both stay inside Google's pixel limits."
+    }
+  ]
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://www.purstech.com"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Free Online Tools",
+      "item": "https://www.purstech.com/tools"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Google SERP & Snippet Previewer",
+      "item": "https://www.purstech.com/tools/serp-preview"
+    }
+  ]
+};
+
 export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <SerpPreviewClient />
     </>
   );

@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     url: "https://www.purstech.com/tools/schema-generator",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Schema.org JSON-LD Generator \u2014 Article, FAQ, Product & LocalBusiness | PursTech",
+    description: "Generate valid Google Rich Results Schema.org JSON-LD markup for Articles, FAQPages, Products, Local Businesses, and Software Applications in seconds.",
+  },
 };
 
 const webAppSchema = {
@@ -72,11 +77,71 @@ const faqSchema = {
 ],
 };
 
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to Use Schema.org JSON-LD Generator Free Online",
+  "description": "Generate valid Google Rich Results Schema.org JSON-LD markup for Articles, FAQPages, Products, Local Businesses, and Software Applications in seconds.",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "position": 1,
+      "name": "Select Schema Type",
+      "text": "Choose Article, FAQPage, Product, LocalBusiness, Organization, or SoftwareApplication."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 2,
+      "name": "Fill Required Rich-Result Fields",
+      "text": "Enter titles, URLs, prices, ratings, or Q&A pairs with live syntax validation."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 3,
+      "name": "Inspect Live JSON-LD Output",
+      "text": "Verify clean Schema.org @context and @type structure ready for Google Rich Results Test."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 4,
+      "name": "Copy & Embed Script Tag",
+      "text": "Paste the generated JSON-LD script block into your page head or Next.js layout."
+    }
+  ]
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://www.purstech.com"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Free Online Tools",
+      "item": "https://www.purstech.com/tools"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Schema.org JSON-LD Generator",
+      "item": "https://www.purstech.com/tools/schema-generator"
+    }
+  ]
+};
+
 export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <SchemaGeneratorClient />
     </>
   );

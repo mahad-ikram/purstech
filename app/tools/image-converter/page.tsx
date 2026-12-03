@@ -12,6 +12,11 @@ export const metadata: Metadata = {
     url: "https://www.purstech.com/tools/image-converter",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Batch Image Converter — WEBP to JPG, PNG to JPG, JPG to PNG | PursTech",
+    description: "Convert multiple WEBP, PNG, JPG, and BMP images in batch 100% locally in your browser with custom background fill and 1-click ZIP download.",
+  },
 };
 
 const webAppSchema = {
@@ -72,11 +77,71 @@ const faqSchema = {
 ],
 };
 
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to Use Batch Image Converter Free Online",
+  "description": "Convert multiple WEBP, PNG, JPG, and BMP images in batch 100% locally in your browser with custom background fill and 1-click ZIP download.",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "position": 1,
+      "name": "Drop Multiple Images",
+      "text": "Add one or dozens of PNG, JPG, WebP, AVIF, or BMP files at once."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 2,
+      "name": "Select Output Format",
+      "text": "Pick WebP for Core Web Vitals speed, JPG for universal compatibility, or lossless PNG."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 3,
+      "name": "Tune Quality & Background",
+      "text": "Adjust compression quality (1–100%) and transparent-to-white matte fill for JPG exports."
+    },
+    {
+      "@type": "HowToStep",
+      "position": 4,
+      "name": "Convert & Download Locally",
+      "text": "Export every converted image directly from browser Canvas with zero file-size caps."
+    }
+  ]
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://www.purstech.com"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Free Online Tools",
+      "item": "https://www.purstech.com/tools"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Batch Image Converter",
+      "item": "https://www.purstech.com/tools/image-converter"
+    }
+  ]
+};
+
 export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <ImageConverterClient />
     </>
   );
