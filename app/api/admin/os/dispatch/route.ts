@@ -9,16 +9,19 @@ export async function POST(req: NextRequest) {
     }
 
     const pat = process.env.GITHUB_PAT;
-    const repo = process.env.PURSTECH_GITHUB_REPO || "mahad-ikram/purstech";
+    const defaultRepo = process.env.PURSTECH_GITHUB_REPO || "mahad-ikram/purstech";
+    const videoRepo = process.env.PURSTECH_VIDEO_REPO || "mahad-ikram/purstech-video-worker";
+    const targetRepo = departmentId === "creative_ugc" ? videoRepo : defaultRepo;
+
     if (!pat) {
       return NextResponse.json(
-        { error: "GITHUB_PAT is not set in Vercel Environment Variables yet. Add it to trigger GitHub Actions from /admin." },
+        { error: "GITHUB_PAT is not set in Vercel Environment Variables yet." },
         { status: 400 }
       );
     }
 
     const ghRes = await fetch(
-      `https://api.github.com/repos/${repo}/actions/workflows/${workflowFile}/dispatches`,
+      `https://api.github.com/repos/${targetRepo}/actions/workflows/${workflowFile}/dispatches`,
       {
         method: "POST",
         headers: {
@@ -33,7 +36,7 @@ export async function POST(req: NextRequest) {
     if (!ghRes.ok) {
       const txt = await ghRes.text();
       return NextResponse.json(
-        { error: `GitHub Actions dispatch failed (${ghRes.status}): ${txt.slice(0, 240)}` },
+        { error: `GitHub Actions dispatch failed (${ghRes.status}) on ${targetRepo}: ${txt.slice(0, 240)}` },
         { status: 502 }
       );
     }
@@ -45,12 +48,12 @@ export async function POST(req: NextRequest) {
       department_id: departmentId,
       sub_department: "Manual CEO Dispatch",
       task_type: "workflow_dispatch",
-      title: `Dispatched ${workflowFile} from /admin`,
+      title: `Dispatched ${workflowFile} on ${targetRepo}`,
       status: "building",
       updated_at: now,
     });
 
-    return NextResponse.json({ ok: true, message: `Dispatched ${workflowFile} on ${repo}` });
+    return NextResponse.json({ ok: true, message: `Dispatched ${workflowFile} on ${targetRepo}` });
   } catch (err) {
     return NextResponse.json({ error: String(err) }, { status: 500 });
   }
