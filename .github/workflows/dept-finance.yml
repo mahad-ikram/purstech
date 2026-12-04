@@ -1,0 +1,31 @@
+name: PursTech OS — Finance & Quota Governor Sync
+
+on:
+  schedule:
+    - cron: '0 7 * * *'   # Daily 07:00 UTC (staggered)
+  workflow_dispatch:       # Triggered by 1-click "Run Department Now" in /admin/agents
+
+concurrency:
+  group: dept-finance
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  finance-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sync AdSense Metrics & Verify $0.00 Quota Ledger
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_OPS_REFRESH_TOKEN: ${{ secrets.GOOGLE_OPS_REFRESH_TOKEN }}
+        run: python3 scripts/dept_finance_sync.py

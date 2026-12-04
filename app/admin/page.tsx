@@ -403,12 +403,12 @@ export default function AdminDashboard() {
           <div className="text-xs text-gray-700 mt-0.5">$0 MRR · Phase 4</div>
         </div>
         <div className="bg-[#13131F] border border-white/5 rounded-2xl p-5 text-center">
-          <div className="text-2xl font-extrabold text-cyan-400">50+</div>
+          <div className="text-2xl font-extrabold text-cyan-400">70+</div>
           <div className="text-xs text-gray-500 mt-1">Live Tools</div>
           <div className="text-xs text-gray-700 mt-0.5">8 categories</div>
         </div>
         <div className="bg-[#13131F] border border-white/5 rounded-2xl p-5 text-center">
-          <div className="text-2xl font-extrabold text-green-400">14</div>
+          <div className="text-2xl font-extrabold text-green-400">33</div>
           <div className="text-xs text-gray-500 mt-1">Blog Posts</div>
           <div className="text-xs text-gray-700 mt-0.5">Published</div>
         </div>

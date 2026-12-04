@@ -6,7 +6,7 @@ export async function GET() {
     const sb = createAdminClient();
     const today = new Date().toISOString().slice(0, 10);
 
-    const [deptsRes, tasksRes, qaRes, quotaRes, gscRes, ugcRes, seoRes] = await Promise.all([
+    const [deptsRes, tasksRes, qaRes, quotaRes, gscRes, ugcRes, seoRes, revRes] = await Promise.all([
       sb.from("company_departments").select("*").order("id"),
       sb.from("company_tasks").select("*").order("created_at", { ascending: false }).limit(25),
       sb.from("qa_verifications").select("*").order("created_at", { ascending: false }).limit(20),
@@ -14,6 +14,7 @@ export async function GET() {
       sb.from("gsc_indexing_queue").select("status"),
       sb.from("ugc_video_queue").select("*").order("created_at", { ascending: false }).limit(20),
       sb.from("seo_health_snapshots").select("*").order("snapshot_date", { ascending: false }).limit(1),
+      sb.from("revenue_snapshots").select("*").order("snapshot_date", { ascending: false }).limit(14),
     ]);
 
     const missingTables = deptsRes.error?.code === "42P01" || tasksRes.error?.code === "42P01";
@@ -34,6 +35,7 @@ export async function GET() {
       gscCounts,
       ugcVideos: ugcRes.data ?? [],
       latestSeoSnapshot: seoRes.data?.[0] ?? null,
+      revenueSnapshots: revRes.data ?? [],
       envStatus: {
         geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
         groqConfigured: Boolean(process.env.GROQ_API_KEY),

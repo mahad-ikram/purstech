@@ -1,236 +1,123 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
-// ─── Chart helper ─────────────────────────────────────────────────────────────
-
-const MONTHLY_DATA = [
-  { month: "Aug", adsense: 0,    pro: 0,   affiliate: 0,   api: 0   },
-  { month: "Sep", adsense: 0,    pro: 0,   affiliate: 0,   api: 0   },
-  { month: "Oct", adsense: 0,    pro: 0,   affiliate: 0,   api: 0   },
-  { month: "Nov", adsense: 12,   pro: 0,   affiliate: 0,   api: 0   },
-  { month: "Dec", adsense: 48,   pro: 0,   affiliate: 20,  api: 0   },
-  { month: "Jan", adsense: 47,   pro: 0,   affiliate: 0,   api: 0   },
-];
-
-const DAILY_ADSENSE = [2.1,3.4,2.8,4.1,3.9,5.2,4.8,6.1,5.3,7.2,6.8,8.1,7.4,9.3,8.6,10.1,9.4,11.2,10.8,12.1,11.4,13.2,12.8,14.1,13.4,15.2,14.8,16.1,15.4,17.2];
-
-function MiniChart({ data, color }: { data: number[]; color: string }) {
-  const max = Math.max(...data, 1);
-  const w = 300, h = 50;
-  const pts = data.map((v, i) => `${(i/(data.length-1))*w},${h - (v/max)*h}`).join(" ");
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-12" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id={`g${color.replace("#","")}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.25"/>
-          <stop offset="100%" stopColor={color} stopOpacity="0"/>
-        </linearGradient>
-      </defs>
-      <polygon points={`0,${h} ${pts} ${w},${h}`} fill={`url(#g${color.replace("#","")})`}/>
-      <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-  );
+interface RevSnapshot {
+  snapshot_date: string;
+  estimated_usd: number;
+  rpm_usd: number;
+  pageviews: number;
+  clicks: number;
 }
 
-// ─── Revenue streams ──────────────────────────────────────────────────────────
-
-const STREAMS = [
-  {
-    icon:"📢", name:"Google AdSense",    today:"$0", month:"$0",  projected:"$180",
-    status:"not_started", color:"#00D4FF",
-    tips:["Apply once you have 20+ live tools","Add ad slots in tool page sidebars","Avoid placing ads above the fold"],
-  },
-  {
-    icon:"💳", name:"PursTech Pro",      today:"$0",     month:"$0",      projected:"$350",
-    status:"not_started", color:"#6C3AFF",
-    tips:["Set up Stripe account first","Limit free tier to 50 uses/day","Offer annual plan at 20% discount"],
-  },
-  {
-    icon:"🤝", name:"Affiliate Links",   today:"$0",     month:"$0",      projected:"$200",
-    status:"not_started", color:"#00E676",
-    tips:["Join Canva, Grammarly, SEMrush programmes","Quill AI places links contextually in blog posts","Track clicks with UTM parameters"],
-  },
-  {
-    icon:"🔌", name:"Public API",        today:"$0",     month:"$0",      projected:"$90",
-    status:"not_started", color:"#FFD700",
-    tips:["List on RapidAPI marketplace (free)","They handle all billing — you keep 80%","Start with 3-4 most popular tools"],
-  },
-];
-
-const PROJECTIONS = [
-  { month:"Month 2",  traffic:"5K/day",   adsense:"$200",   pro:"$140",   affiliate:"$50",   total:"$390"   },
-  { month:"Month 3",  traffic:"15K/day",  adsense:"$600",   pro:"$350",   affiliate:"$200",  total:"$1,150" },
-  { month:"Month 4",  traffic:"30K/day",  adsense:"$1,200", pro:"$700",   affiliate:"$400",  total:"$2,300" },
-  { month:"Month 5",  traffic:"60K/day",  adsense:"$2,400", pro:"$1,400", affiliate:"$800",  total:"$4,600" },
-  { month:"Month 6",  traffic:"100K/day", adsense:"$4,000", pro:"$2,800", affiliate:"$1,200",total:"$8,000" },
-];
-
-const MILESTONES = [
-  { goal:"Apply for AdSense ✓",     done:true,  desc:"Applied — ca-pub-6963502356186067, awaiting approval" },
-  { goal:"Set up Stripe payments",  done:false, desc:"For PursTech Pro subscriptions" },
-  { goal:"Join Canva Affiliate",    done:false, desc:"20% recurring commission per referral"    },
-  { goal:"List API on RapidAPI",    done:false, desc:"Passive income from developers"           },
-  { goal:"Reach 1K daily visitors", done:false, desc:"First real AdSense income starts here"   },
-  { goal:"First $100 month",        done:false, desc:"Reinvest into API credits"               },
-];
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
-
 export default function AdminRevenuePage() {
-  const [milestones, setMilestones] = useState(MILESTONES);
+  const [snapshots, setSnapshots] = useState<RevSnapshot[]>([]);
+  const [quotaCount, setQuotaCount] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  const toggleMilestone = (i: number) => {
-    setMilestones(prev => prev.map((m, idx) => idx === i ? { ...m, done: !m.done } : m));
-  };
+  useEffect(() => {
+    fetch("/api/admin/os/overview")
+      .then((r) => r.json())
+      .then((j) => {
+        setSnapshots(j.revenueSnapshots ?? []);
+        setQuotaCount((j.quotas ?? []).length);
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
-  const totalToday = STREAMS.reduce((s, r) => s + parseFloat(r.today.replace("$","")), 0);
-  const totalMonth = STREAMS.reduce((s, r) => s + parseFloat(r.month.replace("$","")), 0);
+  const latest = snapshots[0] ?? null;
 
   return (
-    <div className="space-y-6">
-
-      <div>
-        <h1 className="text-2xl font-extrabold text-white">Revenue Dashboard</h1>
-        <p className="text-gray-500 text-sm mt-0.5">Track all income streams and hit your first $1,000/month.</p>
+    <div className="space-y-6 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight">Finance &amp; Monetization</h1>
+          <p className="text-xs text-gray-400 mt-1">
+            Google AdSense live monetization status, daily revenue snapshots, and strict $0.00/month infrastructure cost tracking.
+          </p>
+        </div>
+        <a
+          href="https://www.google.com/adsense"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white"
+        >
+          Open Google AdSense Console →
+        </a>
       </div>
 
-      {/* ── Top stats ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {[
-          { label:"Today",         value:`$${totalToday.toFixed(2)}`,  color:"text-green-400"  },
-          { label:"This Month",    value:`$${totalMonth.toFixed(2)}`,  color:"text-cyan-400"   },
-          { label:"MRR",           value:"$0",                         color:"text-violet-400" },
-          { label:"Total Revenue", value:`$${totalMonth.toFixed(2)}`,  color:"text-yellow-400" },
-        ].map((s) => (
-          <div key={s.label} className="bg-[#13131F] border border-white/5 rounded-2xl p-4 text-center">
-            <div className={`text-2xl font-extrabold ${s.color}`}>{s.value}</div>
-            <div className="text-xs text-gray-500 mt-1">{s.label}</div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+        <div className="rounded-2xl bg-[#13131F] border border-emerald-500/30 p-5">
+          <div className="text-gray-400">AdSense Account Status</div>
+          <div className="text-xl font-black text-emerald-400 mt-1">APPROVED (Live)</div>
+          <div className="font-mono text-[11px] text-gray-500 mt-1">ca-pub-6963502356186067</div>
+        </div>
+        <div className="rounded-2xl bg-[#13131F] border border-white/10 p-5">
+          <div className="text-gray-400">Latest Synced Earnings</div>
+          <div className="text-xl font-black text-[#00D4FF] mt-1">
+            {latest ? `$${Number(latest.estimated_usd).toFixed(2)}` : "Awaiting OAuth"}
           </div>
-        ))}
-      </div>
-
-      {/* ── AdSense daily chart ── */}
-      <div className="bg-[#13131F] border border-white/5 rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-sm font-bold text-white">AdSense — Daily Earnings (30 days)</h2>
-            <p className="text-xs text-gray-500 mt-0.5">Projected based on traffic growth rate</p>
-          </div>
-          <div className="text-right">
-            <div className="text-xl font-extrabold text-[#00D4FF]">$0.00</div>
-            <div className="text-xs text-yellow-400">⏳ Awaiting approval</div>
+          <div className="font-mono text-[11px] text-gray-500 mt-1">
+            {latest ? `RPM $${Number(latest.rpm_usd).toFixed(2)} · ${latest.pageviews} views` : "Add GOOGLE_OPS_REFRESH_TOKEN"}
           </div>
         </div>
-        <MiniChart data={Array(30).fill(0)} color="#00D4FF" />
-        <div className="flex justify-between text-xs text-gray-600 mt-1">
-          <span>30 days ago</span><span>Today</span>
+        <div className="rounded-2xl bg-[#13131F] border border-white/10 p-5">
+          <div className="text-gray-400">Monthly Infra &amp; AI Cost</div>
+          <div className="text-xl font-black text-emerald-400 mt-1">$0.00 / mo</div>
+          <div className="text-[11px] text-gray-500 mt-1">100% Free-Tier Guardrail Active</div>
+        </div>
+        <div className="rounded-2xl bg-[#13131F] border border-white/10 p-5">
+          <div className="text-gray-400">Monetized Canonical Pages</div>
+          <div className="text-xl font-black text-purple-300 mt-1">119 URLs</div>
+          <div className="text-[11px] text-gray-500 mt-1">70 Tools · 33 Flagship Blogs</div>
         </div>
       </div>
 
-      {/* ── Revenue streams ── */}
-      <h2 className="text-lg font-extrabold text-white">Revenue Streams</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {STREAMS.map((stream) => (
-          <div key={stream.name} className="bg-[#13131F] border border-white/5 rounded-2xl p-5">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">{stream.icon}</span>
-                <div>
-                  <div className="font-bold text-white text-sm">{stream.name}</div>
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                    stream.status === "active"
-                      ? "bg-green-400/10 text-green-400"
-                      : "bg-gray-400/10 text-gray-500"
-                  }`}>
-                    {stream.status === "active" ? "● Active" : "○ Not started"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <MiniChart data={stream.status === "active" ? DAILY_ADSENSE.map(v=>v*0.8) : Array(30).fill(0)} color={stream.color} />
-
-            <div className="grid grid-cols-3 gap-2 mt-4 mb-4">
-              {[
-                { label:"Today",     value:stream.today     },
-                { label:"Month",     value:stream.month     },
-                { label:"Projected", value:stream.projected },
-              ].map((s) => (
-                <div key={s.label} className="bg-[#0A0A14] rounded-xl p-2.5 text-center">
-                  <div className="text-sm font-extrabold text-white">{s.value}</div>
-                  <div className="text-[10px] text-gray-600">{s.label}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="space-y-1">
-              {stream.tips.map((tip) => (
-                <div key={tip} className="flex items-start gap-2 text-xs text-gray-500">
-                  <span className="text-[#6C3AFF] mt-0.5 flex-shrink-0">→</span>
-                  <span>{tip}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* ── Revenue projections ── */}
-      <div className="bg-[#13131F] border border-white/5 rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-white/5">
-          <h2 className="text-sm font-bold text-white">📈 Revenue Projections</h2>
-          <p className="text-xs text-gray-500 mt-0.5">Estimated based on industry averages and traffic growth</p>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="text-xs text-gray-500 uppercase tracking-wider border-b border-white/5">
-                {["Period","Traffic","AdSense","Pro Subs","Affiliate","Total"].map(h => (
-                  <th key={h} className="px-5 py-3 text-left font-semibold">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {PROJECTIONS.map((row, i) => (
-                <tr key={row.month} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02] transition-colors">
-                  <td className="px-5 py-3 text-sm font-bold text-white">{row.month}</td>
-                  <td className="px-5 py-3 text-xs text-gray-500">{row.traffic}</td>
-                  <td className="px-5 py-3 text-sm text-cyan-400 font-mono">{row.adsense}</td>
-                  <td className="px-5 py-3 text-sm text-violet-400 font-mono">{row.pro}</td>
-                  <td className="px-5 py-3 text-sm text-green-400 font-mono">{row.affiliate}</td>
-                  <td className="px-5 py-3 text-sm font-extrabold text-white font-mono">{row.total}</td>
+      {snapshots.length > 0 && (
+        <div className="rounded-2xl bg-[#13131F] border border-white/10 p-5 space-y-3 text-xs">
+          <div className="font-bold text-sm text-white">Recent Daily AdSense Snapshots</div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="text-gray-400 border-b border-white/10">
+                <tr>
+                  <th className="py-2 pr-3">Date</th>
+                  <th className="py-2 pr-3">Earnings</th>
+                  <th className="py-2 pr-3">RPM</th>
+                  <th className="py-2 pr-3">Pageviews</th>
+                  <th className="py-2">Clicks</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/5 font-mono">
+                {snapshots.map((s) => (
+                  <tr key={s.snapshot_date}>
+                    <td className="py-2 pr-3 text-gray-300">{s.snapshot_date}</td>
+                    <td className="py-2 pr-3 text-emerald-400">${Number(s.estimated_usd).toFixed(2)}</td>
+                    <td className="py-2 pr-3 text-[#00D4FF]">${Number(s.rpm_usd).toFixed(2)}</td>
+                    <td className="py-2 pr-3 text-gray-300">{s.pageviews.toLocaleString()}</td>
+                    <td className="py-2 text-gray-300">{s.clicks.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* ── Revenue milestones ── */}
-      <div className="bg-[#13131F] border border-white/5 rounded-2xl p-6">
-        <h2 className="text-sm font-bold text-white mb-4">🎯 Revenue Milestones</h2>
-        <div className="space-y-3">
-          {milestones.map((m, i) => (
-            <button key={m.goal} onClick={() => toggleMilestone(i)}
-              className="w-full flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-all text-left">
-              <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center flex-shrink-0 transition-all ${
-                m.done ? "bg-[#6C3AFF] border-[#6C3AFF]" : "border-gray-600"
-              }`}>
-                {m.done && <span className="text-white text-xs font-black">✓</span>}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className={`text-sm font-semibold ${m.done ? "text-gray-500 line-through" : "text-white"}`}>
-                  {m.goal}
-                </div>
-                <div className="text-xs text-gray-600">{m.desc}</div>
-              </div>
-            </button>
-          ))}
-        </div>
+      <div className="rounded-2xl bg-[#13131F] border border-white/10 p-5 space-y-3 text-xs">
+        <div className="font-bold text-sm text-white">Live AdSense Management API v2 Sync</div>
+        <p className="text-gray-400 leading-relaxed">
+          The Finance worker (<code>.github/workflows/dept-finance.yml</code>) runs daily at 07:00 UTC (or on-demand from{" "}
+          <Link href="/admin/agents" className="text-[#00D4FF] underline">Company OS</Link>). Once you add{" "}
+          <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, and <code>GOOGLE_OPS_REFRESH_TOKEN</code> in GitHub Actions secrets,
+          real daily AdSense earnings, RPM, and pageviews populate automatically above.
+        </p>
+        {!loading && quotaCount > 0 && (
+          <div className="text-emerald-400 font-semibold">
+            ✓ Connected to Supabase api_quota_ledger ({quotaCount} free-tier providers monitored today).
+          </div>
+        )}
       </div>
-
     </div>
   );
 }

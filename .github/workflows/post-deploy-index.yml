@@ -1,0 +1,32 @@
+name: PursTech OS — Post-Deploy Auto-Index & GSC Queue
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/tools/**/page.tsx'
+      - 'app/blog/data.ts'
+      - 'app/sitemap.ts'
+
+permissions:
+  contents: read
+
+jobs:
+  index-and-queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Queue New URLs in /admin/seo & Submit GSC Sitemap
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_OPS_REFRESH_TOKEN: ${{ secrets.GOOGLE_OPS_REFRESH_TOKEN }}
+        run: python3 scripts/post_deploy_index.py

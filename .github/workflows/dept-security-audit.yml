@@ -1,0 +1,31 @@
+name: PursTech OS — Cybersecurity & Compliance Audit
+
+on:
+  schedule:
+    - cron: '0 3 * * *'   # Daily 03:00 UTC (staggered)
+  workflow_dispatch:       # Triggered by 1-click "Run Department Now" in /admin/agents
+
+concurrency:
+  group: dept-security-audit
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Cybersecurity, Secret & AdSense Compliance Audit
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 scripts/dept_security_audit.py
