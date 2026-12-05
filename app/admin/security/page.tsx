@@ -1,71 +1,70 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import AdminDataTable from "@/components/admin/AdminDataTable";
 
-interface QuotaRow {
-  provider: string;
-  requests_used: number;
-  tokens_used: number;
-  daily_limit: number;
-  status: string;
+interface QaRow {
+  id?: string | number;
+  department_id?: string;
+  stage_a_passed?: boolean;
+  stage_b_passed?: boolean;
+  score?: number;
+  summary?: string;
+  created_at: string;
 }
 
 export default function AdminSecurityPage() {
-  const [quotas, setQuotas] = useState<QuotaRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [rows, setRows] = useState<QaRow[]>([]);
+  const [secSummary, setSecSummary] = useState<string>("");
 
   useEffect(() => {
     fetch("/api/admin/os/overview")
       .then((r) => r.json())
-      .then((j) => setQuotas(j.quotas ?? []))
-      .finally(() => setLoading(false));
+      .then((j) => {
+        setRows(j.qaVerifications || []);
+        const secDept = (j.departments || []).find((d: { id: string; last_result?: string }) => d.id === "cybersecurity");
+        if (secDept?.last_result) setSecSummary(secDept.last_result);
+      })
+      .catch(() => null);
   }, []);
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-black tracking-tight">Cybersecurity &amp; $0.00 API Quota Governor</h1>
+        <h1 className="text-2xl font-extrabold text-white">Cybersecurity, Compliance &amp; QA Audits</h1>
         <p className="text-xs text-gray-400 mt-1">
-          Live daily free-tier consumption across every API. 80% triggers soft downgrade; 95% enforces hard stop until midnight PT reset.
+          Daily CVE scanner, secret leak detector, Edge HMAC-SHA256 admin guard, and AdSense ads.txt compliance.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-        {loading ? (
-          <p className="text-gray-500">Loading quota ledger...</p>
-        ) : quotas.length === 0 ? (
-          <div className="col-span-full rounded-2xl bg-[#13131F] border border-white/10 p-5 text-gray-400">
-            Run <code>supabase/purstech_os.sql</code> in Supabase SQL Editor to seed today&apos;s API quota gauges.
-          </div>
-        ) : (
-          quotas.map((q) => {
-            const pct = q.daily_limit > 0 ? Math.min(100, Math.round((q.requests_used / q.daily_limit) * 100)) : 0;
-            return (
-              <div key={q.provider} className="rounded-2xl bg-[#13131F] border border-white/10 p-4 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold uppercase text-white">{q.provider}</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    q.status === "hard_stop" ? "bg-red-500/20 text-red-300" :
-                    q.status === "soft_throttle" ? "bg-amber-500/20 text-amber-300" :
-                    "bg-emerald-500/20 text-emerald-300"
-                  }`}>
-                    {q.status}
-                  </span>
-                </div>
-                <div className="font-mono text-gray-300">
-                  {q.requests_used.toLocaleString()} / {q.daily_limit.toLocaleString()} req ({pct}%)
-                </div>
-                <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className={`h-full ${pct >= 95 ? "bg-red-500" : pct >= 80 ? "bg-amber-400" : "bg-[#00D4FF]"}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
+      {secSummary && (
+        <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl px-5 py-4 text-xs text-emerald-200 font-mono">
+          Latest Security Audit: {secSummary}
+        </div>
+      )}
+
+      <AdminDataTable<QaRow>
+        title="2-Stage Executive Manager QA & Security Log"
+        rows={rows}
+        defaultPageSize={10}
+        dateAccessor={(r) => r.created_at}
+        searchKeys={(r) => `${r.department_id || ""} ${r.summary || ""}`}
+        emptyText="No QA verification entries logged yet."
+        columns={[
+          { key: "dept", label: "Department", render: (r) => <span className="font-mono text-cyan-300">{r.department_id || "system"}</span> },
+          {
+            key: "stages",
+            label: "Stages",
+            render: (r) => (
+              <span className="text-[11px]">
+                Stage A: {r.stage_a_passed ? "✓" : "–"} • Stage B: {r.stage_b_passed ? "✓" : "–"}
+              </span>
+            ),
+          },
+          { key: "summary", label: "Audit Summary", render: (r) => <span className="text-gray-200">{r.summary || "Passed"}</span> },
+          { key: "time", label: "Time", align: "right", render: (r) => <span className="font-mono text-gray-400">{new Date(r.created_at).toLocaleString()}</span> },
+        ]}
+      />
     </div>
   );
 }

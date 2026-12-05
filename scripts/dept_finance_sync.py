@@ -76,7 +76,36 @@ def fetch_adsense_today(token: str) -> dict | None:
         }
     return None
 
+
+def check_master_controls(dept_id: str) -> bool:
+    """Checks live Supabase company_settings Master Controls before running."""
+    sb_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
+    sb_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not (sb_url and sb_key):
+        return True
+    try:
+        import urllib.request, json as _json
+        req = urllib.request.Request(
+            f"{sb_url}/rest/v1/company_settings?id=eq.default&select=*",
+            headers={"apikey": sb_key, "Authorization": f"Bearer {sb_key}"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            rows = _json.loads(resp.read().decode("utf-8"))
+            if rows:
+                st = rows[0]
+                if not st.get("global_autonomy_enabled", True):
+                    print("[PAUSED] Global Autonomous Operations is OFF in /admin/settings.")
+                    return False
+                if (st.get("enabled_departments") or {}).get(dept_id) is False:
+                    print(f"[PAUSED] Department '{dept_id}' is disabled in /admin/settings.")
+                    return False
+    except Exception as e:
+        print(f"[WARN] Master controls check skipped: {e}")
+    return True
+
 def main() -> int:
+    if not check_master_controls('finance'):
+        return 0
     now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
     today = now_iso[:10]
     # Ensure daily quota ledger baseline rows exist for today (never overwrites used counts)

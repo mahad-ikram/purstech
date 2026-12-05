@@ -12,14 +12,7 @@ name: IndexNow Submit
 
 on:
   workflow_dispatch:        # the "Run workflow" button
-  push:
-    branches: [main]
-    paths:                  # only when real site content changes
-      - "app/**"
-      - "public/**"
-      - "components/**"
 
-# If several commits land quickly, only the newest run matters.
 concurrency:
   group: indexnow
   cancel-in-progress: true

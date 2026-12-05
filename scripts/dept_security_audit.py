@@ -78,7 +78,36 @@ def check_npm_audit() -> dict:
     except Exception:
         return {"critical": 0, "high": 0, "moderate": 0, "note": "npm audit skipped"}
 
+
+def check_master_controls(dept_id: str) -> bool:
+    """Checks live Supabase company_settings Master Controls before running."""
+    sb_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
+    sb_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not (sb_url and sb_key):
+        return True
+    try:
+        import urllib.request, json as _json
+        req = urllib.request.Request(
+            f"{sb_url}/rest/v1/company_settings?id=eq.default&select=*",
+            headers={"apikey": sb_key, "Authorization": f"Bearer {sb_key}"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            rows = _json.loads(resp.read().decode("utf-8"))
+            if rows:
+                st = rows[0]
+                if not st.get("global_autonomy_enabled", True):
+                    print("[PAUSED] Global Autonomous Operations is OFF in /admin/settings.")
+                    return False
+                if (st.get("enabled_departments") or {}).get(dept_id) is False:
+                    print(f"[PAUSED] Department '{dept_id}' is disabled in /admin/settings.")
+                    return False
+    except Exception as e:
+        print(f"[WARN] Master controls check skipped: {e}")
+    return True
+
 def main() -> int:
+    if not check_master_controls('cybersecurity'):
+        return 0
     secrets = scan_secrets()
     vulns = check_npm_audit()
     proxy_ok = os.path.exists(os.path.join(ROOT, "proxy.ts")) and "purstech_admin_session" in open(os.path.join(ROOT, "proxy.ts"), encoding="utf-8").read()
