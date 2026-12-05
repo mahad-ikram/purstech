@@ -130,7 +130,7 @@ def main() -> int:
         f"You are Head of Product R&D at PursTech.com (a $0.00/mo client-side browser utility platform with {len(existing)} live tools).\\n"
         f"Existing tool slugs (DO NOT duplicate these): {', '.join(existing[:65])}\\n"
         f"Today's US Google Trends signals: {', '.join(trends[:15])}\\n\\n"
-        f"Propose 3 high-RPM, high-search-demand, 100% client-side browser tools (zero paid API cost) that PursTech does NOT have yet.\\n"
+        f"Propose 3 evergreen, high-RPM, 100% client-side browser utility tools (zero paid API cost) strictly in PursTech core niches (Developer, AI, Creator/Image/Video, PDF/File, Finance/Business Calculator, SEO/Marketing). NEVER propose weather, sports, gaming news, or ephemeral current events.\\n"
         f"Return STRICT JSON with key 'ideas' (array of 3 objects: slug, name, category, target_keyword, estimated_rpm_tier, why_it_wins, core_features)."
     )
     res = call_llm_json(prompt)
