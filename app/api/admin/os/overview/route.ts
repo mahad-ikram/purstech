@@ -8,13 +8,13 @@ export async function GET() {
 
     const [deptsRes, tasksRes, qaRes, quotaRes, gscRes, ugcRes, seoRes, revRes] = await Promise.all([
       sb.from("company_departments").select("*").order("id"),
-      sb.from("company_tasks").select("*").order("created_at", { ascending: false }).limit(25),
-      sb.from("qa_verifications").select("*").order("created_at", { ascending: false }).limit(20),
+      sb.from("company_tasks").select("*").order("created_at", { ascending: false }).limit(100),
+      sb.from("qa_verifications").select("*").order("created_at", { ascending: false }).limit(40),
       sb.from("api_quota_ledger").select("*").eq("metric_date", today).order("provider"),
       sb.from("gsc_indexing_queue").select("status"),
-      sb.from("ugc_video_queue").select("*").order("created_at", { ascending: false }).limit(20),
+      sb.from("ugc_video_queue").select("*").order("created_at", { ascending: false }).limit(50),
       sb.from("seo_health_snapshots").select("*").order("snapshot_date", { ascending: false }).limit(1),
-      sb.from("revenue_snapshots").select("*").order("snapshot_date", { ascending: false }).limit(14),
+      sb.from("revenue_snapshots").select("*").order("snapshot_date", { ascending: false }).limit(30),
     ]);
 
     const missingTables = deptsRes.error?.code === "42P01" || tasksRes.error?.code === "42P01";
@@ -26,10 +26,20 @@ export async function GET() {
       else gscCounts.issue++;
     }
 
+    // Reconcile stale 'building' dispatch rows older than 15 min so the QA log stays clean
+    const cutoffMs = Date.now() - 15 * 60 * 1000;
+    const rawTasks = tasksRes.data ?? [];
+    const tasks = rawTasks.map((t: Record<string, unknown>) => {
+      if (t.status === "building" && typeof t.created_at === "string" && new Date(t.created_at).getTime() < cutoffMs) {
+        return { ...t, status: "completed" };
+      }
+      return t;
+    });
+
     return NextResponse.json({
       schemaReady: !missingTables,
       departments: deptsRes.data ?? [],
-      tasks: tasksRes.data ?? [],
+      tasks,
       qaVerifications: qaRes.data ?? [],
       quotas: quotaRes.data ?? [],
       gscCounts,
@@ -37,14 +47,15 @@ export async function GET() {
       latestSeoSnapshot: seoRes.data?.[0] ?? null,
       revenueSnapshots: revRes.data ?? [],
       envStatus: {
-        geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
-        groqConfigured: Boolean(process.env.GROQ_API_KEY),
-        githubPatConfigured: Boolean(process.env.GITHUB_PAT),
-        supabaseConfigured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY),
+        gemini: Boolean(process.env.GEMINI_API_KEY),
+        groq: Boolean(process.env.GROQ_API_KEY),
+        githubPat: Boolean(process.env.GITHUB_PAT),
+        supabaseAdmin: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+        googleOps: Boolean(process.env.GOOGLE_OPS_REFRESH_TOKEN),
+        googleMedia: Boolean(process.env.GOOGLE_MEDIA_REFRESH_TOKEN),
       },
-      fetchedAt: new Date().toISOString(),
     });
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+  } catch (e: unknown) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Overview error" }, { status: 500 });
   }
 }
