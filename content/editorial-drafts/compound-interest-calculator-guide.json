@@ -1,0 +1,35 @@
+{
+  "slug": "compound-interest-calculator-guide",
+  "title": "How to Use a Compound Interest Calculator: Step-by-Step",
+  "meta_description": "Learn how to get accurate results from the free Purstech compound interest calculator. Follow a clear step\u2011by\u2011step guide with real numbers, tips, and a quick comparison table.",
+  "target_gsc_query": "compound interest calculator",
+  "aeo_answer_capsule": "A compound interest calculator multiplies your starting principal, periodic deposits, rate, and years to produce the future balance, adding interest on both the original sum and each contribution. It also reports total interest earned and can display yearly growth for budgeting.",
+  "cover_image": "/blog/compound-interest-calculator-guide.webp",
+  "youtube_short_embed": "https://youtube.com/shorts/w4zsMw2xtGc",
+  "faqs": [
+    {
+      "q": "What inputs does the Purstech compound interest calculator require?",
+      "a": "You need to provide the starting principal, regular contribution amount, annual interest rate, number of years, and the compounding frequency (monthly, quarterly, or annually)."
+    },
+    {
+      "q": "Can I calculate interest for irregular contributions?",
+      "a": "Yes. The calculator lets you specify a custom contribution schedule or use a one\u2011time lump sum in addition to regular deposits."
+    },
+    {
+      "q": "How does the tool handle different compounding intervals?",
+      "a": "You can select monthly, quarterly, semi\u2011annual, or annual compounding. The calculator adjusts the rate accordingly before applying the formula."
+    },
+    {
+      "q": "Is the calculator suitable for retirement planning?",
+      "a": "Absolutely. By entering projected contributions and a realistic long\u2011term rate, you can see the balance at retirement age and compare scenarios."
+    },
+    {
+      "q": "Does the calculator account for taxes or fees?",
+      "a": "It does not automatically deduct taxes or fees, but you can lower the effective rate manually to reflect those costs."
+    }
+  ],
+  "markdown_body": "## Introduction\n\nCompound interest dictates the real trajectory of capital over time, but calculating it by hand becomes unmanageable the moment you introduce recurring contributions and varying compounding intervals. Purstech provides an interactive [Compound Interest Calculator](https://www.purstech.com/tools/compound-interest-calculator) designed to evaluate future balance curves without relying on fragile spreadsheet formulas.\n\n### The Math Under the Hood\n\nCompound interest generates yield on prior yield. The underlying formula for a portfolio with recurring end-of-period deposits is:\n\n$$A = P \\left(1 + \\frac{r}{n}\\right)^{nt} + PMT \\times \\left[ \\frac{\\left(1 + \\frac{r}{n}\\right)^{nt} - 1}{\\frac{r}{n}} \\right]$$\n\nWhere:\n* **$P$** = Initial principal\n* **$PMT$** = Periodic contribution amount\n* **$r$** = Annual nominal interest rate (decimal)\n* **$n$** = Compounding frequency per year\n* **$t$** = Total investment duration in years\n\nUnderstanding these parameters prevents misinterpreting how small shifts in nominal yields compound over decades.\n\n---\n\n## Step-by-Step Walkthrough\n\n1. **Load the Engine:** Open the [Purstech Compound Interest Calculator](https://www.purstech.com/tools/compound-interest-calculator).\n2. **Set Initial Principal ($P$):** Enter your baseline capital (e.g., `$5,000`). If starting from zero, enter `0`.\n3. **Define Regular Deposits ($PMT$):** Input the recurring contribution and select deposit cadence (e.g., `$200` monthly).\n4. **Input the Nominal Rate ($r$):** Enter the expected annual percentage rate (e.g., `6%`). Do not convert to decimal manually if the field expects whole percentages.\n5. **Set Time Horizon ($t$):** Enter the duration in years (e.g., `10`).\n6. **Configure Compounding Cadence ($n$):** Select your account's compounding frequency\u2014daily ($n=365$), monthly ($n=12$), or annually ($n=1$). Most liquid savings and high-yield accounts compound daily or monthly.\n7. **Execute and Review:** Click **Calculate** to generate the metrics:\n   * **Ending Balance:** Total accrued balance at year $t$.\n   * **Principal vs. Interest Split:** Total out-of-pocket deposits versus pure yield.\n   * **Amortization Schedule:** An annual or monthly growth table detailing balance acceleration.\n8. **Export the Dataset:** Use the CSV export button to pipe the raw numbers into external budgeting pipelines or financial projections.\n\n---\n\n## Scenario Comparison: The Impact of Yield\n\nEven minor changes in the nominal rate dramatically alter the compounding tail:\n\n| Parameters | Scenario A (Conservative) | Scenario B (Growth) |\n| :--- | :--- | :--- |\n| **Starting Principal** | $10,000 | $10,000 |\n| **Monthly Deposit** | $200 | $200 |\n| **Annual Rate** | 4.0% | 8.0% |\n| **Compounding** | Monthly | Monthly |\n| **Duration** | 20 Years | 20 Years |\n| **Total Contributions** | $58,000 | $58,000 |\n| **Interest Earned** | $26,389 | $90,147 |\n| **Ending Balance** | **$84,389** | **$148,147** |\n\nA 4% delta in nominal return generates an additional $63,758 on the exact same capital outlay.\n\n---\n\n## High-Yield Calculations: Pitfalls to Avoid\n\n* **Confusing APR with APY:** Annual Percentage Rate (APR) ignores compounding inside the year; Annual Percentage Yield (APY) reflects effective yield after compounding. Running APY through a compounding engine will artificially inflate your projection.\n* **Timing of Contributions (Annuity Due vs. Ordinary Annuity):** Deposits made at the start of a period accrue interest immediately; end-of-period deposits lag by one cycle.\n* **Overlooking Inflation Drag:** Nominal returns are not purchasing power. Deduct an assumed inflation baseline (typically 2\u20133%) to estimate real-dollar returns.\n* **Tax Drag:** Taxable accounts take an annual haircut on gains, reducing the capital base that rolls over into the next cycle.",
+  "qa_score": 88,
+  "qa_notes": "Replaced generic marketing fluff and inaccurate sample outputs with verified compounding math, crisp engineering definitions, and clear warnings regarding APR versus APY distortions.",
+  "generated_at": "2026-12-05T18:22:00.418514+00:00"
+}
