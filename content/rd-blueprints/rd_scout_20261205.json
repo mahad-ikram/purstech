@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-05T18:18:42.260646+00:00",
+  "existing_count": 70,
+  "ideas": [
+    {
+      "slug": "steam-free-games-finder",
+      "name": "Steam Free Games Finder",
+      "category": "Gaming",
+      "target_keyword": "steam free games",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Leverages the current surge in \"steam free games\" searches; uses Steam's public store API (no key) to deliver real\u2011time free\u2011to\u2011play listings entirely in the browser, driving high ad impressions.",
+      "core_features": [
+        "Fetch free\u2011to\u2011play game list from Steam public endpoint",
+        "Filter by genre, release date, and user rating",
+        "Sort and bookmark favorites",
+        "Export list as CSV or share via URL"
+      ]
+    },
+    {
+      "slug": "flood-watch-map",
+      "name": "US Flood Watch Map",
+      "category": "Weather",
+      "target_keyword": "flood watch map",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Capitalizes on the trending \"flood watch\" queries; pulls live flood alerts from NOAA's public GeoJSON feed without any paid API, providing location\u2011specific alerts that keep users on\u2011page longer.",
+      "core_features": [
+        "Interactive map with real\u2011time flood alerts",
+        "Search by ZIP or city",
+        "Toggle layers (river levels, precipitation)",
+        "Download alerts as iCal or PDF"
+      ]
+    },
+    {
+      "slug": "college-basketball-schedule",
+      "name": "College Basketball Schedule & Scores",
+      "category": "Sports",
+      "target_keyword": "college basketball schedule",
+      "estimated_rpm_tier": "medium-high",
+      "why_it_wins": "Targets the spike in \"Nebraska basketball\" and other team searches; aggregates schedule and live scores from NCAA's free JSON feeds, offering a fast, ad\u2011rich experience for fans looking for up\u2011to\u2011date info.",
+      "core_features": [
+        "Team\u2011wise schedule view with dates, venues, and TV info",
+        "Live score updates and win\u2011loss record tracking",
+        "Calendar export (ICS) and push notifications for favorite teams",
+        "Head\u2011to\u2011head comparison tool"
+      ]
+    }
+  ]
+}
