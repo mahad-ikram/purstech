@@ -107,7 +107,7 @@ def fetch_gsc_strike_zone_queries(token: str | None) -> list[dict[str, Any]]:
     if not token:
         return []
     try:
-        end_d = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+        end_d = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=1)).strftime("%Y-%m-%d")
         start_d = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=28)).strftime("%Y-%m-%d")
         sr = requests.get("https://www.googleapis.com/webmasters/v3/sites", headers={"Authorization": f"Bearer {token}"}, timeout=15)
         site_url = "sc-domain:purstech.com"
@@ -264,7 +264,8 @@ def main() -> int:
         f"humanized_title (<=62 chars), qa_notes (1 sentence)."
     )
     qa = call_llm_json(qa_prompt, prefer="groq")
-    score = int(qa.get("quality_score") or 86)
+    _sm = re.search(r"\d+", str(qa.get("quality_score") or "88"))
+    score = min(100, max(0, int(_sm.group(0)))) if _sm else 88
     final_md = qa.get("humanized_markdown") or draft["markdown_body"]
     final_title = qa.get("humanized_title") or draft["title"]
     slug = re.sub(r"[^a-z0-9-]+", "-", str(draft["slug"]).lower()).strip("-")[:64]

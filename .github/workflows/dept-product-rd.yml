@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -n "$(git status --porcelain content/rd-blueprints)" ]; then
+          if [ -d content/rd-blueprints ] && [ -n "$(git status --porcelain content/rd-blueprints)" ]; then
             BRANCH="os/rd-blueprint-$(date -u +%Y%m%d-%H%M)"
             git config user.name "PursTech R&D Bot"
             git config user.email "bot@purstech.com"
@@ -39,5 +39,5 @@ jobs:
             git add content/rd-blueprints
             git commit -m "feat(product-rd): autonomous tool gap scout & 8-surface blueprint"
             git push origin "$BRANCH"
-            gh pr create --title "Product R&D: 3 Validated $0/mo Tool Blueprints" --body "Scouted against live 70-tool sitemap and US Google Trends. Review and approve to forge." --base main --head "$BRANCH"
+            gh pr create --title "Product R&D: 3 Validated $0/mo Tool Blueprints" --body "Scouted against live 70-tool sitemap and US Google Trends. Review and approve to forge." --base main --head "$BRANCH" || echo "[INFO] Branch $BRANCH pushed. Enable 'Allow GitHub Actions to create and approve pull requests' in Repo Settings -> Actions -> General for auto-PRs."
           fi

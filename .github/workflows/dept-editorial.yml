@@ -35,13 +35,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -n "$(git status --porcelain content/editorial-drafts public/blog)" ]; then
+          if [ -d content/editorial-drafts ] && [ -n "$(git status --porcelain content/editorial-drafts)" ]; then
             BRANCH="os/editorial-$(date -u +%Y%m%d-%H%M)"
             git config user.name "PursTech Editorial Bot"
             git config user.email "bot@purstech.com"
             git checkout -b "$BRANCH"
-            git add content/editorial-drafts public/blog || true
+            git add content/editorial-drafts
+            if [ -d public/blog ]; then git add public/blog; fi
             git commit -m "feat(editorial): autonomous 2-pass SEO/AEO/GEO/AIO draft & Pixabay WebP"
             git push origin "$BRANCH"
-            gh pr create --title "Editorial Draft (2-Pass Anti-Slop SEO/AEO/GEO)" --body "Generated autonomously from live Google Search Console strike-zone data and audited by Groq QA Gate." --base main --head "$BRANCH"
+            gh pr create --title "Editorial Draft (2-Pass Anti-Slop SEO/AEO/GEO)" --body "Generated autonomously from live Google Search Console strike-zone data and audited by Groq QA Gate." --base main --head "$BRANCH" || echo "[INFO] Branch $BRANCH pushed. Enable 'Allow GitHub Actions to create and approve pull requests' in Repo Settings -> Actions -> General for auto-PRs."
           fi

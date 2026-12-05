@@ -134,7 +134,7 @@ def main() -> int:
         f"Return STRICT JSON with key 'ideas' (array of 3 objects: slug, name, category, target_keyword, estimated_rpm_tier, why_it_wins, core_features)."
     )
     res = call_llm_json(prompt)
-    ideas = res.get("ideas") or []
+    ideas = [i for i in (res.get("ideas") or []) if isinstance(i, dict)]
     if not ideas:
         print("[ERROR] No tool ideas generated.")
         return 1
