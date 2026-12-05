@@ -42,17 +42,17 @@ export default function AgentsOSPage() {
     refresh();
   }, []);
 
-  async function runDept(deptId: string) {
-    setBusyDept(deptId);
+  async function runDept(d: DeptRow) {
+    setBusyDept(d.id);
     setBanner("");
     try {
       const r = await fetch("/api/admin/os/dispatch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ department_id: deptId }),
+        body: JSON.stringify({ departmentId: d.id, workflowFile: d.workflow_file }),
       });
       const j = await r.json();
-      setBanner(r.ok ? j.message || `Dispatched ${deptId}` : `Error: ${j.error}`);
+      setBanner(r.ok ? j.message || `Dispatched ${d.name}` : `Error: ${j.error}`);
       await refresh();
     } finally {
       setBusyDept(null);
@@ -127,7 +127,7 @@ export default function AgentsOSPage() {
             <button
               type="button"
               disabled={busyDept === d.id}
-              onClick={() => runDept(d.id)}
+              onClick={() => runDept(d)}
               className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#6C3AFF] hover:bg-[#5b2ee6] text-white disabled:opacity-50"
             >
               {busyDept === d.id ? "Dispatching..." : "Run Department Now"}
