@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PerformanceChart from "@/components/admin/PerformanceChart";
+import GenAiCsvTicker from "@/components/admin/GenAiCsvTicker";
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<Record<string, unknown> | null>(null);
@@ -38,6 +39,8 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      <GenAiCsvTicker />
 
       {/* Top Executive KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

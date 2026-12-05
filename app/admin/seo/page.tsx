@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type ChangeEvent, useEffect, useState } from "react";
 import AdminDataTable from "@/components/admin/AdminDataTable";
 import PerformanceChart from "@/components/admin/PerformanceChart";
+import GenAiCsvTicker from "@/components/admin/GenAiCsvTicker";
 
 interface GscQueryRow {
   query: string;
@@ -26,6 +27,7 @@ const REGEX_PRESETS = [
   { label: "All Queries", expr: "" },
   { label: "Questions / AEO", expr: "^(how|what|why|when|where|can|does|is|best)\b" },
   { label: "Free Tool Intent", expr: "(free|online|generator|converter|downloader|calculator|checker)" },
+  { label: "5+ Word AI Prompts", expr: "(\\S+\\s+){4,}\\S+" },
   { label: "Brand Queries", expr: "purstech" },
 ];
 
@@ -38,6 +40,9 @@ export default function AdminSeoPage() {
   const [queryErr, setQueryErr] = useState<string | null>(null);
   const [loadingQ, setLoadingQ] = useState(false);
   const [queueRows, setQueueRows] = useState<GscQueueRow[]>([]);
+  const [csvMsg, setCsvMsg] = useState<string>("");
+  const [uploadingCsv, setUploadingCsv] = useState(false);
+  const [csvRefresh, setCsvRefresh] = useState(0);
 
   async function loadQueries(customExpr = regex) {
     setLoadingQ(true);
@@ -75,6 +80,31 @@ export default function AdminSeoPage() {
     await loadQueue();
   }
 
+  async function handleGenAiCsv(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingCsv(true);
+    setCsvMsg("");
+    try {
+      const csvText = await file.text();
+      const r = await fetch("/api/admin/os/genai-csv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ csvText }),
+      });
+      const j = await r.json();
+      if (r.ok) {
+        setCsvMsg(`Imported ${j.imported} Generative AI pages! Reminder cleared for 7 days.`);
+        setCsvRefresh((k) => k + 1);
+      } else {
+        setCsvMsg(`Error: ${j.error}`);
+      }
+    } finally {
+      setUploadingCsv(false);
+      e.target.value = "";
+    }
+  }
+
   useEffect(() => {
     loadQueries("");
     loadQueue();
@@ -90,6 +120,8 @@ export default function AdminSeoPage() {
           Analyze real GSC impressions, filter with RE2 custom regex, spot Strike-Zone CTR opportunities (Pos 4–20), and manage indexing.
         </p>
       </div>
+
+      <GenAiCsvTicker onSeoPage refreshKey={csvRefresh} />
 
       <PerformanceChart defaultPlatform="gsc" />
 
@@ -196,6 +228,21 @@ export default function AdminSeoPage() {
             { key: "pos", label: "Avg Pos", align: "right", render: (r) => r.position.toFixed(1) },
           ]}
         />
+      </div>
+
+      {/* Weekly Generative AI Pages CSV Importer */}
+      <div id="genai-upload" className="bg-[#121426] border border-white/10 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-sm font-bold text-white uppercase tracking-wide">Generative AI Performance CSV Importer (Weekly 28-Day Export)</h2>
+          <p className="text-xs text-gray-400 mt-1">
+            Export <strong>Last 28 days → Download CSV</strong> from Search Console → Generative AI, unzip it, and upload <strong>Pages.csv</strong> here. Feeds Editorial &amp; Content with your top AI-cited pages and clears the weekly reminder ticker.
+          </p>
+          {csvMsg && <div className="text-xs text-emerald-300 mt-2">{csvMsg}</div>}
+        </div>
+        <label className="px-4 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 cursor-pointer flex-shrink-0">
+          {uploadingCsv ? "Importing..." : "Upload Generative AI Pages.csv"}
+          <input type="file" accept=".csv,text/csv" onChange={handleGenAiCsv} className="hidden" />
+        </label>
       </div>
 
       {/* Paginated GSC Manual Indexing Queue */}

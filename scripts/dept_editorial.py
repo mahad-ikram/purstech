@@ -118,12 +118,27 @@ def fetch_gsc_strike_zone_queries(token: str | None) -> list[dict[str, Any]]:
             else:
                 site_url = next((u for u in entries if "purstech.com" in u), site_url)
         ep = f"https://www.googleapis.com/webmasters/v3/sites/{requests.utils.quote(site_url, safe='')}/searchAnalytics/query"
+        # Pull both general strike-zone AND conversational AI-intent questions for higher AI Overview citations
         r = requests.post(
             ep,
             headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-            json={"startDate": start_d, "endDate": end_d, "dimensions": ["query", "page"], "rowLimit": 150, "dataState": "all"},
+            json={
+                "startDate": start_d,
+                "endDate": end_d,
+                "dimensions": ["query", "page"],
+                "dimensionFilterGroups": [{"filters": [{"dimension": "query", "operator": "includingRegex", "expression": r"^(how|what|why|when|where|which|can|does|is|best|vs|compare)\b|(\S+\s+){4,}\S+"}]}],
+                "rowLimit": 150,
+                "dataState": "all",
+            },
             timeout=25,
         )
+        if not r.ok or not r.json().get("rows"):
+            r = requests.post(
+                ep,
+                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+                json={"startDate": start_d, "endDate": end_d, "dimensions": ["query", "page"], "rowLimit": 150, "dataState": "all"},
+                timeout=25,
+            )
         if not r.ok:
             return []
         hits = []
@@ -139,6 +154,21 @@ def fetch_gsc_strike_zone_queries(token: str | None) -> list[dict[str, Any]]:
         print(f"[WARN] GSC strike-zone fetch failed: {e}")
         return []
 
+
+
+def fetch_top_genai_pages() -> list[dict[str, Any]]:
+    """Reads top AI-cited pages uploaded via /admin/seo Generative AI CSV importer."""
+    if not (SUPABASE_URL and SUPABASE_KEY):
+        return []
+    try:
+        r = requests.get(
+            f"{SUPABASE_URL}/rest/v1/gsc_opportunities?intent_bucket=eq.genai_page&select=page_url,impressions,clicks,ctr&order=impressions.desc&limit=8",
+            headers=sb_headers(),
+            timeout=12,
+        )
+        return r.json() if r.ok else []
+    except Exception:
+        return []
 
 def fetch_latest_youtube_short() -> str | None:
     if not (SUPABASE_URL and SUPABASE_KEY):
@@ -236,11 +266,13 @@ def main() -> int:
     target_kw = strike[0]["query"] if strike else "free browser productivity tools without login 2026"
     target_page = strike[0]["page"] if strike else "https://www.purstech.com/tools"
     yt_short = fetch_latest_youtube_short()
+    genai_pages = fetch_top_genai_pages()
+    genai_hint = ", ".join(p.get("page_url", "") for p in genai_pages[:4]) or target_page
 
     # PASS 1: Deep SEO + AEO + GEO + AIO Draft (Gemini 3.8 Flash)
     draft_prompt = (
         f"Write a genuinely human, practical, non-fluffy technical guide for PursTech.com targeting the live Google Search Console query: '{target_kw}' "
-        f"(linking naturally to {target_page}).\\n"
+        f"(linking naturally to {target_page} and top AI-cited pages: {genai_hint}).\\n"
         f"Optimize for SEO + AEO + GEO + AIO:\\n"
         f"- Zero AI clichés (NEVER use: {', '.join(AI_SLOP_PHRASES[:8])}).\\n"
         f"- Return STRICT JSON with keys: slug (kebab-case), title (<=62 chars high CTR), meta_description (<=155 chars), "
