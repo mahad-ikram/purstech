@@ -1,0 +1,43 @@
+name: PursTech OS — Product & Tool R&D (Mon & Thu)
+
+on:
+  schedule:
+    - cron: '0 11 * * 1,4'   # Mon & Thu 11:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  product-rd-scout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python Deps
+        run: pip install requests
+      - name: Run Product & Tool R&D Gap Scout
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python3 scripts/dept_product_rd.py
+      - name: Open R&D Blueprint PR (if new blueprint created)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "$(git status --porcelain content/rd-blueprints)" ]; then
+            BRANCH="os/rd-blueprint-$(date -u +%Y%m%d-%H%M)"
+            git config user.name "PursTech R&D Bot"
+            git config user.email "bot@purstech.com"
+            git checkout -b "$BRANCH"
+            git add content/rd-blueprints
+            git commit -m "feat(product-rd): autonomous tool gap scout & 8-surface blueprint"
+            git push origin "$BRANCH"
+            gh pr create --title "Product R&D: 3 Validated $0/mo Tool Blueprints" --body "Scouted against live 70-tool sitemap and US Google Trends. Review and approve to forge." --base main --head "$BRANCH"
+          fi

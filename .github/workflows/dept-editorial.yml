@@ -1,0 +1,47 @@
+name: PursTech OS — Editorial & Content (Daily)
+
+on:
+  schedule:
+    - cron: '0 5 * * *'   # Daily 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  editorial-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python Deps
+        run: pip install requests Pillow
+      - name: Run 2-Pass Anti-Slop Editorial & GSC Strike-Zone Engine
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_OPS_REFRESH_TOKEN: ${{ secrets.GOOGLE_OPS_REFRESH_TOKEN }}
+        run: python3 scripts/dept_editorial.py
+      - name: Open Editorial Review PR (if new draft created)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "$(git status --porcelain content/editorial-drafts public/blog)" ]; then
+            BRANCH="os/editorial-$(date -u +%Y%m%d-%H%M)"
+            git config user.name "PursTech Editorial Bot"
+            git config user.email "bot@purstech.com"
+            git checkout -b "$BRANCH"
+            git add content/editorial-drafts public/blog || true
+            git commit -m "feat(editorial): autonomous 2-pass SEO/AEO/GEO/AIO draft & Pixabay WebP"
+            git push origin "$BRANCH"
+            gh pr create --title "Editorial Draft (2-Pass Anti-Slop SEO/AEO/GEO)" --body "Generated autonomously from live Google Search Console strike-zone data and audited by Groq QA Gate." --base main --head "$BRANCH"
+          fi

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 
-type Platform = "gsc" | "adsense" | "youtube" | "social";
+type Platform = "gsc" | "visits" | "adsense" | "youtube" | "social";
 type DateRange = "24h" | "7d" | "28d" | "3m" | "6m" | "12m" | "16m" | "custom";
 
 interface SeriesPoint {
@@ -34,6 +34,12 @@ const PLATFORM_METRICS: Record<Exclude<Platform, "social">, MetricDef[]> = {
     { key: "m2", label: "Page views", color: "#3B82F6", bg: "from-blue-600/30 to-blue-900/10 border-blue-500/40", format: (v) => v.toLocaleString() },
     { key: "m3", label: "Page RPM", color: "#8B5CF6", bg: "from-purple-600/30 to-purple-900/10 border-purple-500/40", format: (v) => `$${v.toFixed(2)}` },
     { key: "m4", label: "Ad clicks", color: "#F59E0B", bg: "from-amber-600/30 to-amber-900/10 border-amber-500/40", format: (v) => v.toLocaleString() },
+  ],
+  visits: [
+    { key: "m1", label: "Internal Tool Visits", color: "#06B6D4", bg: "from-cyan-600/30 to-cyan-900/10 border-cyan-500/40", format: (v) => v.toLocaleString() },
+    { key: "m2", label: "Active Tools Used", color: "#8B5CF6", bg: "from-purple-600/30 to-purple-900/10 border-purple-500/40", format: (v) => v.toLocaleString() },
+    { key: "m3", label: "Avg Visits / Day", color: "#10B981", bg: "from-emerald-600/30 to-emerald-900/10 border-emerald-500/40", format: (v) => v.toFixed(1) },
+    { key: "m4", label: "Peak Day Visits", color: "#F59E0B", bg: "from-amber-600/30 to-amber-900/10 border-amber-500/40", format: (v) => v.toLocaleString() },
   ],
   youtube: [
     { key: "m1", label: "Views", color: "#EF4444", bg: "from-red-600/30 to-red-900/10 border-red-500/40", format: (v) => v.toLocaleString() },
@@ -127,6 +133,7 @@ export default function PerformanceChart({ defaultPlatform = "gsc" }: { defaultP
           {(
             [
               ["gsc", "Search Console"],
+              ["visits", "Site Visits"],
               ["adsense", "AdSense"],
               ["youtube", "YouTube"],
               ["social", "IG / FB / Pin / LinkedIn"],

@@ -103,7 +103,7 @@ export default function AdminSeoPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {(["7d", "28d", "3m"] as const).map((rk) => (
+            {(["24h", "7d", "28d", "3m", "6m", "12m", "16m"] as const).map((rk) => (
               <button
                 key={rk}
                 type="button"
@@ -204,6 +204,7 @@ export default function AdminSeoPage() {
         subtitle="Mark URLs as requested after clicking Request Indexing in Google Search Console."
         rows={queueRows}
         defaultPageSize={10}
+        dateAccessor={(r) => r.created_at}
         searchKeys={(r) => `${r.url} ${r.status}`}
         columns={[
           { key: "url", label: "URL", render: (r) => <span className="font-mono text-cyan-300">{r.url}</span> },

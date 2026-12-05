@@ -142,6 +142,7 @@ export default function AgentsOSPage() {
         subtitle="Paginated task execution history with automatic stale-dispatch reconciliation."
         rows={data?.tasks || []}
         defaultPageSize={10}
+        dateAccessor={(r) => r.created_at}
         searchKeys={(r) => `${r.department_id} ${r.title} ${r.status}`}
         columns={[
           { key: "dept", label: "Department", render: (r) => <span className="font-mono text-cyan-300">{r.department_id}</span> },

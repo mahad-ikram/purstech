@@ -1,3 +1,4 @@
+import { createAdminClient } from "@/lib/supabase";
 import { NextRequest, NextResponse } from "next/server";
 
 type CacheEntry = { exp: number; data: unknown };
@@ -66,8 +67,12 @@ async function discoverGscSiteUrl(token: string): Promise<string> {
   if (r.ok) {
     const j = await r.json();
     const entries: Array<{ siteUrl: string }> = j.siteEntry || [];
-    const match = entries.find((e) => e.siteUrl.includes("purstech.com"));
-    if (match) return match.siteUrl;
+    const domainProp = entries.find((e) => e.siteUrl.toLowerCase() === "sc-domain:purstech.com");
+    if (domainProp) return domainProp.siteUrl;
+    const wwwProp = entries.find((e) => e.siteUrl.toLowerCase().startsWith("https://www.purstech.com"));
+    if (wwwProp) return wwwProp.siteUrl;
+    const anyProp = entries.find((e) => e.siteUrl.toLowerCase().includes("purstech.com"));
+    if (anyProp) return anyProp.siteUrl;
   }
   return "sc-domain:purstech.com";
 }
@@ -262,6 +267,59 @@ export async function GET(req: NextRequest) {
           m4: series.reduce((a: number, b: { m4: number }) => a + b.m4, 0),
         },
         note: `Live YouTube Analytics API v2 • ${start} to ${end}`,
+      };
+      CACHE.set(cacheKey, { exp: Date.now() + TTL_MS, data: payload });
+      return NextResponse.json(payload);
+    }
+
+    if (platform === "visits") {
+      const sb = createAdminClient();
+      const startIso = `${start}T00:00:00Z`;
+      const endIso = `${end}T23:59:59Z`;
+      let rows: Array<Record<string, unknown>> = [];
+      for (const tbl of ["tool_uses", "tool_usage"]) {
+        const res = await sb
+          .from(tbl)
+          .select("created_at, tool_slug")
+          .gte("created_at", startIso)
+          .lte("created_at", endIso)
+          .limit(5000);
+        if (!res.error && res.data && res.data.length > 0) {
+          rows = res.data;
+          break;
+        }
+      }
+      const byDay = new Map<string, { total: number; tools: Set<string> }>();
+      const allTools = new Set<string>();
+      for (const r of rows) {
+        const day = String(r.created_at || "").slice(0, 10);
+        const slug = String(r.tool_slug || "site");
+        if (!day) continue;
+        const entry = byDay.get(day) || { total: 0, tools: new Set<string>() };
+        entry.total += 1;
+        entry.tools.add(slug);
+        allTools.add(slug);
+        byDay.set(day, entry);
+      }
+      const series = Array.from(byDay.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([label, v]) => ({
+          label,
+          m1: v.total,
+          m2: v.tools.size,
+          m3: v.tools.size > 0 ? Number((v.total / v.tools.size).toFixed(1)) : 0,
+          m4: v.total,
+        }));
+      const totalVisits = rows.length;
+      const payload = {
+        series,
+        totals: {
+          m1: totalVisits,
+          m2: allTools.size,
+          m3: series.length ? Number((totalVisits / series.length).toFixed(1)) : 0,
+          m4: series.length ? Math.max(...series.map((s) => s.m1)) : 0,
+        },
+        note: `Live Internal PursTech Visits (Supabase tool_uses/tool_usage) • ${start} to ${end}`,
       };
       CACHE.set(cacheKey, { exp: Date.now() + TTL_MS, data: payload });
       return NextResponse.json(payload);
