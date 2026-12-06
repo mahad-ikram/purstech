@@ -213,7 +213,7 @@ def create_company_post(
     """Publishes a Company Page post via POST /rest/posts and returns x-restli-id URN."""
     media_obj: dict[str, Any] = {"id": media_urn}
     if media_urn.startswith("urn:li:document:") or media_urn.startswith("urn:li:video:"):
-        media_obj["title"] = (media_title or "PursTech Free Workflow Guide")[:120]
+        media_obj["title"] = (media_title or "PursTech Free Workflow Guide")[:58].strip()
     elif alt_text:
         media_obj["altText"] = alt_text[:280]
 

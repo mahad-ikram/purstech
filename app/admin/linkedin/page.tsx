@@ -60,6 +60,13 @@ const FORMAT_LABELS: Record<string, string> = {
   video: "Direct-Pitch Video",
 };
 
+function clampTitle58(raw?: string | null): string {
+  const clean = (raw || "").trim().replace(/\s+/g, " ");
+  if (clean.length <= 58) return clean;
+  const cut = clean.slice(0, 58).replace(/\s+\S*$/, "");
+  return (cut.length >= 20 ? cut : clean.slice(0, 58)).replace(/[.,;:\-—–|\s]+$/, "");
+}
+
 export default function AdminLinkedInPage() {
   const [posts, setPosts] = useState<LinkedInPost[]>([]);
   const [leaderboard, setLeaderboard] = useState<CommunityLeader[]>([]);
@@ -408,6 +415,14 @@ export default function AdminLinkedInPage() {
                         </a>
                       )}
                       <button
+                        type="button"
+                        onClick={() => copyText(`ttl-${p.id}`, clampTitle58(p.topic_title))}
+                        className="px-3 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-xs font-semibold text-purple-200"
+                      >
+                        {copiedKey === `ttl-${p.id}` ? "✓ Title" : "Copy Title (≤58)"}
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => copyText(`cap-${p.id}`, p.caption_text)}
                         className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200"
                       >

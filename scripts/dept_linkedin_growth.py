@@ -68,6 +68,11 @@ AI_SLOP_PHRASES = [
     "comprehensive guide",
     "supercharge your",
     "skyrocket your",
+    "tired of the",
+    "say goodbye to",
+    "ready to ditch",
+    "are you struggling with",
+    "swap that routine",
 ]
 
 COMMUNITIES: dict[str, dict[str, Any]] = {
@@ -241,16 +246,34 @@ def load_live_blogs() -> list[dict[str, Any]]:
     return [{"title": m.group(1), "slug": m.group(2)} for m in re.finditer(r'title:\s*"([^"]+)"[\s\S]{0,200}?slug:\s*"([^"]+)"', raw)]
 
 
+GENERIC_TOOL_TOKENS = {
+    "generator", "generators", "converter", "converters", "calculator", "calculators",
+    "checker", "viewer", "builder", "maker", "editor", "tester", "formatter",
+    "minifier", "tool", "tools", "free", "online", "studio", "pro", "app", "test",
+}
+
+
 def match_blog_for_tool(tool_slug: str, blogs: list[dict[str, Any]]) -> str | None:
-    tokens = [t for t in tool_slug.split("-") if len(t) > 2]
+    specific_tokens = [
+        t for t in tool_slug.lower().split("-")
+        if len(t) > 2 and t not in GENERIC_TOOL_TOKENS
+    ]
+    if not specific_tokens:
+        return None
     best_slug, best_score = None, 0
     for b in blogs:
-        hay = (b["slug"] + " " + b["title"]).lower()
-        score = sum(1 for t in tokens if t in hay)
+        slug_words = set(re.findall(r"[a-z0-9]+", b["slug"].lower()))
+        title_words = set(re.findall(r"[a-z0-9]+", b["title"].lower()))
+        score = 0
+        for tok in specific_tokens:
+            if tok in slug_words or (tok + "s") in slug_words:
+                score += 2
+            elif tok in title_words or (tok + "s") in title_words:
+                score += 1
         if score > best_score:
             best_score = score
             best_slug = b["slug"]
-    return f"https://www.purstech.com/blog/{best_slug}" if (best_slug and best_score >= 1) else None
+    return f"https://www.purstech.com/blog/{best_slug}" if (best_slug and best_score >= 2) else None
 
 
 def fetch_high_intent_signals() -> list[str]:
@@ -434,6 +457,60 @@ def _call_llm_json(prompt: str, prefer: str = "gemini") -> dict[str, Any] | None
     return None
 
 
+def _clamp_doc_title(val: Any, fallback: str = "PursTech Workflow Guide") -> str:
+    raw = " ".join(str(val or fallback).strip().split())
+    if len(raw) > 58:
+        cut = raw[:58].rsplit(" ", 1)[0]
+        raw = cut if len(cut) >= 20 else raw[:58]
+    return raw.rstrip(".,;:-—–| ") or fallback[:58]
+
+
+def _format_linkedin_caption(raw: str, default_hashtags: list[str]) -> str:
+    txt = _strip_urls(raw).replace(" | ", ", ").replace("|", ",")
+    # If LLM wrote a single dense wall of text (> 220 chars with no blank lines), split cleanly on sentences
+    if "\n\n" not in txt and len(txt) > 180:
+        sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", txt) if s.strip()]
+        if len(sents) >= 3:
+            chunks = [sents[0], " ".join(sents[1:-1]), sents[-1]]
+            txt = "\n\n".join(chunks)
+    # Guarantee 3-4 community hashtags at the bottom
+    if "#" not in txt:
+        txt = txt.rstrip() + "\n\n" + " ".join(default_hashtags[:4])
+    return txt.strip()
+
+
+def _ensure_friendly_first_comment(raw: str, fmt: str, tool_name: str, tool_url: str, blog_url: str | None) -> str:
+    cleaned = str(raw or "").strip()
+    non_url_prose = re.sub(r"https?://\S+", "", cleaned).strip()
+    # If LLM returned bare URLs or a dry <50-char stub, use one of 4 varied warm human templates
+    if len(non_url_prose) < 50:
+        ref = "from Slide 5 " if fmt == "carousel_pdf" else ""
+        templates = [
+            f"If you want to try the {tool_name} {ref}yourself, it's completely free and runs right in your browser (no login, nothing uploaded):\n👉 {tool_url}",
+            f"Dropped the link to our free {tool_name} {ref}here so you don't have to hunt for it. Everything runs locally on your machine:\n👉 {tool_url}",
+            f"Here's the {tool_name} {ref}if you want to bookmark it for next time—zero signup, zero paywalls:\n👉 {tool_url}",
+            f"For anyone who wants to test the {tool_name} {ref}right away, here's the direct link (100% client-side in your browser):\n👉 {tool_url}",
+        ]
+        closers = [
+            "Let us know if you hit any edge cases or want us to cover another workflow next!",
+            "Curious—what's another repetitive task you'd love to see turned into a 10-second browser tool?",
+            "Feel free to bookmark it for your next project, and drop a note if there's a workflow we should break down next.",
+            "Hope this saves you a chunk of time this week—tell us what manual step slows your team down most.",
+        ]
+        idx = abs(hash(tool_url + dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"))) % len(templates)
+        lines = [templates[idx]]
+        if blog_url:
+            lines.append(f"\nWe also wrote up a quick walkthrough with examples here:\n📖 {blog_url}")
+        lines.append("\n" + closers[idx])
+        return "\n".join(lines)
+    out = cleaned
+    if tool_url not in out:
+        out = out.rstrip() + f"\n\n👉 Here's the free {tool_name} (runs locally, no login): {tool_url}"
+    if blog_url and blog_url not in out:
+        out = out.rstrip() + f"\n\nWe also put together a quick walkthrough here:\n📖 {blog_url}"
+    return out
+
+
 def _strip_urls(text: str) -> str:
     return re.sub(r"https?://\S+", "", text).strip()
 
@@ -461,7 +538,7 @@ def build_deterministic_sample(fmt: str, community: str, hook_style: str, tool: 
 
     if fmt == "video":
         return {
-            "topic_title": f"{tool['name']} — 30-Second Demo",
+            "topic_title": _clamp_doc_title(f"{tool['name']} — 30-Second Demo", tool["name"]),
             "community_badge": cfg["badge"],
             "caption_text": (
                 f"Watch {tool['name']} run in 15 seconds—100% inside your browser, zero login, and zero file uploads.\n\n"
@@ -475,7 +552,7 @@ def build_deterministic_sample(fmt: str, community: str, hook_style: str, tool: 
 
     if fmt == "carousel_pdf":
         return {
-            "topic_title": f"How {cfg['audience'].split(',')[0]} cut manual rework with {tool['name']}",
+            "topic_title": _clamp_doc_title(f"{tool['name']}: 10-Second Workflow", tool["name"]),
             "community_badge": cfg["badge"],
             "slide_1_cover": {
                 "eyebrow": "PRACTICAL PLAYBOOK · 6 SLIDES",
@@ -558,7 +635,7 @@ def build_deterministic_sample(fmt: str, community: str, hook_style: str, tool: 
         }
 
     return {
-        "topic_title": f"{tool['name']} — Free Browser-Only Utility for {cfg['badge']}",
+        "topic_title": _clamp_doc_title(f"{tool['name']} — Free Browser Utility", tool["name"]),
         "community_badge": cfg["badge"],
         "eyebrow": "FREE TOOL",
         "title_line_1": "Image to",
@@ -600,7 +677,7 @@ def generate_humanized_post(
     if fmt == "video":
         schema_spec = """Return ONLY valid JSON:
 {
-  "topic_title": "Short punchy video title (max 80 chars)",
+  "topic_title": "Short punchy video title (STRICT MAX 55 chars)",
   "community_badge": "UPPERCASE 2-3 WORD BADGE",
   "caption_text": "Direct-pitch LinkedIn video caption (70-120 words, punchy hook line 1, NO URLs in caption, ends with question + 4 hashtags)",
   "first_comment_text": "Direct tool URL (+ blog URL if provided)",
@@ -610,7 +687,7 @@ def generate_humanized_post(
     elif fmt == "carousel_pdf":
         schema_spec = """Return ONLY valid JSON with these exact keys:
 {
-  "topic_title": "short internal topic title",
+  "topic_title": "LinkedIn PDF Document Title (STRICT MAX 55 chars)",
   "community_badge": "UPPERCASE 2-3 WORD BADGE",
   "slide_1_cover": {
     "eyebrow": "UPPERCASE SHORT EYEBROW (max 32 chars)",
@@ -653,7 +730,7 @@ def generate_humanized_post(
     else:
         schema_spec = """Return ONLY valid JSON with these exact keys:
 {
-  "topic_title": "short internal topic title",
+  "topic_title": "LinkedIn PDF Document Title (STRICT MAX 55 chars)",
   "community_badge": "UPPERCASE 2-3 WORD BADGE",
   "eyebrow": "FREE TOOL",
   "title_line_1": "Line 1 of tool title (max 14 chars)",
@@ -683,7 +760,8 @@ High-intent search demand signals: {signal_ctx}
 CRITICAL RULES:
 1. Write like a real practitioner—sharp, concrete, zero corporate fluff.
 2. NEVER use AI clichés: {', '.join(AI_SLOP_PHRASES[:10])}.
-3. NEVER put any URL inside caption_text. Put URLs ONLY in first_comment_text.
+3. NEVER put any URL inside caption_text. Format caption_text as 3-4 short spaced paragraphs separated by blank lines (\n\n), ZERO pipe characters (|), ending with a question + 4 hashtags.
+4. Make first_comment_text warm, friendly, and approachable (2-3 short conversational lines introducing the link + inviting bookmarks/replies — NEVER bare URLs alone).
 4. Keep every slide field strictly within the max character lengths.
 
 {schema_spec}
@@ -692,11 +770,20 @@ CRITICAL RULES:
     if not _validate_post_schema(fmt, draft):
         return build_deterministic_sample(fmt, community, hook_style, tool, blog_url)
 
-    pass2_prompt = f"""Audit and tighten this LinkedIn post JSON so it reads 100% human, crisp, and zero-slop.
-1. Strip any AI clichés ({', '.join(AI_SLOP_PHRASES[:10])}).
-2. Ensure caption_text contains ZERO URLs.
-3. Ensure first_comment_text contains: {tool_url}{' and ' + blog_url if blog_url else ''}.
-4. Preserve EVERY JSON key identically. Return ONLY valid JSON.
+    pass2_prompt = f"""You are a human LinkedIn ghostwriter & anti-AI-slop editor. Rewrite `topic_title`, `caption_text`, and `first_comment_text` in this JSON so they sound genuinely written by a sharp, approachable founder—NOT an AI marketer.
+
+STRICT HUMANIZER RULES:
+1. `topic_title` (STRICT MAX 55 chars): Make it sound like a real practitioner's title people want to click/save (e.g., "Stop Writing JSON-LD by Hand (6-Slide Guide)"). No corporate buzzwords.
+2. `caption_text`:
+   - Sound like a real person sharing a practical lesson over coffee: use natural contractions (don't, it's, you've, we're), vary sentence length, and stay concrete.
+   - BANNED robotic openers/clichés: "Tired of...", "Ready to ditch...", "Say goodbye to...", "Are you struggling with...", "Swap that routine...", {', '.join(AI_SLOP_PHRASES[:8])}.
+   - Format as 3–4 short paragraphs separated by blank lines (\n\n). ZERO pipe characters (|), ZERO URLs anywhere in caption_text.
+   - End with one natural, genuine question + 3–4 relevant hashtags.
+3. `first_comment_text`:
+   - Rewrite into a warm, approachable, conversational 2–3 line comment introducing the link naturally (NEVER just bare URLs).
+   - Must include exact URL: {tool_url}{' and companion guide: ' + blog_url if blog_url else ''}.
+   - Invite the reader warmly to bookmark it or reply with another workflow they want covered.
+4. Preserve EVERY other JSON key and slide field cleanly. Return ONLY valid JSON.
 
 INPUT JSON:
 {json.dumps(draft, ensure_ascii=False)}
@@ -704,13 +791,11 @@ INPUT JSON:
     refined = _call_llm_json(pass2_prompt, prefer="groq")
     final = refined if _validate_post_schema(fmt, refined) else draft
 
-    final["caption_text"] = _strip_urls(final.get("caption_text", ""))
-    if tool_url not in final.get("first_comment_text", ""):
-        final["first_comment_text"] = (
-            final.get("first_comment_text", "").strip() + f"\n\n→ Try {tool['name']} free: {tool_url}"
-        ).strip()
-    if blog_url and blog_url not in final.get("first_comment_text", ""):
-        final["first_comment_text"] += f"\n→ Full guide: {blog_url}"
+    final["caption_text"] = _format_linkedin_caption(final.get("caption_text", ""), cfg["hashtags"])
+    final["first_comment_text"] = _ensure_friendly_first_comment(
+        final.get("first_comment_text", ""), fmt, tool["name"], tool_url, blog_url
+    )
+    final["topic_title"] = _clamp_doc_title(final.get("topic_title"), tool["name"])
     return final
 
 
@@ -770,10 +855,13 @@ def main() -> None:
         media_path = os.path.join(pack_dir, f"{pack_name}.png")
         render_single_card_png(post_data, media_path)
 
+    title_path = os.path.join(pack_dir, "document_title.txt")
     caption_path = os.path.join(pack_dir, "caption.txt")
     comment_path = os.path.join(pack_dir, "first_comment.txt")
     meta_path = os.path.join(pack_dir, "metadata.json")
 
+    with open(title_path, "w", encoding="utf-8") as f:
+        f.write(_clamp_doc_title(post_data.get("topic_title"), tool["name"]) + "\n")
     with open(caption_path, "w", encoding="utf-8") as f:
         f.write(post_data["caption_text"] + "\n")
     with open(comment_path, "w", encoding="utf-8") as f:
@@ -801,7 +889,7 @@ def main() -> None:
         print(f"[DRY-RUN COMPLETE] Pack saved to: {pack_dir}")
         return
 
-    drive_url = upload_pack_to_drive(pack_name, [media_path, caption_path, comment_path, meta_path])
+    drive_url = upload_pack_to_drive(pack_name, [media_path, title_path, caption_path, comment_path, meta_path])
     if drive_url:
         print(f"[DRIVE] Archived ready-to-post pack: {drive_url}")
 
