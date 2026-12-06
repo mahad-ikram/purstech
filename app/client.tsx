@@ -30,6 +30,9 @@ const ALL_TOOLS = [
   { icon:"🔐", name:"JWT Decoder & Verifier",     slug:"jwt-decoder",               category:"dev",      badge:"🆕 New"  },
   { icon:"⚡", name:"CSV/JSON/YAML/SQL Studio",   slug:"data-converter",            category:"dev",      badge:"🆕 New"  },
   { icon:"🎨", name:"CSS & Tailwind v4 Studio",   slug:"css-studio",                category:"dev",      badge:"🆕 New"  },
+  { icon:"📶", name:"WiFi QR Code Generator",     slug:"wifi-qr-generator",         category:"security", badge:"🆕 New"  },
+  { icon:"🔢", name:"Hex ↔ Text Converter",       slug:"hex-text-converter",        category:"dev",      badge:"🆕 New"  },
+  { icon:"📊", name:"JSON to Excel Converter",    slug:"json-to-excel",             category:"dev",      badge:"🆕 New"  },
   { icon:"⏰", name:"Cron Schedule Simulator",    slug:"cron-generator",            category:"dev",      badge:"🆕 New"  },
   // Image (6)
   { icon:"🎨", name:"Color Picker",               slug:"color-picker",              category:"image",    badge:""        },
@@ -327,7 +330,7 @@ function HeroSection() {
 
       <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center min-w-0 w-full px-4">
         {[
-          { value:"50+",   label:"Free Tools",   sub:"across 8 categories" },
+          { value:"70+",   label:"Free Tools",   sub:"across 8 categories" },
           { value:"100%", label:"Free Forever", sub:"no sign-up required" },
           { value:"∞",    label:"No Limits",    sub:"unlimited daily use"  },
         ].map(s => (
@@ -580,7 +583,7 @@ function SEOSection() {
       <div className="bg-[#13131F] border border-white/5 rounded-3xl p-8 md:p-10 min-w-0 w-full">
         <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-4">What is PursTech?</h2>
         <p className="text-gray-400 leading-relaxed mb-6 w-full">
-          PursTech is a free online tool platform offering <strong className="text-white">50+ browser-based tools</strong> across
+          PursTech is a free online tool platform offering <strong className="text-white">70+ browser-based tools</strong> across
           8 categories — no account required, no daily limits, no pop-ups, and no intrusive ads. Every tool runs entirely in your browser, meaning your
           files and data never leave your device.
         </p>

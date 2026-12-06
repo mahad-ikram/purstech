@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T06:55:13.317555+00:00",
-  "tools_count": 70,
+  "generated_at": "2026-12-06T07:17:00.733105+00:00",
+  "tools_count": 73,
   "fingerprints": {
     "/tools/adsense-checker": "2c223fee97bf5f4f",
     "/tools/age-calculator": "0daaf34f081dd9cc",
@@ -22,6 +22,7 @@
     "/tools/favicon-generator": "7a5e623fdcfc44d3",
     "/tools/grammar-checker": "fd83d1e698abb244",
     "/tools/hash-generator": "a02146f79be9f2a5",
+    "/tools/hex-text-converter": "f1fd42199414f415",
     "/tools/html-minifier": "e45ac9609a66a21d",
     "/tools/html-to-markdown": "8e5c9e5329ff3007",
     "/tools/image-colorizer": "882f38f57c910309",
@@ -34,6 +35,7 @@
     "/tools/ip-lookup": "4ee5df5c2a004e80",
     "/tools/js-minifier": "e17c9291492c76f0",
     "/tools/json-formatter": "99a8db17df2f0c07",
+    "/tools/json-to-excel": "142acace8a500c25",
     "/tools/jwt-decoder": "3c866d82fae15d56",
     "/tools/keyword-density-checker": "e47144532cf1abb0",
     "/tools/llms-txt-generator": "d605f5494472f582",
@@ -69,6 +71,7 @@
     "/tools/unit-converter": "d68219813678f543",
     "/tools/url-encoder": "2b482efead7b5c0e",
     "/tools/uuid-generator": "6ddd3a484c8962b0",
+    "/tools/wifi-qr-generator": "083f1fd725da6aed",
     "/tools/word-counter": "362b1d236a1428df",
     "/tools/word-to-pdf": "df05ec5a3c1f02f9",
     "/tools/youtube-thumbnail-downloader": "6891eb543059aa16"

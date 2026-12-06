@@ -39,6 +39,27 @@ export const PURSTECH_TOOL_CATALOG: ToolCatalogItem[] = [
     "description": "Inspect hidden EXIF camera tags, GPS blocks, and C2PA provenance headers locally."
   },
   {
+    "icon": "📶",
+    "name": "WiFi QR Code Generator",
+    "slug": "wifi-qr-generator",
+    "category": "security",
+    "description": "Generate scannable WPA/WPA2/WPA3 WiFi QR codes and printable guest WiFi cards locally."
+  },
+  {
+    "icon": "🔢",
+    "name": "Hex ↔ Text Converter",
+    "slug": "hex-text-converter",
+    "category": "dev",
+    "description": "Convert UTF-8 Text to Hex and Hex to Text with parallel Binary, ASCII, and Base64 views."
+  },
+  {
+    "icon": "📊",
+    "name": "JSON to Excel Converter",
+    "slug": "json-to-excel",
+    "category": "dev",
+    "description": "Flatten nested JSON arrays and objects into Excel (.xls) and CSV spreadsheets locally."
+  },
+  {
     "icon": "⏰",
     "name": "Cron Schedule Simulator",
     "slug": "cron-generator",

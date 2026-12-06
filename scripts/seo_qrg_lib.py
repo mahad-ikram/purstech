@@ -288,6 +288,7 @@ def audit_repo_seo_hygiene(repo_root: str) -> dict[str, Any]:
     # 1. Check core site pages for cross-page fact contradictions
     for rel_f, check_no_ads in [
         ("app/layout.tsx", True),
+        ("app/client.tsx", True),
         ("app/tools/page.tsx", True),
         ("app/pro/page.tsx", False),
     ]:

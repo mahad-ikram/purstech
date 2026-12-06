@@ -284,4 +284,7 @@ All tools listed above are:
 - [YouTube Thumbnail Studio](https://www.purstech.com/tools/youtube-thumbnail-downloader): Download HD 1280x720 thumbnails & preview dark/light YouTube feeds.
 - [CSS & Tailwind v4 Studio](https://www.purstech.com/tools/css-studio): Visual gradient, glassmorphism & box-shadow builder with CSS & Tailwind export.
 - [EXIF & GPS Metadata Viewer](https://www.purstech.com/tools/exif-viewer): Local binary JPEG/PNG metadata, GPS & C2PA provenance inspector.
+- [WiFi QR Code Generator](https://www.purstech.com/tools/wifi-qr-generator): Generate scannable WPA/WPA2/WPA3 WiFi QR codes and printable guest WiFi cards locally.
+- [Hex to Text & Text to Hex Converter](https://www.purstech.com/tools/hex-text-converter): Bidirectional UTF-8 Hex, Text, Binary, Decimal ASCII, and Base64 byte converter.
+- [JSON to Excel & CSV Converter](https://www.purstech.com/tools/json-to-excel): Flatten nested JSON into Excel (.xls) and CSV spreadsheets locally in browser RAM.
 - [Cron Schedule Simulator](https://www.purstech.com/tools/cron-generator): 5-field cron expression builder with Next-10-Runs UTC simulator.
