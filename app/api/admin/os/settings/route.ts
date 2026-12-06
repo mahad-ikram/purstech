@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS = {
     finance: true,
     creative_ugc: true,
     product_rd: true,
+    linkedin_growth: true,
   },
   quota_soft_throttle_pct: 80,
   youtube_publish_mode: "scheduled",

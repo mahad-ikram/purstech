@@ -17,6 +17,7 @@ const DEPT_LABELS: Array<[string, string, string]> = [
   ["finance", "Finance & Quota Governor", "Daily 07:00 UTC AdSense v2 sync & $0.00 quota guard"],
   ["creative_ugc", "Creative & UGC Marketing", "Daily 09:00 UTC Agency Studio Shorts + 5TB Drive archive"],
   ["product_rd", "Product & Tool R&D", "Mon/Thu 11:00 UTC GSC gap scout & PR Tool Forge"],
+  ["linkedin_growth", "LinkedIn Growth Engine", "Daily 13:00 UTC 6-community carousels, cards & videos"],
 ];
 
 function ToggleRow({
@@ -61,6 +62,7 @@ export default function AdminSettingsPage() {
       finance: true,
       creative_ugc: true,
       product_rd: true,
+      linkedin_growth: true,
     },
     quota_soft_throttle_pct: 80,
     youtube_publish_mode: "scheduled",

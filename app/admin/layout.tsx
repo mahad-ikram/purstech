@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { icon: "🔧", label: "Tools",      href: "/admin/tools"     },
   { icon: "🏢", label: "Company OS", href: "/admin/agents"    },
   { icon: "🎬", label: "UGC Studio", href: "/admin/creative"  },
+  { icon: "💼", label: "LinkedIn",   href: "/admin/linkedin"  },
   { icon: "🛡️", label: "Security",   href: "/admin/security"  },
   { icon: "📝", label: "Blog",       href: "/admin/blog"      },
   { icon: "💰", label: "Revenue",    href: "/admin/revenue"   },
