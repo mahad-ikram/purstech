@@ -1,0 +1,58 @@
+name: PursTech OS — Backfill Discover 1280x720 Blog Images
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: backfill-discover-images
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  backfill-discover-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install dependencies
+        run: |
+          pip install -q requests pillow
+          npm ci --prefer-offline
+      - name: Backfill 1280x720 (16:9) Discover WebP Hero Images
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python3 scripts/backfill_blog_discover_images.py
+      - name: Verify TypeScript & 8-Surface Blog Parity
+        run: |
+          npx tsc --noEmit
+          python3 scripts/sync_registries.py
+      - name: Open Pull Request for CEO Merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            BRANCH="os/discover-hero-backfill-$(date -u +%Y%m%d-%H%M)"
+            git config user.name "PursTech OS Bot"
+            git config user.email "bot@purstech.com"
+            git checkout -b "$BRANCH"
+            git add app/blog/data.ts public/blog/
+            git commit -m "feat(seo-discover): backfill 1280x720 (16:9) WebP hero images for all existing blogs"
+            git push origin "$BRANCH"
+            gh pr create \
+              --title "feat(seo-discover): backfill 1280x720 (16:9) WebP hero images for existing blogs" \
+              --body "Automatically downloaded unique native-HD Pixabay photos, center-cropped to exact 1280x720 (16:9 Google Discover spec) WebP under public/blog/, wired heroImage + heroAlt into app/blog/data.ts, and passed npx tsc --noEmit + sync_registries.py." \
+              --base main \
+              --head "$BRANCH"
+          else
+            echo "All blogs already have heroImage — nothing to commit."
+          fi
