@@ -46,6 +46,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "What is the difference between linear, radial, and conic CSS gradients?", a: "Linear gradients transition along a straight angle, radial gradients radiate outward from a center point, and conic gradients sweep around a 360-degree circle—ideal for charts and ring borders." },
       { q: "How do I keep text readable over a glassmorphism card?", a: "Pair backdrop-filter: blur(12px) with a translucent surface fill (such as rgba(19, 19, 31, 0.72)), a crisp 1px rgba(255,255,255,0.12) border, and verify 4.5:1 WCAG AA contrast." }
     ],
+    heroImage: "/blog/best-free-css-gradient-and-glassmorphism-generators.webp",
+    heroAlt: "7 Best Free CSS Gradient & Glassmorphism Generators (Tailwind v4 Ready)",
     content: `<p>Building modern UI surfaces by hand in CSS—balancing multi-stop gradients, frosted glass blur, translucent borders, and layered elevation shadows—wastes hours of trial-and-error tweaking. The best free visual CSS generators in 2026 let you preview live states interactively and copy clean, production-ready CSS or Tailwind v4 classes without sign-up walls or watermarks.</p>
 <h2>Comparison: 7 Best Free CSS Gradient &amp; Glassmorphism Generators (2026)</h2>
 <table>
@@ -109,6 +111,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Why did my GitHub Actions cron job run 10–15 minutes late?", a: "GitHub Actions schedules can experience queue delays during peak UTC top-of-the-hour bursts (especially 00:00 UTC). Picking an off-peak minute like 17 3 * * * significantly improves start precision." },
       { q: "Can I use step values like */15 in Vercel Cron and Linux crontab?", a: "Yes. */15 in the minute field triggers at minutes 0, 15, 30, and 45 every hour across standard Linux crontab, GitHub Actions, and Vercel Pro cron schedules." }
     ],
+    heroImage: "/blog/best-free-cron-expression-generators.webp",
+    heroAlt: "6 Best Free Cron Expression Generators & Schedule Simulators (2026)",
     content: `<p>A single misplaced asterisk or timezone mistake in a 5-field cron string can silently double-bill customers, miss a nightly database backup, or fire a GitHub Actions workflow at 3 AM instead of 3 PM. Modern cron generators eliminate guesswork by translating expressions into plain English and simulating upcoming UTC and local timestamps before you push to production.</p>
 <h2>Comparison: 6 Best Free Cron Expression Generators (2026)</h2>
 <table>
@@ -175,6 +179,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "What is the biggest pitfall when converting YAML to JSON?", a: "YAML supports unquoted booleans (yes/no/on/off in YAML 1.1), comments, and multi-line scalars—converting to JSON strips comments and requires strict double-quoted keys." },
       { q: "Can I verify changes after converting a large config file?", a: "Yes—paste the before and after outputs into PursTech Diff Checker to highlight every added, removed, or reformatted key line by line." }
     ],
+    heroImage: "/blog/best-free-json-csv-yaml-xml-converters.webp",
+    heroAlt: "6 Best Free JSON, CSV, YAML & XML Data Converters (100% Local)",
     content: `<p>Every backend engineer, data analyst, and DevOps lead constantly translates between four core serialization formats: <strong>JSON</strong> for APIs, <strong>CSV</strong> for spreadsheets, <strong>YAML</strong> for CI/CD and Kubernetes configs, and <strong>XML</strong> for legacy enterprise feeds. Yet many top-ranking online converters silently POST your pasted payload to a remote backend server—creating an immediate data-leak risk for customer records or internal configs.</p>
 <h2>Comparison: 6 Best Free JSON, CSV, YAML &amp; XML Converters (2026)</h2>
 <table>
@@ -237,6 +243,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Which free typing test works instantly with no account required?", a: "PursTech Typing Speed & Code Test starts on your very first keystroke with 15s, 30s, and 60s timers across English, JavaScript, and Python modes." },
       { q: "How fast can I improve from 45 WPM to 75 WPM?", a: "Practicing 10 minutes daily focusing on 97%+ accuracy typically lifts touch typists by 15–25 WPM within 4 to 6 weeks." }
     ],
+    heroImage: "/blog/best-free-typing-speed-tests-for-developers.webp",
+    heroAlt: "7 Best Free Typing Speed Tests (Including Code Mode for Developers, 2026–2027)",
     content: `<p>Whether you write 2,000-word technical articles or ship TypeScript and Python code all day, typing fluency removes the bottleneck between thinking and executing. Yet most free typing test sites are cluttered with flashing banner popups, force login walls to save scores, or test only basic 1990s English word lists.</p>
 <h2>Comparison: 7 Best Free Typing Speed Tests (2026–2027)</h2>
 <table>
@@ -294,6 +302,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "How can I preview my thumbnail on Dark Mode and Light Mode before uploading?", a: "Upload your draft image and type your title into PursTech YouTube Thumbnail Studio's Creator Feed Previewer to test both Dark and Light YouTube cards instantly." },
       { q: "How do I download a MaxRes HD 1280×720 thumbnail from a YouTube Shorts or watch link?", a: "Paste any watch?v=, youtu.be/, or /shorts/ URL into PursTech YouTube Thumbnail Studio to extract MaxRes HD, SD, HQ, and MQ resolutions in one click." }
     ],
+    heroImage: "/blog/youtube-thumbnail-size-and-ctr-guide.webp",
+    heroAlt: "YouTube Thumbnail Size, Safe Zones & High-CTR Design Guide (2026–2027)",
     content: `<p>Your video title and thumbnail account for the majority of whether a viewer clicks or keeps scrolling. Yet many creators design thumbnails zoomed in at 100% on a 27-inch monitor—only to discover after publishing that their text is unreadable on a smartphone and covered by YouTube&apos;s duration badge.</p>
 <h2>Official YouTube Thumbnail Specs &amp; CTR Checklist (2026–2027)</h2>
 <table>
@@ -352,6 +362,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Does stripping EXIF also remove AI C2PA Content Credentials?", a: "Standard EXIF strippers often miss PNG caBX and JPEG APP11 C2PA manifests—use PursTech SynthID & C2PA Remover to clean EXIF, GPS, XMP, IPTC, and C2PA in one local pass." },
       { q: "Does removing metadata shrink image file size?", a: "Yes. Stripping EXIF thumbnails and bloated ICC color profiles typically saves 15 KB to 50 KB with zero loss in pixel quality." }
     ],
+    heroImage: "/blog/how-to-check-and-remove-photo-exif-gps-data.webp",
+    heroAlt: "How to Check & Strip Hidden EXIF & GPS Location Data From Photos (2026–2027)",
     content: `<p>Every smartphone photo you take carries an invisible binary dossier called <strong>EXIF (Exchangeable Image File Format)</strong>. While useful for organizing vacation albums, sharing original unstripped JPEGs on online marketplaces, forums, email attachments, or cloud links can leak your exact home street address, device model, and editing history.</p>
 <h2>Which Platforms Strip EXIF vs. Keep Your GPS Location?</h2>
 <table>
@@ -409,6 +421,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "How do freelancers handle multi-currency billing for US, UK, and EU clients?", a: "Invoice in the client's local currency (USD, GBP, or EUR) to reduce payment friction, and include your Wise, Payoneer, or SWIFT receiving details in the payment notes section." },
       { q: "What is the difference between a local PDF invoice builder and full accounting software like Wave?", a: "A local PDF invoice builder lets you create and send a client-ready PDF in under 60 seconds with no login. Full accounting platforms like Wave or Zoho Invoice add automated payment reminders, expense tracking, and tax reports, but require full account onboarding and store your financial ledger in the cloud." }
     ],
+    heroImage: "/blog/best-free-freelance-invoice-generators.webp",
+    heroAlt: "7 Best Free Invoice PDF Generators for Freelancers & Agencies (2026–2027 Compared)",
     content: `<p>Freelancers, UI/UX designers, developers, and boutique agencies face the same recurring frustration: you finish a $1,200 client milestone, search for a quick free invoice maker, fill out every line item—and right when you click Download, the site hits you with a signup wall, a 3-invoice monthly cap, or a giant brand watermark across the footer.</p>
 <p>We tested 7 popular free invoice PDF generators on real cross-border billing scenarios (USD, EUR, GBP, PKR, and INR) to see which tools actually deliver clean, watermark-free A4 PDFs without locking your workflow behind a subscription.</p>
 
@@ -478,6 +492,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Why does my JWT fail verification even when the claims look valid?", a: "The four most common causes are: (1) an expired exp Unix timestamp, (2) a mismatched secret or trailing newline in your environment variable, (3) clock skew against the nbf (not before) claim, or (4) an algorithm mismatch between the header alg and server verifier." },
       { q: "What is the 'alg: none' JWT vulnerability and how do I prevent it?", a: "Older JWT libraries accepted tokens whose header set alg to 'none' and omitted the signature. Always enforce an explicit algorithm allowlist (e.g., algorithms: ['HS256']) in your backend verification middleware." }
     ],
+    heroImage: "/blog/how-to-decode-and-verify-jwt-safely.webp",
+    heroAlt: "How to Decode & Verify JWT Tokens Safely Without Leaking Secrets (2026–2027 Guide)",
     content: `<p>During a production authentication outage, nearly every engineer has copied a live <code>Authorization: Bearer eyJ...</code> token and searched for a quick JWT decoder. The danger is that many ad-heavy developer sites log query parameters or POST pasted tokens to backend APIs—potentially exposing user IDs, email addresses, admin roles, or HMAC signing secrets.</p>
 <p>In this 2026–2027 engineering guide, we break down the exact structure of a JSON Web Token, compare local vs. server-side debugging workflows, and show how to verify HS256 signatures directly inside your browser using the native Web Crypto API.</p>
 
@@ -533,6 +549,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Which JSON-LD schema format does Google officially recommend?", a: "Google explicitly recommends JSON-LD embedded inside a <script type='application/ld+json'> tag over Microdata or RDFa because it is cleaner to maintain and less prone to breaking when you redesign your HTML." },
       { q: "Can I put multiple JSON-LD schemas on the same page?", a: "Yes. Combining WebApplication + FAQPage + BreadcrumbList (for tool pages) or Article + FAQPage (for blog guides) gives search engines complete context as long as every schema claim matches visible content on the page." }
     ],
+    heroImage: "/blog/schema-markup-and-serp-ctr-guide.webp",
+    heroAlt: "Schema.org JSON-LD & Pixel-Perfect SERP Snippets: Complete CTR Guide (2026–2027)",
     content: `<p>Climbing onto page one of Google Search is only half the battle. If your title tag gets clipped mid-word with an ellipsis (<code>...</code>), or if your competitor displays rich FAQ/rating metadata while your listing shows plain blue text, you lose 20–40% of potential clicks before a visitor ever lands on your site.</p>
 <p>This 2026–2027 technical playbook combines two high-leverage levers—<strong>pixel-accurate SERP snippet engineering</strong> and <strong>Schema.org JSON-LD structured data</strong>—to lift both traditional organic CTR and Generative AI citation share.</p>
 
@@ -593,6 +611,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Why do many free PDF signers limit you to 2 or 3 documents a month?", a: "Cloud e-signature SaaS tools pay server storage and audit-trail infrastructure costs, so they use tight 3-document monthly caps to convert users into $15–$25/month subscriptions." },
       { q: "How do I reduce a signed PDF's file size before emailing it?", a: "After signing your document locally, drop the exported PDF into PursTech PDF Compressor to shrink large scanned attachments under portal limits without losing text sharpness." }
     ],
+    heroImage: "/blog/best-free-online-pdf-signers.webp",
+    heroAlt: "7 Best Free Online PDF Signers Without Watermarks (2026–2027 Tested)",
     content: `<p>When a client emails an urgent NDA, lease renewal, or freelance agreement, you shouldn&apos;t need to print three pages, sign with a ballpoint pen, scan them back with your phone, or hand a confidential contract to a cloud SaaS that caps you at three free files per month.</p>
 <p>We tested 7 free PDF signing tools across desktop and mobile browsers in late 2026—focusing on <strong>client-side privacy</strong>, <strong>zero watermarks</strong>, <strong>monthly limits</strong>, and <strong>export speed</strong>.</p>
 
@@ -653,6 +673,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Why do online e-visa portals reject my 300 DPI passport photo?", a: "Many e-visa and scholarship portals enforce a strict 50 KB to 200 KB file-size limit. After exporting your 300 DPI photo, run it through PursTech Compress Image to Exact KB to land right under the portal's limit." },
       { q: "Can I wear glasses or use heavy filters in an official passport photo?", a: "No. US, UK, Schengen, and most international passport authorities prohibit eyeglasses (even clear prescription lenses), heavy shadows, hats (except documented religious wear), and beauty/AI smoothing filters." }
     ],
+    heroImage: "/blog/best-free-passport-photo-makers.webp",
+    heroAlt: "Best Free Online Passport Size Photo Makers & 4×6 Print Sheets (2026–2027)",
     content: `<p>Most &ldquo;free&rdquo; passport photo websites run the same bait-and-switch: they let you upload a selfie, crop your face, preview a 4×6 print sheet—and then demand $7.95 to $12.95 to download the unwatermarked file. Meanwhile, local retail pharmacies charge $15+ for two basic prints.</p>
 <p>With a decent smartphone camera, even window lighting, and a genuinely free client-side cropper, you can produce embassy-compliant 300 DPI digital uploads and 4×6&quot; printable sheets in under two minutes for pennies.</p>
 
@@ -707,6 +729,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Does compressing an image to 50KB remove EXIF GPS metadata?", a: "Yes. Re-encoding through the HTML5 Canvas encoder automatically strips camera EXIF, GPS coordinates, and bloated ICC color profiles, which alone often saves 15–40 KB before any pixel compression even begins." },
       { q: "What if a portal rejects my iPhone HEIC or WebP photo?", a: "Convert multiple WebP, PNG, or BMP files cleanly into universal JPG with white background fill using PursTech Batch Image Converter before compressing to your exact KB limit." }
     ],
+    heroImage: "/blog/how-to-compress-image-to-exact-kb.webp",
+    heroAlt: "How to Compress Any Image to 20KB, 50KB, or 100KB Without Blurring (2026–2027)",
     content: `<p>Modern smartphone cameras shoot 12MP to 48MP photos weighing 3 MB to 8 MB—yet government ID portals, university scholarship forms (like HEC, UCAS, and Stipendium Hungaricum), job applications, and competitive exam sites routinely enforce brutal <strong>20 KB</strong>, <strong>50 KB</strong>, or <strong>100 KB</strong> upload caps.</p>
 <p>Manually dragging a quality slider and re-checking file size six times wastes time and usually leaves you with either a rejected 53 KB file or an overly blocky 19 KB blur. Here is how binary-search exact-KB compression solves the problem in one click.</p>
 
@@ -758,6 +782,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Why do basic EXIF removers fail to remove 'Made with AI' labels on Instagram, TikTok, and LinkedIn?", a: "Legacy EXIF tools only delete standard camera IFD0 tags while leaving PNG caBX JUMBF boxes, late WebP C2PA chunks, IPTC trainedAlgorithmicMedia properties, and China TC260 AIGC JSON blocks intact. Social networks scan those exact chunks to trigger automatic AI disclosure badges." },
       { q: "Can pixel-level SynthID watermarks be neutralized without blurring faces or text?", a: "Yes. Because Google SynthID concentrates its post-hoc neural energy in the 16-to-32-pixel spatial period octave and high-frequency radial Fourier rings, applying a targeted 16-32px octave phase scrambler combined with a 12th-order Butterworth filter and edge-gradient protection preserves sharp text and facial features at 40-46+ dB PSNR." },
     ],
+    heroImage: "/blog/best-free-synthid-and-c2pa-removers.webp",
+    heroAlt: "7 Best Free SynthID & C2PA AI Metadata Removers in 2026 (Compared Honestly)",
     content: `
 <p>Upload an image edited with Adobe Firefly, ChatGPT, Google Gemini, or Microsoft Designer to Instagram, LinkedIn, or TikTok in 2026, and the platform often attaches an automatic <strong>"Made with AI"</strong> or <strong>"AI Info"</strong> label—even if you only used AI to clean up a small background blemish on a real studio photograph. That happens because modern AI pipelines embed two distinct provenance layers: <strong>container metadata</strong> (C2PA Content Credentials JUMBF boxes, IPTC 2025.1 tags, and China TC260 AIGC JSON labels) and <strong>imperceptible pixel-domain steganography</strong> (Google SynthID, Microsoft InvisMark, and Stable Diffusion DWT-DCT). We tested seven free tools to see which ones actually clean both layers without uploading your private assets to a server.</p>
 
@@ -813,6 +839,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "How do I fix Google AdSense 'Low value content' on a web tool or calculator site?", a: "Interactive tool sites fail AdSense review when tool URLs only render inputs and buttons in initial HTML. Pair every tool page with 500-800+ words (2,000+ characters) of server-rendered documentation, a comparison table, and 4-6 native HTML5 <details>/<summary> FAQs, and verify your score with the PursTech 26-Point AdSense Readiness Checker." },
       { q: "Why does AdSense say 'ads.txt Not found' even after I uploaded ads.txt?", a: "Ensure both your bare domain (example.com/ads.txt) and www subdomain (www.example.com/ads.txt) return HTTP 200 OK with text/plain via a 301/308 redirect, and confirm that Mediapartners-Google is allowed in robots.txt. Note that AdSense pauses background ads.txt updates while a site is in 'Needs attention' status until you click Request review." },
     ],
+    heroImage: "/blog/how-to-fix-google-adsense-low-value-content.webp",
+    heroAlt: "How to Fix Google AdSense 'Low Value Content' in 2026 (26-Point Audit Guide)",
     content: `
 <p>Getting hit with Google AdSense's <strong>"Low value content"</strong> or <strong>"Policy violations: Ads on screens without publisher content"</strong> rejection is frustrating—especially when you have spent months building useful web tools, calculators, or guides. In 2026, AdSense's automated review crawler (<code>Mediapartners-Google</code>) grades sites across <strong>26 distinct signals totaling 2,600 points</strong> before a human reviewer ever looks at your application. You can test your domain against all 26 checks right now using the <a href="/tools/adsense-checker">PursTech Google AdSense Eligibility &amp; Low Value Content Checker</a>.</p>
 
@@ -860,6 +888,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "What is the best free 4× AI image upscaler without watermarks?", a: "The PursTech 4× AI Image Upscaler runs Swin2SR (SwinV2 Transformer) directly inside your browser via WebAssembly and overlapping tiles, upscaling images up to 400% (8192×8192 px) with zero watermarks, zero daily limits, and zero server uploads." },
       { q: "Does AI upscaling preserve transparent PNG backgrounds?", a: "Yes. When you upscale a transparent PNG or WebP in the PursTech 4× AI Image Upscaler, the engine reconstructs the RGB detail via Swin2SR tiles and preserves the full alpha transparency channel." },
     ],
+    heroImage: "/blog/best-free-ai-image-upscalers.webp",
+    heroAlt: "7 Best Free 4× AI Image Upscalers in 2026 (No Watermark, Compared Honestly)",
     content: `
 <p>Need to enlarge a low-resolution product photo, an old family portrait, or a 1024×1024 AI generation to 4096×4096 print resolution without turning it into a blurry mess? Traditional bicubic resizing in <a href="/tools/image-resizer">standard image resizers</a> simply interpolates between pixels, whereas neural super-resolution models like <strong>Swin2SR</strong> and <strong>Real-ESRGAN</strong> synthesize sharp edges and suppress JPEG block artifacts. We tested seven free 4× AI upscalers in 2026 on output quality, watermark rules, and privacy.</p>
 
@@ -906,6 +936,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "How can I colorize black and white family photos without uploading them to a cloud server?", a: "Use the PursTech AI Photo Colorizer, which runs DeOldify Artistic ONNX models directly inside your browser via WebAssembly and caches the weights in IndexedDB so your private family photographs never leave your device." },
       { q: "Why do most online photo colorizers reduce image sharpness?", a: "Standard neural colorizers output a raw 256×256 network tensor. PursTech's Luminance-Preserving Chroma Fusion pipeline extracts only the predicted color channels (chrominance) from DeOldify and composites them over your full-resolution original photograph using HTML5 Canvas 'color' blend mode, preserving 100% of original film grain and sharpness." },
     ],
+    heroImage: "/blog/best-free-ai-photo-colorizers.webp",
+    heroAlt: "Best Free AI Photo Colorizers in 2026 (Restore B&W Photos Without Uploading)",
     content: `
 <p>Restoring vintage black-and-white or sepia family photographs used to require hours of manual layer masking in Photoshop—or uploading irreplaceable family portraits to a paid genealogy site that stamps a watermark in the corner. With the <a href="/tools/image-colorizer">PursTech AI Photo Colorizer</a>, you can run <strong>DeOldify Artistic ONNX</strong> neural networks directly inside your browser and fuse natural chrominance onto your full-resolution original scan without a single byte leaving your computer.</p>
 
@@ -945,6 +977,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "Which free background remover has no watermark?", a: "Several. The PursTech Background Remover, Adobe Express (with an account), Photopea, Pixlr and Erase.bg all export without a watermark. PhotoRoom is the notable exception — its free tier adds a small watermark that only a paid plan removes — and Canva's remover is not free at all." },
       { q: "Can I remove backgrounds from lots of images for free?", a: "Browser-local tools have no per-day or per-hour cap because the processing runs on your device, so they suit bulk work — though very large batches lean on your browser's memory. Many free web tools, by contrast, limit batch size or reserve bulk processing for a paid plan, so check the limit before committing to one for a big job." },
     ],
+    heroImage: "/blog/best-free-background-removers.webp",
+    heroAlt: "7 Best Free Background Removers in 2026 (remove.bg Alternatives, Compared Honestly)",
     content: `
 <p>Removing a background is one of those tasks that went from "open Photoshop and spend twenty minutes with the pen tool" to "drop an image and wait three seconds" — and in 2026 there are dozens of free AI tools that do it. The catch is what happens around that three seconds. One tool hands back a postage-stamp-sized image and asks for a subscription to unlock the full resolution. Another stamps a watermark across the corner. A third locks the whole feature behind a paid plan and calls the trial "free". And almost all of them upload your photo — your face, your product, your client's headshot — to a server first. This guide compares seven free background removers honestly. Full disclosure: <strong>we built one of them</strong>, which is exactly why we know where the others quietly cut corners — and we have kept the comparison fair enough that the other six get real credit where they earn it.</p>
 
