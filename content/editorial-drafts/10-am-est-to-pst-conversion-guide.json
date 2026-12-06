@@ -1,0 +1,60 @@
+{
+  "slug": "10-am-est-to-pst-conversion-guide",
+  "title": "Convert 10\u202fAM EST to PST \u2013 Quick Guide & Common Mistakes",
+  "meta_description": "Learn exactly how to change 10\u202fAM Eastern to Pacific time, use Purstech\u2019s free converter, avoid typical errors, and see a handy comparison table.",
+  "target_gsc_query": "10 am est to pst",
+  "aeo_answer_capsule": "10\u202fAM Eastern Standard Time (EST) is 7\u202fAM Pacific Standard Time (PST). The three\u2011hour difference stays constant year\u2011round when both regions observe standard time. Use a reliable converter, such as Purstech\u2019s free tool, to verify the result instantly.",
+  "cover_image": "/blog/10-am-est-to-pst-conversion-guide.webp",
+  "youtube_short_embed": "https://youtube.com/shorts/w4zsMw2xtGc",
+  "faqs": [
+    {
+      "q": "What is the exact conversion for 10\u202fAM EST to PST?",
+      "a": "10\u202fAM EST equals 7\u202fAM PST when both zones are on standard time; during daylight\u2011saving it becomes 8\u202fAM PDT."
+    },
+    {
+      "q": "Why does the offset sometimes change to two hours?",
+      "a": "Both regions shift forward one hour for daylight\u2011saving, so the original three\u2011hour gap reduces to two hours."
+    },
+    {
+      "q": "Can I rely on manual calculation for all dates?",
+      "a": "Manual calculation works if you know whether the date falls in daylight\u2011saving. Otherwise, a converter removes uncertainty."
+    },
+    {
+      "q": "Is Purstech\u2019s converter free and reliable?",
+      "a": "Yes, it is free, ad\u2011free, and updates automatically for daylight\u2011saving changes."
+    },
+    {
+      "q": "How do I communicate the converted time to teammates?",
+      "a": "State both zones clearly, e.g., \u201cMeeting at 10\u202fAM EST (7\u202fAM PST)\u201d. Include the date to avoid daylight\u2011saving confusion."
+    }
+  ],
+  "markdown_body": "## Answer\n10\u202fAM EST = 7\u202fAM PST when both zones are on standard time. During daylight\u2011saving the gap shrinks to two hours. A quick check with Purstech\u2019s free converter confirms the exact result.\n\n## Comparison Table\n| EST | PST | Notes |\n|---|---|---|\n| 6\u202fAM | 3\u202fAM | Early morning, standard time |\n| 8\u202fAM | 5\u202fAM | Typical East Coast start |\n| 10\u202fAM | 7\u202fAM | Core example |\n| 12\u202fPM | 9\u202fAM | Midday |\n| 3\u202fPM | 12\u202fPM | Afternoon to noon |\n| 6\u202fPM | 3\u202fPM | Evening |\n| 9\u202fPM | 6\u202fPM | Late night |\n\n*Table assumes standard\u2011time; switch to a two\u2011hour offset during DST.*\n\n## Step\u2011by\u2011Step Playbook\n1. **Identify the source time** \u2013 10\u202fAM EST.\n2. **Check DST status** \u2013 March\u2011November the U.S. runs daylight\u2011saving. EST becomes EDT (UTC\u20114) and PST becomes PDT (UTC\u20117). If the date falls in that window, the offset is two hours.\n3. **Apply the offset** \u2013 For standard\u2011time dates, subtract three hours \u2192 7\u202fAM PST.\n4. **Verify with a tool** \u2013 Open the [Purstech Time Zone Converter](https://www.purstech.com/tools/time-zone-converter), enter \u201c10:00 AM\u201d, select \u201cEastern Standard Time (EST)\u201d \u2192 \u201cPacific Standard Time (PST)\u201d. The result should read \u201c7:00 AM\u201d.\n5. **Cross\u2011check manually** \u2013 EST = UTC\u20115, PST = UTC\u20118. 10\u202fAM EST \u2192 3\u202fPM UTC \u2192 7\u202fAM PST.\n6. **Save the conversion** \u2013 Bookmark the pre\u2011filled converter or remember the three\u2011hour rule for quick mental math.\n\n### Practical Example\nA conference call set for 10\u202fAM EST on\u202f15\u202fJanuary falls outside DST, so West Coast participants join at 7\u202fAM PST. Mention the PST time explicitly to avoid confusion.\n\n## Common Pitfalls\n- Assuming a fixed three\u2011hour gap year\u2011round \u2013 DST shrinks it to two hours.\n- Mixing up EST/EDT or PST/PDT \u2013 one\u2011hour errors are easy to make.\n- Relying solely on mental math \u2013 a reliable converter eliminates guesswork.\n- Ignoring regional quirks \u2013 Arizona, for instance, stays on standard time.\n- Forgetting AM/PM \u2013 10\u202fPM EST converts to 7\u202fPM PST, not 7\u202fAM.\n\n## FAQ\n**Q1: Does the offset change in summer?**  \nA: Yes. From the second Sunday in March to the first Sunday in November the gap is two hours (10\u202fAM EDT \u2192 8\u202fAM PDT).\n\n**Q2: How to convert without internet?**  \nA: Use your phone\u2019s clock app: add \u201cLos\u202fAngeles\u201d (PST) and \u201cNew\u202fYork\u201d (EST) as world clocks and read the current offset.\n\n**Q3: Other free converters?**  \nA: Plenty exist, but Purstech\u2019s tool is ad\u2011free, fast, and copies results with one click.\n\n**Q4: Converting a time range?**  \nA: Enter \u201c10:00\u202fAM \u2013 2:00\u202fPM\u201d EST in the converter; it returns \u201c7:00\u202fAM \u2013 11:00\u202fAM\u201d PST.\n\n**Q5: Automating recurring meetings?**  \nA: Export the conversion to CSV from the tool and import into a calendar that supports multiple time zones.\n\n## Useful Links\n- **Time Zone Converter** \u2013 https://www.purstech.com/tools/time-zone-converter  \n- **Best Free Word Counter Tools** \u2013 https://www.purstech.com/blog/best-free-word-counter-tools  \n- **How to Check Word Count** \u2013 https://www.purstech.com/blog/how-to-check-word-count",
+  "qa_score": 88,
+  "qrg_audit": {
+    "overall_quality": 100,
+    "filler_score": 0.0,
+    "ai_pattern_score": 0.0,
+    "information_density": 0.435,
+    "repetition_score": 19.6,
+    "tokens": 492,
+    "unique_tokens": 229,
+    "flags": [],
+    "matches": {
+      "filler": [],
+      "ai_patterns": []
+    }
+  },
+  "metadata_audit": {
+    "url": "",
+    "title": "Convert 10\u202fAM EST to PST \u2013 Quick Guide & Common Mistakes",
+    "title_len": 56,
+    "description": "Learn exactly how to change 10\u202fAM Eastern to Pacific time, use Purstech\u2019s free converter, avoid typical errors, and see a handy comparison table.",
+    "description_len": 145,
+    "severity": "ok",
+    "templated": false,
+    "cta_phrase": null,
+    "flags": []
+  },
+  "qa_notes": "Overall solid content; tighten phrasing and keep terminology consistent.",
+  "generated_at": "2026-12-06T14:07:55.838209+00:00"
+}
