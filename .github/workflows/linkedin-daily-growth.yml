@@ -1,0 +1,91 @@
+name: PursTech OS — LinkedIn Growth Engine (Daily)
+
+on:
+  schedule:
+    - cron: '0 13 * * *'   # Daily 13:00 UTC (8 AM EST / 1 PM GMT / 6 PM PKT — global B2B peak)
+  workflow_dispatch:
+    inputs:
+      format_override:
+        description: 'Format override'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - carousel_pdf
+          - single_card
+          - video
+      community_override:
+        description: 'Target community override'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - designers
+          - developers
+          - finance_ops
+          - seo_marketers
+          - pdf_office
+          - security_privacy
+      dry_run:
+        description: 'Dry run (render pack only, skip LinkedIn/Supabase)'
+        required: false
+        default: false
+        type: boolean
+      force:
+        description: 'Bypass same-day duplicate-post guard'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: purstech-linkedin-growth
+  cancel-in-progress: false
+
+jobs:
+  linkedin-growth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python & Playwright Chromium
+        run: |
+          pip install requests playwright
+          python3 -m playwright install chromium
+
+      - name: Run Autonomous LinkedIn Growth Engine
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_OPS_REFRESH_TOKEN: ${{ secrets.GOOGLE_OPS_REFRESH_TOKEN }}
+          LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
+          LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
+          LINKEDIN_REFRESH_TOKEN: ${{ secrets.LINKEDIN_REFRESH_TOKEN }}
+          LINKEDIN_ORG_URN: ${{ secrets.LINKEDIN_ORG_URN }}
+        run: |
+          ARGS="--format ${{ inputs.format_override || 'auto' }} --community ${{ inputs.community_override || 'auto' }}"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ "${{ inputs.force }}" = "true" ]; then
+            ARGS="$ARGS --force"
+          fi
+          python3 scripts/dept_linkedin_growth.py $ARGS
+
+      - name: Upload Rendered LinkedIn Pack Artifact (30-Day Retention)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: purstech-linkedin-pack-${{ github.run_number }}
+          path: content/linkedin-queue/
+          retention-days: 30
