@@ -62,7 +62,7 @@ export async function generateMetadata(
       url: postUrl, siteName: "PursTech",
       publishedTime: post.publishedISO, modifiedTime: post.updatedISO,
       authors: [AUTHOR.name], tags: post.keywords,
-      images: [{ url: post.heroImage ?? "/og-image.png", width: 1200, height: 630, alt: post.title }],
+      images: [{ url: post.heroImage ?? "/og-image.png", width: post.heroImage ? 1280 : 1200, height: post.heroImage ? 720 : 630, alt: post.heroAlt ?? post.title }],
     },
     twitter: {
       card: "summary_large_image", title: post.title,
@@ -71,7 +71,7 @@ export async function generateMetadata(
     // ✅ CLAUDE'S FIX: Added explicit robots directives
     robots: {
       index: true, follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
     }
   };
 }
@@ -100,7 +100,9 @@ export default async function BlogPostPage(
   const articleSchema = {
     "@context": "https://schema.org", "@type": "BlogPosting",
     headline: post.title, description: post.excerpt,
-    image: post.heroImage ? `https://www.purstech.com${post.heroImage}` : "https://www.purstech.com/og-image.png",
+    image: post.heroImage
+      ? { "@type": "ImageObject", url: post.heroImage.startsWith("http") ? post.heroImage : `https://www.purstech.com${post.heroImage}`, width: 1280, height: 720 }
+      : { "@type": "ImageObject", url: "https://www.purstech.com/og-image.png", width: 1200, height: 630 },
     datePublished: post.publishedISO, dateModified: post.updatedISO,
     // ✅ E-E-A-T FIX: Named Person author (was generic Organization "PursTech Team").
     author: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url },
@@ -213,7 +215,7 @@ export default async function BlogPostPage(
 
             {/* 📷 Hero infographic — per-post image, doubles as OG image */}
             {post.heroImage && (
-              <img src={post.heroImage} alt={post.heroAlt ?? post.title} width={1200} height={630}
+              <img src={post.heroImage} alt={post.heroAlt ?? post.title} width={1280} height={720} fetchPriority="high"
                 className="w-full h-auto rounded-2xl border border-white/5 mb-8" />
             )}
 

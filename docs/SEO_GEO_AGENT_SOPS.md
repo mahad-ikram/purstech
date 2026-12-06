@@ -22,3 +22,9 @@ Runs daily via `GOOGLE_OPS_REFRESH_TOKEN` (`sc-domain:purstech.com`, 2,000 free 
 1. Every Pass-2 humanized draft is scored deterministically by `analyse_content_quality()` (Google Sept 2025 QRG §4.6.5/§4.6.6 filler, AI-pattern, information density, and repetition metrics) and `analyse_metadata_pair()`.
 2. Final QA score is capped by the deterministic QRG score (`min(llm_score, qrg_overall)`) so an LLM cannot pass filler or templated metadata.
 3. Prioritizes high-converting Generative AI formats (comparison roundups, `best-free-*`, `*-alternatives`, and niche browser AI/Webmaster utility guides where PursTech's AI Overview CTR is `7%–26%`).
+
+## SOP-5: Google Discover Eligibility (Feb 2026 Core Update Compliant)
+1. **Clean `1280×720` (`16:9`) Hero Image:** Every editorial post must use a unique, high-contrast, zero-text-clutter `1280×720` WebP hero image (`>300,000` pixels) in `public/blog/<slug>.webp`—never rely on the generic `/og-image.png` site logo for Discover-targeted stories.
+2. **Large Preview Directive:** Emit `max-image-preview:large` in both `googleBot` and general `robots` metadata, plus structured `ImageObject` (`1280×720`) in `BlogPosting` JSON-LD.
+3. **Honest Editorial Headlines (Zero Clickbait):** Per Google's February 2026 Discover Core Update, headlines must capture the essence of the article with concrete specifics—never withhold the topic or exaggerate claims.
+4. **Niche-Locked Timeliness:** Only target timely stories inside PursTech's core authority domains (AI tools, browser privacy/WASM, SEO/AdSense, developer & creator workflows).

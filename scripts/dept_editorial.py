@@ -7,7 +7,7 @@ PursTech OS — Department 3: Editorial & Content Engine (Phase 4B)
     Pass 1 (Gemini 3.8 Flash): Drafts deeply practical SEO + AEO + GEO + AIO article with 45-word AEO Answer Capsule,
                                citeable data table, 5 FAQs, internal tool links, and matching PursTech YouTube Short embed
     Pass 2 (Groq openai/gpt-oss-120b): Adversarial Humanizer & Anti-Slop QA Gate (strips 40+ AI clichés, scores >= 85/100)
-- Self-hosts Pixabay 1200x630 WebP thumbnail locally under public/blog/<slug>.webp (zero hotlinking)
+- Self-hosts Pixabay 1280x720 (16:9 Discover) WebP thumbnail locally under public/blog/<slug>.webp (zero hotlinking)
 - Writes clean Markdown/TSX draft bundle ready for GitHub PR review + logs to Supabase
 """
 
@@ -186,13 +186,13 @@ def fetch_latest_youtube_short() -> str | None:
 
 
 def download_pixabay_webp(query: str, out_path: str) -> bool:
-    """Downloads a royalty-free Pixabay image and self-hosts it as 1200x630 WebP (zero hotlinking)."""
+    """Downloads a royalty-free Pixabay image and self-hosts it as 1280x720 (16:9 Discover) WebP (zero hotlinking)."""
     if not PIXABAY_API_KEY:
         return False
     try:
         r = requests.get(
             "https://pixabay.com/api/",
-            params={"key": PIXABAY_API_KEY, "q": query[:80], "image_type": "photo", "orientation": "horizontal", "safesearch": "true", "per_page": 5},
+            params={"key": PIXABAY_API_KEY, "q": query[:80], "image_type": "photo", "orientation": "horizontal", "min_width": 1280, "min_height": 720, "safesearch": "true", "per_page": 5},
             timeout=20,
         )
         hits = r.json().get("hits", []) if r.ok else []
@@ -203,15 +203,15 @@ def download_pixabay_webp(query: str, out_path: str) -> bool:
         if not ir.ok:
             return False
         im = Image.open(io.BytesIO(ir.content)).convert("RGB")
-        # Center-crop to exact 1200x630 (1.904:1 OG/blog ratio)
-        tw, th = 1200, 630
+        # Center-crop to exact 1280x720 (16:9 Google Discover & OG ratio)
+        tw, th = 1280, 720
         scale = max(tw / im.width, th / im.height)
         im = im.resize((int(im.width * scale), int(im.height * scale)), Image.Resampling.LANCZOS)
         x0, y0 = (im.width - tw) // 2, (im.height - th) // 2
         im = im.crop((x0, y0, x0 + tw, y0 + th))
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         im.save(out_path, "WEBP", quality=84, method=6)
-        print(f"[MEDIA] Saved self-hosted Pixabay 1200x630 WebP -> {out_path}")
+        print(f"[MEDIA] Saved self-hosted Pixabay 1280x720 (16:9 Discover) WebP -> {out_path}")
         return True
     except Exception as e:
         print(f"[WARN] Pixabay WebP failed: {e}")
@@ -279,6 +279,7 @@ def main() -> int:
         f"Optimize for SEO + AEO + GEO + AIO:\\n"
         f"- Zero AI clichés (NEVER use: {', '.join(AI_SLOP_PHRASES[:8])}).\\n"
         f"- Follow docs/TOOL_AND_BLOG_STRUCTURE_SOP.md (7-section blog anatomy: 40-60w Answer Capsule, Comparison Table, Worked Playbook, Common Pitfalls, 5 FAQs, 3 tool links, 0 boilerplate).\\n"
+        f"- Google Discover Rule (Feb 2026 Update): Write a sharp, specific, curiosity-building headline that delivers honestly (NO clickbait, NO exaggeration), and pick a clean visual pixabay_query with zero text clutter.\\n"
         f"- 2026 GEO/AIO Rule: Write comparison tables, concrete numbers, and practical trade-offs (never invent fake benchmarks or ratings).\\n"
         f"- Return STRICT JSON with keys: slug (kebab-case), title (<=62 chars high CTR), meta_description (<=155 chars), "
         f"pixabay_query (2-3 visual words), aeo_answer_capsule (40-50 words direct answer for Featured Snippets/AI Overviews), "
