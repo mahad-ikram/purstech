@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import AdminDataTable from "@/components/admin/AdminDataTable";
+
+type ChannelFilter = "all" | "youtube" | "linkedin";
 
 interface UgcRow {
   id?: string | number;
@@ -18,41 +21,253 @@ interface UgcRow {
   created_at: string;
 }
 
-export default function AdminCreativePage() {
-  const [rows, setRows] = useState<UgcRow[]>([]);
+interface LinkedInRow {
+  id: string;
+  tool_slug: string;
+  topic_title: string;
+  format: string;
+  community: string;
+  status: string;
+  drive_file_url?: string | null;
+  post_urn?: string | null;
+  caption_text?: string;
+  first_comment_text?: string;
+  created_at: string;
+}
 
-  useEffect(() => {
-    fetch("/api/admin/os/overview")
-      .then((r) => r.json())
-      .then((j) => setRows(j.ugcVideos || []))
-      .catch(() => null);
+interface StudioItem {
+  id: string;
+  channel: "youtube" | "linkedin";
+  title: string;
+  tool_slug: string;
+  formatLabel: string;
+  community?: string;
+  status: string;
+  ffprobe_ok?: boolean;
+  drive_url?: string | null;
+  yt_url?: string | null;
+  ig_url?: string | null;
+  fb_url?: string | null;
+  pinterest_url?: string | null;
+  supabase_staging_url?: string | null;
+  caption_text?: string;
+  first_comment_text?: string;
+  post_urn?: string | null;
+  created_at: string;
+}
+
+const FORMAT_BADGE: Record<string, string> = {
+  carousel_pdf: "Carousel PDF",
+  single_card: "1080×1080 Card",
+  video: "LinkedIn Video",
+};
+
+function safeTimeMs(iso?: string | null): number {
+  if (!iso) return 0;
+  const ts = new Date(iso).getTime();
+  return Number.isNaN(ts) ? 0 : ts;
+}
+
+function formatCreated(iso?: string | null): string {
+  const ts = safeTimeMs(iso);
+  return ts > 0 ? new Date(ts).toLocaleString() : "—";
+}
+
+export default function AdminCreativePage() {
+  const [ytRows, setYtRows] = useState<UgcRow[]>([]);
+  const [liRows, setLiRows] = useState<LinkedInRow[]>([]);
+  const [channel, setChannel] = useState<ChannelFilter>("all");
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [copiedKey, setCopiedKey] = useState("");
+
+  const fetchAll = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg("");
+    try {
+      const [ovRes, liRes] = await Promise.all([
+        fetch("/api/admin/os/overview", { cache: "no-store" }),
+        fetch("/api/admin/os/linkedin", { cache: "no-store" }),
+      ]);
+      const errs: string[] = [];
+      if (ovRes.ok) {
+        const ov = await ovRes.json();
+        setYtRows(Array.isArray(ov?.ugcVideos) ? ov.ugcVideos : []);
+      } else {
+        errs.push(`YouTube feed HTTP ${ovRes.status}`);
+      }
+      if (liRes.ok) {
+        const li = await liRes.json();
+        setLiRows(Array.isArray(li?.posts) ? li.posts : []);
+      } else {
+        errs.push(`LinkedIn feed HTTP ${liRes.status}`);
+      }
+      if (errs.length > 0) setErrorMsg(errs.join(" · "));
+    } catch (e) {
+      setErrorMsg(String(e));
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    fetchAll();
+  }, [fetchAll]);
+
+  const allItems = useMemo<StudioItem[]>(() => {
+    const ytItems: StudioItem[] = ytRows.map((r, idx) => ({
+      id: `yt-${r.id ?? idx}`,
+      channel: "youtube",
+      title: r.title || r.tool_slug,
+      tool_slug: r.tool_slug,
+      formatLabel: "YouTube Short",
+      status: r.status || "queued",
+      ffprobe_ok: r.ffprobe_ok,
+      drive_url: r.drive_url,
+      yt_url: r.yt_url,
+      ig_url: r.ig_url,
+      fb_url: r.fb_url,
+      pinterest_url: r.pinterest_url,
+      supabase_staging_url: r.supabase_staging_url,
+      created_at: r.created_at,
+    }));
+
+    const liItems: StudioItem[] = liRows.map((r) => ({
+      id: `li-${r.id}`,
+      channel: "linkedin",
+      title: r.topic_title || r.tool_slug,
+      tool_slug: r.tool_slug,
+      formatLabel: FORMAT_BADGE[r.format] || r.format,
+      community: r.community,
+      status: r.status || "draft_ready",
+      drive_url: r.drive_file_url,
+      caption_text: r.caption_text,
+      first_comment_text: r.first_comment_text,
+      post_urn: r.post_urn,
+      created_at: r.created_at,
+    }));
+
+    return [...ytItems, ...liItems].sort((a, b) => safeTimeMs(b.created_at) - safeTimeMs(a.created_at));
+  }, [ytRows, liRows]);
+
+  const filteredItems = useMemo(() => {
+    if (channel === "all") return allItems;
+    return allItems.filter((item) => item.channel === channel);
+  }, [allItems, channel]);
+
+  const copyText = async (key: string, text?: string) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(""), 1600);
+    } catch {
+      setErrorMsg("Clipboard permission blocked by browser.");
+    }
+  };
+
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-white">Creative &amp; UGC Video Studio</h1>
-        <p className="text-xs text-gray-400 mt-1">
-          Permanent 5 TB Google Drive video archives + Day-1 MP4 previews + 4-platform auto-publish status (YouTube Shorts, IG, FB, Pinterest).
-        </p>
+    <div className="max-w-7xl mx-auto space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-white">Creative &amp; UGC Content Studio</h1>
+          <p className="text-xs text-gray-400 mt-1">
+            Unified 5 TB Google Drive archive for YouTube Shorts &amp; LinkedIn Carousels/Cards — filter by platform or view all generations.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 self-start">
+          {/* Channel Filter Buttons: All | YouTube | LinkedIn */}
+          <div className="inline-flex items-center gap-1.5 bg-[#121426] border border-white/10 rounded-xl p-1">
+            <button
+              type="button"
+              onClick={() => setChannel("all")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                channel === "all"
+                  ? "bg-[#6C3AFF] text-white shadow-md shadow-violet-900/40"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              All ({allItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setChannel("youtube")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                channel === "youtube"
+                  ? "bg-red-600 text-white shadow-md shadow-red-900/40"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              ▶ YouTube ({ytRows.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setChannel("linkedin")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                channel === "linkedin"
+                  ? "bg-[#0A66C2] text-white shadow-md shadow-blue-900/40"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              💼 LinkedIn ({liRows.length})
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={fetchAll}
+            disabled={loading}
+            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-50 border border-white/10 text-xs font-semibold text-gray-200 transition-all"
+          >
+            {loading ? "Loading..." : "↻ Refresh"}
+          </button>
+        </div>
       </div>
 
-      <AdminDataTable<UgcRow>
-        title="Published & Archived UGC Shorts"
-        subtitle="Filter by date range or tool slug; open permanent 5 TB Drive archives or live YouTube Shorts directly."
-        rows={rows}
+      {errorMsg && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 text-xs text-amber-200">
+          ⚠️ {errorMsg}
+        </div>
+      )}
+
+      <AdminDataTable<StudioItem>
+        key={channel}
+        title={
+          channel === "youtube"
+            ? "YouTube Shorts & Video Generations"
+            : channel === "linkedin"
+            ? "LinkedIn Carousels, Cards & Video Packs"
+            : "All Published & Archived Content (YouTube + LinkedIn)"
+        }
+        subtitle="Filter by date range, platform, or tool slug; open 5 TB Drive packs, YouTube Shorts, or copy LinkedIn captions directly."
+        rows={filteredItems}
         defaultPageSize={10}
         dateAccessor={(r) => r.created_at}
-        searchKeys={(r) => `${r.tool_slug} ${r.title || ""} ${r.status}`}
-        emptyText="No UGC videos rendered yet. Trigger Creative & UGC Marketing from Company OS."
+        searchKeys={(r) => `${r.channel} ${r.formatLabel} ${r.community || ""} ${r.tool_slug} ${r.title} ${r.status}`}
+        emptyText={loading ? "Loading YouTube & LinkedIn studio feeds..." : "No generated content found for this filter yet."}
         columns={[
           {
             key: "title",
-            label: "Video & Tool",
+            label: "Content & Tool",
             render: (r) => (
               <div>
-                <div className="font-semibold text-white">{r.title || r.tool_slug}</div>
-                <div className="text-[11px] font-mono text-cyan-300">/tools/{r.tool_slug}</div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                      r.channel === "youtube"
+                        ? "bg-red-500/20 text-red-300 border border-red-500/30"
+                        : "bg-sky-500/20 text-sky-300 border border-sky-500/30"
+                    }`}
+                  >
+                    {r.channel === "youtube" ? "YouTube" : `LinkedIn · ${r.formatLabel}`}
+                  </span>
+                  <span className="font-semibold text-white">{r.title}</span>
+                </div>
+                <div className="text-[11px] font-mono text-cyan-300 mt-0.5">
+                  /tools/{r.tool_slug}
+                  {r.community && <span className="text-gray-500 font-sans ml-2">· {r.community}</span>}
+                </div>
               </div>
             ),
           },
@@ -60,9 +275,25 @@ export default function AdminCreativePage() {
             key: "status",
             label: "Status",
             render: (r) => (
-              <div className="flex items-center gap-1.5">
-                {r.ffprobe_ok && <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">ffprobe ✓</span>}
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300">{r.status}</span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {r.ffprobe_ok && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">
+                    ffprobe ✓
+                  </span>
+                )}
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    r.status === "published"
+                      ? "bg-purple-500/20 text-purple-300"
+                      : r.status === "draft_ready"
+                      ? "bg-amber-500/20 text-amber-300"
+                      : r.status === "failed"
+                      ? "bg-red-500/20 text-red-300"
+                      : "bg-gray-500/20 text-gray-300"
+                  }`}
+                >
+                  {r.status}
+                </span>
               </div>
             ),
           },
@@ -72,19 +303,90 @@ export default function AdminCreativePage() {
             render: (r) => (
               <div className="flex flex-wrap gap-1.5">
                 {r.drive_url && (
-                  <a href={r.drive_url} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-500/20 text-blue-300 hover:bg-blue-500/30">
+                  <a
+                    href={r.drive_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-500/20 text-blue-300 hover:bg-blue-500/30"
+                  >
                     Google Drive
                   </a>
                 )}
                 {r.yt_url && (
-                  <a href={r.yt_url} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/20 text-red-300 hover:bg-red-500/30">
+                  <a
+                    href={r.yt_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/20 text-red-300 hover:bg-red-500/30"
+                  >
                     YouTube Short
                   </a>
                 )}
+                {r.ig_url && (
+                  <a
+                    href={r.ig_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pink-500/20 text-pink-300 hover:bg-pink-500/30"
+                  >
+                    Instagram
+                  </a>
+                )}
+                {r.fb_url && (
+                  <a
+                    href={r.fb_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30"
+                  >
+                    Facebook
+                  </a>
+                )}
+                {r.pinterest_url && (
+                  <a
+                    href={r.pinterest_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/20 text-rose-300 hover:bg-rose-500/30"
+                  >
+                    Pinterest
+                  </a>
+                )}
                 {r.supabase_staging_url && (
-                  <a href={r.supabase_staging_url} target="_blank" rel="noreferrer" className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30">
+                  <a
+                    href={r.supabase_staging_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30"
+                  >
                     Preview MP4
                   </a>
+                )}
+                {r.channel === "linkedin" && r.caption_text && (
+                  <button
+                    type="button"
+                    onClick={() => copyText(`cap-${r.id}`, r.caption_text)}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-gray-200 hover:bg-white/20"
+                  >
+                    {copiedKey === `cap-${r.id}` ? "✓ Caption" : "Copy Caption"}
+                  </button>
+                )}
+                {r.channel === "linkedin" && r.first_comment_text && (
+                  <button
+                    type="button"
+                    onClick={() => copyText(`cmt-${r.id}`, r.first_comment_text)}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-gray-200 hover:bg-white/20"
+                  >
+                    {copiedKey === `cmt-${r.id}` ? "✓ 1st Comment" : "Copy 1st Comment"}
+                  </button>
+                )}
+                {r.channel === "linkedin" && (
+                  <Link
+                    href="/admin/linkedin"
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 hover:bg-sky-500/30"
+                  >
+                    LinkedIn Studio
+                  </Link>
                 )}
               </div>
             ),
@@ -93,7 +395,7 @@ export default function AdminCreativePage() {
             key: "time",
             label: "Created",
             align: "right",
-            render: (r) => <span className="font-mono text-gray-400">{new Date(r.created_at).toLocaleString()}</span>,
+            render: (r) => <span className="font-mono text-gray-400">{formatCreated(r.created_at)}</span>,
           },
         ]}
       />
