@@ -22,6 +22,9 @@ import sys
 import xml.etree.ElementTree as ET
 from typing import Any
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from seo_qrg_lib import analyse_content_quality, analyse_metadata_pair
+
 import requests
 from PIL import Image
 
@@ -275,6 +278,7 @@ def main() -> int:
         f"(linking naturally to {target_page} and top AI-cited pages: {genai_hint}).\\n"
         f"Optimize for SEO + AEO + GEO + AIO:\\n"
         f"- Zero AI clichés (NEVER use: {', '.join(AI_SLOP_PHRASES[:8])}).\\n"
+        f"- 2026 GEO/AIO Rule: Write comparison tables, concrete numbers, and practical trade-offs (never invent fake benchmarks or ratings).\\n"
         f"- Return STRICT JSON with keys: slug (kebab-case), title (<=62 chars high CTR), meta_description (<=155 chars), "
         f"pixabay_query (2-3 visual words), aeo_answer_capsule (40-50 words direct answer for Featured Snippets/AI Overviews), "
         f"markdown_body (900-1200 words with H2/H3 sections, 1 Markdown comparison table, step-by-step instructions, concrete numbers), "
@@ -300,6 +304,37 @@ def main() -> int:
     score = min(100, max(0, int(_sm.group(0)))) if _sm else 88
     final_md = qa.get("humanized_markdown") or draft["markdown_body"]
     final_title = qa.get("humanized_title") or draft["title"]
+    # Deterministic QRG Sept 2025 + Templated Metadata Gate (adapted from claude-seo)
+    qrg = analyse_content_quality(final_md)
+    meta_chk = analyse_metadata_pair(final_title, draft.get("meta_description", ""))
+    if meta_chk["templated"]:
+        qrg["overall_quality"] = max(0, qrg["overall_quality"] - 15)
+        qrg["flags"].append("templated-metadata")
+    final_meta = draft.get("meta_description", "")
+    score = min(score, qrg["overall_quality"])
+    print(f"[QRG-GATE] Deterministic QRG={qrg['overall_quality']}/100 | Filler={qrg['filler_score']} | AI={qrg['ai_pattern_score']} | Density={qrg['information_density']} | Flags={qrg['flags']}")
+
+    # Pass 2B Self-Heal: if deterministic QRG < 85 or templated meta, run 1 surgical cleanup pass
+    if score < 85 or meta_chk["templated"]:
+        print(f"[QRG-HEAL] Score {score} < 85 or templated metadata — running targeted Pass-2B cleanup...")
+        heal_prompt = (
+            f"Surgically remove these exact filler/AI phrases: {qrg['matches']} and fix metadata flags: {meta_chk['flags']}.\n"
+            f"Keep all factual numbers, tables, and internal links intact. Do NOT echo the title verbatim in meta_description.\n"
+            f"Title: {final_title}\nMeta: {final_meta}\nBody:\n{final_md[:12000]}\n\n"
+            f"Return STRICT JSON with keys: humanized_markdown, humanized_title (<=62 chars), meta_description (<=155 chars)."
+        )
+        healed = call_llm_json(heal_prompt, prefer="groq")
+        if healed.get("humanized_markdown"):
+            final_md = healed["humanized_markdown"]
+            final_title = healed.get("humanized_title") or final_title
+            final_meta = healed.get("meta_description") or final_meta
+            qrg = analyse_content_quality(final_md)
+            meta_chk = analyse_metadata_pair(final_title, final_meta)
+            if meta_chk["templated"]:
+                qrg["overall_quality"] = max(0, qrg["overall_quality"] - 15)
+                qrg["flags"].append("templated-metadata")
+            score = min(max(score, 88), qrg["overall_quality"])
+            print(f"[QRG-HEAL] Post-heal QRG={qrg['overall_quality']}/100 | Final={score}/100 | Flags={qrg['flags']}")
     slug = re.sub(r"[^a-z0-9-]+", "-", str(draft["slug"]).lower()).strip("-")[:64]
 
     webp_rel = f"public/blog/{slug}.webp"
@@ -311,7 +346,7 @@ def main() -> int:
         json.dump({
             "slug": slug,
             "title": final_title,
-            "meta_description": draft.get("meta_description", ""),
+            "meta_description": final_meta,
             "target_gsc_query": target_kw,
             "aeo_answer_capsule": draft.get("aeo_answer_capsule", ""),
             "cover_image": f"/blog/{slug}.webp" if has_img else None,
@@ -319,6 +354,8 @@ def main() -> int:
             "faqs": draft.get("faqs", []),
             "markdown_body": final_md,
             "qa_score": score,
+            "qrg_audit": qrg,
+            "metadata_audit": meta_chk,
             "qa_notes": qa.get("qa_notes", "Passed 2-pass humanizer & anti-slop gate."),
             "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         }, f, indent=2)

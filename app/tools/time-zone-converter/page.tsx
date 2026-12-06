@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import TimeZoneClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Time Zone Converter & Difference Calculator — EST to PST, UTC",
-  description: "Instant Time Zone Converter & Time Difference Calculator. Convert EST to PST (9am, 12pm, 4pm, 5pm, 6pm ET to PT), CST, GMT, UTC & 65+ cities with live DST clock.",
+  title: "Time Zone Converter — EST to PST, UTC & Meeting Planner",
+  description: "Convert EST to PST, CST, GMT, UTC & 65+ global cities with automatic Daylight Saving Time (DST) and a visual overlap meeting planner. Instant, no login.",
   alternates: { canonical: "/tools/time-zone-converter" },
   keywords: ["time zone converter","time difference calculator","est to pst","4pm est to pst","5pm est to pst","12pm est to pst","6pm est to pst","9am et to pst","world time converter","pacific time zone converter","world clock","utc time"],
   openGraph: {

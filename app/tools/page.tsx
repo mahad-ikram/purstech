@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     url: "https://www.purstech.com/tools",
     siteName: "PursTech",
     title: "All 70+ Free Online Tools — Browse by Category",
-    description: "50+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security. No login, no limits, no ads.",
+    description: "70+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security. No login, no uploads, 100% client-side privacy.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "All 70+ Free Online Tools — PursTech" }],
   },
   twitter: {
@@ -41,7 +41,7 @@ const COLLECTION_SCHEMA = {
   name: "All Free Online Tools — PursTech",
   description: "70+ free online tools across 8 categories — PDF, image, developer, SEO, AI, finance, security and text. No login required.",
   url: "https://www.purstech.com/tools",
-  numberOfItems: 55,
+  numberOfItems: 70,
   inLanguage: "en-US",
   isAccessibleForFree: true,
   publisher: { "@id": "https://www.purstech.com/#organization" },
@@ -60,7 +60,7 @@ const WEBSITE_SCHEMA = {
   "@context": "https://schema.org", "@type": "WebSite",
   "@id": "https://www.purstech.com/#website",
   url: "https://www.purstech.com", name: "PursTech",
-  description: "50+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security.",
+  description: "70+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security.",
   publisher: { "@id": "https://www.purstech.com/#organization" },
   potentialAction: {
     "@type": "SearchAction",

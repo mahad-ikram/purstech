@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
 
   description:
-    "50+ completely free online tools — no login, no limits, no ads. PDF compressor, image compressor, grammar checker, JSON formatter, meta tag generator, SSL checker, readability checker and more. 100% browser-based.",
+    "70+ free browser-based online tools — no login, no uploads, 100% client-side privacy. PDF, image, AI, developer, finance, and SEO utilities built for instant speed.",
 
   keywords: [
     "purstech", "purstech tools",
@@ -106,7 +106,7 @@ const WEBSITE_SCHEMA = {
   "@id":       "https://www.purstech.com/#website",
   name:        "PursTech",
   url:         "https://www.purstech.com",
-  description: "50+ free browser-based online tools — PDF, image, developer, SEO, grammar, readability, security and more. No login required.",
+  description: "70+ free browser-based online tools — PDF, image, AI, developer, finance, SEO, grammar, and security utilities. No login required.",
   inLanguage:  "en-US",
   publisher:   { "@id": "https://www.purstech.com/#organization" },
   potentialAction: {
@@ -123,7 +123,7 @@ const ORGANIZATION_SCHEMA = {
   name:         "PursTech",
   url:          "https://www.purstech.com",
   logo: { "@type": "ImageObject", url: "https://www.purstech.com/og-image.png", width: 1200, height: 630 },
-  description:  "PursTech provides 50+ free browser-based online tools for developers, writers, SEO professionals, students and everyday users. All tools are completely free with no account required.",
+  description:  "PursTech provides 70+ free browser-based online tools for developers, writers, SEO professionals, students and everyday users. All tools run locally in your browser with no account required.",
   foundingDate: "2025",
   slogan:       "Stop Searching. Start Doing.",
   knowsAbout: [

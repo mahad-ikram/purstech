@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import LoanCalculatorClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free Loan Calculator — Amortization Calculator & Schedule",
-  description: "Calculate your exact monthly loan payment, total interest and full amortization schedule. See how extra payments save you thousands. Free, instant, no login.",
+  title: "Loan Payment & Amortization Calculator — Extra Payment Savings",
+  description: "Calculate monthly loan payments, total interest, and full amortization schedules—plus simulate extra monthly payments to see exact interest saved & payoff date.",
   alternates: { canonical: "/tools/loan-calculator" },
   keywords: ["loan calculator","loan payment calculator","amortization calculator","car loan calculator","auto loan calculator","personal loan calculator","interest calculator","calculate early payoff loan","apr calculator"],
   openGraph: {

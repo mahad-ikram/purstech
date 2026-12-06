@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import CompoundInterestClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free Compound Interest Calculator — Daily, Monthly & Yearly",
+  title: "Compound Interest Calculator — Monthly, Daily & Growth Chart",
 
   description:
-    "Free compound interest calculator with daily, monthly and yearly compounding, regular contributions and a year-by-year growth chart.",
+    "Calculate compound interest with monthly or daily compounding, regular deposits, inflation-adjusted real returns, CAGR & interactive year-by-year charts.",
 
   alternates: { canonical: "/tools/compound-interest-calculator" },
 

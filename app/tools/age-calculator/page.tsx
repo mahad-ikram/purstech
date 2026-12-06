@@ -7,10 +7,10 @@ import AgeCalculatorClient from "./client";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const metadata: Metadata = {
-  title: "Age Calculator by Date of Birth (DOB) — Years, Months & Days",
+  title: "Exact Age Calculator by Date of Birth — Years, Months & Days",
 
   description:
-    "Calculate exact chronological age by Date of Birth (DOB) today or on any specific date. Instant years, months, weeks, days, hours & next birthday countdown.",
+    "Find your exact chronological age in years, months, weeks, days & hours from your Date of Birth—plus age on any past/future date and birthday countdown.",
 
   alternates: { canonical: "/tools/age-calculator" },
 
