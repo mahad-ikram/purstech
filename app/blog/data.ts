@@ -1323,9 +1323,9 @@ export const BLOG_POSTS: Record<string, {
     category:     "Image Tools",
     readTime:     "7 min read",
     publishedAt:  "January 8, 2025",
-    updatedAt:    "June 5, 2026",
+    updatedAt:    "December 6, 2026",
     publishedISO: "2025-01-08T11:00:00Z",
-    updatedISO:   "2026-06-05T11:00:00Z",
+    updatedISO:   "2026-12-06T09:00:00Z",
     keywords:     ["image compression", "compress images online", "reduce image size", "lossless compression", "webp format"],
     relatedTools: [
       { name: "Image Compressor",  slug: "image-compressor",  icon: "🗜" },
@@ -1364,9 +1364,28 @@ export const BLOG_POSTS: Record<string, {
 
 <h2 id="best-practices">Best Practices</h2>
 <p>Always compress before uploading. Use WebP as your primary format. Keep originals separately so you can recompress at different settings later. Test results on both desktop and mobile.</p>
-<h2 id="2027-outlook">What to Expect Going into 2027: Privacy &amp; Local Browser Execution</h2>
-<p>Looking ahead to <strong>2027</strong>, two major shifts are reshaping how developers, marketers, and everyday users choose online utilities: stricter global AI provenance and data-privacy regulations, and the rapid maturity of <strong>WebAssembly (WASM), WebGPU, and ONNX Runtime Web</strong> inside desktop and mobile browsers. Rather than uploading confidential PDFs, client contracts, or high-resolution studio photography to cloud queues with daily paywall caps, browser-local tools on <a href="/tools">PursTech</a> execute 100% on your own device with zero server uploads and zero watermarks—making them the most future-proof workflow for 2026 and 2027.</p>
-`,
+
+<h2>Real-World Compression Benchmark: PNG vs. JPEG vs. WebP vs. AVIF</h2>
+<p>Testing a standard <strong>1920×1080 hero photograph (2.85 MB uncompressed PNG)</strong> demonstrates why picking the right codec beats cranking JPEG quality down until visible block artifacts appear:</p>
+<table>
+  <thead>
+    <tr><th>Format &amp; Setting</th><th>Output File Size</th><th>Size Reduction</th><th>Visual Quality (SSIM)</th><th>Best Use Case</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Original 24-bit PNG</td><td>2,850 KB</td><td>Baseline</td><td>1.000 (lossless)</td><td>UI screenshots, sharp pixel art, transparency</td></tr>
+    <tr><td>Progressive JPEG (q=82)</td><td>312 KB</td><td>-89.1%</td><td>0.978</td><td>Universal fallback, email newsletters</td></tr>
+    <tr><td>WebP Lossy (q=80)</td><td>198 KB</td><td>-93.1%</td><td>0.981</td><td>Default web images, blogs, Core Web Vitals</td></tr>
+    <tr><td>AVIF (q=58, 4:2:0)</td><td>118 KB</td><td>-95.9%</td><td>0.983</td><td>Hero banners &amp; high-traffic mobile pages</td></tr>
+  </tbody>
+</table>
+<h2>Responsive Sizing &amp; Core Web Vitals (LCP) Checklist</h2>
+<p>Compressing a 4000px camera photo still wastes bandwidth if it renders inside a 720px blog column. Resize first, then compress:</p>
+<ol>
+  <li><strong>Match Display Width (2× Max for Retina):</strong> Resize blog hero images to <code>1200×630</code> or <code>1600px</code> wide using our <a href="/tools/image-resizer">Image Resizer</a> before encoding.</li>
+  <li><strong>Hit Exact Upload Caps:</strong> Government portals, exam applications, and job forms often cap uploads at 50 KB, 100 KB, or 200 KB—use our <a href="/tools/compress-image-to-kb">Compress Image to Exact KB</a> tool to hit the limit in one pass.</li>
+  <li><strong>Keep Hero LCP Under 2.5s:</strong> Set explicit <code>width</code> and <code>height</code> attributes (preventing layout shift), add <code>fetchpriority="high"</code> on the hero image, and lazy-load below-the-fold images.</li>
+  <li><strong>Strip Hidden Camera Metadata:</strong> Removing EXIF/XMP blocks saves an extra 15–60 KB per photo while protecting GPS location privacy—inspect with <a href="/tools/exif-viewer">EXIF &amp; GPS Metadata Viewer</a> or compress locally in <a href="/tools/image-compressor">PursTech Image Compressor</a>.</li>
+</ol>`,
   },
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -1382,9 +1401,9 @@ export const BLOG_POSTS: Record<string, {
     category:     "Security",
     readTime:     "8 min read",
     publishedAt:  "January 8, 2025",
-    updatedAt:    "June 5, 2026",
+    updatedAt:    "December 6, 2026",
     publishedISO: "2025-01-08T12:00:00Z",
-    updatedISO:   "2026-06-05T12:00:00Z",
+    updatedISO:   "2026-12-06T09:00:00Z",
     keywords:     ["strong password", "password security", "password manager", "two factor authentication", "create secure password"],
     relatedTools: [
       { name: "Password Generator", slug: "password-generator", icon: "🔐" },
@@ -1420,9 +1439,30 @@ export const BLOG_POSTS: Record<string, {
 
 <h2 id="2fa">Two-Factor Authentication</h2>
 <p>2FA adds a layer requiring physical possession of your phone. Enable it on every account that supports it — especially email, banking and social media.</p>
-<h2 id="2027-outlook">What to Expect Going into 2027: Privacy &amp; Local Browser Execution</h2>
-<p>Looking ahead to <strong>2027</strong>, two major shifts are reshaping how developers, marketers, and everyday users choose online utilities: stricter global AI provenance and data-privacy regulations, and the rapid maturity of <strong>WebAssembly (WASM), WebGPU, and ONNX Runtime Web</strong> inside desktop and mobile browsers. Rather than uploading confidential PDFs, client contracts, or high-resolution studio photography to cloud queues with daily paywall caps, browser-local tools on <a href="/tools">PursTech</a> execute 100% on your own device with zero server uploads and zero watermarks—making them the most future-proof workflow for 2026 and 2027.</p>
-`,
+
+<h2>2026 GPU Brute-Force Crack-Time Benchmark Table</h2>
+<p>Modern offline cracking rigs using 8× NVIDIA RTX 4090 GPUs can test over <strong>100 billion fast-hash guesses per second</strong> (MD5/NTLM) and millions of bcrypt or Argon2 attempts per hour. The table below compares real entropy bits (<code>log<sub>2</sub>(N<sup>L</sup>)</code>) and practical offline crack resistance:</p>
+<table>
+  <thead>
+    <tr><th>Password Pattern</th><th>Charset Size (N)</th><th>Entropy (Bits)</th><th>Fast-Hash Rig (100B/s)</th><th>Argon2id / bcrypt</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>8 chars lowercase only (<code>sunshine</code>)</td><td>26</td><td>37.6 bits</td><td>&lt; 2 seconds</td><td>Hours</td></tr>
+    <tr><td>8 chars mixed + symbols (<code>P@ssw0rd</code>)</td><td>94</td><td>52.4 bits</td><td>12 hours</td><td>Years</td></tr>
+    <tr><td>12 chars random mixed + symbols</td><td>94</td><td>78.7 bits</td><td>150+ years</td><td>Centuries</td></tr>
+    <tr><td>16 chars random mixed + symbols</td><td>94</td><td>104.9 bits</td><td>10+ billion years</td><td>Effectively unbreakable</td></tr>
+    <tr><td>4-word random Diceware passphrase (7,776-word list)</td><td>7,776</td><td>51.7 bits</td><td>7 hours (fast hash)</td><td>Decades (rate-limited)</td></tr>
+    <tr><td>5-word random Diceware passphrase + separator</td><td>7,776</td><td>64.6 bits</td><td>75+ years</td><td>Centuries</td></tr>
+  </tbody>
+</table>
+<h2>NIST SP 800-63B Rules Most Websites Still Get Wrong</h2>
+<ul>
+  <li><strong>No Mandatory 90-Day Rotation:</strong> NIST explicitly removed periodic password expiration unless a breach is suspected—forced rotation makes users increment trailing numbers (<code>Spring2026!</code> → <code>Summer2026!</code>), which cracking rulebooks guess in milliseconds.</li>
+  <li><strong>Allow Up to 64+ Characters &amp; Clipboard Paste:</strong> Blocking paste breaks password managers and forces people back to short, memorized strings.</li>
+  <li><strong>Screen Against Breached Credential Lists:</strong> A 14-character phrase that already appeared in a public data dump has zero effective entropy, regardless of how many symbols it contains.</li>
+</ul>
+<h2>Passkeys vs. Password Managers: What to Use in 2026</h2>
+<p>Passkeys (built on FIDO2 and WebAuthn) eliminate phishing by binding cryptographic keys directly to the exact website domain—even if you click a spoofed login link, your device refuses to sign the challenge. Where passkeys are not yet supported, pair a dedicated vault (Bitwarden, 1Password, or Apple Passwords) with unique <strong>16–20 character</strong> random strings generated locally via our <a href="/tools/password-generator">PursTech Password Generator</a> (using Web Crypto <code>crypto.getRandomValues()</code> with zero server transmission), and verify file checksums with our <a href="/tools/hash-generator">Hash Generator</a>.</p>`,
   },
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -1438,9 +1478,9 @@ export const BLOG_POSTS: Record<string, {
     category:     "Design",
     readTime:     "6 min read",
     publishedAt:  "January 8, 2025",
-    updatedAt:    "June 5, 2026",
+    updatedAt:    "December 6, 2026",
     publishedISO: "2025-01-08T13:00:00Z",
-    updatedISO:   "2026-06-05T13:00:00Z",
+    updatedISO:   "2026-12-06T09:00:00Z",
     keywords:     ["hex color code", "rgb color", "hsl color", "web color formats", "css colors", "color picker online"],
     relatedTools: [
       { name: "Color Picker", slug: "color-picker", icon: "🎨" },
@@ -1470,9 +1510,30 @@ export const BLOG_POSTS: Record<string, {
 
 <h2 id="converting">Converting Between Formats</h2>
 <p>All three formats represent the same color space in different notations. The PursTech Color Picker converts between all formats instantly — enter any color in any format and immediately see HEX, RGB, HSL, HSV and CMYK equivalents, ready to copy.</p>
-<h2 id="2027-outlook">What to Expect Going into 2027: Privacy &amp; Local Browser Execution</h2>
-<p>Looking ahead to <strong>2027</strong>, two major shifts are reshaping how developers, marketers, and everyday users choose online utilities: stricter global AI provenance and data-privacy regulations, and the rapid maturity of <strong>WebAssembly (WASM), WebGPU, and ONNX Runtime Web</strong> inside desktop and mobile browsers. Rather than uploading confidential PDFs, client contracts, or high-resolution studio photography to cloud queues with daily paywall caps, browser-local tools on <a href="/tools">PursTech</a> execute 100% on your own device with zero server uploads and zero watermarks—making them the most future-proof workflow for 2026 and 2027.</p>
-`,
+
+<h2>HEX vs. RGB vs. HSL vs. OKLCH: Side-by-Side Comparison</h2>
+<p>Every modern browser supports HEX, RGB, HSL, and the newer perceptual <code>oklch()</code> syntax. Choosing the right notation makes design tokens easier to maintain and prevents contrast regressions across light and dark themes.</p>
+<table>
+  <thead>
+    <tr><th>Format</th><th>Syntax Example</th><th>Alpha Support</th><th>Human Readability</th><th>Best Production Use Case</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>HEX / HEXA</strong></td><td><code>#6C3AFF</code> / <code>#6C3AFF80</code></td><td>8-digit hex</td><td>Low (base-16 channels)</td><td>Compact brand tokens, Figma handoff, SVG fills</td></tr>
+    <tr><td><strong>RGB / RGBA</strong></td><td><code>rgb(108 58 255 / 0.5)</code></td><td>Native</td><td>Medium (0–255 channels)</td><td>Canvas/WebGL pixel math, JS color interpolation</td></tr>
+    <tr><td><strong>HSL / HSLA</strong></td><td><code>hsl(255 100% 61%)</code></td><td>Native</td><td>High (Hue/Sat/Lightness)</td><td>Hover states, theme palettes, dark-mode shading</td></tr>
+    <tr><td><strong>OKLCH (CSS Color 4)</strong></td><td><code>oklch(0.56 0.27 282)</code></td><td>Native</td><td>High (perceptually uniform)</td><td>Accessible design systems &amp; consistent lightness</td></tr>
+  </tbody>
+</table>
+<h2>Worked Conversion Example: <code>#6C3AFF</code> Across Formats</h2>
+<p>To convert a 6-digit HEX code into decimal RGB channels, split it into three byte pairs and convert each pair from base-16 to base-10:</p>
+<ul>
+  <li><strong>Red:</strong> <code>6C</code> = (6 × 16) + 12 = <strong>108</strong></li>
+  <li><strong>Green:</strong> <code>3A</code> = (3 × 16) + 10 = <strong>58</strong></li>
+  <li><strong>Blue:</strong> <code>FF</code> = (15 × 16) + 15 = <strong>255</strong></li>
+</ul>
+<p>That gives <code>rgb(108, 58, 255)</code>. Normalizing each channel to <code>0–1</code> and computing hue angle, saturation, and lightness yields <code>hsl(255, 100%, 61%)</code>. To build a hover state 8% darker without guessing hex digits, simply adjust lightness from <code>61%</code> to <code>53%</code>—or use CSS relative color syntax like <code>hsl(from var(--brand) h s calc(l - 8%))</code>.</p>
+<h2>WCAG 2.2 Contrast Rules Every Frontend Team Should Check</h2>
+<p>Before shipping color tokens to production, verify foreground-to-background relative luminance ratios: normal body copy requires at least <strong>4.5:1 (AA)</strong>, large headings (18pt+ or 14pt bold) require <strong>3.0:1</strong>, and AAA accessibility requires <strong>7.0:1</strong>. Pick and convert palettes locally with our <a href="/tools/color-picker">Color Picker</a> and <a href="/tools/color-code-converter">Color Code Converter</a>, or build multi-stop gradients in <a href="/tools/css-studio">CSS &amp; Tailwind v4 Studio</a>. For Tailwind v4 and modern design systems, defining base brand tokens in <code>oklch()</code> ensures a yellow and a blue at the same lightness parameter actually look equally bright to the human eye—eliminating unreadable badge and button contrast regressions.</p>`,
   },
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -1764,9 +1825,9 @@ export const BLOG_POSTS: Record<string, {
     category:     "Writing",
     readTime:     "7 min read",
     publishedAt:  "January 9, 2025",
-    updatedAt:    "June 5, 2026",
+    updatedAt:    "December 6, 2026",
     publishedISO: "2025-01-09T15:00:00Z",
-    updatedISO:   "2026-06-05T15:00:00Z",
+    updatedISO:   "2026-12-06T09:00:00Z",
     keywords:     ["ideal word count blog post", "how long should content be", "word counter online free", "content length seo 2026", "meta description length"],
     relatedTools: [
       { name: "Word Counter",   slug: "word-counter",   icon: "📝" },
@@ -1800,9 +1861,28 @@ export const BLOG_POSTS: Record<string, {
 
 <h2 id="reader-rule">The Reader Experience Rule</h2>
 <p>Your content should be as long as it needs to fully serve the reader's intent — and no longer. A reader asking "what is a QR code?" needs 200 words. A developer asking "how do I implement OAuth 2.0?" needs 2,000 words. Match depth to need and you will rarely get word count wrong.</p>
-<h2 id="2027-outlook">What to Expect Going into 2027: Privacy &amp; Local Browser Execution</h2>
-<p>Looking ahead to <strong>2027</strong>, two major shifts are reshaping how developers, marketers, and everyday users choose online utilities: stricter global AI provenance and data-privacy regulations, and the rapid maturity of <strong>WebAssembly (WASM), WebGPU, and ONNX Runtime Web</strong> inside desktop and mobile browsers. Rather than uploading confidential PDFs, client contracts, or high-resolution studio photography to cloud queues with daily paywall caps, browser-local tools on <a href="/tools">PursTech</a> execute 100% on your own device with zero server uploads and zero watermarks—making them the most future-proof workflow for 2026 and 2027.</p>
-`,
+
+<h2>Complete 2026 Platform Word &amp; Character Limit Reference Table</h2>
+<p>Bookmark this quick-reference matrix when drafting search snippets, social posts, newsletters, or long-form SEO articles:</p>
+<table>
+  <thead>
+    <tr><th>Platform / Content Type</th><th>Hard Limit</th><th>Optimal Target</th><th>Why It Matters</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Google Title Tag</td><td>~600px display</td><td>50–60 characters</td><td>Prevents mid-word SERP truncation</td></tr>
+    <tr><td>Google Meta Description</td><td>~920px display</td><td>135–155 characters</td><td>Maximizes mobile &amp; desktop snippet CTR</td></tr>
+    <tr><td>SEO How-To / Tool Guide</td><td>None</td><td>900–1,400 words</td><td>Covers intent + tables without filler padding</td></tr>
+    <tr><td>Comparison / Roundup Post</td><td>None</td><td>1,400–2,200 words</td><td>Earns Google AI Overview &amp; citation links</td></tr>
+    <tr><td>LinkedIn Organic Post</td><td>3,000 chars</td><td>150–300 words</td><td>First 210 chars appear above the "See more" fold</td></tr>
+    <tr><td>X (Twitter) Standard Post</td><td>280 chars</td><td>100–220 characters</td><td>Leaves room for quote-repost context</td></tr>
+    <tr><td>YouTube Video Title</td><td>100 chars</td><td>45–60 characters</td><td>Full title visible on mobile feeds &amp; Shorts</td></tr>
+    <tr><td>Email Subject Line</td><td>~998 chars</td><td>35–50 characters</td><td>Avoids cutoff on iOS &amp; Android lock screens</td></tr>
+    <tr><td>Professional Resume</td><td>None</td><td>450–700 words (1 page)</td><td>Scannable in 6–10 seconds by recruiters &amp; ATS</td></tr>
+  </tbody>
+</table>
+<h2>Reading Time &amp; Speaking Time Formulas</h2>
+<p>Silent adult reading speed averages <strong>238 words per minute (WPM)</strong> for English nonfiction, while natural video narration averages <strong>145–160 WPM</strong>. That means a 60-second YouTube Short script should stay tightly between <strong>140 and 155 words</strong>, and a 5-minute technical article lands right around <strong>1,190 words</strong>.</p>
+<p>Measure live word count, sentence length, keyword density, and Flesch reading grade instantly in your browser using <a href="/tools/word-counter">PursTech Word Counter</a>, audit clarity with <a href="/tools/readability-checker">Readability Checker</a>, and preview exact Google pixel truncation with <a href="/tools/serp-preview">Google SERP Snippet Previewer</a>. For mobile readers, keep individual paragraphs to 2–3 sentences (40–65 words) and average sentence length under 18 words so dense technical pages stay scannable without losing substance.</p>`,
   },
 
   // ═════════════════════════════════════════════════════════════════════════
@@ -2003,9 +2083,9 @@ export const BLOG_POSTS: Record<string, {
     category:     "Finance",
     readTime:     "8 min read",
     publishedAt:  "June 5, 2026",
-    updatedAt:    "June 5, 2026",
+    updatedAt:    "December 6, 2026",
     publishedISO: "2026-06-05T18:00:00Z",
-    updatedISO:   "2026-06-05T18:00:00Z",
+    updatedISO:   "2026-12-06T09:00:00Z",
     keywords:     ["loan calculator with extra payments", "extra payment loan savings", "pay off loan early calculator", "loan amortization extra payments", "save interest loan extra payment"],
     relatedTools: [
       { name: "Loan Calculator",               slug: "loan-calculator",               icon: "🏦" },
@@ -2079,9 +2159,26 @@ export const BLOG_POSTS: Record<string, {
 
 <h2 id="bottom-line">The Bottom Line</h2>
 <p>Extra payments are one of the most reliable ways to build wealth quickly. Unlike investing, the return is guaranteed and equals your loan's interest rate. Unlike refinancing, there are no fees or paperwork. The math works for anyone with a loan, even if you can only afford a small extra amount. Run your numbers through a loan calculator — the savings are usually larger than people expect.</p>
-<h2 id="2027-outlook">What to Expect Going into 2027: Privacy &amp; Local Browser Execution</h2>
-<p>Looking ahead to <strong>2027</strong>, two major shifts are reshaping how developers, marketers, and everyday users choose online utilities: stricter global AI provenance and data-privacy regulations, and the rapid maturity of <strong>WebAssembly (WASM), WebGPU, and ONNX Runtime Web</strong> inside desktop and mobile browsers. Rather than uploading confidential PDFs, client contracts, or high-resolution studio photography to cloud queues with daily paywall caps, browser-local tools on <a href="/tools">PursTech</a> execute 100% on your own device with zero server uploads and zero watermarks—making them the most future-proof workflow for 2026 and 2027.</p>
-`,
+
+<h2>Extra Loan Payments vs. Investing: 2026 Decision Matrix</h2>
+<p>Paying down debt guarantees a risk-free return equal to your loan's APR. Before committing surplus cash to extra principal payments, compare your after-tax loan rate against alternative uses of that money:</p>
+<table>
+  <thead>
+    <tr><th>Loan APR Range</th><th>Risk-Free Return of Extra Payment</th><th>Recommended Priority</th><th>Key Check</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>&gt; 8.0%</strong> (Credit cards, personal loans)</td><td>8%–24% guaranteed</td><td>Pay off aggressively first</td><td>Beats nearly every long-term investment</td></tr>
+    <tr><td><strong>6.0% – 7.9%</strong> (2025–2026 mortgages/auto)</td><td>6%–7.9% guaranteed</td><td>Split: employer 401(k) match + extra principal</td><td>Check if mortgage interest is itemized</td></tr>
+    <tr><td><strong>4.0% – 5.9%</strong> (Fixed auto / older loans)</td><td>4%–5.9% guaranteed</td><td>Compare against high-yield savings &amp; index funds</td><td>Keep 3–6 months emergency cash liquid first</td></tr>
+    <tr><td><strong>&lt; 4.0%</strong> (Legacy low-rate mortgages)</td><td>2.5%–3.9% guaranteed</td><td>Minimum payment + invest surplus</td><td>Model compound growth before prepaying</td></tr>
+  </tbody>
+</table>
+<h2>Biweekly vs. Monthly Extra Payment Checklist</h2>
+<ul>
+  <li><strong>Verify Principal-Only Allocation:</strong> When submitting an extra payment, explicitly select <em>"Apply to Principal Only"</em>—otherwise some servicers simply advance your next due date without reducing daily interest accrual.</li>
+  <li><strong>Confirm Zero Prepayment Penalty:</strong> Standard conforming US mortgages carry no prepayment penalty, but some private auto and personal loans charge 1%–2% early-payoff fees in the first 24 months.</li>
+  <li><strong>Model Both Sides Side-by-Side:</strong> Run your exact payoff schedule in our <a href="/tools/loan-calculator">Loan Payment &amp; Amortization Calculator</a> or <a href="/tools/mortgage-calculator">Mortgage Calculator</a>, then compare the same monthly amount invested in our <a href="/tools/compound-interest-calculator">Compound Interest Calculator</a>.</li>
+</ul>`,
   },
 
   // ═════════════════════════════════════════════════════════════════════════

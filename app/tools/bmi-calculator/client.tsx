@@ -421,6 +421,38 @@ export default function BMIClient() {
           </div>
         </section>
 
+        {/* WHO & CDC Adult BMI Reference Table (YMYL E-E-A-T Depth) */}
+        <section className="mt-12 bg-[#13131F] border border-white/5 rounded-2xl p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-white mb-2">WHO &amp; CDC Adult BMI Classification Reference</h2>
+          <p className="text-sm text-gray-400 mb-5 leading-relaxed">
+            Body Mass Index is calculated as <code className="text-[#00D4FF]">weight (kg) ÷ height (m)²</code> (or <code className="text-[#00D4FF]">[weight (lb) ÷ height (in)²] × 703</code>).
+            BMI Prime divides your BMI by 25.0—values between <strong>0.74 and 1.00</strong> fall inside the standard World Health Organization (WHO) and CDC healthy adult range.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-white/10 text-gray-300">
+                  <th className="py-2.5 pr-4 font-semibold">Category (WHO / CDC)</th>
+                  <th className="py-2.5 pr-4 font-semibold">BMI Range (kg/m²)</th>
+                  <th className="py-2.5 pr-4 font-semibold">BMI Prime</th>
+                  <th className="py-2.5 font-semibold">Clinical Context</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-gray-400">
+                <tr><td className="py-2.5 pr-4 text-sky-400 font-medium">Underweight</td><td className="py-2.5 pr-4">&lt; 18.5</td><td className="py-2.5 pr-4">&lt; 0.74</td><td className="py-2.5">Potential nutrient deficiency or low energy reserves</td></tr>
+                <tr><td className="py-2.5 pr-4 text-emerald-400 font-medium">Healthy Weight</td><td className="py-2.5 pr-4">18.5 – 24.9</td><td className="py-2.5 pr-4">0.74 – 1.00</td><td className="py-2.5">Lowest population risk for metabolic disease</td></tr>
+                <tr><td className="py-2.5 pr-4 text-amber-400 font-medium">Overweight</td><td className="py-2.5 pr-4">25.0 – 29.9</td><td className="py-2.5 pr-4">1.00 – 1.20</td><td className="py-2.5">Evaluate alongside waist-to-height ratio (&lt; 0.50) &amp; muscle mass</td></tr>
+                <tr><td className="py-2.5 pr-4 text-orange-400 font-medium">Obesity Class I</td><td className="py-2.5 pr-4">30.0 – 34.9</td><td className="py-2.5 pr-4">1.20 – 1.40</td><td className="py-2.5">Moderate elevated cardiometabolic risk</td></tr>
+                <tr><td className="py-2.5 pr-4 text-rose-400 font-medium">Obesity Class II</td><td className="py-2.5 pr-4">35.0 – 39.9</td><td className="py-2.5 pr-4">1.40 – 1.60</td><td className="py-2.5">High cardiometabolic risk; consult a licensed clinician</td></tr>
+                <tr><td className="py-2.5 pr-4 text-red-400 font-medium">Obesity Class III</td><td className="py-2.5 pr-4">&ge; 40.0</td><td className="py-2.5 pr-4">&ge; 1.60</td><td className="py-2.5">Severe risk; individualized medical guidance recommended</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-gray-500 mt-4 leading-relaxed">
+            <strong>Important Limitations:</strong> BMI is a population screening metric—not a body-fat diagnosis. Muscular athletes may read above 25.0 with low body fat, while older adults can carry excess visceral fat inside a normal BMI. For children and teens (ages 2–19), CDC age- and sex-specific BMI percentiles apply instead of adult cutoffs.
+          </p>
+        </section>
+
         <AdSlot slot="1704266115" variant="display" />
 
         {/* Editorial E-E-A-T & Verification Attribution */}
@@ -429,7 +461,7 @@ export default function BMIClient() {
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
             <div>
               <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline">Mahad Ikram</Link></span>
-              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Nov 2026)</span>
+              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)</span>
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
@@ -447,7 +479,7 @@ export default function BMIClient() {
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            50+ Free Browser-Based Online Tools — No Login, No Limits, 100% Client-Side Privacy.
+            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import BMIClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free BMI Calculator (kg & lbs) — Healthy Weight Range",
+  title: "BMI Calculator (kg & lbs) — WHO Healthy Weight & BMI Prime",
 
   description:
-    "Free BMI calculator — find your Body Mass Index instantly with healthy weight range, BMI Prime and a colour-coded gauge. Metric and imperial.",
+    "Calculate adult Body Mass Index in metric (kg/cm) or imperial (lbs/ft) with WHO & CDC category table, BMI Prime, and healthy weight range. Free, no login.",
 
   alternates: { canonical: "/tools/bmi-calculator" },
 
