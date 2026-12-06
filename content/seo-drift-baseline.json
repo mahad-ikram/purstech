@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-06T07:17:00.733105+00:00",
-  "tools_count": 73,
+  "generated_at": "2026-12-06T08:35:07.005507+00:00",
+  "tools_count": 74,
   "fingerprints": {
     "/tools/adsense-checker": "2c223fee97bf5f4f",
     "/tools/age-calculator": "0daaf34f081dd9cc",
@@ -29,6 +29,7 @@
     "/tools/image-compressor": "f2e8ac41c716d218",
     "/tools/image-converter": "5ebd31d25a885cfb",
     "/tools/image-resizer": "8812720ff33ac671",
+    "/tools/image-to-excel": "f86e0fda7cba4e5a",
     "/tools/image-to-text": "c7fb1c66811fb4aa",
     "/tools/image-upscaler": "f0d919d809ebd6f9",
     "/tools/invoice-generator": "21a19a1992dcce84",

@@ -66,6 +66,7 @@ const ALL_TOOLS = [
   { icon:"▶️", name:"YouTube Thumbnail Studio",   slug:"youtube-thumbnail-downloader",category:"image",   badge:"🆕 New",  desc:"Download MaxRes HD thumbnails and test CTR inside dark/light feed previews."     },
   { icon:"🎨", name:"CSS & Tailwind v4 Studio",   slug:"css-studio",                 category:"dev",      badge:"🆕 New",  desc:"Visual gradient, glassmorphism & shadow generator with Tailwind v4 export."      },
   { icon:"🔍", name:"EXIF & GPS Metadata Viewer", slug:"exif-viewer",                category:"image",    badge:"🆕 New",  desc:"Local binary parser for camera EXIF, GPS location blocks & AI C2PA flags."       },
+  { icon:"📊", name:"Image to Excel (OCR)",       slug:"image-to-excel",             category:"image",    badge:"🆕 New",  desc:"Convert PNG/JPG table screenshots into editable Excel (.xls) & CSV via local OCR." },
   { icon:"📶", name:"WiFi QR Code Generator",     slug:"wifi-qr-generator",          category:"security", badge:"🆕 New",  desc:"Create WPA/WPA2/WPA3 WiFi QR codes & printable guest WiFi cards locally."       },
   { icon:"🔢", name:"Hex ↔ Text Converter",       slug:"hex-text-converter",         category:"dev",      badge:"🆕 New",  desc:"Bidirectional UTF-8 Hex ↔ Text, Binary, Decimal ASCII & Base64 converter."     },
   { icon:"📊", name:"JSON to Excel Converter",    slug:"json-to-excel",              category:"dev",      badge:"🆕 New",  desc:"Flatten nested JSON into Excel (.xls) and CSV spreadsheets in browser RAM."     },

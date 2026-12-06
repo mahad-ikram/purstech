@@ -57,6 +57,7 @@ const BATCH10_SLUGS = [
   "image-converter",
   "organize-pdf",
   "data-converter",
+  "image-to-excel",
   "wifi-qr-generator",
   "hex-text-converter",
   "json-to-excel",

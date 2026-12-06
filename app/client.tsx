@@ -46,6 +46,7 @@ const ALL_TOOLS = [
   { icon:"🎯", name:"Compress Image to KB",       slug:"compress-image-to-kb",      category:"image",    badge:"🆕 New"   },
   { icon:"🔄", name:"Batch Image Converter",      slug:"image-converter",           category:"image",    badge:"🆕 New"   },
   { icon:"▶️", name:"YouTube Thumbnail Studio",   slug:"youtube-thumbnail-downloader", category:"image", badge:"🆕 New"   },
+  { icon:"📊", name:"Image to Excel (OCR)",       slug:"image-to-excel",            category:"image",    badge:"🆕 New"   },
   { icon:"🔍", name:"EXIF & GPS Metadata Viewer", slug:"exif-viewer",               category:"image",    badge:"🆕 New"   },
   { icon:"🏷",  name:"Favicon Generator",          slug:"favicon-generator",         category:"image",    badge:""        },
   { icon:"📷", name:"Image to Text (OCR)",        slug:"image-to-text",             category:"image",    badge:"🔥 Hot"  },
@@ -588,7 +589,7 @@ function SEOSection() {
           files and data never leave your device.
         </p>
 
-        {/* Auto-generated from TOOLS array — every new tool automatically appears here as a clickable SEO link */}
+        {/* Auto-generated from ALL_TOOLS array — every new tool automatically appears here as a clickable SEO link */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 min-w-0 w-full">
           {[
             { id:"pdf",      label:"📄 PDF Tools"        },

@@ -39,6 +39,13 @@ export const PURSTECH_TOOL_CATALOG: ToolCatalogItem[] = [
     "description": "Inspect hidden EXIF camera tags, GPS blocks, and C2PA provenance headers locally."
   },
   {
+    "icon": "📊",
+    "name": "Image to Excel (OCR)",
+    "slug": "image-to-excel",
+    "category": "image",
+    "description": "Extract tables from PNG, JPG, and WebP images into editable Excel (.xls) and CSV locally."
+  },
+  {
     "icon": "📶",
     "name": "WiFi QR Code Generator",
     "slug": "wifi-qr-generator",
