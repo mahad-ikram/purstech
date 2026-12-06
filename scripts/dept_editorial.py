@@ -278,6 +278,7 @@ def main() -> int:
         f"(linking naturally to {target_page} and top AI-cited pages: {genai_hint}).\\n"
         f"Optimize for SEO + AEO + GEO + AIO:\\n"
         f"- Zero AI clichés (NEVER use: {', '.join(AI_SLOP_PHRASES[:8])}).\\n"
+        f"- Follow docs/TOOL_AND_BLOG_STRUCTURE_SOP.md (7-section blog anatomy: 40-60w Answer Capsule, Comparison Table, Worked Playbook, Common Pitfalls, 5 FAQs, 3 tool links, 0 boilerplate).\\n"
         f"- 2026 GEO/AIO Rule: Write comparison tables, concrete numbers, and practical trade-offs (never invent fake benchmarks or ratings).\\n"
         f"- Return STRICT JSON with keys: slug (kebab-case), title (<=62 chars high CTR), meta_description (<=155 chars), "
         f"pixabay_query (2-3 visual words), aeo_answer_capsule (40-50 words direct answer for Featured Snippets/AI Overviews), "

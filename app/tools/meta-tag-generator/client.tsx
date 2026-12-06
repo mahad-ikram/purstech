@@ -640,7 +640,7 @@ export default function MetaTagGeneratorClient({ children }: { children?: React.
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            50+ Free Browser-Based Online Tools — No Login, No Limits, 100% Client-Side Privacy.
+            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

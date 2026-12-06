@@ -330,7 +330,7 @@ function HeroSection() {
 
       <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center min-w-0 w-full px-4">
         {[
-          { value:"70+",   label:"Free Tools",   sub:"across 8 categories" },
+          { value:`${ALL_TOOLS.length}`, label:"Free Tools",   sub:"across 8 categories" },
           { value:"100%", label:"Free Forever", sub:"no sign-up required" },
           { value:"∞",    label:"No Limits",    sub:"unlimited daily use"  },
         ].map(s => (
@@ -583,34 +583,48 @@ function SEOSection() {
       <div className="bg-[#13131F] border border-white/5 rounded-3xl p-8 md:p-10 min-w-0 w-full">
         <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-4">What is PursTech?</h2>
         <p className="text-gray-400 leading-relaxed mb-6 w-full">
-          PursTech is a free online tool platform offering <strong className="text-white">70+ browser-based tools</strong> across
-          8 categories — no account required, no daily limits, no pop-ups, and no intrusive ads. Every tool runs entirely in your browser, meaning your
+          PursTech is a free online tool platform offering <strong className="text-white">{ALL_TOOLS.length}+ browser-based tools</strong> across
+          8 categories — no account required, no daily limits, no pop-ups, and 100% local execution. Every tool runs entirely in your browser, meaning your
           files and data never leave your device.
         </p>
 
+        {/* Auto-generated from TOOLS array — every new tool automatically appears here as a clickable SEO link */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 min-w-0 w-full">
           {[
-            { cat:"📄 PDF Tools",        tools:["PDF Compressor","PDF Merger","PDF Splitter","PDF to Word","Word to PDF"] },
-            { cat:"🖼️ Image Tools",      tools:["Image Compressor","Image Resizer","Background Remover","Favicon Generator","Image to Text (OCR)"] },
-            { cat:"💻 Developer Tools",  tools:["JSON Formatter","Regex Tester","SVG Editor","Markdown Editor","Base64 Encoder","QR Code Generator"] },
-            { cat:"📊 SEO Tools",        tools:["Meta Tag Generator","Sitemap Generator","Open Graph Generator","Robots.txt Generator","Keyword Density Checker","llms.txt Generator"] },
-            { cat:"🤖 AI Writing Tools", tools:["Grammar Checker","Readability Checker"] },
-            { cat:"🔒 Security Tools",   tools:["Password Generator","SSL Certificate Checker","IP Address Lookup"] },
-            { cat:"💰 Finance Tools",    tools:["Loan Calculator","Mortgage Calculator","Compound Interest Calculator","Currency Converter","Tip Calculator"] },
-            { cat:"📝 Text Tools",       tools:["Word Counter","Case Converter","Diff Checker","Lorem Ipsum Generator","Text to Speech"] },
-          ].map(({ cat, tools }) => (
-            <div key={cat} className="min-w-0 w-full">
-              <div className="text-xs font-bold text-[#6C3AFF] uppercase tracking-wider mb-2 truncate pr-2">{cat}</div>
-              <ul className="space-y-1 min-w-0 w-full">
-                {tools.map(t => (
-                  <li key={t} className="text-xs text-gray-500 flex items-center gap-1.5 min-w-0 w-full">
-                    <span className="w-1 h-1 rounded-full bg-gray-700 flex-shrink-0" />
-                    <span className="truncate">{t}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            { id:"pdf",      label:"📄 PDF Tools"        },
+            { id:"image",    label:"🖼️ Image Tools"      },
+            { id:"dev",      label:"💻 Developer Tools"  },
+            { id:"seo",      label:"📊 SEO Tools"        },
+            { id:"ai",       label:"🤖 AI Writing Tools" },
+            { id:"security", label:"🔒 Security Tools"   },
+            { id:"finance",  label:"💰 Finance Tools"    },
+            { id:"text",     label:"📝 Text Tools"       },
+          ].map(({ id, label }) => {
+            const catTools = ALL_TOOLS.filter((t) => t.category === id);
+            return (
+              <div key={id} className="min-w-0 w-full">
+                <Link
+                  href={`/categories/${id}`}
+                  className="block text-xs font-bold text-[#6C3AFF] hover:text-[#00D4FF] uppercase tracking-wider mb-2 truncate pr-2 transition-colors"
+                >
+                  {label} ({catTools.length})
+                </Link>
+                <ul className="space-y-1 min-w-0 w-full">
+                  {catTools.map((t) => (
+                    <li key={t.slug} className="text-xs text-gray-500 flex items-center gap-1.5 min-w-0 w-full">
+                      <span className="w-1 h-1 rounded-full bg-gray-700 flex-shrink-0" />
+                      <Link
+                        href={`/tools/${t.slug}`}
+                        className="truncate hover:text-white transition-colors"
+                      >
+                        {t.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
 
         <div className="mt-8 pt-6 border-t border-white/5 grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm text-gray-500 min-w-0 w-full">

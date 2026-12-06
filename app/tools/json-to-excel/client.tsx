@@ -231,19 +231,34 @@ export default function JsonToExcelClient() {
 
   return (
     <div className="min-h-screen bg-[#0A0A14] text-white">
-      <header className="border-b border-white/5 bg-[#0A0A14]/90 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/" className="text-xl font-black tracking-tight">
+      <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full print:hidden">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
-          <div className="flex items-center gap-4 text-sm text-gray-400">
-            <Link href="/tools" className="hover:text-white transition-colors">All 70+ Tools</Link>
-            <Link href="/blog" className="hover:text-white transition-colors">Guides</Link>
+          <div className="flex items-center gap-4 sm:gap-6">
+            <Link href="/tools" className="text-sm text-gray-400 hover:text-white transition-colors font-medium">All Tools</Link>
+            <Link href="/blog" className="hidden sm:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Blog</Link>
+            <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">About</Link>
+            <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Contact</Link>
+            <Link href="/blog" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+              Guides 📖
+            </Link>
           </div>
         </div>
-      </header>
+      </nav>
 
       <main className="max-w-6xl mx-auto px-4 py-10">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-500 mb-6 print:hidden">
+          <Link href="/" className="hover:text-white transition-colors">Home</Link>
+          <span>›</span>
+          <Link href="/tools" className="hover:text-white transition-colors">Tools</Link>
+          <span>›</span>
+          <Link href="/categories/dev" className="hover:text-white transition-colors">Dev Tools</Link>
+          <span>›</span>
+          <span className="text-gray-300">JSON to Excel Converter</span>
+        </nav>
+
         <div className="mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6C3AFF]/15 border border-[#6C3AFF]/30 text-xs text-[#00D4FF] font-semibold mb-3">
             Nested JSON Flattener · 100% Browser RAM (Zero Uploads)
@@ -375,6 +390,61 @@ export default function JsonToExcelClient() {
           <AdSlot slot="1704266115" variant="display" />
         </div>
 
+        {/* Section 4: How to Use This Tool (4 Quick Steps) */}
+        <section className="mt-12 bg-[#13131F] border border-white/5 rounded-2xl p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { n: "1", t: "Paste or Upload JSON", d: "Paste any JSON array, single object, or wrapped API response—or upload a local .json file." },
+              { n: "2", t: "Auto-Flatten Nested Keys", d: "Nested objects automatically expand into dot-notation columns like location.city and metrics.score." },
+              { n: "3", t: "Verify Live Table", d: "Inspect exact row counts, column headers, and flattened values in the scrollable preview." },
+              { n: "4", t: "Export or Paste to Sheets", d: "Download Excel (.xls), UTF-8 CSV (.csv), or click Copy for Google Sheets for instant pasting." },
+            ].map((s) => (
+              <div key={s.n} className="bg-[#0A0A14] border border-white/5 rounded-xl p-4">
+                <div className="w-7 h-7 rounded-lg bg-[#6C3AFF]/20 text-[#00D4FF] font-black text-xs flex items-center justify-center mb-2.5">{s.n}</div>
+                <div className="text-sm font-bold text-white mb-1">{s.t}</div>
+                <p className="text-xs text-gray-400 leading-relaxed">{s.d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Section 5: Export Format Comparison Table */}
+        <section className="mt-10 bg-[#13131F] border border-white/5 rounded-2xl p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-white mb-3">Excel (.xls) vs. CSV vs. Google Sheets TSV Comparison</h2>
+          <p className="text-xs sm:text-sm text-gray-400 mb-4">
+            Pick the best export format based on where your team will analyze or share the data:
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-white/10 text-gray-300">
+                  <th className="py-2.5 pr-4 font-semibold">Export Option</th>
+                  <th className="py-2.5 pr-4 font-semibold">Cell Types</th>
+                  <th className="py-2.5 pr-4 font-semibold">Formula-Injection Guard</th>
+                  <th className="py-2.5 font-semibold">Best For</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-gray-400">
+                <tr><td className="py-2.5 pr-4 text-emerald-400 font-semibold">Excel (.xls)</td><td className="py-2.5 pr-4">Typed Number + String + Bold Header</td><td className="py-2.5 pr-4">Active</td><td className="py-2.5">Opening directly in Microsoft Excel &amp; LibreOffice Calc</td></tr>
+                <tr><td className="py-2.5 pr-4 text-sky-400 font-semibold">CSV (.csv UTF-8 BOM)</td><td className="py-2.5 pr-4">Plain text (RFC 4180)</td><td className="py-2.5 pr-4">Active</td><td className="py-2.5">Database imports, Python pandas, BI dashboards</td></tr>
+                <tr><td className="py-2.5 pr-4 text-[#00D4FF] font-semibold">Copy for Google Sheets</td><td className="py-2.5 pr-4">Tab-separated (TSV)</td><td className="py-2.5 pr-4">Active</td><td className="py-2.5">1-click Ctrl+V paste into an open Google Sheet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Section 6: Mini Editorial Guide */}
+        <section className="mt-10 bg-[#13131F] border border-white/5 rounded-2xl p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-white mb-3">Converting Nested API Payloads Safely Without Uploading Data</h2>
+          <p className="text-sm text-gray-400 leading-relaxed mb-3">
+            Modern REST and GraphQL endpoints return hierarchical JSON—nested user profiles, billing addresses, and metadata objects—that standard spreadsheets cannot parse natively. Flattening nested keys into dot-notation columns (<code>user.address.city</code>) preserves every field while keeping one record per row.
+          </p>
+          <p className="text-sm text-gray-400 leading-relaxed">
+            Because PursTech runs 100% inside browser RAM, sensitive Stripe exports, CRM customer lists, and Supabase dumps never leave your laptop. Every string cell is also screened against CSV/Excel formula injection (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>) so untrusted user inputs cannot execute formulas when opened in Excel.
+          </p>
+        </section>
+
         <section className="mt-12">
           <h2 className="text-xl font-bold mb-4">Frequently Asked Questions</h2>
           <div className="space-y-3">
@@ -402,7 +472,9 @@ export default function JsonToExcelClient() {
             ))}
           </div>
         </section>
-        <section className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <section className="mt-10">
+          <h2 className="text-lg font-bold mb-4">Related Guides &amp; Tutorials</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Link
             href="/blog/best-free-json-csv-yaml-xml-converters"
             className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3"
@@ -427,6 +499,7 @@ export default function JsonToExcelClient() {
             </div>
             <span className="text-gray-500 group-hover:text-[#6C3AFF]">→</span>
           </Link>
+          </div>
         </section>
 
         {/* Editorial E-E-A-T & Verification Attribution */}
