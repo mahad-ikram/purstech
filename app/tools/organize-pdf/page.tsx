@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import OrganizePdfClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Organize PDF Online — Delete, Reorder, Rotate, Number & Watermark Pages",
+  title: "Organize PDF Online — Reorder, Rotate, Delete & Watermark",
   description: "Reorder, rotate, delete PDF pages, add page numbers, and stamp custom diagonal watermarks 100% locally in your browser with zero file uploads.",
   alternates: { canonical: "/tools/organize-pdf" },
   keywords: ["delete pdf pages free", "reorder pdf pages online", "rotate pdf pages", "add watermark to pdf free", "add page numbers to pdf"],

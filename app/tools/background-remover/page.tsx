@@ -4,7 +4,7 @@ import BackgroundRemoverClient from "./client";
 export const metadata: Metadata = {
   title: "Free AI Background Remover (No Watermark, 9 ONNX Models)",
   description:
-    "Remove or replace image backgrounds 100% free in your browser using 9 local ONNX AI models (BiRefNet, ORMBG, ISNet, RMBG 1.4). Zero watermarks, commercial-use ready, no upload or trial required.",
+    "Remove or replace image backgrounds free in your browser with 9 local ONNX AI models (BiRefNet, RMBG 1.4). Zero watermarks, no uploads, no login.",
   keywords: [
     "free background remover", "background remover free",
     "remove background from image", "online background remover free",

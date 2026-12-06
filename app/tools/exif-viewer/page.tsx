@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import ExifViewerClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free EXIF & GPS Metadata Viewer + 1-Click Photo Scrubber (100% Local)",
-  description: "Inspect hidden EXIF camera make, model, ISO, aperture, focal length, exact GPS map coordinates, and C2PA AI flags\u2014and scrub all metadata in 1 click 100% locally in your browser.",
+  title: "Free EXIF & GPS Metadata Viewer + 1-Click Photo Scrubber",
+  description: "Inspect hidden EXIF camera settings, exact GPS map coordinates & C2PA AI flags\u2014and scrub all photo metadata in 1 click locally in your browser.",
   alternates: { canonical: "/tools/exif-viewer" },
   keywords: ["exif viewer gps map free", "check photo metadata online locally", "remove exif gps data 1 click", "jimpl alternative private"],
   openGraph: {

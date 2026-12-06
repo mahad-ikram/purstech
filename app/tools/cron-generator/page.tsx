@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import CronGeneratorClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Cron Expression Generator \u2014 Plain English, UTC + Local Next 10 Runs & GitHub YAML",
-  description: "Build and translate 5-field Linux, Vercel, and GitHub Actions cron expressions into plain English, simulate the next 10 UTC + Local runs, and copy ready-to-use YAML/JSON configs.",
+  title: "Cron Expression Generator \u2014 Plain English & Next 10 Runs",
+  description: "Build and translate Linux, Vercel & GitHub Actions cron expressions into plain English, preview the next 10 UTC/local runs & copy YAML configs.",
   alternates: { canonical: "/tools/cron-generator" },
   keywords: ["cron expression generator", "crontab guru alternative", "github actions cron schedule generator", "vercel cron simulator utc local"],
   openGraph: {

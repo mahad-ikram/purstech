@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import CssStudioClient from "./client";
 
 export const metadata: Metadata = {
-  title: "CSS & Tailwind v4 Studio \u2014 3-Stop Gradients, Glassmorphism & Layered Shadows",
-  description: "Visually design 3-stop Linear/Radial/Conic CSS gradients, frosted glassmorphism cards, and 3-layer smooth elevation box shadows with Pure CSS and Tailwind v4 export.",
+  title: "CSS & Tailwind v4 Studio \u2014 Gradients, Glass & Shadows",
+  description: "Design 3-stop CSS gradients, frosted glassmorphism cards & 3-layer elevation shadows visually with 1-click Pure CSS and Tailwind v4 export.",
   alternates: { canonical: "/tools/css-studio" },
   keywords: ["css gradient generator 3 stops", "glassmorphism css tailwind generator", "smooth layered box shadow generator", "tailwind v4 visual studio"],
   openGraph: {

@@ -5,7 +5,7 @@ import LlmsTxtGeneratorClient from "./client";
 
 export const metadata: Metadata = {
   title: "Free llms.txt Generator — Make Your Site AI-Ready",
-  description: "Free llms.txt generator — create a spec-compliant llms.txt file in seconds so AI assistants like ChatGPT, Claude and Perplexity can read and cite your site. No login.",
+  description: "Generate a spec-compliant llms.txt file in seconds so ChatGPT, Claude, and Perplexity can accurately read and cite your website. Free, no login.",
   alternates: { canonical: "/tools/llms-txt-generator" },
   keywords: [
     "llms.txt generator", "llms txt generator", "llms.txt file generator", "generate llms.txt",

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import InvoiceGeneratorClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free Invoice PDF Generator \u2014 Multi-Currency Freelance & Agency Billing",
-  description: "Create clean, watermark-free PDF invoices for freelancers and agencies 100% locally in your browser. Supports USD, EUR, GBP, PKR, INR, tax/VAT/GST, discounts, and instant PDF export.",
+  title: "Free Invoice PDF Generator \u2014 Multi-Currency Billing",
+  description: "Create watermark-free PDF invoices locally in your browser. Supports USD, EUR, GBP, PKR, INR, tax/VAT/GST, discounts & instant PDF export.",
   alternates: { canonical: "/tools/invoice-generator" },
   keywords: ["free invoice generator pdf", "freelance invoice maker no watermark", "agency invoice generator", "gst vat invoice pdf free", "online invoice builder"],
   openGraph: {

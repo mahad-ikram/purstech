@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import TypingSpeedClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free Typing Speed Test \u2014 Net WPM, Raw WPM, Consistency Graph & Code Mode",
-  description: "Measure Net WPM, Raw WPM, Accuracy, and Consistency % with a live SVG speed graph across English, JavaScript, Python, and Custom Text modes\u2014100% free with no login.",
+  title: "Free Typing Speed Test \u2014 Net WPM, Accuracy & Code Mode",
+  description: "Measure Net WPM, Raw WPM, Accuracy & Consistency % with a live speed graph across English, JavaScript, Python, and Custom Text modes. Free.",
   alternates: { canonical: "/tools/typing-speed-test" },
   keywords: ["typing speed test free", "wpm test with consistency graph", "coding typing test javascript python", "monkeytype alternative for developers"],
   openGraph: {

@@ -4,7 +4,7 @@ import AdsenseCheckerClient from "./client";
 export const metadata: Metadata = {
   title: "Free Google AdSense Eligibility & Low Value Content Checker",
   description:
-    "Audit any website for Google AdSense approval readiness across 26 automated checks (2,600 pts). Detect Low Value Content, verify ads.txt & Mediapartners-Google, score V-O-T-C-R page value, and export Markdown/JSON reports. 100% free, no login.",
+    "Audit any site for Google AdSense approval across 26 checks (2,600 pts). Detect Low Value Content, verify ads.txt & export reports free—no login.",
   alternates: { canonical: "/tools/adsense-checker" },
   keywords: [
     "adsense eligibility checker",

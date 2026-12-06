@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import PassportPhotoClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free AI Passport Size Photo Maker — 2×2 in, 35×45 mm & 4×6 Print Sheet",
-  description: "Create official 300 DPI passport and visa photos locally in your browser. Includes US 2×2 in, UK/EU/Schengen/India/Pakistan 35×45 mm presets, AI background removal, and 4×6 printable sheets.",
+  title: "Free AI Passport Photo Maker — 2×2 in, 35×45 mm & 4×6",
+  description: "Make 300 DPI passport & visa photos locally: US 2×2 in, UK/EU/India/Pakistan 35×45 mm presets, AI background removal & 4×6 print sheets.",
   alternates: { canonical: "/tools/passport-photo-maker" },
   keywords: ["passport size photo maker free", "2x2 passport photo online", "35x45 mm photo maker", "passport photo 4x6 print sheet", "visa photo background white"],
   openGraph: {

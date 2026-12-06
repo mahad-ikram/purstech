@@ -4,7 +4,7 @@ import ImageColorizerClient from "./client";
 export const metadata: Metadata = {
   title: "Free AI Photo Colorizer — Colorize Black & White Photos Online",
   description:
-    "Colorize black and white, vintage, or sepia photos automatically in your browser using DeOldify Artistic ONNX AI and luminance-preserving chroma fusion. 100% private.",
+    "Colorize black and white, vintage, or sepia photos automatically in your browser using DeOldify ONNX AI with chroma fusion. 100% private, free.",
   keywords: [
     "ai photo colorizer", "colorize black and white photos free",
     "deoldify online browser", "restore old photos ai free",

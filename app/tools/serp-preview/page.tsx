@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SerpPreviewClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Google SERP Snippet & Pixel Width Previewer (Desktop & Mobile 2026)",
+  title: "Google SERP Snippet & Pixel Width Previewer (Desktop/Mobile)",
   description: "Simulate how your title tag, meta description, and breadcrumb URL appear on Google Desktop and Mobile search results with real-time pixel width meters.",
   alternates: { canonical: "/tools/serp-preview" },
   keywords: ["google serp preview tool", "serp snippet simulator", "title tag pixel width checker", "meta description preview 2026"],

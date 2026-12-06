@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SchemaGeneratorClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free Schema.org JSON-LD Generator \u2014 Article, FAQ, Product & LocalBusiness",
+  title: "Free Schema.org JSON-LD Generator \u2014 Article & Product",
   description: "Generate valid Google Rich Results Schema.org JSON-LD markup for Articles, FAQPages, Products, Local Businesses, and Software Applications in seconds.",
   alternates: { canonical: "/tools/schema-generator" },
   keywords: ["schema markup generator", "json ld generator free", "faq schema generator", "product schema json ld", "google rich snippets builder"],

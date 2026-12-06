@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SignPdfClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free Online PDF Signer — Draw, Type or Upload Signature (No Watermark)",
+  title: "Free Online PDF Signer — Draw, Type or Upload Signature",
   description: "Sign any PDF document 100% locally in your browser. Draw a handwritten signature, type in cursive, or upload a PNG stamp with date stamping and zero server uploads.",
   alternates: { canonical: "/tools/sign-pdf" },
   keywords: ["sign pdf online free", "add signature to pdf", "electronic signature pdf", "pdf signer no watermark", "draw signature on pdf"],

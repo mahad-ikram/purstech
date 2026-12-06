@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import YtThumbClient from "./client";
 
 export const metadata: Metadata = {
-  title: "YouTube Thumbnail Downloader (HD 1280\u00d7720), Safe-Zone & A/B CTR Previewer",
-  description: "Download MaxRes HD 1280\u00d7720 YouTube thumbnails and audit your own drafts with 2MB/16:9 checks, 350\u00d7200px duration safe-zone overlays, 4.5px squint blur, 168px sidebar, and A/B feed previews.",
+  title: "YouTube Thumbnail Downloader (HD 1280\u00d7720) & CTR Previewer",
+  description: "Download HD 1280\u00d7720 YouTube thumbnails and audit drafts with 2MB/16:9 checks, duration safe-zone overlays, squint blur & A/B feed previews.",
   alternates: { canonical: "/tools/youtube-thumbnail-downloader" },
   keywords: ["youtube thumbnail downloader hd", "youtube thumbnail safe zone checker", "youtube thumbnail previewer a/b test", "168x94 sidebar thumbnail test"],
   openGraph: {

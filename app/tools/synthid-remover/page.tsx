@@ -4,7 +4,7 @@ import SynthIdRemoverClient from "./client";
 export const metadata: Metadata = {
   title: "Free SynthID & C2PA Metadata Remover — Clean AI Image Provenance",
   description:
-    "Inspect and strip C2PA Content Credentials (JUMBF), China TC260 AIGC tags, EXIF/XMP/IPTC metadata, and SynthID pixel frequency carriers 100% locally in your browser. Free, no upload, up to 30MB.",
+    "Inspect and strip C2PA Content Credentials, TC260 AIGC tags, EXIF/XMP/IPTC metadata & SynthID carriers locally in your browser (up to 30MB).",
   alternates: { canonical: "/tools/synthid-remover" },
   keywords: [
     "synthid remover",
