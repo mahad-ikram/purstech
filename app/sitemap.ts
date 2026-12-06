@@ -106,6 +106,9 @@ const BLOG_SLUGS = [
   "schema-markup-and-serp-ctr-guide",
   "how-to-check-and-remove-photo-exif-gps-data",
   "youtube-thumbnail-size-and-ctr-guide",
+  "best-free-css-gradient-and-glassmorphism-generators",
+  "best-free-cron-expression-generators",
+  "best-free-json-csv-yaml-xml-converters",
   "best-free-typing-speed-tests-for-developers",
   "how-to-decode-and-verify-jwt-safely",
   "best-free-freelance-invoice-generators",       // ✅ New — Nov 2026
@@ -120,6 +123,9 @@ const BLOG_SLUGS = [
 const NEW_BLOG_SLUGS = new Set([
   "how-to-check-and-remove-photo-exif-gps-data",
   "youtube-thumbnail-size-and-ctr-guide",
+  "best-free-css-gradient-and-glassmorphism-generators",
+  "best-free-cron-expression-generators",
+  "best-free-json-csv-yaml-xml-converters",
   "best-free-typing-speed-tests-for-developers",
   "best-free-synthid-and-c2pa-removers",
   "how-to-fix-google-adsense-low-value-content",
@@ -145,7 +151,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const TOOLS_REV      = new Date("2026-12-03");  // last tool-content revision (SEO batches)
   const CATEGORIES_REV = new Date("2026-06-15");  // category pages last touched
   const STATIC_REV     = new Date("2026-06-15");  // about/privacy/terms rarely change
-  const BLOG_REV       = new Date("2026-12-03");  // newest blog batch (GIMP/Canva, TinyPNG)
+  const BLOG_REV       = new Date("2026-12-06");  // newest blog batch (GIMP/Canva, TinyPNG)
 
   // ── Core pages (8) ──────────────────────────────────────────────────────────
   const corePages: MetadataRoute.Sitemap = [
