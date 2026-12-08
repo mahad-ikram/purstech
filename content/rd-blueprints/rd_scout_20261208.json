@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-08T00:16:41.436809+00:00",
+  "existing_count": 74,
+  "ideas": [
+    {
+      "slug": "code-snippet-organizer",
+      "name": "Code Snippet Organizer",
+      "category": "Developer",
+      "target_keyword": "code snippet manager online",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Developers constantly need a quick, offline way to store, tag, and retrieve reusable code blocks. High\u2011intent keywords like \"code snippet manager\" have strong CPC, low competition, and the tool requires only client\u2011side storage, keeping costs zero while attracting a tech\u2011savvy audience that clicks premium ads.",
+      "core_features": [
+        "Syntax highlighting for 100+ languages",
+        "Tag\u2011based organization with instant search",
+        "One\u2011click copy to clipboard",
+        "Export snippets to markdown, HTML, or PDF",
+        "Responsive UI with dark/light mode"
+      ]
+    },
+    {
+      "slug": "ai-prompt-generator",
+      "name": "AI Prompt Generator",
+      "category": "AI",
+      "target_keyword": "AI prompt generator",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Prompt engineering is a booming skill for ChatGPT, DALL\u00b7E, Stable Diffusion, etc. Users search for ready\u2011made prompts and templates, yielding high\u2011value ad inventory. The tool runs entirely in the browser using preset templates, so there are no API fees while capturing high\u2011RPM traffic from both creators and marketers.",
+      "core_features": [
+        "Library of pre\u2011written prompts for text, image, and code models",
+        "Custom prompt builder with placeholder variables",
+        "Instant copy\u2011to\u2011clipboard and export to .txt",
+        "Category filters (creative, business, coding, marketing)",
+        "Live preview of token count and estimated cost"
+      ]
+    },
+    {
+      "slug": "cash-flow-forecast-calculator",
+      "name": "Cash Flow Forecast Calculator",
+      "category": "Finance/Business Calculator",
+      "target_keyword": "cash flow forecast calculator",
+      "estimated_rpm_tier": "medium-high",
+      "why_it_wins": "Small businesses and freelancers regularly search for free cash\u2011flow tools. Keywords around financial forecasting have high CPC and attract users with strong purchase intent for business software, making this an evergreen, high\u2011RPM niche. All calculations are performed client\u2011side, eliminating any backend cost.",
+      "core_features": [
+        "Monthly income & expense input with drag\u2011and\u2011drop rows",
+        "Automatic cash\u2011flow projection for up to 12 months",
+        "Break\u2011even analysis and ROI estimator",
+        "Export results to CSV or PDF",
+        "Responsive design for mobile budgeting on\u2011the\u2011go"
+      ]
+    }
+  ]
+}
