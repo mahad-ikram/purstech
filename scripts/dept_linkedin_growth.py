@@ -473,8 +473,13 @@ def _format_linkedin_caption(raw: str, default_hashtags: list[str]) -> str:
         if len(sents) >= 3:
             chunks = [sents[0], " ".join(sents[1:-1]), sents[-1]]
             txt = "\n\n".join(chunks)
-    # Guarantee 3-4 community hashtags at the bottom
-    if "#" not in txt:
+    # Separate inline trailing hashtags onto their own blank line for crisp LinkedIn mobile formatting
+    tag_match = re.search(r"(\s+)(#[A-Za-z0-9_]+(?:\s+#[A-Za-z0-9_]+)*)\s*$", txt)
+    if tag_match:
+        body_part = txt[: tag_match.start()].rstrip()
+        tags_part = tag_match.group(2).strip()
+        txt = body_part + "\n\n" + tags_part
+    elif "#" not in txt:
         txt = txt.rstrip() + "\n\n" + " ".join(default_hashtags[:4])
     return txt.strip()
 
@@ -504,10 +509,17 @@ def _ensure_friendly_first_comment(raw: str, fmt: str, tool_name: str, tool_url:
         lines.append("\n" + closers[idx])
         return "\n".join(lines)
     out = cleaned
+    # Guard against accidental first-person 'I / me' voice on PursTech Company Page comments
+    out = re.sub(r"\bthe tool I mentioned\b", "the tool we showed", out, flags=re.I)
+    out = re.sub(r"\blet me know\b", "let us know", out, flags=re.I)
+    out = re.sub(r"\blike me to cover\b", "like us to cover", out, flags=re.I)
     if tool_url not in out:
-        out = out.rstrip() + f"\n\n👉 Here's the free {tool_name} (runs locally, no login): {tool_url}"
+        out = out.rstrip() + f"\n👉 {tool_url}"
+    else:
+        # Ensure tool URL sits cleanly on its own tappable line if glued inline
+        out = re.sub(rf"([^\n])\s*{re.escape(tool_url)}", f"\\1\n👉 {tool_url}", out)
     if blog_url and blog_url not in out:
-        out = out.rstrip() + f"\n\nWe also put together a quick walkthrough here:\n📖 {blog_url}"
+        out = out.rstrip() + f"\n\nWe also wrote a quick walkthrough here:\n📖 {blog_url}"
     return out
 
 
@@ -757,8 +769,16 @@ Exact URL (ONLY in first_comment_text, NEVER in caption_text): {tool_url}
 Companion Blog URL (ONLY in first_comment_text): {blog_url or 'None'}
 High-intent search demand signals: {signal_ctx}
 
+COMPANY PAGE DO / DON'T GUIDELINES (STRICT):
+- DO write in PursTech's team voice ("We built...", "our free browser tool", "let us know").
+- DON'T ever write as a fake customer ("I tried PursTech...", "the tool I mentioned", "let me know") — this posts from the official PursTech Company Page!
+- DO describe ONLY real, accurate pain points for this exact tool (e.g., DST offsets for Time Zone Converter, NOT unrelated Excel/spreadsheet clichés).
+- DO keep topic_title <= 55 chars with zero trailing punctuation.
+- DO put 3-4 hashtags on their OWN blank line at the bottom of caption_text.
+- DO put the URL on its own clean line (👉 URL) inside a warm, approachable first_comment_text.
+
 CRITICAL RULES:
-1. Write like a real practitioner—sharp, concrete, zero corporate fluff.
+1. Write like a sharp, approachable founder/engineering team—concrete, zero corporate fluff.
 2. NEVER use AI clichés: {', '.join(AI_SLOP_PHRASES[:10])}.
 3. NEVER put any URL inside caption_text. Format caption_text as 3-4 short spaced paragraphs separated by blank lines (\n\n), ZERO pipe characters (|), ending with a question + 4 hashtags.
 4. Make first_comment_text warm, friendly, and approachable (2-3 short conversational lines introducing the link + inviting bookmarks/replies — NEVER bare URLs alone).
@@ -773,6 +793,7 @@ CRITICAL RULES:
     pass2_prompt = f"""You are a human LinkedIn ghostwriter & anti-AI-slop editor. Rewrite `topic_title`, `caption_text`, and `first_comment_text` in this JSON so they sound genuinely written by a sharp, approachable founder—NOT an AI marketer.
 
 STRICT HUMANIZER RULES:
+0. COMPANY PAGE VOICE (MANDATORY): This posts from the official PursTech Company Page. NEVER say "I tried PursTech", "the tool I mentioned", or "let me know" — ALWAYS use team voice ("We built...", "the tool we showed", "let us know"). Also strip any unrealistic pain point that doesn't fit this exact tool.
 1. `topic_title` (STRICT MAX 55 chars): Make it sound like a real practitioner's title people want to click/save (e.g., "Stop Writing JSON-LD by Hand (6-Slide Guide)"). No corporate buzzwords.
 2. `caption_text`:
    - Sound like a real person sharing a practical lesson over coffee: use natural contractions (don't, it's, you've, we're), vary sentence length, and stay concrete.

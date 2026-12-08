@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdminDataTable from "@/components/admin/AdminDataTable";
 
-type ChannelFilter = "all" | "youtube" | "linkedin";
+type ChannelFilter = "all" | "youtube" | "linkedin" | "launch";
 
 interface UgcRow {
   id?: string | number;
@@ -37,7 +37,7 @@ interface LinkedInRow {
 
 interface StudioItem {
   id: string;
-  channel: "youtube" | "linkedin";
+  channel: "youtube" | "linkedin" | "launch";
   title: string;
   tool_slug: string;
   formatLabel: string;
@@ -74,12 +74,19 @@ function formatCreated(iso?: string | null): string {
 }
 
 export default function AdminCreativePage() {
-  const [ytRows, setYtRows] = useState<UgcRow[]>([]);
+  const [ugcRows, setUgcRows] = useState<UgcRow[]>([]);
   const [liRows, setLiRows] = useState<LinkedInRow[]>([]);
   const [channel, setChannel] = useState<ChannelFilter>("all");
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [copiedKey, setCopiedKey] = useState("");
+
+  // Launch Film Generator controls
+  const [launchRatios, setLaunchRatios] = useState("1x1,9x16");
+  const [launchHook, setLaunchHook] = useState("Too many logins. Too many paywalls.");
+  const [launchTagline, setLaunchTagline] = useState("74+ Free Browser Tools · Zero Uploads");
+  const [renderingLaunch, setRenderingLaunch] = useState(false);
+  const [launchBanner, setLaunchBanner] = useState("");
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -92,9 +99,9 @@ export default function AdminCreativePage() {
       const errs: string[] = [];
       if (ovRes.ok) {
         const ov = await ovRes.json();
-        setYtRows(Array.isArray(ov?.ugcVideos) ? ov.ugcVideos : []);
+        setUgcRows(Array.isArray(ov?.ugcVideos) ? ov.ugcVideos : []);
       } else {
-        errs.push(`YouTube feed HTTP ${ovRes.status}`);
+        errs.push(`Video feed HTTP ${ovRes.status}`);
       }
       if (liRes.ok) {
         const li = await liRes.json();
@@ -114,23 +121,56 @@ export default function AdminCreativePage() {
     fetchAll();
   }, [fetchAll]);
 
+  const handleRenderLaunchFilm = async () => {
+    setRenderingLaunch(true);
+    setLaunchBanner("");
+    try {
+      const r = await fetch("/api/admin/os/dispatch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          departmentId: "creative_ugc",
+          workflowFile: "render-launch-film.yml",
+          inputs: {
+            ratios: launchRatios,
+            headline_hook: launchHook.trim() || "Too many logins. Too many paywalls.",
+            tagline: launchTagline.trim() || "74+ Free Browser Tools · Zero Uploads",
+          },
+        }),
+      });
+      const j = await r.json();
+      setLaunchBanner(
+        r.ok
+          ? `✅ Launch Film render queued (${launchRatios}) — archives straight to 5 TB Google Drive (0 MB Supabase Storage) in ~2–3 min.`
+          : `❌ ${j.error || "Dispatch failed"}`
+      );
+    } catch (e) {
+      setLaunchBanner(`❌ ${String(e)}`);
+    } finally {
+      setRenderingLaunch(false);
+    }
+  };
+
   const allItems = useMemo<StudioItem[]>(() => {
-    const ytItems: StudioItem[] = ytRows.map((r, idx) => ({
-      id: `yt-${r.id ?? idx}`,
-      channel: "youtube",
-      title: r.title || r.tool_slug,
-      tool_slug: r.tool_slug,
-      formatLabel: "YouTube Short",
-      status: r.status || "queued",
-      ffprobe_ok: r.ffprobe_ok,
-      drive_url: r.drive_url,
-      yt_url: r.yt_url,
-      ig_url: r.ig_url,
-      fb_url: r.fb_url,
-      pinterest_url: r.pinterest_url,
-      supabase_staging_url: r.supabase_staging_url,
-      created_at: r.created_at,
-    }));
+    const videoItems: StudioItem[] = ugcRows.map((r, idx) => {
+      const isLaunch = r.tool_slug === "purstech-launch";
+      return {
+        id: `${isLaunch ? "lf" : "yt"}-${r.id ?? idx}`,
+        channel: isLaunch ? "launch" : "youtube",
+        title: r.title || r.tool_slug,
+        tool_slug: r.tool_slug,
+        formatLabel: isLaunch ? "6-Beat Launch Film" : "YouTube Short",
+        status: r.status || "queued",
+        ffprobe_ok: r.ffprobe_ok,
+        drive_url: r.drive_url,
+        yt_url: r.yt_url,
+        ig_url: r.ig_url,
+        fb_url: r.fb_url,
+        pinterest_url: r.pinterest_url,
+        supabase_staging_url: r.supabase_staging_url,
+        created_at: r.created_at,
+      };
+    });
 
     const liItems: StudioItem[] = liRows.map((r) => ({
       id: `li-${r.id}`,
@@ -147,8 +187,18 @@ export default function AdminCreativePage() {
       created_at: r.created_at,
     }));
 
-    return [...ytItems, ...liItems].sort((a, b) => safeTimeMs(b.created_at) - safeTimeMs(a.created_at));
-  }, [ytRows, liRows]);
+    return [...videoItems, ...liItems].sort((a, b) => safeTimeMs(b.created_at) - safeTimeMs(a.created_at));
+  }, [ugcRows, liRows]);
+
+  const counts = useMemo(
+    () => ({
+      all: allItems.length,
+      youtube: allItems.filter((i) => i.channel === "youtube").length,
+      linkedin: allItems.filter((i) => i.channel === "linkedin").length,
+      launch: allItems.filter((i) => i.channel === "launch").length,
+    }),
+    [allItems]
+  );
 
   const filteredItems = useMemo(() => {
     if (channel === "all") return allItems;
@@ -172,45 +222,56 @@ export default function AdminCreativePage() {
         <div>
           <h1 className="text-2xl font-extrabold text-white">Creative &amp; UGC Content Studio</h1>
           <p className="text-xs text-gray-400 mt-1">
-            Unified 5 TB Google Drive archive for YouTube Shorts &amp; LinkedIn Carousels/Cards — filter by platform or view all generations.
+            Unified 5 TB Google Drive archive for YouTube Shorts, LinkedIn Packs &amp; 6-Beat Launch Films (0 MB Supabase Storage).
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start">
-          {/* Channel Filter Buttons: All | YouTube | LinkedIn */}
-          <div className="inline-flex items-center gap-1.5 bg-[#121426] border border-white/10 rounded-xl p-1">
+          {/* Channel Filter Buttons: All | YouTube | LinkedIn | Launch Films */}
+          <div className="inline-flex flex-wrap items-center gap-1.5 bg-[#121426] border border-white/10 rounded-xl p-1">
             <button
               type="button"
               onClick={() => setChannel("all")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 channel === "all"
                   ? "bg-[#6C3AFF] text-white shadow-md shadow-violet-900/40"
                   : "text-gray-400 hover:text-white hover:bg-white/5"
               }`}
             >
-              All ({allItems.length})
+              All ({counts.all})
             </button>
             <button
               type="button"
               onClick={() => setChannel("youtube")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 channel === "youtube"
                   ? "bg-red-600 text-white shadow-md shadow-red-900/40"
                   : "text-gray-400 hover:text-white hover:bg-white/5"
               }`}
             >
-              ▶ YouTube ({ytRows.length})
+              ▶ YouTube ({counts.youtube})
             </button>
             <button
               type="button"
               onClick={() => setChannel("linkedin")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 channel === "linkedin"
                   ? "bg-[#0A66C2] text-white shadow-md shadow-blue-900/40"
                   : "text-gray-400 hover:text-white hover:bg-white/5"
               }`}
             >
-              💼 LinkedIn ({liRows.length})
+              💼 LinkedIn ({counts.linkedin})
+            </button>
+            <button
+              type="button"
+              onClick={() => setChannel("launch")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                channel === "launch"
+                  ? "bg-cyan-600 text-white shadow-md shadow-cyan-900/40"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              🎬 Launch Films ({counts.launch})
             </button>
           </div>
 
@@ -223,6 +284,67 @@ export default function AdminCreativePage() {
             {loading ? "Loading..." : "↻ Refresh"}
           </button>
         </div>
+      </div>
+
+      {/* 6-Beat FlowUp-Style Launch Film Generator Bar */}
+      <div className="bg-[#121426] border border-cyan-500/25 rounded-2xl p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+              🎬 Render 6-Beat Launch Film (FlowUp Style · 5 TB Drive Archive)
+            </h2>
+            <p className="text-[11px] text-gray-400 mt-0.5">
+              Renders 24s beat-synced MP4s on GitHub Actions and archives directly to your 5 TB Google Drive (0 MB Supabase Storage).
+            </p>
+          </div>
+          <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            0 MB Supabase Storage
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <select
+            value={launchRatios}
+            onChange={(e) => setLaunchRatios(e.target.value)}
+            className="bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+          >
+            <option value="1x1,9x16">1×1 (LinkedIn) + 9×16 (Shorts)</option>
+            <option value="16x9">16×9 Widescreen (Product Hunt / YT)</option>
+            <option value="1x1,9x16,16x9">All 3 Cuts (1×1 + 9×16 + 16×9)</option>
+            <option value="9x16">9×16 Vertical Only</option>
+          </select>
+
+          <input
+            type="text"
+            value={launchHook}
+            onChange={(e) => setLaunchHook(e.target.value)}
+            placeholder="Beat 1 Problem Hook"
+            className="bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500"
+          />
+
+          <input
+            type="text"
+            value={launchTagline}
+            onChange={(e) => setLaunchTagline(e.target.value)}
+            placeholder="Beat 5 Payoff Tagline"
+            className="bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500"
+          />
+
+          <button
+            type="button"
+            onClick={handleRenderLaunchFilm}
+            disabled={renderingLaunch}
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#6C3AFF] to-cyan-500 hover:opacity-95 disabled:opacity-50 text-xs font-bold text-white shadow-lg shadow-violet-900/30 transition-all"
+          >
+            {renderingLaunch ? "Queuing Render..." : "▶ Render Launch Film"}
+          </button>
+        </div>
+
+        {launchBanner && (
+          <div className="bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-gray-200">
+            {launchBanner}
+          </div>
+        )}
       </div>
 
       {errorMsg && (
@@ -238,14 +360,16 @@ export default function AdminCreativePage() {
             ? "YouTube Shorts & Video Generations"
             : channel === "linkedin"
             ? "LinkedIn Carousels, Cards & Video Packs"
-            : "All Published & Archived Content (YouTube + LinkedIn)"
+            : channel === "launch"
+            ? "6-Beat PursTech Launch Films (5 TB Drive)"
+            : "All Published & Archived Content (YouTube + LinkedIn + Launch Films)"
         }
-        subtitle="Filter by date range, platform, or tool slug; open 5 TB Drive packs, YouTube Shorts, or copy LinkedIn captions directly."
+        subtitle="Filter by date range, platform, or tool slug; open 5 TB Drive archives, YouTube Shorts, or copy LinkedIn captions directly."
         rows={filteredItems}
         defaultPageSize={10}
         dateAccessor={(r) => r.created_at}
         searchKeys={(r) => `${r.channel} ${r.formatLabel} ${r.community || ""} ${r.tool_slug} ${r.title} ${r.status}`}
-        emptyText={loading ? "Loading YouTube & LinkedIn studio feeds..." : "No generated content found for this filter yet."}
+        emptyText={loading ? "Loading YouTube, LinkedIn & Launch Film feeds..." : "No generated content found for this filter yet."}
         columns={[
           {
             key: "title",
@@ -257,15 +381,21 @@ export default function AdminCreativePage() {
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                       r.channel === "youtube"
                         ? "bg-red-500/20 text-red-300 border border-red-500/30"
+                        : r.channel === "launch"
+                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
                         : "bg-sky-500/20 text-sky-300 border border-sky-500/30"
                     }`}
                   >
-                    {r.channel === "youtube" ? "YouTube" : `LinkedIn · ${r.formatLabel}`}
+                    {r.channel === "youtube"
+                      ? "YouTube"
+                      : r.channel === "launch"
+                      ? "Launch Film"
+                      : `LinkedIn · ${r.formatLabel}`}
                   </span>
                   <span className="font-semibold text-white">{r.title}</span>
                 </div>
                 <div className="text-[11px] font-mono text-cyan-300 mt-0.5">
-                  /tools/{r.tool_slug}
+                  {r.channel === "launch" ? "https://www.purstech.com" : `/tools/${r.tool_slug}`}
                   {r.community && <span className="text-gray-500 font-sans ml-2">· {r.community}</span>}
                 </div>
               </div>
@@ -287,6 +417,8 @@ export default function AdminCreativePage() {
                       ? "bg-purple-500/20 text-purple-300"
                       : r.status === "draft_ready"
                       ? "bg-amber-500/20 text-amber-300"
+                      : r.status === "qa_passed"
+                      ? "bg-cyan-500/20 text-cyan-300"
                       : r.status === "failed"
                       ? "bg-red-500/20 text-red-300"
                       : "bg-gray-500/20 text-gray-300"

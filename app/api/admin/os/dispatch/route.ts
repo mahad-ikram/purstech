@@ -1,10 +1,14 @@
 import { createAdminClient } from "@/lib/supabase";
 import { NextRequest, NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   try {
-    const { departmentId, workflowFile } = await req.json();
-    if (!departmentId || !workflowFile) {
+    const body = await req.json();
+    const departmentId = String(body.departmentId || "").trim();
+    const workflowFile = String(body.workflowFile || "").trim();
+    if (!departmentId || !workflowFile || !/^[a-zA-Z0-9._-]+\.ya?ml$/.test(workflowFile)) {
       return NextResponse.json({ error: "departmentId and workflowFile are required" }, { status: 400 });
     }
 
@@ -20,6 +24,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Stringify any optional workflow_dispatch inputs (GitHub REST API expects string values)
+    const dispatchPayload: Record<string, unknown> = { ref: "main" };
+    if (body.inputs && typeof body.inputs === "object" && !Array.isArray(body.inputs)) {
+      const cleanInputs: Record<string, string> = {};
+      for (const [k, v] of Object.entries(body.inputs as Record<string, unknown>)) {
+        if (v !== undefined && v !== null) {
+          cleanInputs[String(k)] = String(v);
+        }
+      }
+      if (Object.keys(cleanInputs).length > 0) {
+        dispatchPayload.inputs = cleanInputs;
+      }
+    }
+
     const ghRes = await fetch(
       `https://api.github.com/repos/${targetRepo}/actions/workflows/${workflowFile}/dispatches`,
       {
@@ -29,7 +47,7 @@ export async function POST(req: NextRequest) {
           Accept: "application/vnd.github+json",
           "X-GitHub-Api-Version": "2022-11-28",
         },
-        body: JSON.stringify({ ref: "main" }),
+        body: JSON.stringify(dispatchPayload),
       }
     );
 
@@ -43,15 +61,17 @@ export async function POST(req: NextRequest) {
 
     const sb = createAdminClient();
     const now = new Date().toISOString();
-    await sb.from("company_departments").update({ status: "running", updated_at: now }).eq("id", departmentId);
-    await sb.from("company_tasks").insert({
-      department_id: departmentId,
-      sub_department: "Manual CEO Dispatch",
-      task_type: "workflow_dispatch",
-      title: `Dispatched ${workflowFile} on ${targetRepo}`,
-      status: "building",
-      updated_at: now,
-    });
+    await Promise.all([
+      sb.from("company_departments").update({ status: "running", updated_at: now }).eq("id", departmentId),
+      sb.from("company_tasks").insert({
+        department_id: departmentId,
+        sub_department: workflowFile === "render-launch-film.yml" ? "Launch Film Studio" : "Manual CEO Dispatch",
+        task_type: "workflow_dispatch",
+        title: `Dispatched ${workflowFile} on ${targetRepo}`,
+        status: "building",
+        updated_at: now,
+      }),
+    ]);
 
     return NextResponse.json({ ok: true, message: `Dispatched ${workflowFile} on ${targetRepo}` });
   } catch (err) {
