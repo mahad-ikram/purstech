@@ -1,0 +1,60 @@
+{
+  "slug": "10-am-est-to-pst-conversion-guide",
+  "title": "10\u202fAM EST \u2192 PST: Quick Conversion & Time\u2011Zone Rules",
+  "meta_description": "Convert 10 AM EST to PST (7 AM PST). Learn the 3-hour difference, Daylight Saving Time rules, and how to schedule cross-country calls accurately.",
+  "target_gsc_query": "10 am est to pst",
+  "aeo_answer_capsule": "10:00 AM EST (Eastern Standard Time) corresponds to 7:00 AM PST (Pacific Standard Time), representing a 3-hour difference. During Daylight Saving Time (March to November), 10:00 AM EDT equals 7:00 AM PDT. The 3-hour gap remains constant year-round between US Eastern and Pacific clocks.",
+  "cover_image": "/blog/10-am-est-to-pst-conversion-guide.webp",
+  "youtube_short_embed": "https://youtube.com/shorts/ixFfX9j9D44",
+  "faqs": [
+    {
+      "q": "Is 10 AM EST always 7 AM PST?",
+      "a": "Yes, the time difference between Eastern Time and Pacific Time is consistently 3 hours. When it is 10:00 AM EST, it is 7:00 AM PST. During Daylight Saving Time, 10:00 AM EDT corresponds to 7:00 AM PDT."
+    },
+    {
+      "q": "What is the difference between EST and EDT?",
+      "a": "EST (Eastern Standard Time) is UTC-5 and applies during winter months. EDT (Eastern Daylight Time) is UTC-4 and applies from March to November during Daylight Saving Time."
+    },
+    {
+      "q": "How do I schedule a 10 AM EST meeting for attendees in California?",
+      "a": "Schedule the meeting for 10:00 AM Eastern Time in your calendar app. California attendees will automatically see the invitation set to 7:00 AM Pacific Time on their calendars."
+    },
+    {
+      "q": "Does Arizona follow PST when it is 10 AM EST?",
+      "a": "During summer (EDT/PDT period), Arizona time matches PDT (7:00 AM). During winter (EST/PST period), Arizona is on MST, making 10:00 AM EST equal to 8:00 AM in Arizona."
+    },
+    {
+      "q": "How do software systems handle 10 AM EST conversions automatically?",
+      "a": "Systems convert local time to UTC (Coordinated Universal Time) using standard timezone databases (like the IANA tz database, e.g., America/New_York and America/Los_Angeles), adjusting automatically for daylight saving changes."
+    }
+  ],
+  "markdown_body": "## Quick conversion: 10\u202fAM EST \u2192 PST\n\nWhen the clock reads **10:00\u202fAM EST** on the East Coast, it\u2019s **7:00\u202fAM PST** on the West Coast.\n\n### Standard time vs. daylight saving time\n\n* **EST / PST (standard)** \u2013 second Sunday in November\u202fthrough\u202ffirst Sunday in March. EST\u202f=\u202fUTC\u20115, PST\u202f=\u202fUTC\u20118. 3\u2011hour gap.\n* **EDT / PDT (daylight)** \u2013 first Sunday in March\u202fthrough\u202fsecond Sunday in November. EDT\u202f=\u202fUTC\u20114, PDT\u202f=\u202fUTC\u20117. Gap stays at 3\u202fhours.\n\nBoth coasts switch on the same day, so the offset never changes. Still, calling a July meeting \u201c10\u202fAM EST\u201d is technically wrong; most calendar apps will interpret it as \u201cET\u201d, but it\u2019s best to avoid the ambiguity.\n\n[Try our free Time Zone Converter](/tools/time-zone-converter) for instant, error\u2011free conversions.\n\n---\n\n## Time\u2011zone comparison table\n\n| Acronym | Zone | UTC offset | When EST is 10\u202fAM | When EDT is 10\u202fAM |\n|:---|:---|:---|:---|:---|\n| **EST** | Eastern Standard Time | UTC\u20115 | **10:00\u202fAM** | \u2013 |\n| **EDT** | Eastern Daylight Time | UTC\u20114 | \u2013 | **10:00\u202fAM** |\n| **CST / CDT** | Central (Std/Day) | UTC\u20116 / UTC\u20115 | 9:00\u202fAM CST | 9:00\u202fAM CDT |\n| **MST / MDT** | Mountain (Std/Day) | UTC\u20117 / UTC\u20116 | 8:00\u202fAM MST | 8:00\u202fAM MDT |\n| **PST** | Pacific Standard Time | UTC\u20118 | **7:00\u202fAM PST** | \u2013 |\n| **PDT** | Pacific Daylight Time | UTC\u20117 | \u2013 | **7:00\u202fAM PDT** |\n| **MST (AZ)** | Mountain Standard (no DST) | UTC\u20117 | 8:00\u202fAM MST | 7:00\u202fAM MST |\n\n---\n\n## Practical playbook for cross\u2011time\u2011zone work\n\n### 1. Store everything in UTC\nNever persist a raw local time like \u201c10:00\u202fAM\u201d. Save ISO\u20118601 UTC timestamps (e.g., `2026-03-15T15:00:00Z`). Convert on the fly for each user\u2019s locale.\n\n### 2. Write invites with clear zones\nDuring summer, say **\u201c10:00\u202fAM ET / 7:00\u202fAM PT\u201d** instead of \u201cEST\u201d. It removes guesswork for anyone reading the invitation.\n\n*Helpful links:*\n- [How to check word count](/blog/how-to-check-word-count)\n- [Best free word\u2011counter tools](/blog/best-free-word-counter-tools)\n\n### 3. Keep your slides and banners tidy\nIf a webinar is at 10\u202fAM EST / 7\u202fAM PST, make sure the slide deck shows both times. Need a clean graphic? Check out our roundup of the [best free background removers](/blog/best-free-background-removers).\n\n### 4. Enable secondary time zones in calendars\n1. Open your calendar settings.\n2. Turn on **Secondary Time Zone**.\n3. Set primary to **(GMT\u201105:00) Eastern Time** and secondary to **(GMT\u201108:00) Pacific Time**.\n4. Verify that 10\u202fAM in the primary column aligns with 7\u202fAM in the secondary column.\n\n---\n\n## Four common pitfalls\n\n1. **Mixing EST and EDT** \u2013 Using \u201cEST\u201d in July forces a UTC\u20115 offset, shifting the meeting an hour later for anyone on EDT.\n2. **Overlooking Arizona & Hawaii** \u2013 Arizona stays on MST (UTC\u20117) year\u2011round, so the gap to EST changes to 2\u202fhours in winter and matches Pacific time in summer.\n3. **Hard\u2011coding UTC offsets in cron jobs** \u2013 `0 15 * * *` runs at 10\u202fAM\u202fEST but jumps to 11\u202fAM\u202fEDT after the spring shift. Use time\u2011zone\u2011aware schedulers (e.g., systemd timers with `TimeZone=America/New_York`).\n4. **Ignoring international DST mismatches** \u2013 Europe flips to DST later in March, creating a two\u2011week window where the East\u2011West gap to London is off by an hour.\n",
+  "qa_score": 85,
+  "qrg_audit": {
+    "overall_quality": 99,
+    "filler_score": 0.0,
+    "ai_pattern_score": 0.0,
+    "information_density": 0.4739,
+    "repetition_score": 21.7,
+    "tokens": 536,
+    "unique_tokens": 238,
+    "flags": [],
+    "matches": {
+      "filler": [],
+      "ai_patterns": []
+    }
+  },
+  "metadata_audit": {
+    "url": "",
+    "title": "10\u202fAM EST \u2192 PST: Quick Conversion & Time\u2011Zone Rules",
+    "title_len": 51,
+    "description": "Convert 10 AM EST to PST (7 AM PST). Learn the 3-hour difference, Daylight Saving Time rules, and how to schedule cross-country calls accurately.",
+    "description_len": 145,
+    "severity": "ok",
+    "templated": false,
+    "cta_phrase": null,
+    "flags": []
+  },
+  "qa_notes": "The rewrite removes robotic phrasing, sharpens the tone, and ensures all technical advice is clear and actionable.",
+  "generated_at": "2026-12-07T16:34:41.299415+00:00"
+}
