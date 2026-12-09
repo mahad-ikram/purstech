@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdminDataTable from "@/components/admin/AdminDataTable";
+import GeminiDirectorStudio from "@/components/admin/GeminiDirectorStudio";
 
-type ChannelFilter = "all" | "youtube" | "linkedin" | "launch";
+type ChannelFilter = "all" | "youtube" | "linkedin" | "launch" | "cinema_v2";
 
 interface UgcRow {
   id?: string | number;
@@ -35,9 +36,22 @@ interface LinkedInRow {
   created_at: string;
 }
 
+interface CinemaStoryboardRow {
+  id: string;
+  tool_slug: string;
+  tool_name: string;
+  status: string;
+  arc_id: string;
+  ratios: string;
+  drive_url?: string | null;
+  linkedin_caption?: string;
+  linkedin_first_comment?: string;
+  created_at: string;
+}
+
 interface StudioItem {
   id: string;
-  channel: "youtube" | "linkedin" | "launch";
+  channel: "youtube" | "linkedin" | "launch" | "cinema_v2";
   title: string;
   tool_slug: string;
   formatLabel: string;
@@ -76,6 +90,7 @@ function formatCreated(iso?: string | null): string {
 export default function AdminCreativePage() {
   const [ugcRows, setUgcRows] = useState<UgcRow[]>([]);
   const [liRows, setLiRows] = useState<LinkedInRow[]>([]);
+  const [cinemaRows, setCinemaRows] = useState<CinemaStoryboardRow[]>([]);
   const [channel, setChannel] = useState<ChannelFilter>("all");
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
@@ -92,9 +107,10 @@ export default function AdminCreativePage() {
     setLoading(true);
     setErrorMsg("");
     try {
-      const [ovRes, liRes] = await Promise.all([
+      const [ovRes, liRes, sbRes] = await Promise.all([
         fetch("/api/admin/os/overview", { cache: "no-store" }),
         fetch("/api/admin/os/linkedin", { cache: "no-store" }),
+        fetch("/api/admin/creative/storyboard", { cache: "no-store" }),
       ]);
       const errs: string[] = [];
       if (ovRes.ok) {
@@ -108,6 +124,10 @@ export default function AdminCreativePage() {
         setLiRows(Array.isArray(li?.posts) ? li.posts : []);
       } else {
         errs.push(`LinkedIn feed HTTP ${liRes.status}`);
+      }
+      if (sbRes.ok) {
+        const sb = await sbRes.json();
+        setCinemaRows(Array.isArray(sb?.storyboards) ? sb.storyboards : []);
       }
       if (errs.length > 0) setErrorMsg(errs.join(" · "));
     } catch (e) {
@@ -187,12 +207,28 @@ export default function AdminCreativePage() {
       created_at: r.created_at,
     }));
 
-    return [...videoItems, ...liItems].sort((a, b) => safeTimeMs(b.created_at) - safeTimeMs(a.created_at));
-  }, [ugcRows, liRows]);
+    const cinemaItems: StudioItem[] = cinemaRows
+      .filter((r) => r.status === "rendered" || r.status === "rendering" || Boolean(r.drive_url))
+      .map((r) => ({
+        id: `cv2-${r.id}`,
+        channel: "cinema_v2",
+        title: `${r.tool_name} (${r.arc_id})`,
+        tool_slug: r.tool_slug,
+        formatLabel: `Cinema v2 · ${r.ratios || "9x16"}`,
+        status: r.status,
+        drive_url: r.drive_url,
+        caption_text: r.linkedin_caption,
+        first_comment_text: r.linkedin_first_comment,
+        created_at: r.created_at,
+      }));
+
+    return [...cinemaItems, ...videoItems, ...liItems].sort((a, b) => safeTimeMs(b.created_at) - safeTimeMs(a.created_at));
+  }, [ugcRows, liRows, cinemaRows]);
 
   const counts = useMemo(
     () => ({
       all: allItems.length,
+      cinema_v2: allItems.filter((i) => i.channel === "cinema_v2").length,
       youtube: allItems.filter((i) => i.channel === "youtube").length,
       linkedin: allItems.filter((i) => i.channel === "linkedin").length,
       launch: allItems.filter((i) => i.channel === "launch").length,
@@ -222,12 +258,12 @@ export default function AdminCreativePage() {
         <div>
           <h1 className="text-2xl font-extrabold text-white">Creative &amp; UGC Content Studio</h1>
           <p className="text-xs text-gray-400 mt-1">
-            Unified 5 TB Google Drive archive for YouTube Shorts, LinkedIn Packs &amp; 6-Beat Launch Films (0 MB Supabase Storage).
+            Unified 5 TB Google Drive archive for Cinema v2 Films, YouTube Shorts, LinkedIn Packs &amp; Launch Films (0 MB Supabase Storage).
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start">
-          {/* Channel Filter Buttons: All | YouTube | LinkedIn | Launch Films */}
+          {/* Channel Filter Buttons */}
           <div className="inline-flex flex-wrap items-center gap-1.5 bg-[#121426] border border-white/10 rounded-xl p-1">
             <button
               type="button"
@@ -239,6 +275,17 @@ export default function AdminCreativePage() {
               }`}
             >
               All ({counts.all})
+            </button>
+            <button
+              type="button"
+              onClick={() => setChannel("cinema_v2")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                channel === "cinema_v2"
+                  ? "bg-gradient-to-r from-[#7C3AED] to-[#23CFEE] text-white shadow-md"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              ✨ Cinema v2 ({counts.cinema_v2})
             </button>
             <button
               type="button"
@@ -285,6 +332,9 @@ export default function AdminCreativePage() {
           </button>
         </div>
       </div>
+
+      {/* Gemini Creative Director + 432-Variant Cinema Studio */}
+      <GeminiDirectorStudio onDispatched={fetchAll} />
 
       {/* 6-Beat FlowUp-Style Launch Film Generator Bar */}
       <div className="bg-[#121426] border border-cyan-500/25 rounded-2xl p-5 space-y-3">
@@ -356,20 +406,22 @@ export default function AdminCreativePage() {
       <AdminDataTable<StudioItem>
         key={channel}
         title={
-          channel === "youtube"
+          channel === "cinema_v2"
+            ? "Cinema Engine v2 Renders (5 TB Drive Archive)"
+            : channel === "youtube"
             ? "YouTube Shorts & Video Generations"
             : channel === "linkedin"
             ? "LinkedIn Carousels, Cards & Video Packs"
             : channel === "launch"
             ? "6-Beat PursTech Launch Films (5 TB Drive)"
-            : "All Published & Archived Content (YouTube + LinkedIn + Launch Films)"
+            : "All Published & Archived Content (Cinema v2 + YouTube + LinkedIn + Launch Films)"
         }
-        subtitle="Filter by date range, platform, or tool slug; open 5 TB Drive archives, YouTube Shorts, or copy LinkedIn captions directly."
+        subtitle="Filter by date range, platform, or tool slug; open 5 TB Drive archives, YouTube Shorts, or copy captions directly."
         rows={filteredItems}
         defaultPageSize={10}
         dateAccessor={(r) => r.created_at}
         searchKeys={(r) => `${r.channel} ${r.formatLabel} ${r.community || ""} ${r.tool_slug} ${r.title} ${r.status}`}
-        emptyText={loading ? "Loading YouTube, LinkedIn & Launch Film feeds..." : "No generated content found for this filter yet."}
+        emptyText={loading ? "Loading Cinema v2, YouTube, LinkedIn & Launch Film feeds..." : "No generated content found for this filter yet."}
         columns={[
           {
             key: "title",
@@ -379,14 +431,18 @@ export default function AdminCreativePage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      r.channel === "youtube"
+                      r.channel === "cinema_v2"
+                        ? "bg-violet-500/20 text-violet-300 border border-violet-500/30"
+                        : r.channel === "youtube"
                         ? "bg-red-500/20 text-red-300 border border-red-500/30"
                         : r.channel === "launch"
                         ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
                         : "bg-sky-500/20 text-sky-300 border border-sky-500/30"
                     }`}
                   >
-                    {r.channel === "youtube"
+                    {r.channel === "cinema_v2"
+                      ? r.formatLabel
+                      : r.channel === "youtube"
                       ? "YouTube"
                       : r.channel === "launch"
                       ? "Launch Film"
@@ -413,11 +469,11 @@ export default function AdminCreativePage() {
                 )}
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    r.status === "published"
+                    r.status === "published" || r.status === "rendered"
                       ? "bg-purple-500/20 text-purple-300"
                       : r.status === "draft_ready"
                       ? "bg-amber-500/20 text-amber-300"
-                      : r.status === "qa_passed"
+                      : r.status === "qa_passed" || r.status === "rendering"
                       ? "bg-cyan-500/20 text-cyan-300"
                       : r.status === "failed"
                       ? "bg-red-500/20 text-red-300"
@@ -494,7 +550,7 @@ export default function AdminCreativePage() {
                     Preview MP4
                   </a>
                 )}
-                {r.channel === "linkedin" && r.caption_text && (
+                {(r.channel === "linkedin" || r.channel === "cinema_v2") && r.caption_text && (
                   <button
                     type="button"
                     onClick={() => copyText(`cap-${r.id}`, r.caption_text)}
@@ -503,7 +559,7 @@ export default function AdminCreativePage() {
                     {copiedKey === `cap-${r.id}` ? "✓ Caption" : "Copy Caption"}
                   </button>
                 )}
-                {r.channel === "linkedin" && r.first_comment_text && (
+                {(r.channel === "linkedin" || r.channel === "cinema_v2") && r.first_comment_text && (
                   <button
                     type="button"
                     onClick={() => copyText(`cmt-${r.id}`, r.first_comment_text)}
