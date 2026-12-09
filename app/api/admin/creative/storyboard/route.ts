@@ -15,6 +15,20 @@ const VALID_LIGHTING = [
 const VALID_TEXTURES = ["micro_dots", "fine_grid", "pure_obsidian"] as const;
 const VALID_AUDIO_MOODS = ["dm9_obsidian", "am9_midnight", "fm9_kinetic"] as const;
 const VALID_ORB_STYLES = ["liquid_sphere", "orbital_rings", "prism_pulse"] as const;
+const ROTATIONAL_VOICES = [
+  "en-US-AndrewNeural", // Male
+  "en-US-AvaNeural",    // Female
+  "en-US-BrianNeural",  // Male
+  "en-US-EmmaNeural",   // Female
+] as const;
+const VALID_VOICES = [...ROTATIONAL_VOICES, "none"] as const;
+
+function pickNextRotationalVoice(recentVoiceIds: string[]): string {
+  const last = recentVoiceIds.find((v) => (ROTATIONAL_VOICES as readonly string[]).includes(v));
+  if (!last) return ROTATIONAL_VOICES[0];
+  const idx = (ROTATIONAL_VOICES as readonly string[]).indexOf(last);
+  return ROTATIONAL_VOICES[(idx + 1) % ROTATIONAL_VOICES.length];
+}
 
 type ApprovalMode = (typeof VALID_MODES)[number];
 type VideoTemplate = (typeof VALID_TEMPLATES)[number];
@@ -261,10 +275,20 @@ async function generatePlanWithGemini(args: {
   defaultTexture: string;
   defaultAudio: string;
   defaultOrb: string;
+  defaultVoice: string;
   selectionReason: string;
 }) {
-  const { tool, recentSlugs, defaultArc, defaultLighting, defaultTexture, defaultAudio, defaultOrb, selectionReason } =
-    args;
+  const {
+    tool,
+    recentSlugs,
+    defaultArc,
+    defaultLighting,
+    defaultTexture,
+    defaultAudio,
+    defaultOrb,
+    defaultVoice,
+    selectionReason,
+  } = args;
 
   const fallbackStoryboard: Record<string, unknown> = {
     slug: tool.slug,
@@ -300,6 +324,8 @@ async function generatePlanWithGemini(args: {
       `downloadLocal(result.blob, "${tool.slug}-output");`,
     ],
     outro_positioning: "74+ Private Browser Utilities · Zero Signups",
+    voice_id: defaultVoice,
+    voiceover_script: `Still uploading private files to slow online converters? Meet ${tool.name} on PursTech. ${tool.hookHint} — right inside your browser with zero uploads and zero paywalls. Try it free right now at purstech.com, link is right below!`,
   };
 
   const fallbackPlan = {
@@ -321,10 +347,12 @@ async function generatePlanWithGemini(args: {
     youtube_cta: `Try ${tool.name} free at purstech.com/tools/${tool.slug} — zero login`,
     linkedin_caption: `Most online "${tool.name}" sites upload your files to a random server, throttle your speed, and hit you with a paywall.\n\nWe built ${tool.name} on PursTech to run 100% inside your browser using local WebAssembly.\n\n• 0 bytes uploaded to any server\n• Sub-second local output\n• No account, no watermark, no daily limit\n\nLink in the first comment so you can bookmark it for your team.`,
     linkedin_first_comment: `Direct tool link (100% free & client-side): https://www.purstech.com/tools/${tool.slug}`,
+    geminiStatus: "fallback" as "live" | "fallback",
+    geminiError: "",
   };
 
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return fallbackPlan;
+  if (!apiKey) return { ...fallbackPlan, geminiError: "GEMINI_API_KEY not set on Vercel" };
 
   const prompt = [
     `You are the Head Creative Director for PursTech (https://www.purstech.com — 74+ free client-side browser tools, 0 uploads, 0 signups).`,
@@ -365,7 +393,8 @@ async function generatePlanWithGemini(args: {
     `    "spotlight_title": "<=28 chars", "spotlight_sub": "<=62 chars",`,
     `    "bridge_left": "<=22 chars", "bridge_right": "<=22 chars",`,
     `    "code_horizon_lines": ["line1 <=56 chars", "line2 <=56 chars", "line3 <=56 chars"],`,
-    `    "outro_positioning": "<=48 chars"`,
+    `    "outro_positioning": "<=48 chars",`,
+    `    "voiceover_script": "Energetic 42-50 word spoken narrator script for a 22-second product video: punchy 1-sentence hook -> concrete benefit of ${tool.name} running 100% locally in the browser -> warm approachable CTA inviting viewers to try it free at purstech.com"`,
     `  }`,
     `}`,
   ].join("\n");
@@ -384,7 +413,10 @@ async function generatePlanWithGemini(args: {
         }),
       }
     );
-    if (!res.ok) return fallbackPlan;
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => "");
+      return { ...fallbackPlan, geminiError: `Gemini HTTP ${res.status}: ${errBody.slice(0, 140)}` };
+    }
     const data = await res.json();
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (typeof rawText !== "string" || !rawText.trim()) return fallbackPlan;
@@ -392,7 +424,7 @@ async function generatePlanWithGemini(args: {
     const parsed = JSON.parse(rawText) as Record<string, unknown>;
     const sbObj =
       parsed.storyboard_json && typeof parsed.storyboard_json === "object"
-        ? { ...fallbackStoryboard, ...(parsed.storyboard_json as Record<string, unknown>), slug: tool.slug, tool_name: tool.name }
+        ? { ...fallbackStoryboard, ...(parsed.storyboard_json as Record<string, unknown>), slug: tool.slug, tool_name: tool.name, voice_id: defaultVoice }
         : fallbackStoryboard;
 
     return {
@@ -432,9 +464,11 @@ async function generatePlanWithGemini(args: {
         typeof parsed.linkedin_first_comment === "string" && parsed.linkedin_first_comment.trim()
           ? parsed.linkedin_first_comment.trim()
           : fallbackPlan.linkedin_first_comment,
+      geminiStatus: "live" as const,
+      geminiError: "",
     };
-  } catch {
-    return fallbackPlan;
+  } catch (err) {
+    return { ...fallbackPlan, geminiError: `Gemini exception: ${String(err).slice(0, 140)}` };
   }
 }
 
@@ -576,7 +610,7 @@ export async function POST(req: NextRequest) {
       const [{ data: recentSbs }, { data: recentUgc }] = await Promise.all([
         supabase
           .from("cinema_storyboards")
-          .select("tool_slug, arc_id, lighting_id, texture_id, audio_mood, orb_style")
+          .select("tool_slug, arc_id, lighting_id, texture_id, audio_mood, orb_style, storyboard_json")
           .order("created_at", { ascending: false })
           .limit(12),
         supabase
@@ -623,6 +657,11 @@ export async function POST(req: NextRequest) {
       const defaultTexture = pickNonRepeating(VALID_TEXTURES, sbList.map((r) => String(r.texture_id || "")));
       const defaultAudio = pickNonRepeating(VALID_AUDIO_MOODS, sbList.map((r) => String(r.audio_mood || "")));
       const defaultOrb = pickNonRepeating(VALID_ORB_STYLES, sbList.map((r) => String(r.orb_style || "")));
+      const recentVoices = sbList.map((r) => {
+        const sj = r.storyboard_json as Record<string, unknown> | null;
+        return typeof sj?.voice_id === "string" ? sj.voice_id : "";
+      }).filter(Boolean);
+      const defaultVoice = pickNextRotationalVoice(recentVoices);
 
       const plan = await generatePlanWithGemini({
         tool: chosenTool,
@@ -632,6 +671,7 @@ export async function POST(req: NextRequest) {
         defaultTexture,
         defaultAudio,
         defaultOrb,
+        defaultVoice,
         selectionReason,
       });
 
@@ -699,6 +739,8 @@ export async function POST(req: NextRequest) {
         storyboard: finalRow,
         dispatchedImmediately: mode === "full_autopilot",
         dispatchNote,
+        geminiStatus: plan.geminiStatus,
+        geminiError: plan.geminiError,
       });
     }
 

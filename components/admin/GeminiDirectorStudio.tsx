@@ -55,6 +55,13 @@ const TEXTURES = ["micro_dots", "fine_grid", "pure_obsidian"];
 const AUDIO_MOODS = ["dm9_obsidian", "am9_midnight", "fm9_kinetic"];
 const ORB_STYLES = ["liquid_sphere", "orbital_rings", "prism_pulse"];
 const WINDOW_OPTIONS = [2, 4, 6, 12];
+const VOICE_OPTIONS = [
+  { id: "en-US-AndrewNeural", label: "🎙️ Andrew (Male · Founder)" },
+  { id: "en-US-AvaNeural", label: "🎙️ Ava (Female · Energetic)" },
+  { id: "en-US-BrianNeural", label: "🎙️ Brian (Male · Punchy)" },
+  { id: "en-US-EmmaNeural", label: "🎙️ Emma (Female · Warm)" },
+  { id: "none", label: "🔇 Music Only (Silent Luxury)" },
+];
 
 function formatCountdown(iso?: string | null): string {
   if (!iso) return "";
@@ -86,6 +93,8 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
   const [editYtTitle, setEditYtTitle] = useState<string>("");
   const [editYtCta, setEditYtCta] = useState<string>("");
   const [editLiCaption, setEditLiCaption] = useState<string>("");
+  const [editVoiceId, setEditVoiceId] = useState<string>("en-US-AndrewNeural");
+  const [editVoiceScript, setEditVoiceScript] = useState<string>("");
   const [dirtyCopy, setDirtyCopy] = useState<boolean>(false);
 
   const [loading, setLoading] = useState<boolean>(true);
@@ -131,6 +140,8 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
     setEditYtTitle(active.youtube_title || "");
     setEditYtCta(active.youtube_cta || "");
     setEditLiCaption(active.linkedin_caption || "");
+    setEditVoiceId(typeof active.storyboard_json?.voice_id === "string" ? active.storyboard_json.voice_id : "en-US-AndrewNeural");
+    setEditVoiceScript(typeof active.storyboard_json?.voiceover_script === "string" ? active.storyboard_json.voiceover_script : "");
     setDirtyCopy(false);
   }, [active]);
 
@@ -182,7 +193,9 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
         setBanner(
           data.dispatchedImmediately
             ? `⚡ Full Autopilot planned & dispatched /tools/${data.storyboard.tool_slug} (${data.dispatchNote}).`
-            : `✨ Gemini planned /tools/${data.storyboard.tool_slug} with fresh 432-variant DNA. Edit below or let Smart Window auto-approve.`
+            : data.geminiStatus === "live"
+            ? `✨ Gemini 2.5 Flash planned /tools/${data.storyboard.tool_slug} with fresh 432-variant DNA & rotational voiceover.`
+            : `✨ Planned /tools/${data.storyboard.tool_slug} (Fallback copy — ${data.geminiError || "Gemini unavailable"}). Edit below or render now.`
         );
         if (data.dispatchedImmediately && onDispatched) onDispatched();
       } else {
@@ -218,7 +231,12 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
     if (!active) return;
     setBusyAction("save-copy");
     try {
-      const updatedJson = { ...(active.storyboard_json || {}), hook_eyebrow: editHook.trim() };
+      const updatedJson = {
+        ...(active.storyboard_json || {}),
+        hook_eyebrow: editHook.trim(),
+        voice_id: editVoiceId,
+        voiceover_script: editVoiceScript.trim(),
+      };
       await handleUpdateField(active.id, {
         storyboard_json: updatedJson,
         youtube_title: editYtTitle.trim(),
@@ -645,6 +663,48 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
                 ))}
               </select>
             </label>
+          </div>
+
+          {/* Rotational Male/Female Neural Voiceover + Sidechain Ducking */}
+          <div className="bg-[#121426] border border-violet-500/20 rounded-xl p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold text-violet-300">🎙️ Energetic Neural Voiceover (Auto-Rotates Male ↔ Female · -10 dB Sidechain)</span>
+                <span className="text-[10px] font-mono text-gray-400">
+                  {editVoiceScript.trim() ? `${editVoiceScript.trim().split(/\s+/).length} words · ~${Math.max(4, Math.round(editVoiceScript.trim().split(/\s+/).length / 2.7))}s` : "0 words"}
+                </span>
+              </div>
+              <select
+                value={editVoiceId}
+                onChange={(e) => {
+                  const nextVoice = e.target.value;
+                  setEditVoiceId(nextVoice);
+                  handleUpdateField(active.id, {
+                    storyboard_json: {
+                      ...(active.storyboard_json || {}),
+                      hook_eyebrow: editHook.trim(),
+                      voice_id: nextVoice,
+                      voiceover_script: editVoiceScript.trim(),
+                    },
+                  });
+                }}
+                className="bg-[#0A0A14] border border-white/10 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-cyan-200"
+              >
+                {VOICE_OPTIONS.map((v) => (
+                  <option key={v.id} value={v.id}>{v.label}</option>
+                ))}
+              </select>
+            </div>
+            <textarea
+              rows={2}
+              value={editVoiceScript}
+              onChange={(e) => {
+                setEditVoiceScript(e.target.value);
+                setDirtyCopy(true);
+              }}
+              placeholder="Energetic 42–50 word spoken narrator script with approachable CTA..."
+              className="w-full bg-[#0A0A14] border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] text-gray-100 resize-y"
+            />
           </div>
 
           {/* Inline Editable Hook Eyebrow + Copywriting & CTA Kit */}
