@@ -74,6 +74,8 @@ interface StudioItem {
   supabase_staging_url?: string | null;
   caption_text?: string;
   first_comment_text?: string;
+  youtube_title?: string;
+  youtube_cta?: string;
   post_urn?: string | null;
   created_at: string;
 }
