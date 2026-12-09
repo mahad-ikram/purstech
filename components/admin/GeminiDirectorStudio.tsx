@@ -93,6 +93,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
   const [editYtTitle, setEditYtTitle] = useState<string>("");
   const [editYtCta, setEditYtCta] = useState<string>("");
   const [editLiCaption, setEditLiCaption] = useState<string>("");
+  const [editLiFirstComment, setEditLiFirstComment] = useState<string>("");
   const [editVoiceId, setEditVoiceId] = useState<string>("en-US-AndrewNeural");
   const [editVoiceScript, setEditVoiceScript] = useState<string>("");
   const [dirtyCopy, setDirtyCopy] = useState<boolean>(false);
@@ -134,16 +135,20 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
 
   const active = storyboards.find((s) => s.id === selectedId) || storyboards[0] || null;
 
+  const activeId = active?.id || "";
   useEffect(() => {
     if (!active) return;
     setEditHook(typeof active.storyboard_json?.hook_eyebrow === "string" ? active.storyboard_json.hook_eyebrow : "");
     setEditYtTitle(active.youtube_title || "");
     setEditYtCta(active.youtube_cta || "");
     setEditLiCaption(active.linkedin_caption || "");
+    setEditLiFirstComment(active.linkedin_first_comment || "");
     setEditVoiceId(typeof active.storyboard_json?.voice_id === "string" ? active.storyboard_json.voice_id : "en-US-AndrewNeural");
     setEditVoiceScript(typeof active.storyboard_json?.voiceover_script === "string" ? active.storyboard_json.voiceover_script : "");
     setDirtyCopy(false);
-  }, [active]);
+    // Only re-sync local draft inputs when switching to a different storyboard ID
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId]);
 
   const handleSetMode = async (mode: ApprovalMode, hours = settings.review_window_hours) => {
     setBusyAction("mode");
@@ -157,6 +162,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
       const data = await res.json();
       if (res.ok && data.settings) {
         setSettings(data.settings);
+        if (onDispatched) onDispatched();
         setBanner(
           mode === "smart_window"
             ? `⏱️ Smart Review Window active (${hours}h) — hourly autopilot auto-renders even if you never open the dashboard.`
@@ -197,7 +203,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
             ? `✨ Gemini 2.5 Flash planned /tools/${data.storyboard.tool_slug} with fresh 432-variant DNA & rotational voiceover.`
             : `✨ Planned /tools/${data.storyboard.tool_slug} (Fallback copy — ${data.geminiError || "Gemini unavailable"}). Edit below or render now.`
         );
-        if (data.dispatchedImmediately && onDispatched) onDispatched();
+        if (onDispatched) onDispatched();
       } else {
         setBanner(`❌ ${data.error || "Failed to generate storyboard"}`);
       }
@@ -208,7 +214,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
     }
   };
 
-  const handleUpdateField = async (id: string, patch: Record<string, unknown>) => {
+  const handleUpdateField = async (id: string, patch: Record<string, unknown>): Promise<boolean> => {
     setStoryboards((prev) =>
       prev.map((s) => (s.id === id ? ({ ...s, ...patch } as StoryboardItem) : s))
     );
@@ -221,14 +227,18 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
       const data = await res.json();
       if (res.ok && data.storyboard) {
         setStoryboards((prev) => prev.map((s) => (s.id === id ? data.storyboard : s)));
+        return true;
       }
-    } catch {
-      // optimistic UI already applied
+      setBanner(`❌ Failed to save storyboard update: ${data.error || `HTTP ${res.status}`}`);
+      return false;
+    } catch (e) {
+      setBanner(`❌ Network error saving storyboard update: ${String(e)}`);
+      return false;
     }
   };
 
-  const handleSaveCopyEdits = async () => {
-    if (!active) return;
+  const handleSaveCopyEdits = async (): Promise<boolean> => {
+    if (!active) return true;
     setBusyAction("save-copy");
     try {
       const updatedJson = {
@@ -237,14 +247,18 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
         voice_id: editVoiceId,
         voiceover_script: editVoiceScript.trim(),
       };
-      await handleUpdateField(active.id, {
+      const saved = await handleUpdateField(active.id, {
         storyboard_json: updatedJson,
         youtube_title: editYtTitle.trim(),
         youtube_cta: editYtCta.trim(),
         linkedin_caption: editLiCaption.trim(),
+        linkedin_first_comment: editLiFirstComment.trim(),
       });
-      setDirtyCopy(false);
-      setBanner("✅ Copy & Frame-0 Hook Eyebrow saved to storyboard.");
+      if (saved) {
+        setDirtyCopy(false);
+        setBanner("✅ Copy, Voiceover & Frame-0 Hook saved to storyboard.");
+      }
+      return saved;
     } finally {
       setBusyAction("");
     }
@@ -252,7 +266,8 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
 
   const handleApproveRender = async (id: string) => {
     if (dirtyCopy && active?.id === id) {
-      await handleSaveCopyEdits();
+      const saved = await handleSaveCopyEdits();
+      if (!saved) return;
     }
     setBusyAction(`render-${id}`);
     setBanner("");
@@ -291,6 +306,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
       if (res.ok && data.storyboard) {
         setStoryboards((prev) => prev.map((s) => (s.id === id ? data.storyboard : s)));
         setBanner("⏭️ Storyboard skipped — auto-approve timer cancelled.");
+        if (onDispatched) onDispatched();
       }
     } finally {
       setBusyAction("");
@@ -312,6 +328,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
           return next;
         });
         setBanner("🗑️ Storyboard removed.");
+        if (onDispatched) onDispatched();
       }
     } finally {
       setBusyAction("");
@@ -789,7 +806,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => copyText(`lic-${active.id}`, active.linkedin_first_comment)}
+                    onClick={() => copyText(`lic-${active.id}`, editLiFirstComment)}
                     className="px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-gray-200"
                   >
                     {copiedKey === `lic-${active.id}` ? "✓ 1st Cmt" : "Copy 1st Cmt"}
@@ -805,7 +822,16 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
                 }}
                 className="w-full bg-[#0A0A14] border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] text-gray-200 resize-y"
               />
-              <div className="text-[11px] text-cyan-300 font-mono truncate">{active.linkedin_first_comment}</div>
+              <input
+                type="text"
+                value={editLiFirstComment}
+                onChange={(e) => {
+                  setEditLiFirstComment(e.target.value);
+                  setDirtyCopy(true);
+                }}
+                placeholder="LinkedIn 1st comment with direct tool link..."
+                className="w-full bg-[#0A0A14] border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-cyan-300"
+              />
             </div>
           </div>
         </div>

@@ -5,7 +5,8 @@ import Link from "next/link";
 import AdminDataTable from "@/components/admin/AdminDataTable";
 import GeminiDirectorStudio from "@/components/admin/GeminiDirectorStudio";
 
-type ChannelFilter = "all" | "youtube" | "linkedin" | "launch" | "cinema_v2";
+type StudioTab = "archive" | "director" | "launch";
+type ChannelFilter = "all" | "cinema_v2" | "youtube" | "linkedin" | "launch";
 
 interface UgcRow {
   id?: string | number;
@@ -33,6 +34,8 @@ interface LinkedInRow {
   post_urn?: string | null;
   caption_text?: string;
   first_comment_text?: string;
+  youtube_title?: string;
+  youtube_cta?: string;
   created_at: string;
 }
 
@@ -43,7 +46,11 @@ interface CinemaStoryboardRow {
   status: string;
   arc_id: string;
   ratios: string;
+  youtube_template?: "cinema_v2" | "agency_v7";
+  linkedin_template?: "cinema_v2" | "agency_v7";
   drive_url?: string | null;
+  youtube_title?: string;
+  youtube_cta?: string;
   linkedin_caption?: string;
   linkedin_first_comment?: string;
   created_at: string;
@@ -52,6 +59,7 @@ interface CinemaStoryboardRow {
 interface StudioItem {
   id: string;
   channel: "youtube" | "linkedin" | "launch" | "cinema_v2";
+  matchesChannels: Array<"cinema_v2" | "youtube" | "linkedin" | "launch">;
   title: string;
   tool_slug: string;
   formatLabel: string;
@@ -88,15 +96,17 @@ function formatCreated(iso?: string | null): string {
 }
 
 export default function AdminCreativePage() {
+  const [activeTab, setActiveTab] = useState<StudioTab>("archive");
+  const [channel, setChannel] = useState<ChannelFilter>("all");
   const [ugcRows, setUgcRows] = useState<UgcRow[]>([]);
   const [liRows, setLiRows] = useState<LinkedInRow[]>([]);
   const [cinemaRows, setCinemaRows] = useState<CinemaStoryboardRow[]>([]);
-  const [channel, setChannel] = useState<ChannelFilter>("all");
+  const [approvalMode, setApprovalMode] = useState<string>("smart_window");
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [copiedKey, setCopiedKey] = useState("");
 
-  // Launch Film Generator controls
+  // Launch Film Generator controls (scoped cleanly to Launch Films tab)
   const [launchRatios, setLaunchRatios] = useState("1x1,9x16");
   const [launchHook, setLaunchHook] = useState("Too many logins. Too many paywalls.");
   const [launchTagline, setLaunchTagline] = useState("74+ Free Browser Tools · Zero Uploads");
@@ -128,6 +138,7 @@ export default function AdminCreativePage() {
       if (sbRes.ok) {
         const sb = await sbRes.json();
         setCinemaRows(Array.isArray(sb?.storyboards) ? sb.storyboards : []);
+        if (sb?.settings?.approval_mode) setApprovalMode(sb.settings.approval_mode);
       }
       if (errs.length > 0) setErrorMsg(errs.join(" · "));
     } catch (e) {
@@ -171,15 +182,22 @@ export default function AdminCreativePage() {
     }
   };
 
+  const pendingReviewCount = useMemo(
+    () => cinemaRows.filter((r) => r.status === "pending_review").length,
+    [cinemaRows]
+  );
+
   const allItems = useMemo<StudioItem[]>(() => {
     const videoItems: StudioItem[] = ugcRows.map((r, idx) => {
       const isLaunch = r.tool_slug === "purstech-launch";
+      const ch = isLaunch ? "launch" : "youtube";
       return {
         id: `${isLaunch ? "lf" : "yt"}-${r.id ?? idx}`,
-        channel: isLaunch ? "launch" : "youtube",
+        channel: ch,
+        matchesChannels: [ch],
         title: r.title || r.tool_slug,
         tool_slug: r.tool_slug,
-        formatLabel: isLaunch ? "6-Beat Launch Film" : "YouTube Short",
+        formatLabel: isLaunch ? "6-Beat Launch Film" : "YouTube Short · Agency v7",
         status: r.status || "queued",
         ffprobe_ok: r.ffprobe_ok,
         drive_url: r.drive_url,
@@ -195,6 +213,7 @@ export default function AdminCreativePage() {
     const liItems: StudioItem[] = liRows.map((r) => ({
       id: `li-${r.id}`,
       channel: "linkedin",
+      matchesChannels: ["linkedin"],
       title: r.topic_title || r.tool_slug,
       tool_slug: r.tool_slug,
       formatLabel: FORMAT_BADGE[r.format] || r.format,
@@ -208,38 +227,49 @@ export default function AdminCreativePage() {
     }));
 
     const cinemaItems: StudioItem[] = cinemaRows
-      .filter((r) => r.status === "rendered" || r.status === "rendering" || Boolean(r.drive_url))
-      .map((r) => ({
-        id: `cv2-${r.id}`,
-        channel: "cinema_v2",
-        title: `${r.tool_name} (${r.arc_id})`,
-        tool_slug: r.tool_slug,
-        formatLabel: `Cinema v2 · ${r.ratios || "9x16"}`,
-        status: r.status,
-        drive_url: r.drive_url,
-        caption_text: r.linkedin_caption,
-        first_comment_text: r.linkedin_first_comment,
-        created_at: r.created_at,
-      }));
+      .filter((r) => (r.status === "rendered" || r.status === "rendering" || Boolean(r.drive_url)) && (r.youtube_template === "cinema_v2" || r.linkedin_template === "cinema_v2" || Boolean(r.drive_url)))
+      .map((r) => {
+        const matches: Array<"cinema_v2" | "youtube" | "linkedin"> = ["cinema_v2"];
+        if (r.youtube_template === "cinema_v2") matches.push("youtube");
+        if (r.linkedin_template === "cinema_v2") matches.push("linkedin");
+        return {
+          id: `cv2-${r.id}`,
+          channel: "cinema_v2",
+          matchesChannels: matches,
+          title: `${r.tool_name} (${r.arc_id})`,
+          tool_slug: r.tool_slug,
+          formatLabel: `Cinema v2 · ${r.ratios || "9x16"}`,
+          status: r.status,
+          drive_url: r.drive_url,
+          caption_text: r.linkedin_caption,
+          first_comment_text: r.linkedin_first_comment,
+          youtube_title: r.youtube_title,
+          youtube_cta: r.youtube_cta,
+          created_at: r.created_at,
+        };
+      });
 
-    return [...cinemaItems, ...videoItems, ...liItems].sort((a, b) => safeTimeMs(b.created_at) - safeTimeMs(a.created_at));
+    return [...cinemaItems, ...videoItems, ...liItems].sort(
+      (a, b) => safeTimeMs(b.created_at) - safeTimeMs(a.created_at)
+    );
   }, [ugcRows, liRows, cinemaRows]);
 
   const counts = useMemo(
     () => ({
       all: allItems.length,
-      cinema_v2: allItems.filter((i) => i.channel === "cinema_v2").length,
-      youtube: allItems.filter((i) => i.channel === "youtube").length,
-      linkedin: allItems.filter((i) => i.channel === "linkedin").length,
-      launch: allItems.filter((i) => i.channel === "launch").length,
+      cinema_v2: allItems.filter((i) => i.matchesChannels.includes("cinema_v2")).length,
+      youtube: allItems.filter((i) => i.matchesChannels.includes("youtube")).length,
+      linkedin: allItems.filter((i) => i.matchesChannels.includes("linkedin")).length,
+      launch: allItems.filter((i) => i.matchesChannels.includes("launch")).length,
     }),
     [allItems]
   );
 
   const filteredItems = useMemo(() => {
+    if (activeTab === "launch") return allItems.filter((item) => item.matchesChannels.includes("launch"));
     if (channel === "all") return allItems;
-    return allItems.filter((item) => item.channel === channel);
-  }, [allItems, channel]);
+    return allItems.filter((item) => item.matchesChannels.includes(channel));
+  }, [allItems, activeTab, channel]);
 
   const copyText = async (key: string, text?: string) => {
     if (!text) return;
@@ -253,68 +283,64 @@ export default function AdminCreativePage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="max-w-7xl mx-auto space-y-5">
+      {/* Clean Header + Top-Level Workspace Navigation */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-white">Creative &amp; UGC Content Studio</h1>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl font-extrabold text-white">Creative &amp; UGC Studio</h1>
+            <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              5 TB Drive · 0 MB Supabase
+            </span>
+            <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
+              {approvalMode === "smart_window"
+                ? "⏱️ Smart Window"
+                : approvalMode === "full_autopilot"
+                ? "⚡ Full Autopilot"
+                : "🛑 Manual Gate"}
+            </span>
+          </div>
           <p className="text-xs text-gray-400 mt-1">
-            Unified 5 TB Google Drive archive for Cinema v2 Films, YouTube Shorts, LinkedIn Packs &amp; Launch Films (0 MB Supabase Storage).
+            Organized workspace for Cinema v2 AI Director, YouTube &amp; LinkedIn cross-channel archive, and 6-Beat Launch Films.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start">
-          {/* Channel Filter Buttons */}
-          <div className="inline-flex flex-wrap items-center gap-1.5 bg-[#121426] border border-white/10 rounded-xl p-1">
+        {/* Primary Workspace Tabs (Separates Planning, Archive, and Launch Films) */}
+        <div className="flex flex-wrap items-center gap-2 self-start">
+          <div className="inline-flex items-center gap-1 bg-[#121426] border border-white/10 rounded-xl p-1">
             <button
               type="button"
-              onClick={() => setChannel("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                channel === "all"
-                  ? "bg-[#6C3AFF] text-white shadow-md shadow-violet-900/40"
+              onClick={() => setActiveTab("archive")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                activeTab === "archive"
+                  ? "bg-white/15 text-white shadow-sm"
                   : "text-gray-400 hover:text-white hover:bg-white/5"
               }`}
             >
-              All ({counts.all})
+              📦 Content Archive ({counts.all})
             </button>
             <button
               type="button"
-              onClick={() => setChannel("cinema_v2")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                channel === "cinema_v2"
+              onClick={() => setActiveTab("director")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === "director"
                   ? "bg-gradient-to-r from-[#7C3AED] to-[#23CFEE] text-white shadow-md"
                   : "text-gray-400 hover:text-white hover:bg-white/5"
               }`}
             >
-              ✨ Cinema v2 ({counts.cinema_v2})
+              ✨ AI Director Studio
+              {pendingReviewCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-amber-400 text-black">
+                  {pendingReviewCount}
+                </span>
+              )}
             </button>
             <button
               type="button"
-              onClick={() => setChannel("youtube")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                channel === "youtube"
-                  ? "bg-red-600 text-white shadow-md shadow-red-900/40"
-                  : "text-gray-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              ▶ YouTube ({counts.youtube})
-            </button>
-            <button
-              type="button"
-              onClick={() => setChannel("linkedin")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                channel === "linkedin"
-                  ? "bg-[#0A66C2] text-white shadow-md shadow-blue-900/40"
-                  : "text-gray-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              💼 LinkedIn ({counts.linkedin})
-            </button>
-            <button
-              type="button"
-              onClick={() => setChannel("launch")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                channel === "launch"
-                  ? "bg-cyan-600 text-white shadow-md shadow-cyan-900/40"
+              onClick={() => setActiveTab("launch")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                activeTab === "launch"
+                  ? "bg-cyan-600 text-white shadow-md"
                   : "text-gray-400 hover:text-white hover:bg-white/5"
               }`}
             >
@@ -333,260 +359,358 @@ export default function AdminCreativePage() {
         </div>
       </div>
 
-      {/* Gemini Creative Director + 432-Variant Cinema Studio */}
-      <GeminiDirectorStudio onDispatched={fetchAll} />
-
-      {/* 6-Beat FlowUp-Style Launch Film Generator Bar */}
-      <div className="bg-[#121426] border border-cyan-500/25 rounded-2xl p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-300">
-              🎬 Render 6-Beat Launch Film (FlowUp Style · 5 TB Drive Archive)
-            </h2>
-            <p className="text-[11px] text-gray-400 mt-0.5">
-              Renders 24s beat-synced MP4s on GitHub Actions and archives directly to your 5 TB Google Drive (0 MB Supabase Storage).
-            </p>
-          </div>
-          <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            0 MB Supabase Storage
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <select
-            value={launchRatios}
-            onChange={(e) => setLaunchRatios(e.target.value)}
-            className="bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
-          >
-            <option value="1x1,9x16">1×1 (LinkedIn) + 9×16 (Shorts)</option>
-            <option value="16x9">16×9 Widescreen (Product Hunt / YT)</option>
-            <option value="1x1,9x16,16x9">All 3 Cuts (1×1 + 9×16 + 16×9)</option>
-            <option value="9x16">9×16 Vertical Only</option>
-          </select>
-
-          <input
-            type="text"
-            value={launchHook}
-            onChange={(e) => setLaunchHook(e.target.value)}
-            placeholder="Beat 1 Problem Hook"
-            className="bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500"
-          />
-
-          <input
-            type="text"
-            value={launchTagline}
-            onChange={(e) => setLaunchTagline(e.target.value)}
-            placeholder="Beat 5 Payoff Tagline"
-            className="bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500"
-          />
-
-          <button
-            type="button"
-            onClick={handleRenderLaunchFilm}
-            disabled={renderingLaunch}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#6C3AFF] to-cyan-500 hover:opacity-95 disabled:opacity-50 text-xs font-bold text-white shadow-lg shadow-violet-900/30 transition-all"
-          >
-            {renderingLaunch ? "Queuing Render..." : "▶ Render Launch Film"}
-          </button>
-        </div>
-
-        {launchBanner && (
-          <div className="bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-gray-200">
-            {launchBanner}
-          </div>
-        )}
-      </div>
-
       {errorMsg && (
         <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 text-xs text-amber-200">
           ⚠️ {errorMsg}
         </div>
       )}
 
-      <AdminDataTable<StudioItem>
-        key={channel}
-        title={
-          channel === "cinema_v2"
-            ? "Cinema Engine v2 Renders (5 TB Drive Archive)"
-            : channel === "youtube"
-            ? "YouTube Shorts & Video Generations"
-            : channel === "linkedin"
-            ? "LinkedIn Carousels, Cards & Video Packs"
-            : channel === "launch"
-            ? "6-Beat PursTech Launch Films (5 TB Drive)"
-            : "All Published & Archived Content (Cinema v2 + YouTube + LinkedIn + Launch Films)"
-        }
-        subtitle="Filter by date range, platform, or tool slug; open 5 TB Drive archives, YouTube Shorts, or copy captions directly."
-        rows={filteredItems}
-        defaultPageSize={10}
-        dateAccessor={(r) => r.created_at}
-        searchKeys={(r) => `${r.channel} ${r.formatLabel} ${r.community || ""} ${r.tool_slug} ${r.title} ${r.status}`}
-        emptyText={loading ? "Loading Cinema v2, YouTube, LinkedIn & Launch Film feeds..." : "No generated content found for this filter yet."}
-        columns={[
-          {
-            key: "title",
-            label: "Content & Tool",
-            render: (r) => (
+      {/* WORKSPACE 1: AI DIRECTOR STUDIO (Clean, Focused Storyboarding & Autopilot) */}
+      {activeTab === "director" && <GeminiDirectorStudio onDispatched={fetchAll} />}
+
+      {/* WORKSPACE 2: LAUNCH FILMS (Dedicated 6-Beat Generator + Launch Films Table) */}
+      {activeTab === "launch" && (
+        <div className="space-y-5">
+          <div className="bg-[#121426] border border-cyan-500/25 rounded-2xl p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                      r.channel === "cinema_v2"
-                        ? "bg-violet-500/20 text-violet-300 border border-violet-500/30"
-                        : r.channel === "youtube"
-                        ? "bg-red-500/20 text-red-300 border border-red-500/30"
-                        : r.channel === "launch"
-                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                        : "bg-sky-500/20 text-sky-300 border border-sky-500/30"
-                    }`}
-                  >
-                    {r.channel === "cinema_v2"
-                      ? r.formatLabel
-                      : r.channel === "youtube"
-                      ? "YouTube"
-                      : r.channel === "launch"
-                      ? "Launch Film"
-                      : `LinkedIn · ${r.formatLabel}`}
-                  </span>
-                  <span className="font-semibold text-white">{r.title}</span>
-                </div>
-                <div className="text-[11px] font-mono text-cyan-300 mt-0.5">
-                  {r.channel === "launch" ? "https://www.purstech.com" : `/tools/${r.tool_slug}`}
-                  {r.community && <span className="text-gray-500 font-sans ml-2">· {r.community}</span>}
-                </div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                  🎬 Render 6-Beat Launch Film (FlowUp Style · 5 TB Drive Archive)
+                </h2>
+                <p className="text-[11px] text-gray-400 mt-0.5">
+                  Renders 24s beat-synced MP4s on GitHub Actions and archives directly to your 5 TB Google Drive.
+                </p>
               </div>
-            ),
-          },
-          {
-            key: "status",
-            label: "Status",
-            render: (r) => (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {r.ffprobe_ok && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">
-                    ffprobe ✓
-                  </span>
-                )}
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    r.status === "published" || r.status === "rendered"
-                      ? "bg-purple-500/20 text-purple-300"
-                      : r.status === "draft_ready"
-                      ? "bg-amber-500/20 text-amber-300"
-                      : r.status === "qa_passed" || r.status === "rendering"
-                      ? "bg-cyan-500/20 text-cyan-300"
-                      : r.status === "failed"
-                      ? "bg-red-500/20 text-red-300"
-                      : "bg-gray-500/20 text-gray-300"
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <select
+                value={launchRatios}
+                onChange={(e) => setLaunchRatios(e.target.value)}
+                className="bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+              >
+                <option value="1x1,9x16">1×1 (LinkedIn) + 9×16 (Shorts)</option>
+                <option value="16x9">16×9 Widescreen (Product Hunt / YT)</option>
+                <option value="1x1,9x16,16x9">All 3 Cuts (1×1 + 9×16 + 16×9)</option>
+                <option value="9x16">9×16 Vertical Only</option>
+              </select>
+
+              <input
+                type="text"
+                value={launchHook}
+                onChange={(e) => setLaunchHook(e.target.value)}
+                placeholder="Beat 1 Problem Hook"
+                className="bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500"
+              />
+
+              <input
+                type="text"
+                value={launchTagline}
+                onChange={(e) => setLaunchTagline(e.target.value)}
+                placeholder="Beat 5 Payoff Tagline"
+                className="bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500"
+              />
+
+              <button
+                type="button"
+                onClick={handleRenderLaunchFilm}
+                disabled={renderingLaunch}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#6C3AFF] to-cyan-500 hover:opacity-95 disabled:opacity-50 text-xs font-bold text-white shadow-lg shadow-violet-900/30 transition-all"
+              >
+                {renderingLaunch ? "Queuing Render..." : "▶ Render Launch Film"}
+              </button>
+            </div>
+
+            {launchBanner && (
+              <div className="bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-gray-200">
+                {launchBanner}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* WORKSPACE 3: CONTENT ARCHIVE (Clean Channel Filters + Unified Table) */}
+      {(activeTab === "archive" || activeTab === "launch") && (
+        <div className="space-y-4">
+          {activeTab === "archive" && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex flex-wrap items-center gap-1.5 bg-[#121426] border border-white/10 rounded-xl p-1">
+                <button
+                  type="button"
+                  onClick={() => setChannel("all")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    channel === "all"
+                      ? "bg-[#6C3AFF] text-white shadow-md shadow-violet-900/40"
+                      : "text-gray-400 hover:text-white hover:bg-white/5"
                   }`}
                 >
-                  {r.status}
-                </span>
+                  All ({counts.all})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChannel("cinema_v2")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    channel === "cinema_v2"
+                      ? "bg-gradient-to-r from-[#7C3AED] to-[#23CFEE] text-white shadow-md"
+                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  ✨ Cinema v2 ({counts.cinema_v2})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChannel("youtube")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    channel === "youtube"
+                      ? "bg-red-600 text-white shadow-md shadow-red-900/40"
+                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  ▶ YouTube ({counts.youtube})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChannel("linkedin")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    channel === "linkedin"
+                      ? "bg-[#0A66C2] text-white shadow-md shadow-blue-900/40"
+                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  💼 LinkedIn ({counts.linkedin})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChannel("launch")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    channel === "launch"
+                      ? "bg-cyan-600 text-white shadow-md shadow-cyan-900/40"
+                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  🎬 Launch Films ({counts.launch})
+                </button>
               </div>
-            ),
-          },
-          {
-            key: "links",
-            label: "Archives & Platforms",
-            render: (r) => (
-              <div className="flex flex-wrap gap-1.5">
-                {r.drive_url && (
-                  <a
-                    href={r.drive_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-500/20 text-blue-300 hover:bg-blue-500/30"
-                  >
-                    Google Drive
-                  </a>
-                )}
-                {r.yt_url && (
-                  <a
-                    href={r.yt_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/20 text-red-300 hover:bg-red-500/30"
-                  >
-                    YouTube Short
-                  </a>
-                )}
-                {r.ig_url && (
-                  <a
-                    href={r.ig_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pink-500/20 text-pink-300 hover:bg-pink-500/30"
-                  >
-                    Instagram
-                  </a>
-                )}
-                {r.fb_url && (
-                  <a
-                    href={r.fb_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30"
-                  >
-                    Facebook
-                  </a>
-                )}
-                {r.pinterest_url && (
-                  <a
-                    href={r.pinterest_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/20 text-rose-300 hover:bg-rose-500/30"
-                  >
-                    Pinterest
-                  </a>
-                )}
-                {r.supabase_staging_url && (
-                  <a
-                    href={r.supabase_staging_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30"
-                  >
-                    Preview MP4
-                  </a>
-                )}
-                {(r.channel === "linkedin" || r.channel === "cinema_v2") && r.caption_text && (
-                  <button
-                    type="button"
-                    onClick={() => copyText(`cap-${r.id}`, r.caption_text)}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-gray-200 hover:bg-white/20"
-                  >
-                    {copiedKey === `cap-${r.id}` ? "✓ Caption" : "Copy Caption"}
-                  </button>
-                )}
-                {(r.channel === "linkedin" || r.channel === "cinema_v2") && r.first_comment_text && (
-                  <button
-                    type="button"
-                    onClick={() => copyText(`cmt-${r.id}`, r.first_comment_text)}
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-gray-200 hover:bg-white/20"
-                  >
-                    {copiedKey === `cmt-${r.id}` ? "✓ 1st Comment" : "Copy 1st Comment"}
-                  </button>
-                )}
-                {r.channel === "linkedin" && (
-                  <Link
-                    href="/admin/linkedin"
-                    className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 hover:bg-sky-500/30"
-                  >
-                    LinkedIn Studio
-                  </Link>
-                )}
-              </div>
-            ),
-          },
-          {
-            key: "time",
-            label: "Created",
-            align: "right",
-            render: (r) => <span className="font-mono text-gray-400">{formatCreated(r.created_at)}</span>,
-          },
-        ]}
-      />
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("director")}
+                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED]/20 to-[#23CFEE]/20 hover:from-[#7C3AED]/30 hover:to-[#23CFEE]/30 border border-violet-500/30 text-xs font-bold text-cyan-200 transition-all"
+              >
+                ✨ Open AI Director {pendingReviewCount > 0 ? `(${pendingReviewCount} Pending)` : "→"}
+              </button>
+            </div>
+          )}
+
+          <AdminDataTable<StudioItem>
+            key={`${activeTab}-${channel}`}
+            title={
+              activeTab === "launch"
+                ? "6-Beat PursTech Launch Films (5 TB Drive)"
+                : channel === "cinema_v2"
+                ? "Cinema Engine v2 Renders (5 TB Drive Archive)"
+                : channel === "youtube"
+                ? "YouTube Shorts (Agency v7 + Cinema v2 9×16)"
+                : channel === "linkedin"
+                ? "LinkedIn Packs & Cinema v2 1×1 Videos"
+                : "All Published & Archived Content"
+            }
+            subtitle="Filter by date range, platform, or tool slug; open 5 TB Drive archives, YouTube Shorts, or copy captions directly."
+            rows={filteredItems}
+            defaultPageSize={12}
+            dateAccessor={(r) => r.created_at}
+            searchKeys={(r) => `${r.channel} ${r.formatLabel} ${r.community || ""} ${r.tool_slug} ${r.title} ${r.status}`}
+            emptyText={loading ? "Loading studio feeds..." : "No generated content found for this filter yet."}
+            columns={[
+              {
+                key: "title",
+                label: "Content & Tool",
+                render: (r) => (
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          r.channel === "cinema_v2"
+                            ? "bg-violet-500/20 text-violet-300 border border-violet-500/30"
+                            : r.channel === "youtube"
+                            ? "bg-red-500/20 text-red-300 border border-red-500/30"
+                            : r.channel === "launch"
+                            ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
+                            : "bg-sky-500/20 text-sky-300 border border-sky-500/30"
+                        }`}
+                      >
+                        {r.channel === "cinema_v2"
+                          ? channel === "linkedin"
+                            ? "LinkedIn · Cinema v2 1×1"
+                            : channel === "youtube"
+                            ? "YouTube · Cinema v2 9×16"
+                            : r.formatLabel
+                          : r.channel === "youtube"
+                          ? "YouTube"
+                          : r.channel === "launch"
+                          ? "Launch Film"
+                          : `LinkedIn · ${r.formatLabel}`}
+                      </span>
+                      <span className="font-semibold text-white">{r.title}</span>
+                    </div>
+                    <div className="text-[11px] font-mono text-cyan-300 mt-0.5">
+                      {r.channel === "launch" ? "https://www.purstech.com" : `/tools/${r.tool_slug}`}
+                      {r.community && <span className="text-gray-500 font-sans ml-2">· {r.community}</span>}
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                key: "status",
+                label: "Status",
+                render: (r) => (
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {r.ffprobe_ok && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">
+                        ffprobe ✓
+                      </span>
+                    )}
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        r.status === "published" || r.status === "rendered"
+                          ? "bg-purple-500/20 text-purple-300"
+                          : r.status === "draft_ready"
+                          ? "bg-amber-500/20 text-amber-300"
+                          : r.status === "qa_passed" || r.status === "rendering"
+                          ? "bg-cyan-500/20 text-cyan-300"
+                          : r.status === "failed"
+                          ? "bg-red-500/20 text-red-300"
+                          : "bg-gray-500/20 text-gray-300"
+                      }`}
+                    >
+                      {r.status}
+                    </span>
+                  </div>
+                ),
+              },
+              {
+                key: "links",
+                label: "Archives & Platforms",
+                render: (r) => (
+                  <div className="flex flex-wrap gap-1.5">
+                    {r.drive_url && (
+                      <a
+                        href={r.drive_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-500/20 text-blue-300 hover:bg-blue-500/30"
+                      >
+                        Google Drive
+                      </a>
+                    )}
+                    {r.yt_url && (
+                      <a
+                        href={r.yt_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/20 text-red-300 hover:bg-red-500/30"
+                      >
+                        YouTube Short
+                      </a>
+                    )}
+                    {r.ig_url && (
+                      <a
+                        href={r.ig_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pink-500/20 text-pink-300 hover:bg-pink-500/30"
+                      >
+                        Instagram
+                      </a>
+                    )}
+                    {r.fb_url && (
+                      <a
+                        href={r.fb_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30"
+                      >
+                        Facebook
+                      </a>
+                    )}
+                    {r.pinterest_url && (
+                      <a
+                        href={r.pinterest_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/20 text-rose-300 hover:bg-rose-500/30"
+                      >
+                        Pinterest
+                      </a>
+                    )}
+                    {r.supabase_staging_url && (
+                      <a
+                        href={r.supabase_staging_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30"
+                      >
+                        Preview MP4
+                      </a>
+                    )}
+                    {channel !== "youtube" && (r.channel === "linkedin" || r.channel === "cinema_v2") && r.caption_text && (
+                      <button
+                        type="button"
+                        onClick={() => copyText(`cap-${r.id}`, r.caption_text)}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-gray-200 hover:bg-white/20"
+                      >
+                        {copiedKey === `cap-${r.id}` ? "✓ Caption" : "Copy Caption"}
+                      </button>
+                    )}
+                    {channel !== "youtube" && (r.channel === "linkedin" || r.channel === "cinema_v2") && r.first_comment_text && (
+                      <button
+                        type="button"
+                        onClick={() => copyText(`cmt-${r.id}`, r.first_comment_text)}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/10 text-gray-200 hover:bg-white/20"
+                      >
+                        {copiedKey === `cmt-${r.id}` ? "✓ 1st Comment" : "Copy 1st Comment"}
+                      </button>
+                    )}
+                    {channel === "youtube" && r.channel === "cinema_v2" && r.youtube_title && (
+                      <button
+                        type="button"
+                        onClick={() => copyText(`ytt-${r.id}`, r.youtube_title)}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/15 text-red-200 hover:bg-red-500/25"
+                      >
+                        {copiedKey === `ytt-${r.id}` ? "✓ YT Title" : "Copy YT Title"}
+                      </button>
+                    )}
+                    {channel === "youtube" && r.channel === "cinema_v2" && r.youtube_cta && (
+                      <button
+                        type="button"
+                        onClick={() => copyText(`ytc-${r.id}`, r.youtube_cta)}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/15 text-red-200 hover:bg-red-500/25"
+                      >
+                        {copiedKey === `ytc-${r.id}` ? "✓ YT CTA" : "Copy YT CTA"}
+                      </button>
+                    )}
+                    {(r.channel === "linkedin" || r.matchesChannels.includes("linkedin")) && (
+                      <Link
+                        href="/admin/linkedin"
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/20 text-sky-300 hover:bg-sky-500/30"
+                      >
+                        LinkedIn Studio
+                      </Link>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                key: "time",
+                label: "Created",
+                align: "right",
+                render: (r) => <span className="font-mono text-gray-400">{formatCreated(r.created_at)}</span>,
+              },
+            ]}
+          />
+        </div>
+      )}
     </div>
   );
 }

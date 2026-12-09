@@ -21,6 +21,8 @@ import os
 import random
 import re
 import sys
+import urllib.parse
+import urllib.request
 from typing import Any
 
 import requests
@@ -34,6 +36,7 @@ from linkedin_publisher import (
     DEFAULT_ORG_URN,
     add_first_comment,
     create_company_post,
+    _get_google_drive_token,
     download_video_from_queue,
     fetch_share_statistics,
     get_linkedin_access_token,
@@ -283,13 +286,35 @@ def fetch_high_intent_signals() -> list[str]:
 
 
 def find_unposted_queued_video(tools: list[dict[str, str]]) -> tuple[dict[str, Any], dict[str, str]] | None:
-    """Finds an unposted MP4 from ugc_video_queue (purstech-video-worker) for Tue/Thu video slots."""
+    """
+    Finds an unposted MP4 for Tue/Thu LinkedIn video slots:
+      1) Checks Gemini-directed `cinema_storyboards` (status=rendered, linkedin_template=cinema_v2) FIRST.
+      2) Falls back to `ugc_video_queue` (Agency v7) if no fresh Cinema v2 LinkedIn video is waiting.
+    """
+    posted = sb_get("linkedin_posts?format=eq.video&status=in.(published,draft_ready)&select=tool_slug")
+    posted_slugs = {r["tool_slug"] for r in posted if r.get("tool_slug")}
+    tool_map = {t["slug"]: t for t in tools}
+
+    # 1) Priority: Cinema v2 1x1 renders from cinema_storyboards
+    c_vids = sb_get(
+        "cinema_storyboards?status=eq.rendered&linkedin_template=eq.cinema_v2"
+        "&drive_url=not.is.null&order=created_at.desc&limit=10&select=*"
+    )
+    for cv in (c_vids or []):
+        slug = cv.get("tool_slug", "")
+        ratios_str = str(cv.get("ratios") or "")
+        if slug and slug not in posted_slugs and cv.get("drive_url") and ("1x1" in ratios_str or not ratios_str):
+            tool = tool_map.get(
+                slug,
+                {"slug": slug, "name": cv.get("tool_name") or slug.replace("-", " ").title(), "category": "utility", "description": ""},
+            )
+            print(f"[VIDEO ROTATION] Using Cinema v2 LinkedIn cut -> tool={slug}")
+            return cv, tool
+
+    # 2) Fallback: Agency v7 ugc_video_queue
     vids = sb_get("ugc_video_queue?status=in.(qa_passed,published)&order=created_at.desc&limit=15&select=*")
     if not vids:
         return None
-    posted = sb_get("linkedin_posts?format=eq.video&select=tool_slug")
-    posted_slugs = {r["tool_slug"] for r in posted if r.get("tool_slug")}
-    tool_map = {t["slug"]: t for t in tools}
     for v in vids:
         slug = v.get("tool_slug", "")
         if slug and slug not in posted_slugs and (v.get("supabase_staging_url") or v.get("drive_url")):
@@ -356,7 +381,8 @@ def choose_daily_plan(
         if vid_match:
             vid_row, vid_tool = vid_match
             comm = community_override if (community_override != "auto" and community_override in COMMUNITIES) else infer_community_for_tool(vid_tool)
-            print(f"[VIDEO ROTATION] Found unposted MP4 in ugc_video_queue -> tool={vid_tool['slug']}")
+            src_table = "cinema_storyboards" if "arc_id" in vid_row else "ugc_video_queue"
+            print(f"[VIDEO ROTATION] Found unposted MP4 in {src_table} -> tool={vid_tool['slug']}")
             return "video", comm, "time_saved", vid_tool, vid_row
         print("[VIDEO ROTATION] No unposted MP4 in ugc_video_queue -> falling back to single_card")
         fmt = "single_card"
@@ -855,6 +881,28 @@ def main() -> None:
     # If video slot selected, verify MP4 download before generating video caption; fallback to single_card if download fails
     media_path = ""
     if fmt == "video" and video_row:
+        # If Cinema v2 archived a multi-cut Drive folder (/drive/folders/<id>), resolve the 1x1 MP4 file ID automatically
+        durl = str(video_row.get("drive_url") or "")
+        fm = re.search(r"/drive/folders/([a-zA-Z0-9_-]+)", durl)
+        if fm and not video_row.get("supabase_staging_url"):
+            try:
+                tok = _get_google_drive_token()
+                if tok:
+                    folder_id = fm.group(1)
+                    q = urllib.parse.quote(f"'{folder_id}' in parents and mimeType='video/mp4' and trashed=false")
+                    req = urllib.request.Request(
+                        f"https://www.googleapis.com/drive/v3/files?q={q}&fields=files(id,name)&pageSize=10&supportsAllDrives=true&includeItemsFromAllDrives=true",
+                        headers={"Authorization": f"Bearer {tok}"},
+                    )
+                    with urllib.request.urlopen(req, timeout=20) as resp:
+                        files = json.loads(resp.read().decode("utf-8")).get("files", [])
+                    pick = next((x for x in files if "1x1" in x.get("name", "").lower()), files[0] if files else None)
+                    if pick and pick.get("id"):
+                        video_row = {**video_row, "drive_url": f"https://drive.google.com/file/d/{pick['id']}/view"}
+                        print(f"[VIDEO ROTATION] Resolved 1x1 MP4 from Drive folder -> {pick.get('name')}")
+            except Exception as exc:
+                print(f"[WARN] Could not resolve Drive folder MP4: {exc}")
+
         mp4_target = os.path.join(pack_dir, f"{pack_name}.mp4")
         downloaded = download_video_from_queue(video_row, mp4_target)
         if downloaded:
@@ -867,7 +915,20 @@ def main() -> None:
             os.makedirs(pack_dir, exist_ok=True)
 
     print(f"[PLAN] format={fmt} | community={community} | hook={hook_style} | tool={tool['slug']} | blog={blog_url or 'none'}")
-    post_data = generate_humanized_post(fmt, community, hook_style, tool, blog_url, signals, force_sample=args.sample)
+    if fmt == "video" and video_row and video_row.get("linkedin_caption"):
+        cfg = COMMUNITIES[community]
+        raw_cap = _strip_urls(str(video_row.get("linkedin_caption") or ""))
+        raw_cmt = str(video_row.get("linkedin_first_comment") or "")
+        post_data = {
+            "topic_title": _clamp_doc_title(video_row.get("youtube_title") or f"{tool['name']} — Browser Demo", tool["name"]),
+            "community_badge": cfg["badge"],
+            "caption_text": _format_linkedin_caption(raw_cap, cfg["hashtags"]),
+            "first_comment_text": _ensure_friendly_first_comment(raw_cmt, fmt, tool["name"], tool_url, blog_url),
+            "hashtags": cfg["hashtags"],
+        }
+        print("[COPY] Reused pre-approved Cinema Director LinkedIn caption & first comment.")
+    else:
+        post_data = generate_humanized_post(fmt, community, hook_style, tool, blog_url, signals, force_sample=args.sample)
 
     if fmt == "carousel_pdf":
         media_path = os.path.join(pack_dir, f"{pack_name}.pdf")

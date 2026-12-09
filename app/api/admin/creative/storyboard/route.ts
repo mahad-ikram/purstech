@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase";
 
@@ -141,6 +143,39 @@ const TOOL_CATALOG: ToolCatalogEntry[] = [
   },
 ];
 
+function getFullToolCatalog(): ToolCatalogEntry[] {
+  const bySlug = new Map<string, ToolCatalogEntry>(TOOL_CATALOG.map((t) => [t.slug, t]));
+  try {
+    const vaultPath = path.join(process.cwd(), "lib", "distilled-vault.ts");
+    if (fs.existsSync(vaultPath)) {
+      const raw = fs.readFileSync(vaultPath, "utf-8");
+      const blockRe = /\{[^{}]*["']?slug["']?\s*:\s*["']([^"']+)["'][^{}]*\}/g;
+      let m: RegExpExecArray | null;
+      while ((m = blockRe.exec(raw)) !== null) {
+        const slug = sanitizeSlug(m[1]);
+        if (!slug || bySlug.has(slug)) continue;
+        const block = m[0];
+        const nameMatch = /["']?name["']?\s*:\s*["']([^"']+)["']/.exec(block);
+        const catMatch = /["']?category["']?\s*:\s*["']([^"']+)["']/.exec(block);
+        const descMatch = /["']?description["']?\s*:\s*["']([^"']+)["']/.exec(block);
+        const cat = catMatch ? catMatch[1] : "Browser Utility";
+        const isMass = /image|pdf|qr|video|audio|calc/i.test(slug + " " + cat);
+        bySlug.set(slug, {
+          slug,
+          name: nameMatch ? nameMatch[1] : titleCaseSlug(slug),
+          category: cat,
+          hookHint: descMatch ? descMatch[1].slice(0, 120) : "100% client-side execution — zero uploads, zero logins",
+          recommendedYt: isMass ? "agency_v7" : "cinema_v2",
+          recommendedLi: "cinema_v2",
+        });
+      }
+    }
+  } catch {
+    // Fallback to curated TOOL_CATALOG if filesystem read is unavailable
+  }
+  return Array.from(bySlug.values());
+}
+
 interface StoryboardRow {
   id: string;
   tool_slug: string;
@@ -180,6 +215,8 @@ function sanitizeSlug(raw: string): string {
   return raw
     .trim()
     .toLowerCase()
+    .replace(/^https?:\/\/[^/]+/i, "")
+    .replace(/^\/?tools\//i, "")
     .replace(/[^a-z0-9-]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 64);
@@ -415,7 +452,10 @@ async function generatePlanWithGemini(args: {
     }
     const data = await res.json();
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (typeof rawText !== "string" || !rawText.trim()) return fallbackPlan;
+    if (typeof rawText !== "string" || !rawText.trim()) {
+      const finishReason = String(data?.candidates?.[0]?.finishReason || "EMPTY_CANDIDATE");
+      return { ...fallbackPlan, geminiError: `Gemini returned no text (${finishReason})` };
+    }
 
     const parsed = JSON.parse(rawText) as Record<string, unknown>;
     const sbObj =
@@ -520,6 +560,14 @@ async function promoteDueSmartWindowRows(supabase: ReturnType<typeof createAdmin
         .update({ status: "failed", updated_at: new Date().toISOString() })
         .eq("id", row.id);
     } else {
+      const wantsCinemaV2 =
+        claimed.youtube_template === "cinema_v2" || claimed.linkedin_template === "cinema_v2";
+      if (!wantsCinemaV2) {
+        await supabase
+          .from("cinema_storyboards")
+          .update({ status: "rendered", updated_at: new Date().toISOString() })
+          .eq("id", row.id);
+      }
       promoted.push(row.id);
     }
   }
@@ -556,7 +604,7 @@ export async function GET() {
       settings,
       storyboards: storyboards || [],
       autoPromotedIds,
-      catalog: TOOL_CATALOG.map((t) => ({ slug: t.slug, name: t.name, category: t.category })),
+      catalog: getFullToolCatalog().map((t) => ({ slug: t.slug, name: t.name, category: t.category })),
       enums: {
         arcs: VALID_ARCS,
         lighting: VALID_LIGHTING,
@@ -623,12 +671,13 @@ export async function POST(req: NextRequest) {
         ...ugcList.map((r) => String(r.tool_slug || "")),
       ].filter(Boolean);
 
+      const fullCatalog = getFullToolCatalog();
       const requestedSlug = action === "plan_tool" ? sanitizeSlug(String(body.tool_slug || "")) : "";
       let chosenTool: ToolCatalogEntry;
       let selectionReason: string;
 
       if (requestedSlug) {
-        const found = TOOL_CATALOG.find((t) => t.slug === requestedSlug);
+        const found = fullCatalog.find((t) => t.slug === requestedSlug);
         chosenTool = found || {
           slug: requestedSlug,
           name: titleCaseSlug(requestedSlug),
@@ -639,12 +688,15 @@ export async function POST(req: NextRequest) {
         };
         selectionReason = `Manually selected /tools/${chosenTool.slug} for targeted Gemini storyboarding.`;
       } else {
-        const recentSet = new Set(recentSlugs.slice(0, 8));
-        const unfeatured = TOOL_CATALOG.filter((t) => !recentSet.has(t.slug));
-        chosenTool = unfeatured.length > 0 ? unfeatured[0] : TOOL_CATALOG[0];
+        const recentSet = new Set([
+          ...sbList.slice(0, 8).map((r) => String(r.tool_slug || "")),
+          ...ugcList.slice(0, 8).map((r) => String(r.tool_slug || "")),
+        ].filter(Boolean));
+        const unfeatured = fullCatalog.filter((t) => !recentSet.has(t.slug));
+        chosenTool = unfeatured.length > 0 ? unfeatured[0] : fullCatalog[0];
         selectionReason =
           unfeatured.length > 0
-            ? `Auto-selected /tools/${chosenTool.slug} (${chosenTool.category}) because it has not been featured in the last ${Math.min(recentSlugs.length, 8)} videos.`
+            ? `Auto-selected /tools/${chosenTool.slug} (${chosenTool.category}) because it has not been featured in the last ${recentSet.size} videos across Cinema v2 & YouTube.`
             : `Rotated back to high-converting flagship /tools/${chosenTool.slug} with fresh visual & audio DNA.`;
       }
 
@@ -682,7 +734,9 @@ export async function POST(req: NextRequest) {
           ? "9x16,1x1"
           : plan.youtube_template === "cinema_v2"
           ? "9x16"
-          : "1x1";
+          : plan.linkedin_template === "cinema_v2"
+          ? "1x1"
+          : "none";
 
       const { data: inserted, error: insertErr } = await supabase
         .from("cinema_storyboards")
@@ -727,6 +781,14 @@ export async function POST(req: NextRequest) {
             .select("*")
             .single();
           if (failedRow) finalRow = failedRow;
+        } else if (inserted.youtube_template !== "cinema_v2" && inserted.linkedin_template !== "cinema_v2") {
+          const { data: doneRow } = await supabase
+            .from("cinema_storyboards")
+            .update({ status: "rendered", updated_at: new Date().toISOString() })
+            .eq("id", inserted.id)
+            .select("*")
+            .single();
+          if (doneRow) finalRow = doneRow;
         }
       }
 
@@ -772,7 +834,7 @@ export async function POST(req: NextRequest) {
         const nextRatios: string[] = [];
         if (ytTpl === "cinema_v2") nextRatios.push("9x16");
         if (liTpl === "cinema_v2") nextRatios.push("1x1");
-        patch.ratios = nextRatios.length > 0 ? nextRatios.join(",") : "9x16";
+        patch.ratios = nextRatios.length > 0 ? nextRatios.join(",") : "none";
       }
 
       const { data, error } = await supabase
@@ -818,7 +880,21 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: dispatch.detail, storyboard: failedRow }, { status: 502 });
       }
 
-      return NextResponse.json({ ok: true, detail: dispatch.detail, storyboard: claimed });
+      const wantsCinemaV2 =
+        claimed.youtube_template === "cinema_v2" || claimed.linkedin_template === "cinema_v2";
+      let finalClaimed = claimed;
+      if (!wantsCinemaV2) {
+        // Legacy render-videos.yml has no storyboard_id callback; mark rendered so row doesn't hang in 'rendering'
+        const { data: doneRow } = await supabase
+          .from("cinema_storyboards")
+          .update({ status: "rendered", updated_at: new Date().toISOString() })
+          .eq("id", id)
+          .select("*")
+          .single();
+        if (doneRow) finalClaimed = doneRow;
+      }
+
+      return NextResponse.json({ ok: true, detail: dispatch.detail, storyboard: finalClaimed });
     }
 
     if (action === "promote_due") {
