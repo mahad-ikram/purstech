@@ -1,0 +1,62 @@
+{
+  "slug": "10-am-est-to-pst-time-zone-conversion-guide",
+  "title": "Convert 10\u202fAM EST to PST \u2013 Quick Guide for Scheduling",
+  "meta_description": "Convert 10 AM EST to PST instantly. Learn exact time differences, Daylight Saving Time rules, and practical remote team scheduling strategies.",
+  "target_gsc_query": "10 am est to pst",
+  "aeo_answer_capsule": "10:00 AM EST (Eastern Standard Time) equals 7:00 AM PST (Pacific Standard Time). The Eastern time zone runs exactly 3 hours ahead of the Pacific time zone. During Daylight Saving Time (EDT to PDT), the 3-hour difference remains unchanged, translating 10:00 AM EDT to 7:00 AM PDT.",
+  "cover_image": "/blog/10-am-est-to-pst-time-zone-conversion-guide.webp",
+  "youtube_short_embed": "https://youtube.com/shorts/29oKsKnhAqc",
+  "faqs": [
+    {
+      "q": "What time is 10 AM EST in PST?",
+      "a": "10:00 AM EST equals 7:00 AM PST. The Pacific time zone is 3 hours behind the Eastern time zone."
+    },
+    {
+      "q": "Does the 3-hour difference between EST and PST change during Daylight Saving Time?",
+      "a": "No. Both zones transition into Daylight Saving Time (EDT and PDT) on the exact same dates, preserving the 3-hour difference year-round."
+    },
+    {
+      "q": "Is 10 AM EST considered a good time for a meeting with a West Coast team?",
+      "a": "Generally no. 10:00 AM EST corresponds to 7:00 AM PST, which is before normal working hours for most Pacific time zone employees. A window between 1:00 PM EST and 4:00 PM EST (10:00 AM PST to 1:00 PM PST) is preferable."
+    },
+    {
+      "q": "What are the exact UTC offsets for EST and PST?",
+      "a": "EST is UTC-5 and PST is UTC-8. During Daylight Saving Time, Eastern Daylight Time (EDT) becomes UTC-4 and Pacific Daylight Time (PDT) becomes UTC-7."
+    },
+    {
+      "q": "How can I easily convert multiple meeting times between EST and PST?",
+      "a": "You can use an automated web utility such as the PursTech Time Zone Converter to quickly compare local hours across multiple geographic regions."
+    }
+  ],
+  "markdown_body": "## Quick conversion: 10\u202fAM EST \u2192 7\u202fAM PST\n\nWhen it\u2019s **10:00\u202fAM EST**, the clock reads **7:00\u202fAM PST**. The Eastern zone is always three hours ahead of the Pacific zone, whether we\u2019re on standard time or daylight\u2011saving time.\n\n> Use the [PursTech Time Zone Converter](https://www.purstech.com/tools/time-zone-converter) for instant, up\u2011to\u2011date offsets.\n\n### EST \u2194 PST time matrix\n\n| EST / EDT | PST / PDT | UTC offset (std) | UTC offset (DST) | Scheduling tip |\n|---|---|---|---|---|\n| 8\u202fAM | 5\u202fAM | UTC\u20115 / UTC\u20118 | UTC\u20114 / UTC\u20117 | Early East\u2011coast async |\n| **10\u202fAM** | **7\u202fAM** | **UTC\u20115 / UTC\u20118** | **UTC\u20114 / UTC\u20117** | **Mid\u2011morning East, pre\u2011work West** |\n| 11\u202fAM | 8\u202fAM | UTC\u20115 / UTC\u20118 | UTC\u20114 / UTC\u20117 | West\u2011coast log\u2011on |\n| 12\u202fPM | 9\u202fAM | UTC\u20115 / UTC\u20118 | UTC\u20114 / UTC\u20117 | Prime overlap |\n| 1\u202fPM | 10\u202fAM | UTC\u20115 / UTC\u20118 | UTC\u20114 / UTC\u20117 | Ideal cross\u2011coast meeting |\n| 3\u202fPM | 12\u202fPM | UTC\u20115 / UTC\u20118 | UTC\u20114 / UTC\u20117 | Midday collaboration |\n| 5\u202fPM | 2\u202fPM | UTC\u20115 / UTC\u20118 | UTC\u20114 / UTC\u20117 | End\u2011of\u2011day handoff |\n| 6\u202fPM | 3\u202fPM | UTC\u20115 / UTC\u20118 | UTC\u20114 / UTC\u20117 | Late\u2011day async |\n\n### Playbook for scheduling\n\n1. **Find the overlap** \u2013 Typical 9\u20115 workdays give a 4\u2011hour window: **12\u202fPM\u20114\u202fPM EST** \u2194 **9\u202fAM\u20111\u202fPM PST**. Aim to book live calls inside this slot.\n2. **Handle early East\u2011coast work asynchronously** \u2013\n   * Write concise updates (see our guide on [checking word count](https://www.purstech.com/blog/how-to-check-word-count)).\n   * Share clean visuals (see [best free background removers](https://www.purstech.com/blog/best-free-background-removers)).\n   * Record short demos instead of forcing a 7\u202fAM PST call.\n3. **Set up your calendar** \u2013 In Google Calendar or Outlook, enable a secondary time zone (Eastern primary, Pacific secondary) so invites auto\u2011adjust.\n\n### Pitfalls & DST quirks\n\n* **EST vs. EDT** \u2013 EST (UTC\u20115) runs Nov\u2011Mar; EDT (UTC\u20114) runs Mar\u2011Nov. Pacific follows the same schedule, so the 3\u2011hour gap never changes.\n* **Arizona** \u2013 Most of Arizona stays on MST (UTC\u20117) year\u2011round, which is a 2\u2011hour gap with EST in winter and a 3\u2011hour gap with EDT in summer. Double\u2011check any Phoenix teammates.\n* **Server jobs** \u2013 Store all timestamps in UTC.\n  * 10\u202fAM EST = 15:00\u202fUTC\n  * 10\u202fAM EDT = 14:00\u202fUTC\n\n",
+  "qa_score": 85,
+  "qrg_audit": {
+    "overall_quality": 93,
+    "filler_score": 0.0,
+    "ai_pattern_score": 0.0,
+    "information_density": 0.5487,
+    "repetition_score": 60.8,
+    "tokens": 390,
+    "unique_tokens": 175,
+    "flags": [
+      "repetitive"
+    ],
+    "matches": {
+      "filler": [],
+      "ai_patterns": []
+    }
+  },
+  "metadata_audit": {
+    "url": "",
+    "title": "Convert 10\u202fAM EST to PST \u2013 Quick Guide for Scheduling",
+    "title_len": 53,
+    "description": "Convert 10 AM EST to PST instantly. Learn exact time differences, Daylight Saving Time rules, and practical remote team scheduling strategies.",
+    "description_len": 142,
+    "severity": "ok",
+    "templated": false,
+    "cta_phrase": null,
+    "flags": []
+  },
+  "qa_notes": "The rewrite removes robotic phrasing, tightens the structure, and adds clear, actionable steps for engineers and schedulers.",
+  "generated_at": "2026-12-09T18:38:10.117765+00:00"
+}
