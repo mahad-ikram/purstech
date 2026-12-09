@@ -200,7 +200,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
           data.dispatchedImmediately
             ? `⚡ Full Autopilot planned & dispatched /tools/${data.storyboard.tool_slug} (${data.dispatchNote}).`
             : data.geminiStatus === "live"
-            ? `✨ Gemini 2.5 Flash planned /tools/${data.storyboard.tool_slug} with fresh 432-variant DNA & rotational voiceover.`
+            ? `✨ Gemini 3.8 Flash planned /tools/${data.storyboard.tool_slug} with fresh 432-variant DNA & rotational voiceover.`
             : `✨ Planned /tools/${data.storyboard.tool_slug} (Fallback copy — ${data.geminiError || "Gemini unavailable"}). Edit below or render now.`
         );
         if (onDispatched) onDispatched();
@@ -356,7 +356,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
               ✨ Gemini Creative Director · 432-Variant Cinema Studio
             </h2>
             <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
-              {geminiConfigured ? "Gemini 2.5 Flash" : "Deterministic Fallback"}
+              {geminiConfigured ? "Gemini 3.8 Flash" : "Deterministic Fallback"}
             </span>
           </div>
           <p className="text-xs text-gray-400 mt-1">
