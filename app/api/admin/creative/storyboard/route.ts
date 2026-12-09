@@ -227,14 +227,10 @@ async function dispatchGitHubRender(row: StoryboardRow): Promise<{ ok: boolean; 
   }
 
   if (wantsAgencyV7) {
-    const agencyRatios: string[] = [];
-    if (row.youtube_template === "agency_v7") agencyRatios.push("9x16");
-    if (row.linkedin_template === "agency_v7") agencyRatios.push("1x1");
     dispatches.push({
       workflow: "render-videos.yml",
       inputs: {
         slug: row.tool_slug,
-        only: agencyRatios.join(","),
       },
     });
   }
