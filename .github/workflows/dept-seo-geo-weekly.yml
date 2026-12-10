@@ -1,0 +1,34 @@
+name: PursTech OS — Weekly GEO, Agentic & Bing Intel
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'   # Weekly Monday 02:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dept-seo-geo-weekly
+  cancel-in-progress: true
+
+jobs:
+  geo-agentic-bing-intel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install lightweight HTTP client
+        run: pip install -q requests
+      - name: Run GEO/Agentic Readiness, Bing Webmaster & Cannibalization Audit
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_OPS_REFRESH_TOKEN: ${{ secrets.GOOGLE_OPS_REFRESH_TOKEN }}
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+        run: python3 scripts/seo_bing_geo_agent.py
