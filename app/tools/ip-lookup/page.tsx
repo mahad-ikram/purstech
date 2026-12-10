@@ -71,27 +71,6 @@ const APP_SCHEMA = {
 // ── HowTo schema ───────────────────────────────────────────────────────────
 // ✅ Added — 4 steps matching the How to Use section in client
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Use the Advanced IP Lookup",
-  description: "Use PursTech's free IP Address Lookup to analyse any IP address with risk scoring, ISP classification and reverse DNS.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Auto-Detect your IP",
-      text: "On page load, your own public IP address is detected and analysed instantly — no input required.",
-      url: "https://www.purstech.com/tools/ip-lookup" },
-    { "@type": "HowToStep", position: 2, name: "Look up any IP",
-      text: "Enter any IPv4 or IPv6 address in the search box. Use the example quick-picks (8.8.8.8, 1.1.1.1) to see sample results. Switch to Batch mode to analyse up to 10 IPs at once.",
-      url: "https://www.purstech.com/tools/ip-lookup" },
-    { "@type": "HowToStep", position: 3, name: "Compare two IPs",
-      text: "Switch to the Compare tab and enter two IP addresses to view their attributes side-by-side — useful for before/after VPN checks or suspicious login analysis.",
-      url: "https://www.purstech.com/tools/ip-lookup" },
-    { "@type": "HowToStep", position: 4, name: "Share or export results",
-      text: "Click Copy Share URL to get a direct link to your specific IP lookup. Copy as JSON for developer use. Download batch results as CSV.",
-      url: "https://www.purstech.com/tools/ip-lookup" },
-  ],
-};
-
 // ── FAQPage schema ─────────────────────────────────────────────────────────
 // ✅ Added — 5 rich FAQ items from client, now server-rendered for crawlers
 
@@ -150,7 +129,6 @@ export default function IPLookupPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
 

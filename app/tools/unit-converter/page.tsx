@@ -45,24 +45,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Convert Units Online",
-  description: "Use PursTech's free Unit Converter to convert between any units instantly.",
-  totalTime: "PT15S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Select a category",
-      text: "Click a category tab — Length, Weight, Temperature, Volume, Area, Speed, Time or Digital Storage.",
-      url: "https://www.purstech.com/tools/unit-converter" },
-    { "@type": "HowToStep", position: 2, name: "Enter your value and choose units",
-      text: "Type your number, choose the unit you are converting from, and select the target unit.",
-      url: "https://www.purstech.com/tools/unit-converter" },
-    { "@type": "HowToStep", position: 3, name: "Read the result",
-      text: "Your result appears instantly. The full table below shows your value converted into every unit in that category simultaneously.",
-      url: "https://www.purstech.com/tools/unit-converter" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -97,7 +79,6 @@ export default function UnitConverterPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <UnitConverterClient>

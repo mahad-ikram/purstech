@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T08:35:07.005507+00:00",
+  "generated_at": "2026-12-09T19:00:53.789965+00:00",
   "tools_count": 74,
   "fingerprints": {
     "/tools/adsense-checker": "2c223fee97bf5f4f",
@@ -76,5 +76,6 @@
     "/tools/word-counter": "362b1d236a1428df",
     "/tools/word-to-pdf": "df05ec5a3c1f02f9",
     "/tools/youtube-thumbnail-downloader": "6891eb543059aa16"
-  }
+  },
+  "live_snapshots": {}
 }

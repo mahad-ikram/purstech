@@ -77,39 +77,6 @@ const faqSchema = {
 ],
 };
 
-const howToSchema = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Use Invoice PDF Generator Free Online",
-  "description": "Create clean, watermark-free PDF invoices for freelancers and agencies 100% locally in your browser. Supports USD, EUR, GBP, PKR, INR, tax/VAT/GST, discounts, and instant PDF export.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Enter Business & Client Details",
-      "text": "Fill in your studio name, client address, invoice number, currency, and due date."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Add Line Items & Tax/Discount",
-      "text": "List services, quantities, and unit rates—subtotals, tax %, and grand total compute live."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "Upload Logo & Payment Notes",
-      "text": "Attach a brand logo and add bank/PayPal/Wise payment terms or thank-you notes."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Download Print-Ready PDF",
-      "text": "Export a crisp, watermark-free A4/Letter invoice PDF straight from your browser."
-    }
-  ]
-};
-
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -140,7 +107,6 @@ export default function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <InvoiceGeneratorClient />
     </>

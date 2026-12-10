@@ -47,27 +47,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Convert Time Zones Online",
-  description: "Use PursTech's free Time Zone Converter to convert times and plan global meetings.",
-  totalTime: "PT30S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "View the live world clock",
-      text: "The world clock shows live time for 5 cities by default, updating every second. Green dots indicate business hours, yellow indicates daytime, grey indicates night.",
-      url: "https://www.purstech.com/tools/time-zone-converter" },
-    { "@type": "HowToStep", position: 2, name: "Search and add cities",
-      text: "Type any city name in the search box to add it to your world clock. Click × on any card to remove it.",
-      url: "https://www.purstech.com/tools/time-zone-converter" },
-    { "@type": "HowToStep", position: 3, name: "Convert a specific time",
-      text: "Enter a date and time, select your From and To timezones, and see the converted time instantly. Use Swap to reverse the direction, and Now to reset to the current time.",
-      url: "https://www.purstech.com/tools/time-zone-converter" },
-    { "@type": "HowToStep", position: 4, name: "Find the best meeting time",
-      text: "Open the Meeting Planner and add your team cities. The tool highlights hours where the most team members are within business hours simultaneously.",
-      url: "https://www.purstech.com/tools/time-zone-converter" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -104,7 +83,6 @@ export default function TimeZoneConverterPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <TimeZoneClient>

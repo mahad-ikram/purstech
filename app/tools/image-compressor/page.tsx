@@ -66,27 +66,6 @@ const APP_SCHEMA = {
 };
 
 // ✅ HowTo — 4 steps matching the tool workflow
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Compress an Image Online",
-  description: "Use PursTech's free Image Compressor to reduce JPEG, PNG and WebP file sizes instantly.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Upload your images",
-      text: "Drop images onto the upload zone or click to browse. You can upload up to 20 images at once for batch compression.",
-      url: "https://www.purstech.com/tools/image-compressor" },
-    { "@type": "HowToStep", position: 2, name: "Choose quality and format",
-      text: "Adjust the quality slider or pick a preset (Web 80%, Email 70%, Print 92%). Select WebP for the best compression, or keep Auto to preserve the original format.",
-      url: "https://www.purstech.com/tools/image-compressor" },
-    { "@type": "HowToStep", position: 3, name: "Preview the results",
-      text: "Each compressed image shows the new file size and percentage savings. Click Compare to see a side-by-side before/after comparison.",
-      url: "https://www.purstech.com/tools/image-compressor" },
-    { "@type": "HowToStep", position: 4, name: "Download",
-      text: "Click Save next to any image to download it. Use Download All to save every compressed image at once.",
-      url: "https://www.purstech.com/tools/image-compressor" },
-  ],
-};
-
 // ✅ FAQPage — 5 questions from client, now server-rendered for crawlers
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
@@ -132,7 +111,6 @@ export default function ImageCompressorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
 

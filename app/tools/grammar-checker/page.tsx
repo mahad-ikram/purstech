@@ -82,32 +82,6 @@ const APP_SCHEMA = {
 // ── HowTo schema ───────────────────────────────────────────────────────────
 // ✅ Added — matches the 4-step workflow in the tool
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type":    "HowTo",
-  name:       "How to Check Your Grammar Online",
-  description:"Use PursTech's free Grammar Checker to find and fix grammar, spelling, style and passive voice issues.",
-  totalTime:  "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1,
-      name:    "Select your writing goal and language",
-      text:    "Choose from six writing goals (General, Email, Essay, Blog, Business or Creative) and select your language (EN-US, EN-GB, DE, FR, ES or PT) to tailor the feedback to your context.",
-      url:     "https://www.purstech.com/tools/grammar-checker" },
-    { "@type": "HowToStep", position: 2,
-      name:    "Paste or type your text",
-      text:    "Paste your document, email, essay or blog post into the text editor. You can also click Load Sample to see the tool in action.",
-      url:     "https://www.purstech.com/tools/grammar-checker" },
-    { "@type": "HowToStep", position: 3,
-      name:    "Click Check Grammar",
-      text:    "Click the Check Grammar button or press Ctrl+Enter. LanguageTool analyses your text against 6,000+ rules and highlights every issue with colour-coded markers.",
-      url:     "https://www.purstech.com/tools/grammar-checker" },
-    { "@type": "HowToStep", position: 4,
-      name:    "Review highlights and apply fixes",
-      text:    "Click any highlighted error to see the explanation and one-click fix. Use Fix All to apply all suggestions at once. Review the error breakdown chart, passive voice detector and overused word finder in the sidebar.",
-      url:     "https://www.purstech.com/tools/grammar-checker" },
-  ],
-};
-
 // ── FAQPage schema ─────────────────────────────────────────────────────────
 
 const FAQ_SCHEMA = {
@@ -156,7 +130,6 @@ export default function GrammarCheckerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
 

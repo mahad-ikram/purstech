@@ -47,27 +47,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Generate a Strong Random Password",
-  description: "Use PursTech's free Password Generator to create cryptographically secure passwords instantly.",
-  totalTime: "PT30S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Set password length",
-      text: "Drag the slider to choose a length between 6 and 64 characters. 16+ characters is recommended for most accounts.",
-      url: "https://www.purstech.com/tools/password-generator" },
-    { "@type": "HowToStep", position: 2, name: "Choose character types",
-      text: "Enable uppercase, lowercase, numbers and symbols for maximum entropy. Check Exclude Ambiguous to avoid characters that look similar (I, l, 1, O, 0).",
-      url: "https://www.purstech.com/tools/password-generator" },
-    { "@type": "HowToStep", position: 3, name: "Click Generate",
-      text: "Click Generate Password to instantly create cryptographically secure passwords using your browser's crypto.getRandomValues API.",
-      url: "https://www.purstech.com/tools/password-generator" },
-    { "@type": "HowToStep", position: 4, name: "Copy and store",
-      text: "Click Copy next to any password, or Copy All / Download .txt for a batch. Store passwords in a password manager like Bitwarden or 1Password.",
-      url: "https://www.purstech.com/tools/password-generator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -100,7 +79,6 @@ export default function PasswordGeneratorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <PasswordGeneratorClient />

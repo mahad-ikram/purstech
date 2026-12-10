@@ -47,27 +47,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Use the Online Markdown Editor",
-  description: "Use PursTech\'s free Markdown Editor to write, preview and export Markdown documents.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Write in the editor",
-      text: "Type Markdown in the left pane. Use the toolbar buttons for quick formatting — bold, italic, headings, code, lists, tables and more.",
-      url: "https://www.purstech.com/tools/markdown-editor" },
-    { "@type": "HowToStep", position: 2, name: "Watch the live preview",
-      text: "The right pane renders your Markdown in real time. Switch between Split, Editor-only or Preview-only layouts using the view buttons.",
-      url: "https://www.purstech.com/tools/markdown-editor" },
-    { "@type": "HowToStep", position: 3, name: "Toggle dark preview mode",
-      text: "Click the sun/moon button to switch the preview between light and dark mode — useful for checking how your content looks in different environments.",
-      url: "https://www.purstech.com/tools/markdown-editor" },
-    { "@type": "HowToStep", position: 4, name: "Export in your format",
-      text: "Download as .md for GitHub and Markdown platforms, Copy HTML for email or CMS use, or export as a complete HTML file ready to open in any browser.",
-      url: "https://www.purstech.com/tools/markdown-editor" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -100,7 +79,6 @@ export default function MarkdownEditorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <MarkdownEditorClient />

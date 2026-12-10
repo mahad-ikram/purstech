@@ -60,24 +60,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Use the Diff Checker",
-  description: "Use PursTech's free Diff Checker to compare two texts and highlight every difference.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Paste Both Texts",
-      text: "Paste your original text in the left panel and your modified or updated text in the right panel. Works with any plain text or code.",
-      url: "https://www.purstech.com/tools/diff-checker" },
-    { "@type": "HowToStep", position: 2, name: "Click Compare",
-      text: "Hit the Compare Texts button. The tool instantly analyses both texts line by line and highlights every difference.",
-      url: "https://www.purstech.com/tools/diff-checker" },
-    { "@type": "HowToStep", position: 3, name: "Review the Results",
-      text: "Green lines were added, red lines were removed. Unchanged lines appear normally. A summary shows the total count of each type. Toggle Ignore Whitespace to skip spacing-only differences.",
-      url: "https://www.purstech.com/tools/diff-checker" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -112,7 +94,6 @@ export default function DiffCheckerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <DiffCheckerClient />

@@ -60,27 +60,6 @@ const APP_SCHEMA = {
 };
 
 // ✅ HowTo schema ADDED
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Use the Online SVG Editor",
-  description: "Use PursTech's free SVG Editor to create, edit and export SVG files instantly in your browser.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose a template or start from scratch",
-      text: "Select one of 10 built-in templates from the Templates panel, or type your own SVG code directly in the editor. The live preview updates with every keystroke.",
-      url: "https://www.purstech.com/tools/svg-editor" },
-    { "@type": "HowToStep", position: 2, name: "Edit and insert shapes",
-      text: "Click shapes from the toolbar (rect, circle, ellipse, line, polygon, text, path, group) to insert them at the cursor. Use Ctrl+Z to undo and Ctrl+Y to redo.",
-      url: "https://www.purstech.com/tools/svg-editor" },
-    { "@type": "HowToStep", position: 3, name: "Clean and optimise",
-      text: "Click Format to prettify, Minify to compact the code, Optimize to strip Inkscape/Figma/Illustrator artifacts, and Make Responsive to remove fixed dimensions.",
-      url: "https://www.purstech.com/tools/svg-editor" },
-    { "@type": "HowToStep", position: 4, name: "Export your SVG",
-      text: "Download as SVG, copy as React JSX, copy as CSS data URI, or export as PNG at 1x, 2x, 3x or 4x resolution.",
-      url: "https://www.purstech.com/tools/svg-editor" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -115,7 +94,6 @@ export default function SVGEditorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <SVGEditorClient>

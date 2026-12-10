@@ -77,39 +77,6 @@ const faqSchema = {
 ],
 };
 
-const howToSchema = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Use Passport Photo Maker Free Online",
-  "description": "Create official 300 DPI passport and visa photos locally in your browser. Includes US 2×2 in, UK/EU/Schengen/India/Pakistan 35×45 mm presets, AI background removal, and 4×6 printable sheets.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Choose Country Standard",
-      "text": "Select US 2×2 in, UK/EU/Schengen 35×45mm, India, Canada, or custom visa dimensions."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Upload & Align Portrait",
-      "text": "Drop a front-facing portrait and align eyes/crown inside the biometric head-height guides."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "Set Compliant Background",
-      "text": "Keep clean white or light-gray studio tones with exact 300 DPI print resolution."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Download Single or 4×6 Print Sheet",
-      "text": "Export either a digital visa JPG or a ready-to-print 4×6-inch multi-photo sheet."
-    }
-  ]
-};
-
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -140,7 +107,6 @@ export default function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <PassportPhotoClient />
     </>

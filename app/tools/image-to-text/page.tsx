@@ -49,27 +49,6 @@ const APP_SCHEMA = {
   publisher: { "@type": "Organization", "@id": "https://www.purstech.com/#organization", name: "PursTech", logo: { "@type": "ImageObject", url: "https://www.purstech.com/og-image.png", width: 1200, height: 630 } },
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Extract Text from an Image Online",
-  description: "Use PursTech's free OCR tool to extract text from any image instantly in your browser.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Upload or paste your image",
-      text: "Drop an image, click to browse, paste from clipboard with Ctrl+V, take a photo, or enter an image URL. Supports JPEG, PNG, WebP and GIF.",
-      url: "https://www.purstech.com/tools/image-to-text" },
-    { "@type": "HowToStep", position: 2, name: "Select language and preprocess",
-      text: "Choose the language of the text in your image from 30+ supported languages. Enable preprocessing options (Grayscale, Contrast, Sharpen, Invert) to improve accuracy on difficult images.",
-      url: "https://www.purstech.com/tools/image-to-text" },
-    { "@type": "HowToStep", position: 3, name: "Extract and review",
-      text: "Click Extract Text. The OCR engine analyses your image locally in your browser using WebAssembly — no server upload. Review the word confidence heatmap to spot any errors.",
-      url: "https://www.purstech.com/tools/image-to-text" },
-    { "@type": "HowToStep", position: 4, name: "Copy or download",
-      text: "Edit any mistakes directly in the editable text area, then copy to clipboard or download as a TXT file.",
-      url: "https://www.purstech.com/tools/image-to-text" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -113,7 +92,6 @@ export default function ImageToTextPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <ImageToTextClient>

@@ -75,27 +75,6 @@ const APP_SCHEMA = {
 // ─── HowTo schema ─────────────────────────────────────────────────────────────
 // 4 steps — matches the 4-step How to Use section in client.tsx
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Convert Color Codes Online",
-  description: "Use PursTech's free Color Code Converter to convert between HEX, RGB, HSL, CMYK and more.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Pick or enter a color",
-      text: "Click the color picker or type any HEX code directly. All format conversions (RGB, HSL, CMYK etc.) update instantly.",
-      url: "https://www.purstech.com/tools/color-code-converter" },
-    { "@type": "HowToStep", position: 2, name: "Copy in any format",
-      text: "Hover over any format row and click Copy to grab the value. Use the CSS variable format for design system tokens.",
-      url: "https://www.purstech.com/tools/color-code-converter" },
-    { "@type": "HowToStep", position: 3, name: "Generate tints and shades",
-      text: "Click any swatch in the tints or shades row to update the main color and build a complete scale for your design system.",
-      url: "https://www.purstech.com/tools/color-code-converter" },
-    { "@type": "HowToStep", position: 4, name: "Check WCAG accessibility",
-      text: "The WCAG contrast checker shows whether your color meets AA or AAA accessibility standards for text on white or black backgrounds.",
-      url: "https://www.purstech.com/tools/color-code-converter" },
-  ],
-};
-
 // ─── FAQPage schema ───────────────────────────────────────────────────────────
 // ✅ Must be server-rendered — moved from client.tsx
 // 5 questions matching the FAQ array in client.tsx
@@ -134,7 +113,6 @@ export default function ColorCodeConverterPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <ColorCodeConverterClient />

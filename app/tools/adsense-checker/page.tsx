@@ -72,44 +72,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  name: "How to Audit a Website for Google AdSense Approval",
-  description: "Use PursTech's free 26-point Google AdSense Readiness Checker to detect and fix Low Value Content and technical blockers before requesting a review.",
-  totalTime: "PT1M",
-  step: [
-    {
-      "@type": "HowToStep",
-      position: 1,
-      name: "Enter your website URL",
-      text: "Type your domain name (e.g., purstech.com) into the Live Website Audit tab and click Run 26-Point Audit.",
-      url: "https://www.purstech.com/tools/adsense-checker",
-    },
-    {
-      "@type": "HowToStep",
-      position: 2,
-      name: "Review Hard Requirements & Site Structure",
-      text: "Verify that all 4 Hard Categories pass (900/900 pts): Site Scale (25+ indexed pages), Required Pages (/about, /privacy, /contact, /terms), Site Structure (robots.txt, sitemap.xml, ads.txt), and Policy Compliance.",
-      url: "https://www.purstech.com/tools/adsense-checker",
-    },
-    {
-      "@type": "HowToStep",
-      position: 3,
-      name: "Inspect Per-Page Content Ratio & V-O-T-C-R Scores",
-      text: "Check the Sampled Pages table to ensure every tool or article page has at least 1,500+ characters of server-rendered editorial text, a 75%+ content-to-boilerplate ratio, and native <details> FAQs.",
-      url: "https://www.purstech.com/tools/adsense-checker",
-    },
-    {
-      "@type": "HowToStep",
-      position: 4,
-      name: "Fix flagged items & export your audit report",
-      text: "Follow the inline remediation steps for any warnings, generate your ads.txt file in Tab 3 if missing, and download your full Markdown or JSON audit report.",
-      url: "https://www.purstech.com/tools/adsense-checker",
-    },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -196,7 +158,6 @@ export default function AdsenseCheckerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
 

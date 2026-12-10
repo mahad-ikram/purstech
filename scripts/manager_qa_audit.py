@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-PursTech OS — 2-Stage Executive Manager QA Auditor (Hardened v2)
-Stage A: Deterministic JSX, 4x JSON-LD, AdSlot, and ads.txt checks.
+PursTech OS — 2-Stage Executive Manager QA Auditor (Hardened v2.1)
+Stage A: Deterministic JSX, 2026 JSON-LD (SoftwareApplication/WebApplication + BreadcrumbList,
+         blocking deprecated HowTo), AdSlot, and ads.txt checks.
 Stage B: Cross-model Manager LLM audit via Groq (openai/gpt-oss-120b) with Gemini fallback.
 Parses real JSON pass/fail verdicts, posts structured QA report comment onto the GitHub PR,
 and logs results into Supabase qa_verifications + api_quota_ledger.
@@ -85,8 +86,13 @@ def run_stage_a(changed: list[str]) -> tuple[bool, list[dict]]:
         cpath = os.path.join(ROOT, f"app/tools/{slug}/client.tsx")
         if os.path.exists(ppath):
             ptxt = open(ppath, encoding="utf-8").read()
-            ok_4x = all(sc in ptxt for sc in ["WebApplication", "HowTo", "FAQPage", "BreadcrumbList"])
-            checks.append({"check": f"{slug}: 4x JSON-LD schemas", "passed": ok_4x})
+            has_app = ("SoftwareApplication" in ptxt) or ("WebApplication" in ptxt)
+            has_breadcrumb = "BreadcrumbList" in ptxt
+            no_deprecated_howto = ('"HowTo"' not in ptxt) and ("'HowTo'" not in ptxt)
+            checks.append({
+                "check": f"{slug}: 2026 JSON-LD (SoftwareApp/WebApp + BreadcrumbList, no deprecated HowTo)",
+                "passed": has_app and has_breadcrumb and no_deprecated_howto,
+            })
         if os.path.exists(cpath):
             ctxt = open(cpath, encoding="utf-8").read()
             ok_ui = "<AdSlot" in ctxt and ctxt.count("<main") == ctxt.count("</main>")

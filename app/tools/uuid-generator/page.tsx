@@ -44,24 +44,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Generate UUIDs Online",
-  description: "Use PursTech's free UUID Generator to create cryptographically secure unique identifiers in seconds.",
-  totalTime: "PT10S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Set the quantity",
-      text: "Use the slider to choose how many UUIDs to generate at once — from 1 to 50.",
-      url: "https://www.purstech.com/tools/uuid-generator" },
-    { "@type": "HowToStep", position: 2, name: "Choose a format",
-      text: "Pick Standard, UPPERCASE, No Hyphens or With Braces depending on what your code or database requires.",
-      url: "https://www.purstech.com/tools/uuid-generator" },
-    { "@type": "HowToStep", position: 3, name: "Generate and copy",
-      text: "Click Generate. Copy individual UUIDs, click Copy All for a newline-separated list, or Download TXT for use in database seeding scripts.",
-      url: "https://www.purstech.com/tools/uuid-generator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -96,7 +78,6 @@ export default function UUIDGeneratorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <UUIDGeneratorClient>

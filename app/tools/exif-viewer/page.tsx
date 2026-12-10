@@ -26,39 +26,6 @@ const webAppSchema = {
   creator: { "@type": "Person", name: "Mahad Ikram", url: "https://www.purstech.com/about" },
 };
 
-const howToSchema = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Use EXIF, Camera & GPS Metadata Viewer on PursTech",
-  "description": "Inspect hidden EXIF camera make, model, ISO, aperture, focal length, exact GPS map coordinates, and C2PA AI flags—and scrub all metadata in 1 click 100% locally in your browser.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Drop Any Photo Locally",
-      "text": "No 50MB server cap like cloud tools—parsed directly in browser memory via DataView."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Read Camera, ISO & GPS",
-      "text": "Inspect Make, Model, Software, ISO, Aperture, Focal Length, and exact GPS coordinates."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "Check Map & AI Flags",
-      "text": "Open detected GPS coordinates on OpenStreetMap and inspect XMP / C2PA AI credentials."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Scrub EXIF in 1 Click",
-      "text": "Download a spotless metadata-free JPG right here or export the forensic JSON report."
-    }
-  ]
-};
-
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -135,7 +102,6 @@ export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <ExifViewerClient />

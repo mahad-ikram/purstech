@@ -64,27 +64,6 @@ const APP_SCHEMA = {
 };
 
 // ✅ Added — 4-step workflow matching the tool
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Convert HTML to Markdown",
-  description: "Use PursTech's free HTML to Markdown Converter to get clean GFM output instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Paste your HTML",
-      text: "Paste HTML source code into the left panel. Use the Paste HTML button to grab from your clipboard, or type directly.",
-      url: "https://www.purstech.com/tools/html-to-markdown" },
-    { "@type": "HowToStep", position: 2, name: "Configure options",
-      text: "Toggle GFM Tables, fenced code blocks, image handling and header style. Choose your preferred bullet character.",
-      url: "https://www.purstech.com/tools/html-to-markdown" },
-    { "@type": "HowToStep", position: 3, name: "Review the output",
-      text: "The Markdown output appears instantly on the right. Toggle to Preview mode to see how the Markdown will render.",
-      url: "https://www.purstech.com/tools/html-to-markdown" },
-    { "@type": "HowToStep", position: 4, name: "Copy or download",
-      text: "Copy the Markdown to clipboard or download as a .md file ready for GitHub, Notion, Obsidian or any Markdown platform.",
-      url: "https://www.purstech.com/tools/html-to-markdown" },
-  ],
-};
-
 // ✅ FAQPage moved from client.tsx — crawlers need server-rendered FAQ
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
@@ -119,7 +98,6 @@ export default function HtmlToMarkdownPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <HtmlToMarkdownClient />

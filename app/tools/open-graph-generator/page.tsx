@@ -44,27 +44,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Generate Open Graph Tags",
-  description: "Use PursTech's free Open Graph Generator to create perfect OG and Twitter Card tags instantly.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Fill in your details",
-      text: "Enter your page title, description, image URL, page URL and site name. Use the recommended 1200x630px dimensions for best results across all platforms.",
-      url: "https://www.purstech.com/tools/open-graph-generator" },
-    { "@type": "HowToStep", position: 2, name: "Preview every platform",
-      text: "Click through Facebook, Twitter, LinkedIn, Discord and Slack tabs to see exactly how your link will look when shared on each platform.",
-      url: "https://www.purstech.com/tools/open-graph-generator" },
-    { "@type": "HowToStep", position: 3, name: "Copy and deploy",
-      text: "Click Copy Code and paste all tags inside your HTML head. Or click Download .html to save the snippet file for later.",
-      url: "https://www.purstech.com/tools/open-graph-generator" },
-    { "@type": "HowToStep", position: 4, name: "Clear the cache",
-      text: "After deploying, use the debug links to force Facebook, LinkedIn and Twitter to re-crawl your page and update their cached previews.",
-      url: "https://www.purstech.com/tools/open-graph-generator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -106,7 +85,6 @@ export default function OpenGraphPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <OpenGraphClient>

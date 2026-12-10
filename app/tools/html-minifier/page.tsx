@@ -57,24 +57,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Minify HTML Online",
-  description: "Use PursTech's free HTML Minifier to reduce HTML file size instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Set Your Options",
-      text: "Choose which minification steps to apply. Remove Comments and Collapse Whitespace are safe for all HTML. Remove Optional Tags is more aggressive and should be tested.",
-      url: "https://www.purstech.com/tools/html-minifier" },
-    { "@type": "HowToStep", position: 2, name: "Paste Your HTML",
-      text: "Copy your HTML from your editor and paste it into the input box. Click Load Sample to see a typical before/after comparison.",
-      url: "https://www.purstech.com/tools/html-minifier" },
-    { "@type": "HowToStep", position: 3, name: "Minify and Download",
-      text: "Click Minify HTML. The size saving is shown immediately. Copy the output to clipboard or download as a .html file for your deployment.",
-      url: "https://www.purstech.com/tools/html-minifier" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -107,7 +89,6 @@ export default function HTMLMinifierPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <HTMLMinifierClient />

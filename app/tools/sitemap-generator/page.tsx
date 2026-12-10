@@ -45,27 +45,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Generate an XML Sitemap",
-  description: "Use PursTech's free XML Sitemap Generator to create, download, and submit your website's sitemap.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter your domain",
-      text: "Add your website domain at the top. This converts relative paths like /about into full URLs. A warning appears if you forget.",
-      url: "https://www.purstech.com/tools/sitemap-generator" },
-    { "@type": "HowToStep", position: 2, name: "Add your URLs",
-      text: "Use the URL Builder to add pages one by one, or switch to Bulk Import to paste a list of paths all at once. Smart Priority auto-sets importance by URL depth.",
-      url: "https://www.purstech.com/tools/sitemap-generator" },
-    { "@type": "HowToStep", position: 3, name: "Download and upload",
-      text: "Click Download to save sitemap.xml. Upload it to your website root so it is accessible at yoursite.com/sitemap.xml.",
-      url: "https://www.purstech.com/tools/sitemap-generator" },
-    { "@type": "HowToStep", position: 4, name: "Submit to Google",
-      text: "Open Search Console, go to Sitemaps, enter your URL and submit. Then use our Ping Google button to request immediate crawling.",
-      url: "https://www.purstech.com/tools/sitemap-generator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -98,7 +77,6 @@ export default function SitemapGeneratorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <SitemapGeneratorClient>

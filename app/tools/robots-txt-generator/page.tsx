@@ -46,27 +46,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Create a Robots.txt File",
-  description: "Use PursTech's free generator to create and test a robots.txt file for your website.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose a preset (Optional)",
-      text: "Select a CMS preset like WordPress or Shopify to automatically load the recommended allow/disallow rules.",
-      url: "https://www.purstech.com/tools/robots-txt-generator" },
-    { "@type": "HowToStep", position: 2, name: "Add custom rules",
-      text: "Add custom Allow or Disallow paths for specific user-agents. Ensure paths begin with a forward slash (/).",
-      url: "https://www.purstech.com/tools/robots-txt-generator" },
-    { "@type": "HowToStep", position: 3, name: "Block AI Bots",
-      text: "Toggle 'Block AI Scrapers' to automatically append disallow rules for GPTBot, ClaudeBot, CCBot, and others.",
-      url: "https://www.purstech.com/tools/robots-txt-generator" },
-    { "@type": "HowToStep", position: 4, name: "Test and Download",
-      text: "Use the Live URL Tester to ensure your rules are working as intended, then click Download to save the file.",
-      url: "https://www.purstech.com/tools/robots-txt-generator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -99,7 +78,6 @@ export default function RobotsTxtPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <RobotsTxtClient>

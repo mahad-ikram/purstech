@@ -44,24 +44,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Convert Text to Speech Online",
-  description: "Use PursTech's free Text to Speech tool to hear any text spoken aloud in seconds.",
-  totalTime: "PT30S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter your text",
-      text: "Type or paste up to 5,000 characters into the text box, or click 'Load sample' to try it immediately.",
-      url: "https://www.purstech.com/tools/text-to-speech" },
-    { "@type": "HowToStep", position: 2, name: "Choose a voice and adjust settings",
-      text: "Select any voice from your device's installed voices. Adjust speed (0.5× to 2×), pitch and volume using the sliders.",
-      url: "https://www.purstech.com/tools/text-to-speech" },
-    { "@type": "HowToStep", position: 3, name: "Press Speak",
-      text: "Click the Speak button to hear your text. Pause, resume or stop at any time.",
-      url: "https://www.purstech.com/tools/text-to-speech" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -92,7 +74,6 @@ export default function TextToSpeechPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <TextToSpeechClient>

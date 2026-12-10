@@ -46,24 +46,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Format and Validate JSON Online",
-  description: "Use PursTech's free JSON Formatter to beautify, minify or validate JSON instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Paste your JSON",
-      text: "Copy your raw or minified JSON and paste it into the input box. Click Load sample JSON to try it out with example data.",
-      url: "https://www.purstech.com/tools/json-formatter" },
-    { "@type": "HowToStep", position: 2, name: "Choose an action",
-      text: "Click Format to beautify with proper indentation, Minify to compress it for production, or Validate to check for errors without changing anything.",
-      url: "https://www.purstech.com/tools/json-formatter" },
-    { "@type": "HowToStep", position: 3, name: "Copy or download",
-      text: "Your formatted JSON appears with colour syntax highlighting. Click Copy to use it anywhere, or Download to save as a .json file.",
-      url: "https://www.purstech.com/tools/json-formatter" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -98,7 +80,6 @@ export default function JSONFormatterPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <JSONFormatterClient />

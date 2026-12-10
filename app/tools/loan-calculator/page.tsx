@@ -45,27 +45,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Calculate a Loan Payment",
-  description: "Use PursTech\'s free Loan Calculator to calculate monthly payments, total interest and amortization schedule instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter loan details",
-      text: "Input the loan amount, annual interest rate and term in years. Results update instantly as you type.",
-      url: "https://www.purstech.com/tools/loan-calculator" },
-    { "@type": "HowToStep", position: 2, name: "Simulate extra payments",
-      text: "Enter any extra monthly amount to see exactly how much interest you save and how many months you cut from the loan.",
-      url: "https://www.purstech.com/tools/loan-calculator" },
-    { "@type": "HowToStep", position: 3, name: "Review the amortization schedule",
-      text: "Expand the full schedule to see every monthly payment broken into principal and interest portions. Download as CSV for spreadsheet analysis.",
-      url: "https://www.purstech.com/tools/loan-calculator" },
-    { "@type": "HowToStep", position: 4, name: "Compare two loans",
-      text: "Toggle comparison mode to enter a second loan and see a side-by-side breakdown of monthly payment, total interest and payoff date.",
-      url: "https://www.purstech.com/tools/loan-calculator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -100,7 +79,6 @@ export default function LoanCalculatorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <LoanCalculatorClient />

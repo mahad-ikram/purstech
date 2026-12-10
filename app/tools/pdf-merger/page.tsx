@@ -45,27 +45,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Merge PDF Files Online",
-  description: "Use PursTech's free PDF Merger to combine multiple PDFs into one document instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Upload your PDFs",
-      text: "Drop multiple PDF files into the upload zone or click to browse. Each file shows its page count and file size.",
-      url: "https://www.purstech.com/tools/pdf-merger" },
-    { "@type": "HowToStep", position: 2, name: "Reorder and set page ranges",
-      text: "Drag files to set the order they'll appear in the merged PDF. Optionally enter a page range for each file (e.g. 1-3, 5) — blank includes all pages.",
-      url: "https://www.purstech.com/tools/pdf-merger" },
-    { "@type": "HowToStep", position: 3, name: "Add metadata (optional)",
-      text: "Click Set Metadata to add a title and author to the merged PDF — useful for sharing or archiving.",
-      url: "https://www.purstech.com/tools/pdf-merger" },
-    { "@type": "HowToStep", position: 4, name: "Merge and download",
-      text: "Click Merge PDFs. The combined PDF is created in your browser and downloads instantly — no server upload, no wait.",
-      url: "https://www.purstech.com/tools/pdf-merger" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -107,7 +86,6 @@ export default function PDFMergerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <PDFMergerClient>

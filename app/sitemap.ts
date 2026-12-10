@@ -148,20 +148,19 @@ const NEW_BLOG_SLUGS = new Set([
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   // Stable per-content dates so lastModified stops changing every request
   // (dynamic dates train Googlebot to ignore lastModified & waste crawl budget).
   // Bump these ONLY when the underlying pages actually change.
-  const TOOLS_REV      = new Date("2026-12-03");  // last tool-content revision (SEO batches)
+  const TOOLS_REV      = new Date("2026-12-09");  // last tool-content revision (SEO batches)
   const CATEGORIES_REV = new Date("2026-06-15");  // category pages last touched
   const STATIC_REV     = new Date("2026-06-15");  // about/privacy/terms rarely change
-  const BLOG_REV       = new Date("2026-12-06");  // newest blog batch (GIMP/Canva, TinyPNG)
+  const BLOG_REV       = new Date("2026-12-09");  // newest blog batch (GIMP/Canva, TinyPNG)
 
   // ── Core pages (8) ──────────────────────────────────────────────────────────
   const corePages: MetadataRoute.Sitemap = [
-    { url: BASE_URL,               lastModified: now, changeFrequency: "daily",   priority: 1.0 },
-    { url: `${BASE_URL}/tools`,    lastModified: now, changeFrequency: "daily",   priority: 0.9 },
-    { url: `${BASE_URL}/blog`,     lastModified: now, changeFrequency: "daily",   priority: 0.7 },
+    { url: BASE_URL,               lastModified: TOOLS_REV, changeFrequency: "daily",   priority: 1.0 },
+    { url: `${BASE_URL}/tools`,    lastModified: TOOLS_REV, changeFrequency: "daily",   priority: 0.9 },
+    { url: `${BASE_URL}/blog`,     lastModified: BLOG_REV, changeFrequency: "daily",   priority: 0.7 },
     { url: `${BASE_URL}/about`,    lastModified: STATIC_REV, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE_URL}/contact`,  lastModified: STATIC_REV, changeFrequency: "monthly", priority: 0.5 },
     { url: `${BASE_URL}/privacy`,  lastModified: STATIC_REV, changeFrequency: "yearly",  priority: 0.3 },

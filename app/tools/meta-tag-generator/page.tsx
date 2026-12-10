@@ -46,27 +46,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Generate SEO Meta Tags",
-  description: "Use PursTech\'s free Meta Tag Generator to create perfectly optimised SEO meta tags instantly.",
-  totalTime: "PT3M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose a template or start fresh",
-      text: "Select a page-type template (Blog Post, Homepage, Product Page etc.) for a pre-filled starting point, or leave fields blank and type your own.",
-      url: "https://www.purstech.com/tools/meta-tag-generator" },
-    { "@type": "HowToStep", position: 2, name: "Fill in Basic SEO, Open Graph and Twitter fields",
-      text: "Enter your page title and description in the Basic SEO tab — they auto-populate the Open Graph and Twitter tabs. Switch tabs to add social-specific overrides, OG image URL and Twitter handle.",
-      url: "https://www.purstech.com/tools/meta-tag-generator" },
-    { "@type": "HowToStep", position: 3, name: "Review the SERP preview and SEO grade",
-      text: "Watch the live mobile and desktop Google SERP preview update as you type. Check your SEO grade (A-F) and follow the actionable tips to improve click-through rates.",
-      url: "https://www.purstech.com/tools/meta-tag-generator" },
-    { "@type": "HowToStep", position: 4, name: "Copy or download",
-      text: "Click Copy All to copy the complete meta tag block, copy individual sections, or click Download .html to save the snippet file.",
-      url: "https://www.purstech.com/tools/meta-tag-generator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -108,7 +87,6 @@ export default function MetaTagGeneratorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <MetaTagGeneratorClient>

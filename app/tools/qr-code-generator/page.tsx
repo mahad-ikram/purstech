@@ -50,24 +50,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Generate a QR Code Online",
-  description: "Use PursTech's free QR Code Generator to create a scannable QR code in seconds.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose QR type",
-      text: "Select what your QR code should do — open a URL, share WiFi credentials, save a contact, dial a phone number, pre-fill an email, or display text.",
-      url: "https://www.purstech.com/tools/qr-code-generator" },
-    { "@type": "HowToStep", position: 2, name: "Enter your content",
-      text: "Fill in the fields for your chosen type. The QR code preview updates instantly as you type. Verify the encoded data shown below the preview.",
-      url: "https://www.purstech.com/tools/qr-code-generator" },
-    { "@type": "HowToStep", position: 3, name: "Customise colours and download",
-      text: "Optionally pick custom QR and background colours, set the error correction level (H for print), then download as PNG or SVG. Always scan-test before printing in bulk.",
-      url: "https://www.purstech.com/tools/qr-code-generator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -112,7 +94,6 @@ export default function QRCodeGeneratorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <QRCodeGeneratorClient>

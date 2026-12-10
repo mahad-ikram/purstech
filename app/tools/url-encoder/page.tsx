@@ -46,24 +46,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Encode or Decode a URL",
-  description: "Use PursTech's free URL Encoder to encode or decode URLs and query parameters in seconds.",
-  totalTime: "PT15S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose a mode",
-      text: "Select Encode Component for query parameter values, Encode Full URL to encode a complete URL while preserving its structure, or Decode to reverse any percent-encoding.",
-      url: "https://www.purstech.com/tools/url-encoder" },
-    { "@type": "HowToStep", position: 2, name: "Paste your content",
-      text: "Type or paste your URL or text. Click Load Sample to see a practical example.",
-      url: "https://www.purstech.com/tools/url-encoder" },
-    { "@type": "HowToStep", position: 3, name: "Convert and copy",
-      text: "Click Encode or Decode. The result appears with syntax highlighting. Click Copy to use it in your code or browser, or Use as Input for further operations.",
-      url: "https://www.purstech.com/tools/url-encoder" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -96,7 +78,6 @@ export default function URLEncoderPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <URLEncoderClient>

@@ -47,27 +47,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Calculate Tip and Split a Bill",
-  description: "Use PursTech's free Tip Calculator to get per-person totals in seconds.",
-  totalTime: "PT30S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose service type",
-      text: "Select the type of service from the presets — restaurant, delivery, taxi and others. This sets the suggested tip percentage automatically.",
-      url: "https://www.purstech.com/tools/tip-calculator" },
-    { "@type": "HowToStep", position: 2, name: "Enter bill and adjust tip",
-      text: "Enter your bill total. Use the quick tip buttons or type a custom percentage. The tip quality label shows whether your tip is standard, good or generous.",
-      url: "https://www.purstech.com/tools/tip-calculator" },
-    { "@type": "HowToStep", position: 3, name: "Set the split mode",
-      text: "Choose even split and enter the number of people, or switch to itemized split to enter what each person ordered individually.",
-      url: "https://www.purstech.com/tools/tip-calculator" },
-    { "@type": "HowToStep", position: 4, name: "Copy or round up",
-      text: "Toggle round-up for easier cash payments, then use Copy Summary to share exact amounts with your group.",
-      url: "https://www.purstech.com/tools/tip-calculator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -102,7 +81,6 @@ export default function TipCalculatorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <TipCalculatorClient>

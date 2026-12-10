@@ -62,24 +62,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Convert Text Case Online",
-  description: "Use PursTech's free Case Converter to instantly convert any text to 12 different case formats.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Paste Your Text",
-      text: "Type or paste any text into the input box. Works with any length — a single word, a sentence or an entire document.",
-      url: "https://www.purstech.com/tools/case-converter" },
-    { "@type": "HowToStep", position: 2, name: "Choose a Case Type",
-      text: "Click any of the 12 case buttons. Your text is converted instantly as you click. A live preview shows how your text looks in each case.",
-      url: "https://www.purstech.com/tools/case-converter" },
-    { "@type": "HowToStep", position: 3, name: "Copy or Download",
-      text: "Click Copy to grab the converted text for the clipboard, or Download to save it as a .txt file.",
-      url: "https://www.purstech.com/tools/case-converter" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -114,7 +96,6 @@ export default function CaseConverterPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <CaseConverterClient />

@@ -44,27 +44,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Calculate Mortgage Payments",
-  description: "Use PursTech's free Mortgage Calculator to calculate your complete monthly payment instantly.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter home and loan details",
-      text: "Input the home price, interest rate, loan term and down payment. The down payment slider shows the PMI warning if below 20%.",
-      url: "https://www.purstech.com/tools/mortgage-calculator" },
-    { "@type": "HowToStep", position: 2, name: "Review the full PITI breakdown",
-      text: "See your complete monthly payment split into Principal & Interest, Property Tax, Insurance, HOA and PMI with a bar chart for each component.",
-      url: "https://www.purstech.com/tools/mortgage-calculator" },
-    { "@type": "HowToStep", position: 3, name: "Check affordability",
-      text: "Switch to the Affordability tab, enter your income and existing debts to see the maximum home price you can afford based on the 28/36 DTI rule.",
-      url: "https://www.purstech.com/tools/mortgage-calculator" },
-    { "@type": "HowToStep", position: 4, name: "Compare rent vs buy",
-      text: "Switch to the Rent vs Buy tab and enter your current rent to see a 5-year financial comparison of buying vs continuing to rent.",
-      url: "https://www.purstech.com/tools/mortgage-calculator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -101,7 +80,6 @@ export default function MortgageCalculatorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <MortgageCalculatorClient />

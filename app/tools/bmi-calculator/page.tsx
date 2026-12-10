@@ -56,23 +56,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Calculate Your BMI", totalTime: "PT1M",
-  description: "Use PursTech's free BMI Calculator to find your Body Mass Index and healthy weight range.",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose Your Units",
-      text: "Select Metric (kg and cm) or Imperial (pounds and feet/inches) — whichever you're most comfortable with.",
-      url: "https://www.purstech.com/tools/bmi-calculator" },
-    { "@type": "HowToStep", position: 2, name: "Enter Height and Weight",
-      text: "Type your current weight and height. The inputs accept decimal values for precise results. Imperial mode splits height into feet and inches.",
-      url: "https://www.purstech.com/tools/bmi-calculator" },
-    { "@type": "HowToStep", position: 3, name: "Get Your Results",
-      text: "Click Calculate to see your BMI score, category, BMI Prime, healthy weight range and where you sit on the full BMI scale gauge.",
-      url: "https://www.purstech.com/tools/bmi-calculator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -107,7 +90,6 @@ export default function BMICalculatorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <BMIClient />

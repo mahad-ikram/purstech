@@ -44,27 +44,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Compress a PDF Online",
-  description: "Use PursTech's free PDF Compressor to reduce PDF file size instantly in your browser.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose compression level",
-      text: "Pick Light for maximum compatibility, Medium for a good balance of size and speed, or Maximum for the smallest possible file size.",
-      url: "https://www.purstech.com/tools/pdf-compressor" },
-    { "@type": "HowToStep", position: 2, name: "Upload your PDFs",
-      text: "Drag and drop one or more PDF files into the upload area, or click to browse your device. Multiple files can be processed at once.",
-      url: "https://www.purstech.com/tools/pdf-compressor" },
-    { "@type": "HowToStep", position: 3, name: "Click Compress",
-      text: "Click the Compress button. All processing happens in your browser using pdf-lib. Watch the before/after size appear for each file.",
-      url: "https://www.purstech.com/tools/pdf-compressor" },
-    { "@type": "HowToStep", position: 4, name: "Download results",
-      text: "Download each compressed PDF individually, or click Download All to get all compressed files in a single ZIP archive.",
-      url: "https://www.purstech.com/tools/pdf-compressor" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -106,7 +85,6 @@ export default function PDFCompressorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <PDFCompressorClient>

@@ -77,39 +77,6 @@ const faqSchema = {
 ],
 };
 
-const howToSchema = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Use Google SERP & Snippet Previewer Free Online",
-  "description": "Simulate how your title tag, meta description, and breadcrumb URL appear on Google Desktop and Mobile search results with real-time pixel width meters.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Enter Title, Meta Description & URL",
-      "text": "Type your SEO title, meta description, and canonical URL to see live pixel widths."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Test Target Query Bold Highlighting",
-      "text": "Add a search keyword to preview how Google bolds matching terms in your snippet."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "Toggle Rich Snippets & Theme",
-      "text": "Switch between Desktop and Mobile, Dark/Light SERP themes, star ratings, and dates."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Copy Ready HTML Meta Tags",
-      "text": "Export exact title and meta description tags once both stay inside Google's pixel limits."
-    }
-  ]
-};
-
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -140,7 +107,6 @@ export default function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <SerpPreviewClient />
     </>

@@ -26,39 +26,6 @@ const webAppSchema = {
   creator: { "@type": "Person", name: "Mahad Ikram", url: "https://www.purstech.com/about" },
 };
 
-const howToSchema = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Use CSS & Tailwind v4 Visual Studio on PursTech",
-  "description": "Visually design 3-stop Linear/Radial/Conic CSS gradients, frosted glassmorphism cards, and 3-layer smooth elevation box shadows with Pure CSS and Tailwind v4 export.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Select Effect Mode",
-      "text": "Switch between 3-Stop Gradients (Linear/Radial/Conic), Glassmorphism, or Smooth Layered Shadows."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Pick Preset or Customize",
-      "text": "Start from 1-click designer presets or dial exact colors, angles, blur, and elevation layers."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "Inspect Dark UI Contrast",
-      "text": "Verify contrast and hairline borders live on a realistic dark-mode SaaS card."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Copy CSS or Tailwind v4",
-      "text": "Export clean Pure CSS (with Safari prefixes) or Tailwind CSS v4 arbitrary classes."
-    }
-  ]
-};
-
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -135,7 +102,6 @@ export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <CssStudioClient />

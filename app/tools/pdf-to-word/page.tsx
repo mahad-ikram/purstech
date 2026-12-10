@@ -46,27 +46,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Convert PDF to Word Online",
-  description: "Use PursTech's free PDF to Word Converter to extract and edit text from any PDF instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose output format",
-      text: "Select .doc for Word compatibility, .txt for plain text, or .html for web use. Enable whitespace cleanup for cleaner output.",
-      url: "https://www.purstech.com/tools/pdf-to-word" },
-    { "@type": "HowToStep", position: 2, name: "Upload your PDF",
-      text: "Drag and drop a text-based PDF. The tool uses PDF.js to extract text directly in your browser — nothing is uploaded to any server.",
-      url: "https://www.purstech.com/tools/pdf-to-word" },
-    { "@type": "HowToStep", position: 3, name: "Review and edit",
-      text: "Read the extracted text in Full or Page-by-page view. Edit directly in the text area to fix any extraction artifacts.",
-      url: "https://www.purstech.com/tools/pdf-to-word" },
-    { "@type": "HowToStep", position: 4, name: "Copy or download",
-      text: "Click Copy Text to paste directly into Word, Notion or email, or click Download to get a .doc, .txt or .html file.",
-      url: "https://www.purstech.com/tools/pdf-to-word" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -110,7 +89,6 @@ export default function PDFToWordPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <PDFToWordClient>

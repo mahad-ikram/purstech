@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-PursTech OS — SEO/GEO Agent v2.0: GSC URL Inspection, SXO Strike-Zone & Drift Auditor
-- Respects live Supabase company_settings (id='default') Master Controls (global_autonomy_enabled & enabled_departments.maintenance_seo)
-- Runs deterministic repo SEO hygiene + drift baseline check (scripts/seo_qrg_lib.py)
-- Calls FREE Google Search Console URL Inspection API (2,000 URLs/day) on pending/rejected URLs
-  and updates Supabase `gsc_indexing_queue` WITHOUT overwriting manual `requested` statuses or titles
-- Pulls live SXO Strike-Zone CTR leaks (sc-domain:purstech.com, America/Los_Angeles 28d window,
-  Pos 4-15.5, >=300 imp, CTR < gsc_target_ctr_pct) into Supabase `gsc_opportunities`
-- Logs live status to `company_departments` ('maintenance_seo'), `company_tasks`, and `api_quota_ledger` ('gsc')
-- Zero paid APIs ($0.00/mo).
+PursTech OS — SEO/GEO Sentinel v3.1 (Hardened): Technical, Persistent Live 17-Rule Drift,
+Free PSI/CrUX, GSC Inspection & SXO Auditor
+- Persists known-good live HTML baselines in Supabase `seo_drift_baselines` across ephemeral CI runs
+  (only updates baselines for URLs with zero CRITICAL errors)
+- Preserves `seo_health_snapshots.issues` as a JSON array (merges Step 1 sync_registries.py issues
+  instead of clobbering them) while writing structured telemetry to dedicated JSONB columns
+- Calls FREE Google Search Console URL Inspection API (2,000 URLs/day) & SXO Strike-Zone sync
+- Strict $0.00/mo budget.
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
 import os
@@ -22,19 +22,26 @@ import urllib.parse
 from typing import Any
 from zoneinfo import ZoneInfo
 
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None  # type: ignore[assignment]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from seo_qrg_lib import audit_repo_seo_hygiene  # noqa: E402
+from seo_qrg_lib import audit_repo_seo_hygiene, compute_weighted_health_score  # noqa: E402
+from seo_sentinel_lib import (  # noqa: E402
+    check_psi_and_crux,
+    check_transport_and_headers,
+    run_live_drift_check,
+)
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 GSC_SITE_URL = "sc-domain:purstech.com"
 DEPT_ID = "maintenance_seo"
 
-# Priority canonical URLs flagged as "Crawled - currently not indexed" in GSC Coverage Drilldown
 PRIORITY_RECOVERY_URLS = [
     ("https://www.purstech.com/blog/strong-password-guide", "Strong Password Guide", "blog"),
     ("https://www.purstech.com/blog/hex-vs-rgb-vs-hsl-color-formats", "HEX vs RGB vs HSL Color Formats", "blog"),
@@ -56,19 +63,23 @@ def sb_headers(merge: bool = False) -> dict[str, str]:
     return h
 
 
-def sb_get(path: str) -> Any:
-    if not (SUPABASE_URL and SUPABASE_KEY):
+def sb_get(path: str, silent_404: bool = False) -> Any:
+    if not (SUPABASE_URL and SUPABASE_KEY) or requests is None:
         return None
     try:
         r = requests.get(f"{SUPABASE_URL}/rest/v1/{path}", headers=sb_headers(), timeout=15)
-        return r.json() if r.ok else None
+        if not r.ok:
+            if not (silent_404 and r.status_code in (400, 404)):
+                print(f"[WARN] Supabase GET {path}: HTTP {r.status_code}")
+            return None
+        return r.json()
     except Exception as e:
         print(f"[WARN] Supabase GET {path} failed: {e}")
         return None
 
 
-def sb_post(table: str, payload: dict[str, Any] | list[dict[str, Any]], on_conflict: str | None = None):
-    if not (SUPABASE_URL and SUPABASE_KEY):
+def sb_post(table: str, payload: dict[str, Any] | list[dict[str, Any]], on_conflict: str | None = None, silent_404: bool = False):
+    if not (SUPABASE_URL and SUPABASE_KEY) or requests is None:
         return None
     url = f"{SUPABASE_URL}/rest/v1/{table}"
     if on_conflict:
@@ -76,15 +87,17 @@ def sb_post(table: str, payload: dict[str, Any] | list[dict[str, Any]], on_confl
     try:
         r = requests.post(url, headers=sb_headers(merge=bool(on_conflict)), json=payload, timeout=20)
         if not r.ok:
-            print(f"[WARN] Supabase POST {table}: {r.status_code} {r.text[:180]}")
-        return r.json() if r.ok else None
+            if not (silent_404 and r.status_code in (400, 404)):
+                print(f"[WARN] Supabase POST {table}: {r.status_code} {r.text[:180]}")
+            return None
+        return r.json()
     except Exception as e:
         print(f"[WARN] Supabase POST {table} error: {e}")
         return None
 
 
 def sb_patch(path: str, payload: dict[str, Any]):
-    if not (SUPABASE_URL and SUPABASE_KEY):
+    if not (SUPABASE_URL and SUPABASE_KEY) or requests is None:
         return None
     try:
         r = requests.patch(f"{SUPABASE_URL}/rest/v1/{path}", headers=sb_headers(), json=payload, timeout=20)
@@ -97,13 +110,12 @@ def sb_patch(path: str, payload: dict[str, Any]):
 
 
 def load_master_controls(dept_key: str = DEPT_ID) -> tuple[bool, float]:
-    """Returns (allowed_to_run, gsc_target_ctr_ratio)."""
     rows = sb_get("company_settings?id=eq.default&select=global_autonomy_enabled,enabled_departments,gsc_target_ctr_pct")
-    target_ctr = 0.015  # default 1.5% threshold for SXO strike-zone alerts
+    target_ctr = 0.015
     if isinstance(rows, list) and rows:
         cfg = rows[0]
         if not cfg.get("global_autonomy_enabled", True):
-            print("[PAUSED] Global Autonomy is OFF in /admin/settings — skipping SEO/GEO v2 run.")
+            print("[PAUSED] Global Autonomy is OFF in /admin/settings — skipping SEO Sentinel v3 run.")
             return False, target_ctr
         depts = cfg.get("enabled_departments") or {}
         if depts.get(dept_key) is False:
@@ -141,7 +153,6 @@ def get_google_ops_token() -> str | None:
 
 
 def inspect_gsc_url(token: str, inspection_url: str) -> dict[str, Any]:
-    """Calls free GSC URL Inspection API v1 for a single URL."""
     try:
         r = requests.post(
             "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
@@ -168,7 +179,6 @@ def inspect_gsc_url(token: str, inspection_url: str) -> dict[str, Any]:
 
 
 def resolve_next_queue_status(existing_status: str | None, verdict: str) -> str:
-    """Promotes to 'indexed' on PASS, flags 'issue' on FAIL, and preserves manual 'requested' state."""
     if verdict == "PASS":
         return "indexed"
     if verdict == "FAIL":
@@ -179,7 +189,6 @@ def resolve_next_queue_status(existing_status: str | None, verdict: str) -> str:
 
 
 def sync_sxo_strike_zone(token: str, target_ctr: float) -> list[dict[str, Any]]:
-    """Finds Pos 4-15.5 pages with >=300 impressions and CTR < target_ctr (28d Pacific Time window)."""
     pt_today = dt.datetime.now(ZoneInfo("America/Los_Angeles")).date()
     end_d = pt_today - dt.timedelta(days=2)
     start_d = end_d - dt.timedelta(days=28)
@@ -229,49 +238,246 @@ def sync_sxo_strike_zone(token: str, target_ctr: float) -> list[dict[str, Any]]:
         return []
 
 
-def check_seo_drift(drift_map: dict[str, str]) -> dict[str, Any]:
-    """Compares current tool metadata/canonical fingerprints against stored baseline."""
+def load_drift_baseline(offline: bool = False) -> dict[str, Any]:
+    """Loads static fingerprints from disk and live baselines from Supabase `seo_drift_baselines`."""
     baseline_path = os.path.join(ROOT, "content", "seo-drift-baseline.json")
-    if not os.path.exists(baseline_path):
+    disk_data: dict[str, Any] = {"fingerprints": {}, "live_snapshots": {}}
+    if os.path.exists(baseline_path):
+        try:
+            disk_data = json.loads(open(baseline_path, encoding="utf-8").read())
+        except Exception:
+            pass
+
+    live_map: dict[str, dict[str, Any]] = dict(disk_data.get("live_snapshots") or {})
+    if not offline:
+        rows = sb_get("seo_drift_baselines?select=url,snapshot&limit=100", silent_404=True)
+        if isinstance(rows, list):
+            for row in rows:
+                if isinstance(row, dict) and row.get("url") and isinstance(row.get("snapshot"), dict):
+                    live_map[row["url"]] = row["snapshot"]
+
+    return {
+        "fingerprints": disk_data.get("fingerprints") or {},
+        "live_snapshots": live_map,
+    }
+
+
+def save_healthy_live_baselines(healthy_snapshots: dict[str, dict[str, Any]]) -> None:
+    """Persists known-good live snapshots to Supabase so ephemeral CI runs diff day-over-day."""
+    if not healthy_snapshots:
+        return
+    now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+    rows = [
+        {"url": u, "snapshot": snap, "updated_at": now_iso}
+        for u, snap in healthy_snapshots.items()
+    ]
+    sb_post("seo_drift_baselines", rows, on_conflict="url", silent_404=True)
+
+
+def check_static_seo_drift(drift_map: dict[str, str], baseline: dict[str, Any]) -> dict[str, Any]:
+    old = baseline.get("fingerprints", {})
+    if not old:
         return {"status": "no_baseline_yet", "changed": [], "added": [], "removed": []}
-    try:
-        old = json.loads(open(baseline_path, encoding="utf-8").read()).get("fingerprints", {})
-        changed = [k for k, v in drift_map.items() if k in old and old[k] != v]
-        added = [k for k in drift_map if k not in old]
-        removed = [k for k in old if k not in drift_map]
-        return {"status": "compared", "changed": changed, "added": added, "removed": removed}
-    except Exception as e:
-        return {"status": f"error: {e}", "changed": [], "added": [], "removed": []}
+    changed = [k for k, v in drift_map.items() if k in old and old[k] != v]
+    added = [k for k in drift_map if k not in old]
+    removed = [k for k in old if k not in drift_map]
+    return {"status": "compared", "changed": changed, "added": added, "removed": removed}
+
+
+def persist_health_snapshot(
+    hygiene: dict[str, Any],
+    score_obj: dict[str, Any],
+    live_drift: dict[str, Any],
+    transport: dict[str, Any],
+    cwv: dict[str, Any],
+) -> None:
+    """
+    Upserts daily SEO Health Snapshot to Supabase while preserving `issues` strictly as a JSON array
+    (merging any Step 1 sync_registries.py issues cleanly).
+    """
+    today_str = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    sm_audit = hygiene.get("sitemap_audit") or {}
+    total_tools = hygiene.get("tools_audited", 74)
+    total_blogs = hygiene.get("blogs_audited", 36)
+    sitemap_urls = 8 + 8 + total_tools + total_blogs
+
+    # Preserve any existing array issues written earlier today by sync_registries.py
+    merged_issues: list[dict[str, Any]] = []
+    existing_snap = sb_get(f"seo_health_snapshots?snapshot_date=eq.{today_str}&select=issues", silent_404=True)
+    if isinstance(existing_snap, list) and existing_snap:
+        prev_issues = existing_snap[0].get("issues")
+        if isinstance(prev_issues, list):
+            merged_issues.extend(
+                [x for x in prev_issues if isinstance(x, dict) and x.get("source") != "seo_sentinel_v3"]
+            )
+
+    for c in hygiene.get("fact_contradictions", [])[:10]:
+        merged_issues.append({"source": "seo_sentinel_v3", "severity": "CRITICAL", "file": c.get("file"), "message": c.get("issue")})
+    for sm_i in sm_audit.get("issues", []):
+        merged_issues.append({"source": "seo_sentinel_v3", "severity": "WARNING", "file": "app/sitemap.ts", "message": sm_i})
+    for f in live_drift.get("findings", [])[:15]:
+        if f.get("severity") in ("CRITICAL", "WARNING"):
+            merged_issues.append({
+                "source": "seo_sentinel_v3",
+                "severity": f.get("severity"),
+                "url": f.get("url"),
+                "rule": f.get("rule"),
+                "message": f.get("message"),
+            })
+
+    transport_summary = (
+        {
+            "https_ok": transport.get("https_ok"),
+            "apex_redirect_ok": transport.get("apex_redirect_ok"),
+            "missing_headers": transport.get("missing_headers", []),
+        }
+        if not transport.get("skipped")
+        else {}
+    )
+    cwv_summary = (
+        {
+            "avg_performance_score": cwv.get("avg_performance_score"),
+            "rate_limited": cwv.get("rate_limited", False),
+            "pages": cwv.get("pages", []),
+        }
+        if not cwv.get("skipped")
+        else {}
+    )
+    drift_summary = {
+        "urls_checked": live_drift.get("urls_checked", 0),
+        "critical": live_drift.get("critical_count", 0),
+        "warning": live_drift.get("warning_count", 0),
+        "info": live_drift.get("info_count", 0),
+        "findings": live_drift.get("findings", [])[:15],
+    }
+
+    extended_payload = {
+        "snapshot_date": today_str,
+        "total_tools": total_tools,
+        "total_blogs": total_blogs,
+        "sitemap_urls": sitemap_urls,
+        "health_score": score_obj["health_score"],
+        "schema_warnings_count": len(hygiene.get("schema_warnings", [])),
+        "score_breakdown": score_obj["breakdown"],
+        "cwv_summary": cwv_summary,
+        "drift_summary": drift_summary,
+        "transport_summary": transport_summary,
+        "issues": merged_issues,
+    }
+    res = sb_post("seo_health_snapshots", extended_payload, on_conflict="snapshot_date", silent_404=True)
+    if res is None:
+        base_payload = {
+            "snapshot_date": today_str,
+            "total_tools": total_tools,
+            "total_blogs": total_blogs,
+            "sitemap_urls": sitemap_urls,
+            "issues": merged_issues,
+        }
+        sb_post("seo_health_snapshots", base_payload, on_conflict="snapshot_date")
+
+    drift_rows = [
+        {
+            "url": f.get("url", ""),
+            "rule": f.get("rule", "unknown"),
+            "severity": f.get("severity", "INFO"),
+            "message": f.get("message", "")[:300],
+            "old_value": json.dumps(f.get("old"))[:300] if f.get("old") is not None else None,
+            "new_value": json.dumps(f.get("new"))[:300] if f.get("new") is not None else None,
+        }
+        for f in live_drift.get("findings", [])
+        if f.get("severity") in ("CRITICAL", "WARNING")
+    ]
+    if drift_rows:
+        sb_post("seo_drift_events", drift_rows[:20], silent_404=True)
 
 
 def main() -> int:
-    allowed, target_ctr = load_master_controls(DEPT_ID)
-    if not allowed:
-        return 0
+    parser = argparse.ArgumentParser(description="PursTech SEO/GEO Sentinel v3.1")
+    parser.add_argument("--offline", action="store_true", help="Skip live HTTP drift, PSI/CrUX, and GSC API calls")
+    parser.add_argument("--skip-cwv", action="store_true", help="Skip Google PSI v5 / CrUX calls")
+    parser.add_argument("--update-baseline", action="store_true", help="Update content/seo-drift-baseline.json on disk")
+    args = parser.parse_args()
 
-    print("=== PursTech SEO/GEO Agent v2.0 — Deterministic Audit ===")
+    if not args.offline:
+        if requests is None:
+            print("[ERROR] Live mode requires `requests` (run `pip install requests` or pass `--offline`).")
+            return 1
+        allowed, target_ctr = load_master_controls(DEPT_ID)
+        if not allowed:
+            return 0
+    else:
+        target_ctr = 0.015
+
+    print("=== PursTech SEO/GEO Sentinel v3.1 — Deterministic + Persistent Live Audit ===")
     hygiene = audit_repo_seo_hygiene(ROOT)
-    drift = check_seo_drift(hygiene["drift_map"])
+    baseline = load_drift_baseline(offline=args.offline)
+    static_drift = check_static_seo_drift(hygiene["drift_map"], baseline)
+    sm_audit = hygiene.get("sitemap_audit") or {}
+
     print(
-        f"[HYGIENE] Tools: {hygiene['tools_audited']} | "
+        f"[HYGIENE] Tools: {hygiene['tools_audited']} | Blogs: {hygiene['blogs_audited']} | "
         f"Metadata flags: {hygiene['metadata_issue_count']} (High: {len(hygiene['high_severity_metadata'])}) | "
         f"Fact contradictions: {len(hygiene['fact_contradictions'])} | "
         f"Deprecated schemas: {len(hygiene['schema_warnings'])} | "
-        f"Drift changed: {len(drift['changed'])}"
+        f"Sitemap issues: {len(sm_audit.get('issues', []))} | "
+        f"Static drift changed: {len(static_drift['changed'])}"
     )
+
+    if args.offline:
+        live_drift: dict[str, Any] = {"skipped": True, "critical_count": 0, "warning_count": 0, "info_count": 0, "findings": []}
+        transport: dict[str, Any] = {"skipped": True}
+        cwv: dict[str, Any] = {"skipped": True}
+    else:
+        transport = check_transport_and_headers()
+        print(
+            f"[TRANSPORT] HTTPS 200: {transport.get('https_ok')} | "
+            f"Apex 301/308->www: {transport.get('apex_redirect_ok')} | "
+            f"Missing headers: {transport.get('missing_headers', [])}"
+        )
+        live_drift = run_live_drift_check(baseline.get("live_snapshots") or {})
+        print(
+            f"[LIVE DRIFT] Checked {live_drift['urls_checked']} live URLs "
+            f"(prior baselines: {len(baseline.get('live_snapshots') or {})}) | "
+            f"CRITICAL: {live_drift['critical_count']} | WARNING: {live_drift['warning_count']} | "
+            f"INFO: {live_drift['info_count']}"
+        )
+        save_healthy_live_baselines(live_drift.get("healthy_snapshots") or {})
+        if args.skip_cwv:
+            cwv = {"skipped": True}
+        else:
+            cwv = check_psi_and_crux()
+            print(
+                f"[PSI/CrUX] Measured {cwv['urls_measured']} mobile URLs | "
+                f"Avg Performance: {cwv.get('avg_performance_score')} | "
+                f"Rate-limited: {cwv.get('rate_limited')} | Errors: {len(cwv.get('errors', []))}"
+            )
+
+    if args.update_baseline:
+        baseline_path = os.path.join(ROOT, "content", "seo-drift-baseline.json")
+        new_baseline = {
+            "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+            "tools_count": hygiene["tools_audited"],
+            "fingerprints": hygiene["drift_map"],
+            "live_snapshots": live_drift.get("healthy_snapshots") or baseline.get("live_snapshots") or {},
+        }
+        os.makedirs(os.path.dirname(baseline_path), exist_ok=True)
+        with open(baseline_path, "w", encoding="utf-8") as fh:
+            json.dump(new_baseline, fh, indent=2)
+        print(f"[BASELINE] Updated {baseline_path}")
+
+    score_obj = compute_weighted_health_score(hygiene, live_drift, transport, cwv)
+    print(f"[HEALTH SCORE] {score_obj['health_score']}/100 | Breakdown: {json.dumps(score_obj['breakdown'])}")
 
     inspected_ok = 0
     inspected_unindexed = 0
     sxo_count = 0
     gsc_api_calls = 0
 
-    tok = get_google_ops_token()
+    tok = None if args.offline else get_google_ops_token()
     if tok:
-        # 1. Load existing queue map so we NEVER clobber manual 'requested' statuses or titles
         queue_rows = sb_get("gsc_indexing_queue?select=id,url,status,title&limit=100") or []
         existing_map = {r["url"]: r for r in queue_rows if isinstance(r, dict) and r.get("url")}
 
-        # Build deduplicated inspection list (priority recovery + pending queue items, cap 20/run)
         candidates: list[tuple[str, str, str]] = list(PRIORITY_RECOVERY_URLS)
         for r in queue_rows:
             if isinstance(r, dict) and r.get("url") and r.get("status") != "indexed":
@@ -326,14 +532,12 @@ def main() -> int:
                 )
             time.sleep(0.25)
 
-        # 2. Sync SXO Strike-Zone CTR leaks
         sxo_leaks = sync_sxo_strike_zone(tok, target_ctr)
         gsc_api_calls += 1
         sxo_count = len(sxo_leaks)
         print(f"[SXO] Synced {sxo_count} high-impression low-CTR (<{target_ctr*100:.1f}%) opportunities.")
 
-        # 3. Increment GSC API usage in quota ledger (additive across multiple runs/day)
-        today_str = dt.date.today().isoformat()
+        today_str = dt.datetime.now(dt.timezone.utc).date().isoformat()
         q_rows = sb_get(f"api_quota_ledger?provider=eq.gsc&metric_date=eq.{today_str}&select=requests_used")
         prev_used = int(q_rows[0].get("requests_used", 0)) if isinstance(q_rows, list) and q_rows else 0
         total_used = prev_used + gsc_api_calls
@@ -350,39 +554,44 @@ def main() -> int:
             on_conflict="provider,metric_date",
         )
     else:
-        print("[INFO] GOOGLE_OPS_REFRESH_TOKEN not set — ran offline hygiene & drift checks only.")
+        print("[INFO] GSC API skipped (offline mode or GOOGLE_OPS_REFRESH_TOKEN not set).")
 
     now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
     summary = (
-        f"SEO/GEO v2: {hygiene['tools_audited']} tools audited, "
-        f"{len(hygiene['fact_contradictions'])} fact contradictions, "
-        f"{len(hygiene['high_severity_metadata'])} high-sev metadata flags | "
-        f"GSC Inspect: {inspected_ok} indexed / {inspected_unindexed} unindexed | "
-        f"SXO CTR leaks: {sxo_count}"
+        f"SEO Sentinel v3.1 ({score_obj['health_score']}/100): "
+        f"{hygiene['tools_audited']} tools, {len(hygiene['schema_warnings'])} deprecated schemas, "
+        f"{len(hygiene['fact_contradictions'])} contradictions | "
+        f"Live Drift: {live_drift.get('critical_count', 0)} crit/{live_drift.get('warning_count', 0)} warn | "
+        f"GSC: {inspected_ok} ok/{inspected_unindexed} unindexed | SXO: {sxo_count}"
     )
     print(f"[SUMMARY] {summary}")
 
-    sb_patch(
-        f"company_departments?id=eq.{DEPT_ID}",
-        {
-            "status": "idle",
-            "last_run_at": now_iso,
-            "last_result": summary[:300],
-            "updated_at": now_iso,
-        },
-    )
-    sb_post(
-        "company_tasks",
-        {
-            "department_id": DEPT_ID,
-            "sub_department": "SEO/GEO v2 Inspection & SXO Auditor",
-            "task_type": "seo_geo_v2_audit",
-            "title": summary[:140],
-            "status": "approved" if not hygiene["fact_contradictions"] else "ceo_review",
-            "updated_at": now_iso,
-        },
-    )
-    return 1 if hygiene["fact_contradictions"] else 0
+    if not args.offline:
+        persist_health_snapshot(hygiene, score_obj, live_drift, transport, cwv)
+        sb_patch(
+            f"company_departments?id=eq.{DEPT_ID}",
+            {
+                "status": "idle",
+                "last_run_at": now_iso,
+                "last_result": summary[:300],
+                "updated_at": now_iso,
+            },
+        )
+        needs_review = bool(hygiene["fact_contradictions"] or live_drift.get("critical_count", 0) > 0)
+        sb_post(
+            "company_tasks",
+            {
+                "department_id": DEPT_ID,
+                "sub_department": "SEO Sentinel v3.1 (Drift + CWV + GSC)",
+                "task_type": "seo_sentinel_v3_audit",
+                "title": summary[:140],
+                "status": "ceo_review" if needs_review else "approved",
+                "updated_at": now_iso,
+            },
+        )
+
+    has_hard_fail = bool(hygiene["fact_contradictions"] or live_drift.get("critical_count", 0) > 0)
+    return 1 if has_hard_fail else 0
 
 
 if __name__ == "__main__":

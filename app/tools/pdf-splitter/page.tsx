@@ -47,27 +47,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Split a PDF Online",
-  description: "Use PursTech's free PDF Splitter to split, extract or remove pages from any PDF instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose a split mode",
-      text: "Every Page creates one PDF per page. Custom Ranges splits by range groups. Extract keeps only selected pages. Remove deletes selected pages.",
-      url: "https://www.purstech.com/tools/pdf-splitter" },
-    { "@type": "HowToStep", position: 2, name: "Upload your PDF",
-      text: "Drag and drop or click to browse. The tool reads the file locally — nothing is uploaded to any server.",
-      url: "https://www.purstech.com/tools/pdf-splitter" },
-    { "@type": "HowToStep", position: 3, name: "Select pages or enter ranges",
-      text: "For Extract and Remove modes, click page thumbnails in the visual grid. For Custom Ranges, type groups separated by semicolons like '1-5; 6-10'.",
-      url: "https://www.purstech.com/tools/pdf-splitter" },
-    { "@type": "HowToStep", position: 4, name: "Split and download",
-      text: "Click Split. Download individual files or all parts at once as a ZIP archive.",
-      url: "https://www.purstech.com/tools/pdf-splitter" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -111,7 +90,6 @@ export default function PDFSplitterPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <PDFSplitterClient>

@@ -47,27 +47,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Test a Regular Expression Online",
-  description: "Use PursTech's free Regex Tester to test, debug and understand regular expressions instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter your pattern",
-      text: "Type a regex pattern in the input field. A red border and error message appear immediately if the syntax is invalid. Toggle flags (g, i, m, s) as needed.",
-      url: "https://www.purstech.com/tools/regex-tester" },
-    { "@type": "HowToStep", position: 2, name: "Paste your test string",
-      text: "Enter the text you want to match against. Match highlights appear in real time as you type — each match gets a different colour.",
-      url: "https://www.purstech.com/tools/regex-tester" },
-    { "@type": "HowToStep", position: 3, name: "Use Match, Replace or Explain mode",
-      text: "Match mode shows highlighted results and a groups table. Replace mode shows the substituted text using $1 or named group references. Explain breaks down every token into plain English.",
-      url: "https://www.purstech.com/tools/regex-tester" },
-    { "@type": "HowToStep", position: 4, name: "Copy or load from the library",
-      text: "Click Copy Pattern to copy the /pattern/flags string for pasting into code. Or open the Pattern Library to load a ready-made regex for emails, URLs, dates, phone numbers and more.",
-      url: "https://www.purstech.com/tools/regex-tester" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -102,7 +81,6 @@ export default function RegexTesterPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <RegexTesterClient />

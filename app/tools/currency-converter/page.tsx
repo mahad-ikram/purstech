@@ -59,24 +59,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Convert Currency Online",
-  description: "Use PursTech's free Currency Converter to convert between 30+ world currencies instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter an Amount",
-      text: "Type the amount you want to convert in the top input field. The result updates automatically as you type.",
-      url: "https://www.purstech.com/tools/currency-converter" },
-    { "@type": "HowToStep", position: 2, name: "Select Currencies",
-      text: "Choose your source currency from the top dropdown and your target currency from the bottom dropdown. Hit the swap button to reverse them instantly.",
-      url: "https://www.purstech.com/tools/currency-converter" },
-    { "@type": "HowToStep", position: 3, name: "See All Rates",
-      text: "The table below shows your amount converted into every supported currency at once. Click any row to set it as your target currency.",
-      url: "https://www.purstech.com/tools/currency-converter" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -109,7 +91,6 @@ export default function CurrencyConverterPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <CurrencyConverterClient />

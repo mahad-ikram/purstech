@@ -49,27 +49,6 @@ const APP_SCHEMA = {
   publisher: { "@type": "Organization", "@id": "https://www.purstech.com/#organization", name: "PursTech", logo: { "@type": "ImageObject", url: "https://www.purstech.com/og-image.png", width: 1200, height: 630 } },
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Check an SSL Certificate Online",
-  description: "Use PursTech's free SSL Checker to inspect any domain's certificate in seconds.",
-  totalTime: "PT30S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter a domain",
-      text: "Type any domain name (e.g. example.com) or click one of the popular domain shortcuts to load it instantly. The https:// prefix is stripped automatically.",
-      url: "https://www.purstech.com/tools/ssl-checker" },
-    { "@type": "HowToStep", position: 2, name: "Click Check",
-      text: "Click the Check button. The tool connects directly to the domain via TLS handshake and retrieves the live certificate — typically in under 3 seconds.",
-      url: "https://www.purstech.com/tools/ssl-checker" },
-    { "@type": "HowToStep", position: 3, name: "Review the security grade and details",
-      text: "Read the letter grade (A+ to F), expiry countdown, TLS version, cipher suite, issuer, key strength and Subject Alternative Names.",
-      url: "https://www.purstech.com/tools/ssl-checker" },
-    { "@type": "HowToStep", position: 4, name: "Follow the recommended actions",
-      text: "Each grade comes with specific recommended actions. After renewing an expired certificate, click Re-check to confirm the new certificate is live.",
-      url: "https://www.purstech.com/tools/ssl-checker" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -104,7 +83,6 @@ export default function SSLCheckerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
 

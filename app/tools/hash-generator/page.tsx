@@ -59,24 +59,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Generate a Hash Online",
-  description: "Use PursTech's free Hash Generator to compute MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter your text",
-      text: "Paste or type any text, password or data into the input box. All hashing happens entirely in your browser — nothing is sent to any server.",
-      url: "https://www.purstech.com/tools/hash-generator" },
-    { "@type": "HowToStep", position: 2, name: "Generate all hashes",
-      text: "Click Generate All Hashes or press Ctrl+Enter to compute MD5, SHA-1, SHA-256, SHA-384 and SHA-512 simultaneously.",
-      url: "https://www.purstech.com/tools/hash-generator" },
-    { "@type": "HowToStep", position: 3, name: "Copy or verify your hash",
-      text: "Click Copy next to any algorithm to grab that hash, or Copy All to get all 5 formatted. Use the Verify Hash input to check if your text matches a known hash for file integrity verification.",
-      url: "https://www.purstech.com/tools/hash-generator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -111,7 +93,6 @@ export default function HashGeneratorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <HashGeneratorClient />

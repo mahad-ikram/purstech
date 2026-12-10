@@ -64,37 +64,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  name: "How to Upscale an Image 4× Without Losing Quality",
-  description: "Enhance low-resolution photos, product shots, and AI art up to 4× locally in your browser.",
-  totalTime: "PT1M",
-  step: [
-    {
-      "@type": "HowToStep",
-      position: 1,
-      name: "Select Your Super-Resolution Engine & Tile Mode",
-      text: "Choose between Swin2SR x4 Quantized (~18 MB), Swin2SR x4 FP16 (~36 MB), or Instant Edge-Directed 2×/4× Upscaling, and select Performance (32px), Balanced (64px), or Quality (128px) tile overlap.",
-      url: "https://www.purstech.com/tools/image-upscaler",
-    },
-    {
-      "@type": "HowToStep",
-      position: 2,
-      name: "Drop or Upload Your Image",
-      text: "Upload any PNG, JPEG, or WebP image. Transparent PNGs and WebPs retain their full alpha channel during upscaling.",
-      url: "https://www.purstech.com/tools/image-upscaler",
-    },
-    {
-      "@type": "HowToStep",
-      position: 3,
-      name: "Compare Before & After and Export",
-      text: "Inspect fine textures with the interactive split comparison slider and export your high-resolution result as WebP, PNG, or JPEG.",
-      url: "https://www.purstech.com/tools/image-upscaler",
-    },
-  ],
-};
-
 const BREADCRUMB_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -141,7 +110,6 @@ export default function ImageUpscalerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }} />
       <ImageUpscalerClient>

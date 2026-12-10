@@ -26,39 +26,6 @@ const webAppSchema = {
   creator: { "@type": "Person", name: "Mahad Ikram", url: "https://www.purstech.com/about" },
 };
 
-const howToSchema = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Use YouTube Thumbnail Downloader & Safe-Zone Studio on PursTech",
-  "description": "Download MaxRes HD 1280×720 YouTube thumbnails and audit your own drafts with 2MB/16:9 checks, 350×200px duration safe-zone overlays, 4.5px squint blur, 168px sidebar, and A/B feed previews.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Paste URL or Upload Draft",
-      "text": "Extract MaxRes HD (1280×720) from any YouTube/Shorts link OR upload Draft A & B thumbnails."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Audit 2MB & 16:9 Specs",
-      "text": "Automatically verify HD resolution, exact 16:9 ratio, and YouTube Studio's 2.00 MB limit."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "Toggle Safe-Zone & Blur",
-      "text": "Overlay the 350×200px duration danger zone and run the 4.5px Squint Blur peripheral test."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Compare Feeds & Export",
-      "text": "Inspect Desktop Grid, Mobile, and 168×94px Sidebar cards in Dark & Light mode."
-    }
-  ]
-};
-
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -135,7 +102,6 @@ export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <YtThumbClient />

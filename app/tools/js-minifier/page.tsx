@@ -63,27 +63,6 @@ const APP_SCHEMA = {
 };
 
 // ✅ HowTo — 4 steps from client How to Use section
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Minify JavaScript Online",
-  description: "Use PursTech's free JavaScript Minifier to compress JS code instantly in your browser.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Paste your JavaScript",
-      text: "Paste your JS code into the input area on the left. The output and statistics update automatically as you type.",
-      url: "https://www.purstech.com/tools/js-minifier" },
-    { "@type": "HowToStep", position: 2, name: "Choose minification level",
-      text: "Basic removes only comments and excess whitespace. Standard collapses all whitespace into a single line. Aggressive also removes redundant semicolons and optimises keyword spacing.",
-      url: "https://www.purstech.com/tools/js-minifier" },
-    { "@type": "HowToStep", position: 3, name: "Review the statistics",
-      text: "See original size vs output size, the percentage saved, and the estimated Gzip size. Open Pass Analysis to see exactly what was removed in each step.",
-      url: "https://www.purstech.com/tools/js-minifier" },
-    { "@type": "HowToStep", position: 4, name: "Copy or download",
-      text: "Click Copy to use the minified output in your project, or Download to save it as a .min.js file. Switch to Beautify mode to format any minified code for readability.",
-      url: "https://www.purstech.com/tools/js-minifier" },
-  ],
-};
-
 // ✅ FAQPage — moved from client, now server-rendered for crawlers
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
@@ -118,7 +97,6 @@ export default function JSMinifierPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <JSMinifierClient />

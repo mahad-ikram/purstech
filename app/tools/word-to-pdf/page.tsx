@@ -47,27 +47,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Convert Word or Text to PDF Online",
-  description: "Use PursTech's free Word to PDF Converter to turn text or a .txt/.doc file into a clean PDF.",
-  totalTime: "PT30S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Set page options",
-      text: "Choose your page size (A4, Letter or Legal), margins and font size. Enable page numbers for multi-page documents.",
-      url: "https://www.purstech.com/tools/word-to-pdf" },
-    { "@type": "HowToStep", position: 2, name: "Enter your text",
-      text: "Type or paste text directly into the editor. Or click Upload to load a .txt or .doc file automatically.",
-      url: "https://www.purstech.com/tools/word-to-pdf" },
-    { "@type": "HowToStep", position: 3, name: "Review document stats",
-      text: "The right panel shows word count, estimated page count and your current settings so you can fine-tune before converting.",
-      url: "https://www.purstech.com/tools/word-to-pdf" },
-    { "@type": "HowToStep", position: 4, name: "Convert and download",
-      text: "Click Convert to PDF. The PDF is created instantly in your browser and downloads automatically. Set a custom filename first if needed.",
-      url: "https://www.purstech.com/tools/word-to-pdf" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -109,7 +88,6 @@ export default function WordToPDFPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <WordToPDFClient>

@@ -70,27 +70,6 @@ const APP_SCHEMA = {
 // ─── HowTo schema ─────────────────────────────────────────────────────────────
 // 4 steps — matches the How to Use section in client.tsx
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Calculate Compound Interest Online",
-  description: "Use PursTech's free Compound Interest Calculator to see how your money grows with compound interest and regular contributions.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Set your principal and rate",
-      text: "Enter your starting investment amount, the expected annual interest rate and your investment timeframe in years.",
-      url: "https://www.purstech.com/tools/compound-interest-calculator" },
-    { "@type": "HowToStep", position: 2, name: "Choose compounding frequency",
-      text: "Select how often interest compounds — from annually to daily. More frequent compounding slightly increases returns.",
-      url: "https://www.purstech.com/tools/compound-interest-calculator" },
-    { "@type": "HowToStep", position: 3, name: "Add regular contributions",
-      text: "Enter a monthly, quarterly or annual contribution to see how regular investing dramatically accelerates growth.",
-      url: "https://www.purstech.com/tools/compound-interest-calculator" },
-    { "@type": "HowToStep", position: 4, name: "Enable inflation adjustment",
-      text: "Toggle inflation to see the real purchasing power of your future balance in today's dollars — important for retirement planning.",
-      url: "https://www.purstech.com/tools/compound-interest-calculator" },
-  ],
-};
-
 // ─── FAQPage schema ───────────────────────────────────────────────────────────
 // ✅ Moved from client.tsx — must be server-rendered for crawlers
 
@@ -132,7 +111,6 @@ export default function CompoundInterestPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <CompoundInterestClient />

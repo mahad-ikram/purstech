@@ -72,38 +72,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "@id": "https://www.purstech.com/tools/synthid-remover/#howto",
-  name: "How to Inspect and Remove SynthID, C2PA, and TC260 AI Metadata from Images",
-  description: "Audit and strip container-level AI provenance headers and pixel-domain steganographic carriers locally in your web browser.",
-  totalTime: "PT30S",
-  step: [
-    {
-      "@type": "HowToStep",
-      position: 1,
-      name: "Select your disruption pipeline and optional corner preset",
-      text: "Choose Full 4-Family Hybrid Suite (recommended), SynthID 16-32px Octave + Butterworth-12, Surgical InvisMark & DWT-DCT, or Lossless Metadata Strip (∞ dB PSNR). Optionally enable a calibrated visible corner preset such as Google Gemini Sparkle.",
-      url: "https://www.purstech.com/tools/synthid-remover",
-    },
-    {
-      "@type": "HowToStep",
-      position: 2,
-      name: "Drop or browse your AI-generated images",
-      text: "Upload PNG, JPEG, WebP, AVIF, or HEIC images up to 30MB. The binary parser immediately inspects PNG caBX/tEXt/iTXt, JPEG APP1/APP11/APP13, and WebP C2PA/XMP chunks.",
-      url: "https://www.purstech.com/tools/synthid-remover",
-    },
-    {
-      "@type": "HowToStep",
-      position: 3,
-      name: "Verify 2D-FFT spectrum, PSNR/SSIM, and download",
-      text: "Compare the before and after 2D-FFT magnitude spectra, confirm that C2PA and TC260 segments are stripped, inspect the split preview, and download your clean PNG, WebP, or JPEG.",
-      url: "https://www.purstech.com/tools/synthid-remover",
-    },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -176,7 +144,6 @@ export default function SynthIdRemoverPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
 

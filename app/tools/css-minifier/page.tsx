@@ -57,24 +57,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Minify CSS Online",
-  description: "Use PursTech's free CSS Minifier to reduce CSS file size instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Paste Your CSS",
-      text: "Copy your CSS from your editor or stylesheet and paste it into the input box. Click Load Sample to see an example.",
-      url: "https://www.purstech.com/tools/css-minifier" },
-    { "@type": "HowToStep", position: 2, name: "Click Minify",
-      text: "Click the Minify CSS button. Comments, whitespace and unnecessary characters are removed instantly.",
-      url: "https://www.purstech.com/tools/css-minifier" },
-    { "@type": "HowToStep", position: 3, name: "Copy or Download",
-      text: "Copy the minified output to clipboard or download it as a .css file. The size saving percentage is shown — typically 20–40%.",
-      url: "https://www.purstech.com/tools/css-minifier" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -107,7 +89,6 @@ export default function CSSMinifierPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <CSSMinifierClient />

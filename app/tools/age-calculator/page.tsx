@@ -63,21 +63,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Calculate Age From a Date of Birth",
-  description: "Use the free PursTech Age Calculator to find your exact age in years, months and days.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter Date of Birth",
-      text: "Select your date of birth using the date picker. You can type it manually or use the calendar icon." },
-    { "@type": "HowToStep", position: 2, name: "Choose Target Date",
-      text: "By default the target is today. Change it to calculate age at any specific point in time." },
-    { "@type": "HowToStep", position: 3, name: "View Your Results",
-      text: "Click Calculate Age to see your exact age in years, months and days, plus total days, weeks, hours, minutes and next birthday countdown." },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -112,7 +97,6 @@ export default function AgeCalculatorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <AgeCalculatorClient />

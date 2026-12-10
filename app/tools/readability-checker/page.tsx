@@ -50,27 +50,6 @@ const APP_SCHEMA = {
 };
 
 // ✅ HowTo schema ADDED
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Check Text Readability Online",
-  description: "Use PursTech's free Readability Checker to analyse your text with 7 industry-standard formulas instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Paste or type your text",
-      text: "Paste your article, blog post, document or any text into the input area. All 7 readability scores update live as you type.",
-      url: "https://www.purstech.com/tools/readability-checker" },
-    { "@type": "HowToStep", position: 2, name: "Set your target audience",
-      text: "Select the intended audience for your text — from 5th grade to academic. The tool calculates a match score showing how close your writing is to that target.",
-      url: "https://www.purstech.com/tools/readability-checker" },
-    { "@type": "HowToStep", position: 3, name: "Check the sentence difficulty map",
-      text: "The map shows one bar per sentence, colour-coded by length. Red and orange bars are the long sentences that are driving your complexity scores.",
-      url: "https://www.purstech.com/tools/readability-checker" },
-    { "@type": "HowToStep", position: 4, name: "Annotate and download",
-      text: "Toggle Annotate Text to highlight long sentences and complex words directly in your text. Download the full analysis report for sharing or revision tracking.",
-      url: "https://www.purstech.com/tools/readability-checker" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -106,7 +85,6 @@ export default function ReadabilityCheckerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <ReadabilityCheckerClient>

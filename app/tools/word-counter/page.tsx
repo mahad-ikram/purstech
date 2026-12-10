@@ -49,24 +49,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Check Word Count Online",
-  description: "Use PursTech's free word count checker and word counter for instant word and character counts.",
-  totalTime: "PT10S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Paste or type your text",
-      text: "Click the text box and paste your content or start typing. Works with any language and any length of text.",
-      url: "https://www.purstech.com/tools/word-counter" },
-    { "@type": "HowToStep", position: 2, name: "Read the instant results",
-      text: "Word count, character count, reading time, speaking time, unique words and keyword density update in real time as you type — no button needed.",
-      url: "https://www.purstech.com/tools/word-counter" },
-    { "@type": "HowToStep", position: 3, name: "Copy or export your stats",
-      text: "Use Copy Stats to save a full analysis report to your clipboard. Check the Platform Limits panel to see if your text fits Twitter, Instagram, Google Ads or Meta title requirements.",
-      url: "https://www.purstech.com/tools/word-counter" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -99,7 +81,6 @@ export default function WordCounterPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <WordCounterClient>

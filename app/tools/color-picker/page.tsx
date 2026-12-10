@@ -61,24 +61,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Use the Color Picker",
-  description: "Use PursTech's free Color Picker to pick any color and get HEX, RGB, HSL, HSV and CMYK codes.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Pick a Color",
-      text: "Click the colour square to open your browser's colour picker. Or type a HEX code directly. Or drag the RGB sliders to mix your exact colour.",
-      url: "https://www.purstech.com/tools/color-picker" },
-    { "@type": "HowToStep", position: 2, name: "Copy Any Format",
-      text: "Click the copy icon next to HEX, RGB, HSL, HSV, or CMYK to instantly copy that value. Use HEX for web development, CMYK for print.",
-      url: "https://www.purstech.com/tools/color-picker" },
-    { "@type": "HowToStep", position: 3, name: "Explore and Refine",
-      text: "Use the shades panel to find lighter or darker versions. Check the contrast ratio to ensure your colour is accessible for all users.",
-      url: "https://www.purstech.com/tools/color-picker" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -111,7 +93,6 @@ export default function ColorPickerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <ColorPickerClient />

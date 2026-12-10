@@ -26,39 +26,6 @@ const webAppSchema = {
   creator: { "@type": "Person", name: "Mahad Ikram", url: "https://www.purstech.com/about" },
 };
 
-const howToSchema = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Use Cron Expression Builder & Simulator on PursTech",
-  "description": "Build and translate 5-field Linux, Vercel, and GitHub Actions cron expressions into plain English, simulate the next 10 UTC + Local runs, and copy ready-to-use YAML/JSON configs.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Enter Cron or Macro",
-      "text": "Type any 5-field cron (or @daily / @hourly / @weekly) or click a DevOps preset."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Verify Plain English",
-      "text": "Read the instant human-readable translation to confirm schedule intent."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "Compare UTC vs. Local",
-      "text": "Inspect the next 10 exact runs in both UTC and your browser's local timezone."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Copy Platform Snippet",
-      "text": "Grab ready-to-paste Linux crontab, GitHub Actions YAML, or Vercel vercel.json."
-    }
-  ]
-};
-
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -135,7 +102,6 @@ export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <CronGeneratorClient />

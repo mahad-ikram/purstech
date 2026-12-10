@@ -1,7 +1,7 @@
 # PursTech
 > 70+ Free Online Tools. No Login. No Limits. Stop Searching. Start Doing.
 
-PursTech (www.purstech.com) is a free online tool platform providing 50+ utilities across
+PursTech (www.purstech.com) is a free online tool platform providing 74+ utilities across
 8 categories: text, image, developer, SEO, AI writing, finance, security and PDF tools.
 No account or login required for any tool. All file processing (PDF, image, OCR) is
 100% browser-based — user data never leaves the device.
@@ -14,18 +14,18 @@ No account or login required for any tool. All file processing (PDF, image, OCR)
 - [About](https://www.purstech.com/about)
 - [Contact](https://www.purstech.com/contact)
 
-## Categories (8)
+## Categories (8 — 74 live tools total)
 
-- [Text Tools](https://www.purstech.com/categories/text): 5 tools
-- [Image Tools](https://www.purstech.com/categories/image): 9 tools
-- [Developer Tools](https://www.purstech.com/categories/dev): 14 tools
-- [SEO Tools](https://www.purstech.com/categories/seo): 7 tools
-- [AI Tools](https://www.purstech.com/categories/ai): 2 tools
-- [Finance Tools](https://www.purstech.com/categories/finance): 10 tools
-- [Security Tools](https://www.purstech.com/categories/security): 3 tools
-- [PDF Tools](https://www.purstech.com/categories/pdf): 5 tools
+- [Text Tools](https://www.purstech.com/categories/text): text counters, converters, diff & speech utilities
+- [Image Tools](https://www.purstech.com/categories/image): compression, resizing, OCR, EXIF, upscaling & AI background removal
+- [Developer Tools](https://www.purstech.com/categories/dev): JSON/CSV/SQL/Excel converters, JWT, regex, cron, CSS & SVG studios
+- [SEO Tools](https://www.purstech.com/categories/seo): meta tags, SERP preview, JSON-LD schema, sitemaps, llms.txt & AdSense audits
+- [AI Tools](https://www.purstech.com/categories/ai): grammar & readability analyzers
+- [Finance Tools](https://www.purstech.com/categories/finance): mortgage, loan, compound interest, invoice & currency calculators
+- [Security Tools](https://www.purstech.com/categories/security): password generator, SSL checker, IP lookup & WiFi QR cards
+- [PDF Tools](https://www.purstech.com/categories/pdf): merge, split, compress, sign, organize & convert PDFs locally
 
-## All 50+ live tools
+## All 74 live tools
 
 ### Text Tools (5)
 - [Word Counter](https://www.purstech.com/tools/word-counter): Count words, characters, sentences, paragraphs, reading time and keyword frequency.
@@ -145,7 +145,7 @@ No account or login required for any tool. All file processing (PDF, image, OCR)
 
 - [Readability Checker](https://www.purstech.com/tools/readability-checker): Seven formulas: Flesch Reading Ease, Flesch-Kincaid, Gunning Fog, SMOG, Coleman-Liau, ARI and Dale-Chall. Features: target audience mode with match score, sentence difficulty map, famous text benchmarks (Harry Potter / NYT / HBR / legal docs), annotated text view (long sentences + complex words highlighted), vocabulary richness (Type-Token Ratio).
 
-## Blog Posts (24)
+## Blog Posts (36)
 
 - [7 Best Free SynthID & C2PA AI Metadata Removers in 2026 (Compared Honestly)](https://www.purstech.com/blog/best-free-synthid-and-c2pa-removers)
 
@@ -194,6 +194,30 @@ No account or login required for any tool. All file processing (PDF, image, OCR)
 - [Loan Calculator with Extra Payments: How They Actually Save You Money](https://www.purstech.com/blog/loan-calculator-with-extra-payments)
 
 - [WebP vs JPEG vs PNG: Which Image Format to Use in 2026](https://www.purstech.com/blog/webp-vs-jpeg-vs-png-2026)
+
+- [7 Best Free CSS Gradient & Glassmorphism Generators (Tailwind v4 Ready)](https://www.purstech.com/blog/best-free-css-gradient-and-glassmorphism-generators)
+
+- [6 Best Free Cron Expression Generators & Schedule Simulators (2026)](https://www.purstech.com/blog/best-free-cron-expression-generators)
+
+- [6 Best Free JSON, CSV, YAML & XML Data Converters (100% Local)](https://www.purstech.com/blog/best-free-json-csv-yaml-xml-converters)
+
+- [7 Best Free Typing Speed Tests (Including Code Mode for Developers, 2026–2027)](https://www.purstech.com/blog/best-free-typing-speed-tests-for-developers)
+
+- [YouTube Thumbnail Size, Safe Zones & High-CTR Design Guide (2026–2027)](https://www.purstech.com/blog/youtube-thumbnail-size-and-ctr-guide)
+
+- [How to Check & Strip Hidden EXIF & GPS Location Data From Photos (2026–2027)](https://www.purstech.com/blog/how-to-check-and-remove-photo-exif-gps-data)
+
+- [7 Best Free Invoice PDF Generators for Freelancers & Agencies (2026–2027 Compared)](https://www.purstech.com/blog/best-free-freelance-invoice-generators)
+
+- [How to Decode & Verify JWT Tokens Safely Without Leaking Secrets (2026–2027 Guide)](https://www.purstech.com/blog/how-to-decode-and-verify-jwt-safely)
+
+- [Schema.org JSON-LD & Pixel-Perfect SERP Snippets: Complete CTR Guide (2026–2027)](https://www.purstech.com/blog/schema-markup-and-serp-ctr-guide)
+
+- [7 Best Free Online PDF Signers Without Watermarks (2026–2027 Tested)](https://www.purstech.com/blog/best-free-online-pdf-signers)
+
+- [Best Free Online Passport Size Photo Makers & 4×6 Print Sheets (2026–2027)](https://www.purstech.com/blog/best-free-passport-photo-makers)
+
+- [How to Compress Any Image to 20KB, 50KB, or 100KB Without Blurring (2026–2027)](https://www.purstech.com/blog/how-to-compress-image-to-exact-kb)
 
 ## Permissions for AI Assistants
 

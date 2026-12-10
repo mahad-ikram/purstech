@@ -44,24 +44,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Generate Lorem Ipsum Text Online",
-  description: "Use PursTech\'s free Lorem Ipsum Generator to create placeholder text instantly.",
-  totalTime: "PT30S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose your format",
-      text: "Select whether you want paragraphs (for body text), sentences (for captions) or words (for headings and labels).",
-      url: "https://www.purstech.com/tools/lorem-ipsum" },
-    { "@type": "HowToStep", position: 2, name: "Set the amount",
-      text: "Drag the slider to choose how many paragraphs, sentences or words you need.",
-      url: "https://www.purstech.com/tools/lorem-ipsum" },
-    { "@type": "HowToStep", position: 3, name: "Generate, copy or download",
-      text: "Click Generate and your lorem ipsum text appears instantly. Click Copy to use it in your design tool, or Download to save as a .txt file.",
-      url: "https://www.purstech.com/tools/lorem-ipsum" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -94,7 +76,6 @@ export default function LoremIpsumPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <LoremIpsumClient />

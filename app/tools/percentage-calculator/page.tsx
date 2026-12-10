@@ -47,24 +47,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Find a Percentage Online",
-  description: "Use PursTech's free Percentage Calculator to calculate percentages in 6 different ways instantly.",
-  totalTime: "PT30S",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose a calculation mode",
-      text: "Pick from 6 modes: find a percentage of a number, what percentage X is of Y, percentage change, percentage difference, or add/subtract a percentage.",
-      url: "https://www.purstech.com/tools/percentage-calculator" },
-    { "@type": "HowToStep", position: 2, name: "Enter your numbers",
-      text: "Type in the two values for your chosen mode. Press Enter or click Calculate for the result.",
-      url: "https://www.purstech.com/tools/percentage-calculator" },
-    { "@type": "HowToStep", position: 3, name: "See and copy the result",
-      text: "Your answer appears instantly, colour-coded for increases (green) and decreases (red). Click Copy to copy the result. Your last 10 calculations are saved in history.",
-      url: "https://www.purstech.com/tools/percentage-calculator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -99,7 +81,6 @@ export default function PercentageCalculatorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <PercentageCalculatorClient />

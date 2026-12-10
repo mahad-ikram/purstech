@@ -67,27 +67,6 @@ const APP_SCHEMA = {
 };
 
 // ✅ HowTo — 4 steps matching the tool workflow
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Resize a Photo or Image Online",
-  description: "Use PursTech's free Image Resizer to resize any image to exact pixel dimensions instantly.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Upload your image",
-      text: "Drop any image onto the page or click to browse. Supports JPEG, PNG, WebP and GIF from any device.",
-      url: "https://www.purstech.com/tools/image-resizer" },
-    { "@type": "HowToStep", position: 2, name: "Choose a size",
-      text: "Pick from 20+ social media presets for perfect platform dimensions, use percentage quick presets (50%, 75%), or enter custom width and height values.",
-      url: "https://www.purstech.com/tools/image-resizer" },
-    { "@type": "HowToStep", position: 3, name: "Select fit mode and format",
-      text: "Choose Cover (crops to fill), Contain (letterboxes empty space) or Stretch. Set output format (JPEG, PNG, WebP) and quality.",
-      url: "https://www.purstech.com/tools/image-resizer" },
-    { "@type": "HowToStep", position: 4, name: "Resize and download",
-      text: "Click Resize Image to generate the preview. Download your resized image in your chosen format immediately.",
-      url: "https://www.purstech.com/tools/image-resizer" },
-  ],
-};
-
 // ✅ FAQPage — 5 questions moved from client, now server-rendered for crawlers
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
@@ -133,7 +112,6 @@ export default function ImageResizerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
 

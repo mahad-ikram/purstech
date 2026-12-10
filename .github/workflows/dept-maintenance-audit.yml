@@ -1,4 +1,4 @@
-name: PursTech OS — Maintenance & SEO/GEO v2 Audit
+name: PursTech OS — Maintenance & SEO Sentinel v3
 
 on:
   schedule:
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   registry-and-seo-audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,11 +25,13 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 scripts/sync_registries.py
-      - name: Run SEO/GEO v2 Hygiene, Drift, GSC Inspection & SXO Sync
+      - name: Run SEO Sentinel v3 (Hygiene, Live 17-Rule Drift, Free PSI/CrUX, GSC Inspection & SXO Sync)
+        if: always()
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_OPS_REFRESH_TOKEN: ${{ secrets.GOOGLE_OPS_REFRESH_TOKEN }}
+          PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
         run: python3 scripts/seo_gsc_inspect.py

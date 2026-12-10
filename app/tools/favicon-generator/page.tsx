@@ -81,28 +81,6 @@ const APP_SCHEMA = {
 // ─── HowTo schema ─────────────────────────────────────────────────────────────
 // ✅ Added — 3 steps matching the actual tool workflow
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type":    "HowTo",
-  name:       "How to Create a Favicon Online",
-  description:"Use PursTech's free Favicon Generator to create a favicon for your website in seconds.",
-  totalTime:  "PT3M",
-  step: [
-    { "@type": "HowToStep", position: 1,
-      name:    "Choose your favicon source",
-      text:    "Select one of four creation modes: Upload an existing image or logo, create a text/letter monogram, pick an emoji, or draw custom pixel art on the 16×16 grid.",
-      url:     "https://www.purstech.com/tools/favicon-generator" },
-    { "@type": "HowToStep", position: 2,
-      name:    "Customise shape and background",
-      text:    "Choose a shape (square, rounded or circle), set a solid colour or gradient background, and adjust padding to your preference.",
-      url:     "https://www.purstech.com/tools/favicon-generator" },
-    { "@type": "HowToStep", position: 3,
-      name:    "Generate, preview and download",
-      text:    "Click Generate. All 18 sizes are created instantly. Preview in live browser and device mockups, then download as a ZIP including all PNG files, the HTML snippet and a PWA manifest.json.",
-      url:     "https://www.purstech.com/tools/favicon-generator" },
-  ],
-};
-
 // ─── FAQPage schema ───────────────────────────────────────────────────────────
 // ✅ Moved here from client.tsx — must be server-rendered for crawlers
 
@@ -162,7 +140,6 @@ export default function FaviconGeneratorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
 

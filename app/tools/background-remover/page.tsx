@@ -56,27 +56,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Remove the Background from an Image for Free",
-  description: "Use PursTech's free AI Background Remover to automatically remove backgrounds from any image.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Upload any image",
-      text: "Drop or click to upload. Works on people, products, animals, cars, logos — any subject against any background. Supports JPEG, PNG and WebP.",
-      url: "https://www.purstech.com/tools/background-remover" },
-    { "@type": "HowToStep", position: 2, name: "AI processes automatically",
-      text: "Click Remove Background. The neural network runs in your browser, analyses every pixel and produces a clean transparent result. Your image never leaves your device.",
-      url: "https://www.purstech.com/tools/background-remover" },
-    { "@type": "HowToStep", position: 3, name: "Drag the comparison slider",
-      text: "Drag the slider to reveal the before/after difference. Switch between Compare, Result and Original views. Replace the background with any solid colour.",
-      url: "https://www.purstech.com/tools/background-remover" },
-    { "@type": "HowToStep", position: 4, name: "Refine edges and download",
-      text: "Use manual soft-edge erase and restore brushes to perfect any edges. Download as PNG to preserve full transparency for Canva, Figma or any design tool.",
-      url: "https://www.purstech.com/tools/background-remover" },
-  ],
-};
-
 const BREADCRUMB_SCHEMA = {
   "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: [
@@ -109,7 +88,6 @@ export default function BackgroundRemoverPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <BackgroundRemoverClient />

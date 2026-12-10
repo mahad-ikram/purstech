@@ -56,24 +56,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Encode or Decode Base64 Online",
-  description: "Use PursTech's free Base64 Encoder to convert text to Base64 or decode Base64 strings back to readable text.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Choose Encode or Decode",
-      text: "Select Encode to convert plain text to a Base64 string, or Decode to convert a Base64 string back to readable text.",
-      url: "https://www.purstech.com/tools/base64-encoder" },
-    { "@type": "HowToStep", position: 2, name: "Paste Your Content",
-      text: "Type or paste your text into the input box. Toggle URL-safe mode if you need the result safe for URLs and query strings.",
-      url: "https://www.purstech.com/tools/base64-encoder" },
-    { "@type": "HowToStep", position: 3, name: "Convert and Copy",
-      text: "Click Encode or Decode to convert instantly. Copy the result with one click. Use Swap & Reverse to flip input and output and switch mode automatically.",
-      url: "https://www.purstech.com/tools/base64-encoder" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -106,7 +88,6 @@ export default function Base64EncoderPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <Base64Client />

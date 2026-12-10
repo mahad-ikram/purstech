@@ -64,37 +64,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  name: "How to Colorize Black and White Photos with AI in Your Browser",
-  description: "Restore vintage family portraits and historical black-and-white photographs with local AI.",
-  totalTime: "PT1M",
-  step: [
-    {
-      "@type": "HowToStep",
-      position: 1,
-      name: "Choose Your Colorization Engine",
-      text: "Select DeOldify Artistic Quantized (~61 MB), DeOldify Full Precision (~243 MB), or Instant Multi-Zone Tonal Colorizer, and adjust the Chroma Saturation slider.",
-      url: "https://www.purstech.com/tools/image-colorizer",
-    },
-    {
-      "@type": "HowToStep",
-      position: 2,
-      name: "Upload a Black & White or Sepia Photo",
-      text: "Drop your historical portrait or landscape onto the dropzone. Processing stays 100% inside your browser.",
-      url: "https://www.purstech.com/tools/image-colorizer",
-    },
-    {
-      "@type": "HowToStep",
-      position: 3,
-      name: "Compare and Download",
-      text: "Use the interactive before/after slider to inspect skin tones, foliage, and sky restoration, then export in WebP, PNG, or JPEG.",
-      url: "https://www.purstech.com/tools/image-colorizer",
-    },
-  ],
-};
-
 const BREADCRUMB_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -133,7 +102,6 @@ export default function ImageColorizerPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }} />
       <ImageColorizerClient>

@@ -52,27 +52,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Create an llms.txt File",
-  description: "Generate a spec-compliant llms.txt file for your website so AI assistants can read and cite it.",
-  totalTime: "PT2M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Enter your site details",
-      text: "Add your site name and a one-line summary describing what your site does.",
-      url: "https://www.purstech.com/tools/llms-txt-generator" },
-    { "@type": "HowToStep", position: 2, name: "Add your key pages",
-      text: "Create sections such as Docs, Guides or Products and add the important pages you want AI assistants to know about, each with a short note.",
-      url: "https://www.purstech.com/tools/llms-txt-generator" },
-    { "@type": "HowToStep", position: 3, name: "Copy or download",
-      text: "Copy the generated llms.txt or download the file. Everything runs in your browser — nothing is uploaded.",
-      url: "https://www.purstech.com/tools/llms-txt-generator" },
-    { "@type": "HowToStep", position: 4, name: "Upload to your site root",
-      text: "Place llms.txt at the root of your domain (yoursite.com/llms.txt), the same location as robots.txt.",
-      url: "https://www.purstech.com/tools/llms-txt-generator" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -105,7 +84,6 @@ export default function LlmsTxtGeneratorPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <LlmsTxtGeneratorClient>

@@ -48,27 +48,6 @@ const APP_SCHEMA = {
   ],
 };
 
-const HOWTO_SCHEMA = {
-  "@context": "https://schema.org", "@type": "HowTo",
-  name: "How to Check Keyword Density Online",
-  description: "Use PursTech's free Keyword Density Checker to analyse keyword frequency and readability in any text.",
-  totalTime: "PT1M",
-  step: [
-    { "@type": "HowToStep", position: 1, name: "Paste your content",
-      text: "Paste your full article or page content into the text area. Stats update instantly as you type. Use Load Sample to demo with example text.",
-      url: "https://www.purstech.com/tools/keyword-density-checker" },
-    { "@type": "HowToStep", position: 2, name: "Enter your target keyword",
-      text: "Type your target keyword or phrase in the Target Keyword field to see exactly how many times it appears and its density percentage with a status indicator.",
-      url: "https://www.purstech.com/tools/keyword-density-checker" },
-    { "@type": "HowToStep", position: 3, name: "Switch n-gram tabs",
-      text: "Toggle between 1-word, 2-word and 3-word analysis to find over-repeated phrases you might have missed with single-word analysis.",
-      url: "https://www.purstech.com/tools/keyword-density-checker" },
-    { "@type": "HowToStep", position: 4, name: "Highlight and export",
-      text: "Toggle keyword highlighting to see the keyword in context throughout your content. Export your keyword frequency table as CSV for content audit spreadsheets.",
-      url: "https://www.purstech.com/tools/keyword-density-checker" },
-  ],
-};
-
 const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
@@ -101,7 +80,6 @@ export default function KeywordDensityPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOWTO_SCHEMA)      }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
       <KeywordDensityClient />

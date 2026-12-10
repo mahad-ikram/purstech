@@ -77,39 +77,6 @@ const faqSchema = {
 ],
 };
 
-const howToSchema = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Use JWT Decoder & HS256 Verifier Free Online",
-  "description": "Decode JSON Web Tokens (JWT), inspect exp/iat timestamps, verify HS256 signatures with Web Crypto API, and generate signed test tokens 100% locally in your browser.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Paste Your JWT",
-      "text": "Drop any 3-part dot-separated JSON Web Token (header.payload.signature) into the decoder."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Inspect Header & Payload",
-      "text": "Review decoded Base64URL JSON claims, algorithm (alg), and human-readable exp/iat timestamps."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "Verify HS256 Signature Locally",
-      "text": "Enter your HMAC secret to verify or re-sign the token via the browser Web Crypto API."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Audit Security Claims",
-      "text": "Check expiration status and verify your server enforces an explicit algorithm allowlist."
-    }
-  ]
-};
-
 const breadcrumbSchema = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -140,7 +107,6 @@ export default function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <JwtDecoderClient />
     </>

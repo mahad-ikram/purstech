@@ -26,39 +26,6 @@ const webAppSchema = {
   creator: { "@type": "Person", name: "Mahad Ikram", url: "https://www.purstech.com/about" },
 };
 
-const howToSchema = {
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to Use Typing Speed & Code WPM Test on PursTech",
-  "description": "Measure Net WPM, Raw WPM, Accuracy, and Consistency % with a live SVG speed graph across English, JavaScript, Python, and Custom Text modes—100% free with no login.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "position": 1,
-      "name": "Pick Mode & Timer",
-      "text": "Choose English Prose, JavaScript, Python, or Custom Text and set 15s, 30s, or 60s."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 2,
-      "name": "Type to Auto-Start",
-      "text": "The timer and per-second WPM recorder start on your first keystroke (press Tab to restart)."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 3,
-      "name": "Inspect Live Metrics",
-      "text": "Track Net WPM, Raw WPM, Accuracy %, and Consistency % as you type."
-    },
-    {
-      "@type": "HowToStep",
-      "position": 4,
-      "name": "Analyze Speed Curve",
-      "text": "Review your SVG WPM sparkline, character breakdown, and local Personal Best."
-    }
-  ]
-};
-
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -135,7 +102,6 @@ export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <TypingSpeedClient />
