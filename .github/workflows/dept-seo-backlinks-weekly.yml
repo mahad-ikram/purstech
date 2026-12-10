@@ -1,0 +1,30 @@
+name: PursTech OS — Weekly Backlink & Common Crawl Verifier
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'   # Weekly Sunday 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dept-seo-backlinks-weekly
+  cancel-in-progress: true
+
+jobs:
+  verify-backlinks-and-commoncrawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install lightweight HTTP client
+        run: pip install -q requests
+      - name: Run Off-Site Backlink & Common Crawl Authority Verifier
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 scripts/seo_backlink_verifier.py

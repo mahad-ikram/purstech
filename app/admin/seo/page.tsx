@@ -90,6 +90,21 @@ interface CannibalizationRow {
   pages: Array<{ page: string; impressions: number; clicks: number; position: number }>;
 }
 
+interface BacklinkRow {
+  id: string | number;
+  source_url: string;
+  source_domain: string;
+  target_url: string;
+  category: string;
+  status: string;
+  rel_type?: string | null;
+  anchor_text?: string | null;
+  http_status?: number | null;
+  last_checked_at?: string | null;
+  notes?: string | null;
+  created_at: string;
+}
+
 interface SeoSnapshot {
   snapshot_date: string;
   total_tools: number;
@@ -121,6 +136,11 @@ interface SeoSnapshot {
     checks?: GeoCheck[];
   };
   cannibalization_summary?: CannibalizationRow[];
+  backlink_summary?: {
+    checked_at?: string;
+    counts?: { total?: number; verified?: number; dofollow?: number; nofollow?: number; lost?: number; link_removed?: number };
+    common_crawl?: { release?: string | null; indexed_sample_count?: number; error?: string };
+  };
   issues?: Array<{ source?: string; severity?: string; file?: string; url?: string; message?: string }>;
 }
 
@@ -193,6 +213,10 @@ export default function AdminSeoPage() {
   const [uploadingCsv, setUploadingCsv] = useState(false);
   const [csvRefresh, setCsvRefresh] = useState(0);
   const [actionErr, setActionErr] = useState<string | null>(null);
+  const [backlinks, setBacklinks] = useState<BacklinkRow[]>([]);
+  const [newBacklinkUrl, setNewBacklinkUrl] = useState("");
+  const [newBacklinkCat, setNewBacklinkCat] = useState("directory");
+  const [addingBacklink, setAddingBacklink] = useState(false);
 
   async function loadQueries(customExpr = regex) {
     setLoadingQ(true);
@@ -215,7 +239,7 @@ export default function AdminSeoPage() {
 
   async function loadQueue() {
     try {
-      const r = await fetch("/api/admin/os/gsc-queue");
+      const r = await fetch("/api/admin/os/gsc-queue", { cache: "no-store" });
       if (r.ok) {
         const j = await r.json();
         setQueueRows(j.items || j.rows || []);
@@ -228,7 +252,7 @@ export default function AdminSeoPage() {
   async function loadSentinel() {
     setLoadingSentinel(true);
     try {
-      const r = await fetch("/api/admin/os/seo-sentinel");
+      const r = await fetch("/api/admin/os/seo-sentinel", { cache: "no-store" });
       if (r.ok) {
         const j = await r.json();
         setSentinel(j);
@@ -325,6 +349,61 @@ export default function AdminSeoPage() {
     }
   }
 
+  async function loadBacklinks() {
+    try {
+      const r = await fetch("/api/admin/os/seo-backlinks", { cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        setBacklinks(j.items || []);
+      }
+    } catch {
+      setActionErr("Failed to load tracked backlinks.");
+    }
+  }
+
+  async function handleAddBacklink(e: FormEvent) {
+    e.preventDefault();
+    const u = newBacklinkUrl.trim();
+    if (!u.startsWith("https://")) {
+      setActionErr("Backlink source URL must start with https://");
+      return;
+    }
+    setAddingBacklink(true);
+    setActionErr(null);
+    try {
+      const r = await fetch("/api/admin/os/seo-backlinks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source_url: u, category: newBacklinkCat }),
+      });
+      if (r.ok) {
+        setNewBacklinkUrl("");
+        await loadBacklinks();
+      } else {
+        const j = await r.json().catch(() => ({}));
+        setActionErr(j.error || "Failed to track backlink URL.");
+      }
+    } catch {
+      setActionErr("Network error tracking backlink URL.");
+    } finally {
+      setAddingBacklink(false);
+    }
+  }
+
+  async function handleDeleteBacklink(id: string | number) {
+    setActionErr(null);
+    try {
+      const r = await fetch(`/api/admin/os/seo-backlinks?id=${encodeURIComponent(String(id))}`, { method: "DELETE" });
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        setActionErr(j.error || "Failed to remove backlink.");
+      }
+      await loadBacklinks();
+    } catch {
+      setActionErr("Network error removing backlink.");
+    }
+  }
+
   async function handleGenAiCsv(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -361,6 +440,7 @@ export default function AdminSeoPage() {
     window.addEventListener("hashchange", syncHash);
     loadQueue();
     loadSentinel();
+    loadBacklinks();
     return () => window.removeEventListener("hashchange", syncHash);
   }, []);
 
@@ -435,6 +515,7 @@ export default function AdminSeoPage() {
             onClick={() => {
               loadSentinel();
               loadQueue();
+              loadBacklinks();
               loadQueries(regex);
             }}
             className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#121426] border border-white/10 text-gray-300 hover:text-white hover:border-white/25"
@@ -963,6 +1044,124 @@ export default function AdminSeoPage() {
               { key: "pos", label: "Avg Pos", align: "right", render: (r) => Number(r.position).toFixed(1) },
             ]}
           />
+          {/* Off-Site Backlinks & Common Crawl Authority */}
+          <div className="bg-[#121426] border border-white/10 rounded-2xl p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-white uppercase tracking-wide">
+                  Off-Site Backlinks &amp; Common Crawl Authority
+                </h2>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  Auto-verified weekly by `dept-seo-backlinks-weekly.yml` (HTTP liveness, dofollow/nofollow rel, anchor text &amp; Common Crawl CDX index).
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">
+                  Common Crawl: {latest?.backlink_summary?.common_crawl?.indexed_sample_count ?? 0} URLs
+                  {latest?.backlink_summary?.common_crawl?.release ? ` (${latest.backlink_summary.common_crawl.release})` : ""}
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+                  {backlinks.filter((b) => b.status === "verified").length}/{backlinks.length} Verified
+                </span>
+              </div>
+            </div>
+
+            <form onSubmit={handleAddBacklink} className="flex flex-wrap items-center gap-2">
+              <input
+                type="url"
+                value={newBacklinkUrl}
+                onChange={(e) => setNewBacklinkUrl(e.target.value)}
+                placeholder="https://dev.to/... or https://alternativeto.net/software/purstech/"
+                className="flex-1 min-w-[240px] bg-[#0B0D18] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white font-mono placeholder-gray-500 focus:outline-none focus:border-[#6C3AFF]"
+              />
+              <select
+                value={newBacklinkCat}
+                onChange={(e) => setNewBacklinkCat(e.target.value)}
+                className="bg-[#0B0D18] border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+              >
+                <option value="directory">Directory</option>
+                <option value="article">Article / Dev.to</option>
+                <option value="social">Social / Launch</option>
+                <option value="press">Press</option>
+                <option value="partner">Partner</option>
+              </select>
+              <button
+                type="submit"
+                disabled={addingBacklink}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-[#6C3AFF] hover:bg-[#5b2ee6] text-white"
+              >
+                {addingBacklink ? "Saving..." : "Track Backlink"}
+              </button>
+            </form>
+
+            <AdminDataTable<BacklinkRow>
+              rows={backlinks}
+              defaultPageSize={10}
+              searchKeys={(r) => `${r.source_domain} ${r.source_url} ${r.category} ${r.status} ${r.rel_type ?? ""}`}
+              emptyText="Add your Dev.to, AlternativeTo, SaaSHub, Uneed, or Product Hunt URLs above to auto-verify them weekly."
+              columns={[
+                {
+                  key: "source",
+                  label: "Referring Page",
+                  render: (r) => (
+                    <a href={r.source_url.startsWith("https://") ? r.source_url : "#"} target="_blank" rel="noopener noreferrer" className="font-mono text-xs text-cyan-300 hover:underline">
+                      {r.source_domain}
+                    </a>
+                  ),
+                },
+                {
+                  key: "cat",
+                  label: "Type",
+                  render: (r) => <span className="text-[11px] text-gray-300 uppercase">{r.category}</span>,
+                },
+                {
+                  key: "status",
+                  label: "Status",
+                  render: (r) => (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        r.status === "verified"
+                          ? "bg-emerald-500/20 text-emerald-300"
+                          : r.status === "lost" || r.status === "link_removed"
+                          ? "bg-rose-500/20 text-rose-300"
+                          : "bg-white/10 text-gray-300"
+                      }`}
+                    >
+                      {r.status}
+                    </span>
+                  ),
+                },
+                {
+                  key: "rel",
+                  label: "Rel",
+                  render: (r) => (
+                    <span className={`font-mono text-[11px] ${r.rel_type === "dofollow" ? "text-emerald-300 font-bold" : "text-gray-400"}`}>
+                      {r.rel_type ?? "pending"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "anchor",
+                  label: "Anchor",
+                  render: (r) => <span className="text-xs text-gray-300">{(r.anchor_text ?? "—").slice(0, 45)}</span>,
+                },
+                {
+                  key: "action",
+                  label: "Action",
+                  align: "right",
+                  render: (r) => (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteBacklink(r.id)}
+                      className="px-2.5 py-1 rounded-lg text-[11px] bg-white/5 text-gray-400 hover:text-rose-300"
+                    >
+                      Remove
+                    </button>
+                  ),
+                },
+              ]}
+            />
+          </div>
         </div>
       )}
 
