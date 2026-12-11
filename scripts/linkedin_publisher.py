@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
 """
-PursTech LinkedIn Publisher & Analytics Client (Hardened v2 — 2026 REST API v202611)
+PursTech LinkedIn Publisher & Analytics Client (Hardened v3 — 2026 REST API v202611)
 - Supports Company Page publishing (urn:li:organization:122374405):
     * 6-Slide PDF Carousels (Documents API + AVAILABLE readiness poll -> Posts API)
     * Single-Image 1080x1080 PNG Cards (Images API -> Posts API)
     * Direct-Pitch MP4 Videos (Videos API chunked upload + AVAILABLE poll -> Posts API)
-    * Automated First-Comment CTA (Social Actions Comments API)
-    * Share Statistics Analytics Sync (RestLi 2.0 List(...) array syntax!)
+    * Automated First-Comment CTA (Social Actions Comments API with post-publish delay & retry)
+    * Share Statistics Analytics Sync (RestLi 2.0 List(...) array syntax)
+    * Token Health Metadata (returns exact refresh_token_expires_in / refresh_token_expires_at)
 - Google Drive helpers:
     * Archive ready-to-post packs to 5 TB Drive (PursTech_LinkedIn_Queue/)
-    * Download queued MP4 videos from Supabase staging URL or Google Drive URL
+    * Download queued MP4 videos from HTTPS staging URL (250 MB cap) or authenticated Drive URL
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import re
+import secrets
 import time
 import urllib.parse
 from typing import Any
@@ -26,6 +29,42 @@ import requests
 LINKEDIN_API_BASE = "https://api.linkedin.com"
 LINKEDIN_VERSION = os.environ.get("LINKEDIN_API_VERSION", "202611")
 DEFAULT_ORG_URN = os.environ.get("LINKEDIN_ORG_URN", "urn:li:organization:122374405")
+MAX_VIDEO_BYTES = 250 * 1024 * 1024  # 250 MB safety cap
+
+
+def _is_https_url(url: str) -> bool:
+    try:
+        p = urllib.parse.urlparse(str(url or ""))
+        return p.scheme == "https" and bool(p.hostname) and "@" not in (p.netloc or "")
+    except Exception:
+        return False
+
+
+def _is_linkedin_upload_url(url: str) -> bool:
+    """Ensures LinkedIn Bearer token is only sent to official LinkedIn/AWS upload hosts over HTTPS."""
+    if not _is_https_url(url):
+        return False
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    return (
+        host == "linkedin.com"
+        or host.endswith(".linkedin.com")
+        or host.endswith(".licdn.com")
+        or host.endswith(".amazonaws.com")
+    )
+
+
+def _is_allowed_staging_url(url: str) -> bool:
+    """Restricts staging video downloads to HTTPS Supabase or Google Drive/Storage hosts."""
+    if not _is_https_url(url):
+        return False
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    sb_host = (urllib.parse.urlparse(os.environ.get("SUPABASE_URL", "")).hostname or "").lower()
+    return (
+        (sb_host and host == sb_host)
+        or host.endswith(".supabase.co")
+        or host.endswith(".googleapis.com")
+        or host == "drive.google.com"
+    )
 
 
 def has_linkedin_credentials() -> bool:
@@ -36,8 +75,11 @@ def has_linkedin_credentials() -> bool:
     )
 
 
-def get_linkedin_access_token() -> str | None:
-    """Exchanges 365-day refresh token for a fresh 60-day access token."""
+def get_linkedin_token_bundle() -> dict[str, Any] | None:
+    """
+    Exchanges the 365-day refresh token for a fresh 60-day access token and returns
+    token expiry metadata so /admin/linkedin can display a live renewal countdown.
+    """
     cid = os.environ.get("LINKEDIN_CLIENT_ID", "").strip()
     sec = os.environ.get("LINKEDIN_CLIENT_SECRET", "").strip()
     ref = os.environ.get("LINKEDIN_REFRESH_TOKEN", "").strip()
@@ -55,8 +97,32 @@ def get_linkedin_access_token() -> str | None:
         timeout=25,
     )
     if not r.ok:
-        raise RuntimeError(f"LinkedIn token refresh failed HTTP {r.status_code}: {r.text[:300]}")
-    return r.json().get("access_token")
+        err_code = ""
+        try:
+            err_code = str(r.json().get("error") or "")
+        except Exception:
+            pass
+        raise RuntimeError(f"LinkedIn token refresh failed HTTP {r.status_code} ({err_code or 'unauthorized'})")
+    data = r.json()
+    now = dt.datetime.now(dt.timezone.utc)
+    access_ttl = int(data.get("expires_in") or 0)
+    refresh_ttl = int(data.get("refresh_token_expires_in") or 0)
+    refresh_exp_at = (now + dt.timedelta(seconds=refresh_ttl)).isoformat() if refresh_ttl > 0 else None
+    refresh_days_left = max(0, int(refresh_ttl // 86400)) if refresh_ttl > 0 else None
+    return {
+        "access_token": data.get("access_token"),
+        "expires_in": access_ttl,
+        "refresh_token_expires_in": refresh_ttl,
+        "refresh_token_expires_at": refresh_exp_at,
+        "refresh_token_days_left": refresh_days_left,
+        "checked_at": now.isoformat(),
+    }
+
+
+def get_linkedin_access_token() -> str | None:
+    """Backwards-compatible helper returning only the fresh access_token string."""
+    bundle = get_linkedin_token_bundle()
+    return bundle.get("access_token") if bundle else None
 
 
 def _li_headers(token: str, json_body: bool = True) -> dict[str, str]:
@@ -81,8 +147,10 @@ def upload_document_pdf(token: str, org_urn: str, pdf_path: str) -> str:
     if not init_res.ok:
         raise RuntimeError(f"Documents initializeUpload HTTP {init_res.status_code}: {init_res.text[:300]}")
     val = init_res.json().get("value", {})
-    upload_url = val["uploadUrl"]
-    doc_urn = val["document"]
+    upload_url = str(val.get("uploadUrl") or "")
+    doc_urn = str(val.get("document") or "")
+    if not (_is_linkedin_upload_url(upload_url) and doc_urn):
+        raise RuntimeError("Documents initializeUpload returned invalid uploadUrl or document URN.")
 
     with open(pdf_path, "rb") as f:
         put_res = requests.put(
@@ -90,11 +158,11 @@ def upload_document_pdf(token: str, org_urn: str, pdf_path: str) -> str:
             data=f.read(),
             headers={"Authorization": f"Bearer {token}", "Content-Type": "application/pdf"},
             timeout=90,
+            allow_redirects=False,
         )
     if put_res.status_code not in (200, 201):
         raise RuntimeError(f"Documents binary PUT failed HTTP {put_res.status_code}: {put_res.text[:200]}")
 
-    # Poll document processing status to avoid sporadic MEDIA_NOT_READY 400s
     enc_urn = urllib.parse.quote(doc_urn, safe="")
     for _ in range(6):
         st = requests.get(f"{LINKEDIN_API_BASE}/rest/documents/{enc_urn}", headers=_li_headers(token, False), timeout=15)
@@ -119,8 +187,10 @@ def upload_image_png(token: str, org_urn: str, png_path: str) -> str:
     if not init_res.ok:
         raise RuntimeError(f"Images initializeUpload HTTP {init_res.status_code}: {init_res.text[:300]}")
     val = init_res.json().get("value", {})
-    upload_url = val["uploadUrl"]
-    img_urn = val["image"]
+    upload_url = str(val.get("uploadUrl") or "")
+    img_urn = str(val.get("image") or "")
+    if not (_is_linkedin_upload_url(upload_url) and img_urn):
+        raise RuntimeError("Images initializeUpload returned invalid uploadUrl or image URN.")
 
     with open(png_path, "rb") as f:
         put_res = requests.put(
@@ -128,6 +198,7 @@ def upload_image_png(token: str, org_urn: str, png_path: str) -> str:
             data=f.read(),
             headers={"Authorization": f"Bearer {token}", "Content-Type": "image/png"},
             timeout=60,
+            allow_redirects=False,
         )
     if put_res.status_code not in (200, 201):
         raise RuntimeError(f"Images binary PUT failed HTTP {put_res.status_code}: {put_res.text[:200]}")
@@ -153,22 +224,28 @@ def upload_video_mp4(token: str, org_urn: str, mp4_path: str) -> str:
     if not init_res.ok:
         raise RuntimeError(f"Videos initializeUpload HTTP {init_res.status_code}: {init_res.text[:300]}")
     val = init_res.json().get("value", {})
-    video_urn = val["video"]
-    upload_token = val.get("uploadToken", "")
+    video_urn = str(val.get("video") or "")
+    upload_token = str(val.get("uploadToken") or "")
     instructions = val.get("uploadInstructions", [])
+    if not (video_urn and instructions):
+        raise RuntimeError("Videos initializeUpload returned missing video URN or uploadInstructions.")
 
     etags: list[str] = []
     with open(mp4_path, "rb") as f:
         for inst in instructions:
-            first_b = inst["firstByte"]
-            last_b = inst["lastByte"]
+            chunk_url = str(inst.get("uploadUrl") or "")
+            if not _is_linkedin_upload_url(chunk_url):
+                raise RuntimeError("Invalid non-HTTPS video chunk uploadUrl.")
+            first_b = int(inst["firstByte"])
+            last_b = int(inst["lastByte"])
             f.seek(first_b)
             chunk = f.read(last_b - first_b + 1)
             up = requests.put(
-                inst["uploadUrl"],
+                chunk_url,
                 data=chunk,
                 headers={"Content-Type": "application/octet-stream"},
                 timeout=120,
+                allow_redirects=False,
             )
             if up.status_code not in (200, 201):
                 raise RuntimeError(f"Video chunk PUT failed HTTP {up.status_code}")
@@ -244,23 +321,57 @@ def create_company_post(
     return post_urn
 
 
-def add_first_comment(token: str, org_urn: str, post_urn: str, comment_text: str) -> str:
-    """Posts automated First-Comment CTA link immediately after the main post goes live."""
-    enc_post = urllib.parse.quote(post_urn, safe="")
-    res = requests.post(
-        f"{LINKEDIN_API_BASE}/rest/socialActions/{enc_post}/comments",
-        headers=_li_headers(token),
-        json={
-            "actor": org_urn,
-            "object": post_urn,
-            "message": {"text": comment_text},
-        },
-        timeout=25,
-    )
-    if res.status_code not in (200, 201):
-        print(f"[WARN] First comment HTTP {res.status_code}: {res.text[:250]}")
+def add_first_comment(
+    token: str,
+    org_urn: str,
+    post_urn: str,
+    comment_text: str,
+    initial_delay_sec: float = 5.0,
+) -> str:
+    """
+    Posts automated First-Comment CTA link after a short indexing delay with retry/backoff.
+    LinkedIn often takes 2-8s to materialize socialActions for a freshly published post,
+    so retrying 400/404/429/5xx prevents silent first-comment drops.
+    """
+    clean_text = str(comment_text or "").strip()[:1250]
+    if not (post_urn and clean_text):
         return ""
-    return res.headers.get("x-restli-id") or res.json().get("$URN", "")
+
+    if initial_delay_sec > 0:
+        time.sleep(initial_delay_sec)
+
+    enc_post = urllib.parse.quote(post_urn, safe="")
+    url = f"{LINKEDIN_API_BASE}/rest/socialActions/{enc_post}/comments"
+    payload = {
+        "actor": org_urn,
+        "object": post_urn,
+        "message": {"text": clean_text},
+    }
+
+    backoffs = (6.0, 10.0, 14.0)
+    for attempt in range(len(backoffs) + 1):
+        try:
+            res = requests.post(url, headers=_li_headers(token), json=payload, timeout=25)
+            if res.status_code in (200, 201):
+                comment_id = res.headers.get("x-restli-id") or res.headers.get("X-RestLi-Id") or ""
+                if not comment_id:
+                    try:
+                        body = res.json()
+                        comment_id = str(body.get("$URN") or body.get("id") or "posted")
+                    except Exception:
+                        comment_id = "posted"
+                return comment_id
+
+            print(f"[WARN] First comment attempt {attempt + 1} HTTP {res.status_code}: {res.text[:250]}")
+            if res.status_code in (400, 404, 429, 500, 502, 503, 504) and attempt < len(backoffs):
+                time.sleep(backoffs[attempt])
+                continue
+            return ""
+        except Exception as e:
+            print(f"[WARN] First comment attempt {attempt + 1} error: {e}")
+            if attempt < len(backoffs):
+                time.sleep(backoffs[attempt])
+    return ""
 
 
 def fetch_share_statistics(token: str, org_urn: str, post_urns: list[str]) -> dict[str, dict[str, int]]:
@@ -279,21 +390,24 @@ def fetch_share_statistics(token: str, org_urn: str, post_urns: list[str]) -> di
             f"{LINKEDIN_API_BASE}/rest/organizationalEntityShareStatistics"
             f"?q=organizationalEntity&organizationalEntity={enc_org}&{param_name}=List({enc_u})"
         )
-        r = requests.get(url, headers=_li_headers(token, False), timeout=20)
-        if not r.ok:
-            print(f"[WARN] Share stats HTTP {r.status_code} for {urn}: {r.text[:160]}")
-            continue
-        elems = r.json().get("elements", [])
-        if not elems:
-            continue
-        stats = elems[0].get("totalShareStatistics", {})
-        out[urn] = {
-            "impressions": int(stats.get("impressionCount", 0)),
-            "clicks": int(stats.get("clickCount", 0)),
-            "reactions": int(stats.get("likeCount", 0)),
-            "comments_count": int(stats.get("commentCount", 0)),
-            "shares_count": int(stats.get("shareCount", 0)),
-        }
+        try:
+            r = requests.get(url, headers=_li_headers(token, False), timeout=20)
+            if not r.ok:
+                print(f"[WARN] Share stats HTTP {r.status_code} for {urn}: {r.text[:160]}")
+                continue
+            elems = r.json().get("elements", [])
+            if not elems:
+                continue
+            stats = elems[0].get("totalShareStatistics", {})
+            out[urn] = {
+                "impressions": int(stats.get("impressionCount", 0)),
+                "clicks": int(stats.get("clickCount", 0)),
+                "reactions": int(stats.get("likeCount", 0)),
+                "comments_count": int(stats.get("commentCount", 0)),
+                "shares_count": int(stats.get("shareCount", 0)),
+            }
+        except Exception as e:
+            print(f"[WARN] Share stats error for {urn}: {e}")
     return out
 
 
@@ -305,34 +419,47 @@ def _get_google_drive_token() -> str | None:
     ref = os.environ.get("GOOGLE_OPS_REFRESH_TOKEN", "").strip()
     if not (cid and sec and ref):
         return None
-    r = requests.post(
-        "https://oauth2.googleapis.com/token",
-        data={
-            "client_id": cid,
-            "client_secret": sec,
-            "refresh_token": ref,
-            "grant_type": "refresh_token",
-        },
-        timeout=20,
-    )
-    return r.json().get("access_token") if r.ok else None
+    try:
+        r = requests.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "client_id": cid,
+                "client_secret": sec,
+                "refresh_token": ref,
+                "grant_type": "refresh_token",
+            },
+            timeout=20,
+        )
+        return r.json().get("access_token") if r.ok else None
+    except Exception as e:
+        print(f"[WARN] Drive OAuth refresh failed: {e}")
+        return None
 
 
 def download_video_from_queue(row: dict[str, Any], out_mp4_path: str) -> str | None:
-    """Downloads an MP4 from ugc_video_queue via supabase_staging_url or authenticated Drive URL."""
+    """Downloads an MP4 from ugc_video_queue via HTTPS staging URL (250 MB cap) or authenticated Drive URL."""
     os.makedirs(os.path.dirname(os.path.abspath(out_mp4_path)), exist_ok=True)
     staging_url = (row.get("supabase_staging_url") or "").strip()
-    if staging_url.startswith("http"):
+    if _is_allowed_staging_url(staging_url):
         try:
-            r = requests.get(staging_url, stream=True, timeout=60)
-            if r.ok:
-                with open(out_mp4_path, "wb") as f:
-                    for chunk in r.iter_content(chunk_size=131072):
-                        if chunk:
-                            f.write(chunk)
-                if os.path.getsize(out_mp4_path) > 100_000:
-                    return out_mp4_path
+            with requests.get(staging_url, stream=True, timeout=60) as r:
+                if r.ok:
+                    total = 0
+                    with open(out_mp4_path, "wb") as f:
+                        for chunk in r.iter_content(chunk_size=131072):
+                            if chunk:
+                                total += len(chunk)
+                                if total > MAX_VIDEO_BYTES:
+                                    raise RuntimeError("Staging video exceeded 250 MB safety cap.")
+                                f.write(chunk)
+                    if os.path.getsize(out_mp4_path) > 100_000:
+                        return out_mp4_path
         except Exception as e:
+            if os.path.exists(out_mp4_path):
+                try:
+                    os.remove(out_mp4_path)
+                except OSError:
+                    pass
             print(f"[WARN] Staging video download skipped: {e}")
 
     drive_url = (row.get("drive_url") or "").strip()
@@ -341,26 +468,35 @@ def download_video_from_queue(row: dict[str, Any], out_mp4_path: str) -> str | N
     token = _get_google_drive_token() if file_id else None
     if file_id and token:
         try:
-            r = requests.get(
+            with requests.get(
                 f"https://www.googleapis.com/drive/v3/files/{file_id}?alt=media",
                 headers={"Authorization": f"Bearer {token}"},
                 stream=True,
                 timeout=90,
-            )
-            if r.ok:
-                with open(out_mp4_path, "wb") as f:
-                    for chunk in r.iter_content(chunk_size=131072):
-                        if chunk:
-                            f.write(chunk)
-                if os.path.getsize(out_mp4_path) > 100_000:
-                    return out_mp4_path
+            ) as r:
+                if r.ok:
+                    total = 0
+                    with open(out_mp4_path, "wb") as f:
+                        for chunk in r.iter_content(chunk_size=131072):
+                            if chunk:
+                                total += len(chunk)
+                                if total > MAX_VIDEO_BYTES:
+                                    raise RuntimeError("Drive video exceeded 250 MB safety cap.")
+                                f.write(chunk)
+                    if os.path.getsize(out_mp4_path) > 100_000:
+                        return out_mp4_path
         except Exception as e:
+            if os.path.exists(out_mp4_path):
+                try:
+                    os.remove(out_mp4_path)
+                except OSError:
+                    pass
             print(f"[WARN] Drive video download skipped: {e}")
     return None
 
 
 def _ensure_drive_folder(token: str, name: str, parent_id: str | None = None) -> str | None:
-    safe_name = name.replace("'", "\\'")
+    safe_name = name.replace("\\", "\\\\").replace("'", "\\'")
     q = f"mimeType='application/vnd.google-apps.folder' and name='{safe_name}' and trashed=false"
     if parent_id:
         q += f" and '{parent_id}' in parents"
@@ -370,8 +506,10 @@ def _ensure_drive_folder(token: str, name: str, parent_id: str | None = None) ->
         params={"q": q, "fields": "files(id,name)"},
         timeout=20,
     )
-    if r.ok and r.json().get("files"):
-        return r.json()["files"][0]["id"]
+    if r.ok:
+        files = r.json().get("files") or []
+        if files:
+            return files[0]["id"]
     meta: dict[str, Any] = {"name": name, "mimeType": "application/vnd.google-apps.folder"}
     if parent_id:
         meta["parents"] = [parent_id]
@@ -410,7 +548,7 @@ def upload_pack_to_drive(folder_name: str, file_paths: list[str]) -> str | None:
             meta = json.dumps({"name": fname, "parents": [sub_id]}).encode("utf-8")
             with open(fp, "rb") as f:
                 raw = f.read()
-            boundary = "purstech_li_boundary_2026"
+            boundary = f"purstech_li_{secrets.token_hex(12)}"
             body = (
                 f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n".encode()
                 + meta

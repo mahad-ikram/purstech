@@ -14,6 +14,76 @@ const COMMUNITIES = [
 
 const ALLOWED_FORMATS = new Set(["auto", "carousel_pdf", "single_card", "video"]);
 const ALLOWED_COMMUNITIES = new Set(["auto", ...COMMUNITIES]);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Known 365-day token mint baseline (Dec 11, 2026) used until the next workflow run writes live API TTL
+const DEFAULT_TOKEN_EXPIRES_AT = "2027-12-11T10:12:00.000Z";
+const WARN_DAYS_THRESHOLD = 30;
+
+interface TokenHealth {
+  status: "ok" | "expiring_soon" | "expired";
+  expiresAt: string;
+  daysLeft: number;
+  hoursLeft: number;
+  source: "live_api" | "mint_baseline";
+  checkedAt: string | null;
+  error: string | null;
+}
+
+function computeTokenHealth(
+  posts: Array<Record<string, unknown>>,
+  deptLastResult: string | null
+): TokenHealth {
+  let expiresAt = DEFAULT_TOKEN_EXPIRES_AT;
+  let source: "live_api" | "mint_baseline" = "mint_baseline";
+  let checkedAt: string | null = null;
+  let errorMsg: string | null = null;
+
+  for (const p of posts) {
+    const slides = p.slides_json as Record<string, unknown> | null;
+    const th = slides && typeof slides === "object" ? (slides._token_health as Record<string, unknown> | undefined) : undefined;
+    if (th && typeof th === "object") {
+      if (typeof th.refresh_token_expires_at === "string" && th.refresh_token_expires_at) {
+        expiresAt = th.refresh_token_expires_at;
+        source = "live_api";
+      }
+      if (typeof th.checked_at === "string") checkedAt = th.checked_at;
+      if (typeof th.error === "string" && th.error) errorMsg = th.error;
+      break;
+    }
+  }
+
+  const lastRes = (deptLastResult || "").toLowerCase();
+  const explicitExpired =
+    lastRes.includes("[token_expired]") ||
+    lastRes.includes("token refresh failed") ||
+    Boolean(errorMsg && errorMsg.toLowerCase().includes("token refresh failed"));
+
+  const parsedExp = new Date(expiresAt).getTime();
+  const safeExpMs = Number.isFinite(parsedExp) ? parsedExp : new Date(DEFAULT_TOKEN_EXPIRES_AT).getTime();
+  if (!Number.isFinite(parsedExp)) expiresAt = DEFAULT_TOKEN_EXPIRES_AT;
+  const diffMs = safeExpMs - Date.now();
+  const totalHours = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60)));
+  const daysLeft = Math.floor(totalHours / 24);
+  const hoursLeft = totalHours % 24;
+
+  let status: "ok" | "expiring_soon" | "expired" = "ok";
+  if (explicitExpired || diffMs <= 0) {
+    status = "expired";
+  } else if (daysLeft <= WARN_DAYS_THRESHOLD) {
+    status = "expiring_soon";
+  }
+
+  return {
+    status,
+    expiresAt,
+    daysLeft: explicitExpired ? 0 : daysLeft,
+    hoursLeft: explicitExpired ? 0 : hoursLeft,
+    source,
+    checkedAt,
+    error: explicitExpired ? errorMsg || "LinkedIn refresh token expired or was revoked." : null,
+  };
+}
 
 export async function GET() {
   try {
@@ -40,7 +110,7 @@ export async function GET() {
     ]);
 
     if (postsRes.error?.code === "42P01") {
-      return NextResponse.json({ schemaReady: false, posts: [], leaderboard: [], summary: null });
+      return NextResponse.json({ schemaReady: false, posts: [], leaderboard: [], summary: null, tokenHealth: null });
     }
 
     const posts = postsRes.data ?? [];
@@ -72,12 +142,18 @@ export async function GET() {
       };
     }).sort((a, b) => b.avgEngagementRate - a.avgEngagementRate || b.posts - a.posts);
 
+    const tokenHealth = computeTokenHealth(
+      posts as Array<Record<string, unknown>>,
+      (deptRes.data?.last_result as string | null) ?? null
+    );
+
     return NextResponse.json({
       schemaReady: true,
       posts,
       leaderboard,
       department: deptRes.data ?? null,
       quota: quotaRes.data ?? { requests_used: 0, daily_limit: 500, status: "ok" },
+      tokenHealth,
       summary: {
         total: posts.length,
         published: published.length,
@@ -89,21 +165,21 @@ export async function GET() {
         avgEngagementRate: Number(avgEngagementRate.toFixed(4)),
       },
     });
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Failed to load LinkedIn dashboard data." }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const action = String(body.action || "dispatch");
+    const action = String(body?.action || "dispatch");
     const sb = createAdminClient();
 
     if (action === "mark_published") {
-      const id = String(body.id || "");
-      if (!id) {
-        return NextResponse.json({ error: "Post id is required" }, { status: 400 });
+      const id = String(body?.id || "");
+      if (!UUID_RE.test(id)) {
+        return NextResponse.json({ error: "Valid post UUID is required." }, { status: 400 });
       }
       const { data, error } = await sb
         .from("linkedin_posts")
@@ -118,9 +194,9 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "delete") {
-      const id = String(body.id || "");
-      if (!id) {
-        return NextResponse.json({ error: "Post id is required" }, { status: 400 });
+      const id = String(body?.id || "");
+      if (!UUID_RE.test(id)) {
+        return NextResponse.json({ error: "Valid post UUID is required." }, { status: 400 });
       }
       const { error } = await sb.from("linkedin_posts").delete().eq("id", id);
       if (error) {
@@ -139,13 +215,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const rawFmt = String(body.format_override || "auto");
-    const rawComm = String(body.community_override || "auto");
+    const rawFmt = String(body?.format_override || "auto");
+    const rawComm = String(body?.community_override || "auto");
     const formatOverride = ALLOWED_FORMATS.has(rawFmt) ? rawFmt : "auto";
     const communityOverride = ALLOWED_COMMUNITIES.has(rawComm) ? rawComm : "auto";
-    const forceStr = Boolean(body.force) ? "true" : "false";
+    const forceStr = Boolean(body?.force) ? "true" : "false";
 
-    // GitHub REST workflow_dispatch expects string values for all inputs
     const ghRes = await fetch(
       `https://api.github.com/repos/${repo}/actions/workflows/linkedin-daily-growth.yml/dispatches`,
       {
@@ -164,6 +239,7 @@ export async function POST(req: NextRequest) {
             force: forceStr,
           },
         }),
+        signal: AbortSignal.timeout(15000),
       }
     );
 
@@ -195,7 +271,7 @@ export async function POST(req: NextRequest) {
       ok: true,
       message: `Dispatched LinkedIn Growth Engine (${formatOverride} / ${communityOverride})`,
     });
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "LinkedIn action failed." }, { status: 500 });
   }
 }

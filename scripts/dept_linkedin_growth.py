@@ -40,6 +40,7 @@ from linkedin_publisher import (
     download_video_from_queue,
     fetch_share_statistics,
     get_linkedin_access_token,
+    get_linkedin_token_bundle,
     has_linkedin_credentials,
     upload_document_pdf,
     upload_image_png,
@@ -468,7 +469,8 @@ def _call_llm_json(prompt: str, prefer: str = "gemini") -> dict[str, Any] | None
             elif prov == "gemini" and GEMINI_API_KEY:
                 for gm in ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"):
                     r = requests.post(
-                        f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent?key={GEMINI_API_KEY}",
+                        f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent",
+                        headers={"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"},
                         json={"contents": [{"parts": [{"text": prompt}]}]},
                         timeout=45,
                     )
@@ -976,9 +978,21 @@ def main() -> None:
         print(f"[DRIVE] Archived ready-to-post pack: {drive_url}")
 
     post_urn, comment_urn, status = None, None, "draft_ready"
+    token_health: dict[str, Any] | None = None
+    token_expired_flag = False
     if has_linkedin_credentials():
         try:
-            token = get_linkedin_access_token()
+            bundle = get_linkedin_token_bundle()
+            token = bundle.get("access_token") if bundle else None
+            if bundle:
+                days_left = bundle.get("refresh_token_days_left")
+                token_health = {
+                    "status": "expiring_soon" if (days_left is not None and days_left <= 30) else "ok",
+                    "refresh_token_expires_at": bundle.get("refresh_token_expires_at"),
+                    "refresh_token_days_left": days_left,
+                    "checked_at": bundle.get("checked_at"),
+                    "error": None,
+                }
             if token:
                 if fmt == "carousel_pdf":
                     media_urn = upload_document_pdf(token, DEFAULT_ORG_URN, media_path)
@@ -998,13 +1012,23 @@ def main() -> None:
                         token, DEFAULT_ORG_URN, post_data["caption_text"], media_urn,
                         alt_text=f"{tool['name']} — free browser-only tool by PursTech",
                     )
-                comment_urn = add_first_comment(token, DEFAULT_ORG_URN, post_urn, post_data["first_comment_text"])
+                comment_urn = add_first_comment(token, DEFAULT_ORG_URN, post_urn, post_data["first_comment_text"]) or None
                 bump_quota("linkedin", 5)
                 status = "published"
-                print(f"[LIVE] Published LinkedIn post={post_urn} | first_comment={comment_urn}")
+                print(f"[LIVE] Published LinkedIn post={post_urn} | first_comment={comment_urn or 'FAILED'}")
         except Exception as e:
             status = "failed"
-            print(f"[ERROR] LinkedIn live publish failed (pack still saved to Drive): {e}")
+            err_str = str(e)
+            if "token refresh failed" in err_str.lower():
+                token_expired_flag = True
+                token_health = {
+                    "status": "expired",
+                    "refresh_token_expires_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+                    "refresh_token_days_left": 0,
+                    "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+                    "error": err_str[:220],
+                }
+            print(f"[ERROR] LinkedIn live publish failed (pack still saved to Drive): {err_str}")
     else:
         print("[DRAFT-READY] LINKEDIN_REFRESH_TOKEN not set yet (awaiting Community Management API approval). Pack archived to Drive & GitHub Artifact.")
 
@@ -1022,7 +1046,7 @@ def main() -> None:
             "caption_text": post_data["caption_text"],
             "first_comment_text": post_data["first_comment_text"],
             "hashtags": post_data.get("hashtags", []),
-            "slides_json": post_data,
+            "slides_json": {**post_data, **({"_token_health": token_health} if token_health else {})},
             "drive_file_url": drive_url,
             "post_urn": post_urn,
             "comment_urn": comment_urn,
@@ -1034,7 +1058,12 @@ def main() -> None:
         {
             "status": "ok" if status in ("published", "draft_ready") else "error",
             "last_run_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-            "last_result": f"{status}: {fmt} ({community} -> {tool['slug']})",
+            "last_result": (
+                f"[TOKEN_EXPIRED] LinkedIn refresh token expired — renew in /admin/linkedin"
+                if token_expired_flag
+                else f"{status}: {fmt} ({community} -> {tool['slug']})"
+                + (f" | comment={'OK' if comment_urn else 'MISSING'}" if status == "published" else "")
+            ),
             "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         },
     )

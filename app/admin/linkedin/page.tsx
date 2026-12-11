@@ -17,6 +17,7 @@ interface LinkedInPost {
   hashtags: string[];
   drive_file_url: string | null;
   post_urn: string | null;
+  comment_urn: string | null;
   status: string;
   impressions: number;
   clicks: number;
@@ -45,6 +46,16 @@ interface SummaryData {
   avgEngagementRate: number;
 }
 
+interface TokenHealth {
+  status: "ok" | "expiring_soon" | "expired";
+  expiresAt: string;
+  daysLeft: number;
+  hoursLeft: number;
+  source: "live_api" | "mint_baseline";
+  checkedAt: string | null;
+  error: string | null;
+}
+
 const COMMUNITY_LABELS: Record<string, string> = {
   designers: "🎨 Designers",
   developers: "💻 Developers",
@@ -60,11 +71,23 @@ const FORMAT_LABELS: Record<string, string> = {
   video: "Direct-Pitch Video",
 };
 
+const RENEW_COMMAND = `LINKEDIN_CLIENT_ID="7750ssdip28rg9" LINKEDIN_CLIENT_SECRET="YOUR_PRIMARY_CLIENT_SECRET" python3 scripts/linkedin_oauth_helper.py`;
+
 function clampTitle58(raw?: string | null): string {
   const clean = (raw || "").trim().replace(/\s+/g, " ");
   if (clean.length <= 58) return clean;
   const cut = clean.slice(0, 58).replace(/\s+\S*$/, "");
   return (cut.length >= 20 ? cut : clean.slice(0, 58)).replace(/[.,;:\-—–|\s]+$/, "");
+}
+
+function formatCountdown(expiresAt: string, expired: boolean): string {
+  if (expired) return "0d 0h 0m (Expired)";
+  const diffMs = Math.max(0, new Date(expiresAt).getTime() - Date.now());
+  const totalMins = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMins / (60 * 24));
+  const hours = Math.floor((totalMins % (60 * 24)) / 60);
+  const mins = totalMins % 60;
+  return `${days}d ${hours}h ${mins}m`;
 }
 
 export default function AdminLinkedInPage() {
@@ -76,6 +99,11 @@ export default function AdminLinkedInPage() {
     daily_limit: 500,
   });
   const [deptStatus, setDeptStatus] = useState<{ status?: string; last_result?: string } | null>(null);
+  const [tokenHealth, setTokenHealth] = useState<TokenHealth | null>(null);
+  const [showRenewModal, setShowRenewModal] = useState(false);
+  const [modalDismissed, setModalDismissed] = useState(false);
+  const [tick, setTick] = useState(0);
+
   const [loading, setLoading] = useState(true);
   const [schemaReady, setSchemaReady] = useState(true);
 
@@ -91,7 +119,10 @@ export default function AdminLinkedInPage() {
   const fetchData = useCallback(async () => {
     try {
       const r = await fetch("/api/admin/os/linkedin", { cache: "no-store" });
-      if (!r.ok) return;
+      if (!r.ok) {
+        setBanner(`⚠️ Failed to load LinkedIn dashboard (HTTP ${r.status}).`);
+        return;
+      }
       const j = await r.json();
       setSchemaReady(j.schemaReady !== false);
       setPosts(j.posts || []);
@@ -99,14 +130,42 @@ export default function AdminLinkedInPage() {
       setSummary(j.summary || null);
       if (j.quota) setQuota(j.quota);
       if (j.department) setDeptStatus(j.department);
+      if (j.tokenHealth) {
+        setTokenHealth(j.tokenHealth);
+        if (
+          (j.tokenHealth.status === "expired" || j.tokenHealth.status === "expiring_soon") &&
+          !modalDismissed
+        ) {
+          setShowRenewModal(true);
+        }
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [modalDismissed]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // Update the live token countdown timer every 60 seconds
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Close renewal modal on Escape key
+  useEffect(() => {
+    if (!showRenewModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowRenewModal(false);
+        setModalDismissed(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showRenewModal]);
 
   const handleDispatch = async () => {
     setDispatching(true);
@@ -122,7 +181,7 @@ export default function AdminLinkedInPage() {
           force: forceRun,
         }),
       });
-      const j = await r.json();
+      const j = await r.json().catch(() => ({}));
       setBanner(r.ok ? `✅ ${j.message}` : `❌ ${j.error || "Dispatch failed"}`);
       if (r.ok) fetchData();
     } catch (e) {
@@ -141,7 +200,7 @@ export default function AdminLinkedInPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "mark_published", id }),
       });
-      const j = await r.json();
+      const j = await r.json().catch(() => ({}));
       if (r.ok) {
         setBanner("✅ Marked post as published.");
         fetchData();
@@ -165,7 +224,7 @@ export default function AdminLinkedInPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete", id }),
       });
-      const j = await r.json();
+      const j = await r.json().catch(() => ({}));
       if (r.ok) {
         setBanner("🗑️ Deleted queue entry.");
         fetchData();
@@ -189,8 +248,104 @@ export default function AdminLinkedInPage() {
     }
   };
 
+  // Reference tick so countdown recomputes every minute
+  const countdownLabel =
+    tokenHealth && tick >= 0
+      ? formatCountdown(tokenHealth.expiresAt, tokenHealth.status === "expired")
+      : "—";
+
+  const expiryDateLabel = tokenHealth
+    ? new Date(tokenHealth.expiresAt).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    : "";
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Automatic Token Renewal Popup Modal (triggers <= 30 days left or on token expiry) */}
+      {showRenewModal && tokenHealth && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="li-token-modal-title"
+          onClick={() => {
+            setShowRenewModal(false);
+            setModalDismissed(true);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-[#121426] border border-amber-500/40 rounded-2xl p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  {tokenHealth.status === "expired"
+                    ? "🚨 Action Required — Token Expired"
+                    : "⏳ LinkedIn Token Renewal Reminder"}
+                </div>
+                <h2 id="li-token-modal-title" className="text-lg font-black text-white mt-1">
+                  {tokenHealth.status === "expired"
+                    ? "LinkedIn Refresh Token Needs Renewal Now"
+                    : `LinkedIn Refresh Token Expires in ${tokenHealth.daysLeft} Days`}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowRenewModal(false);
+                  setModalDismissed(true);
+                }}
+                className="text-gray-400 hover:text-white text-sm px-2 py-1"
+                aria-label="Close renewal dialog"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-sm text-gray-300 leading-relaxed">
+              {tokenHealth.error ||
+                `Your 365-day LINKEDIN_REFRESH_TOKEN expires on ${expiryDateLabel} (${countdownLabel} remaining). Re-mint it once in Terminal and update the LINKEDIN_REFRESH_TOKEN secret in GitHub Actions so daily auto-publishing stays uninterrupted.`}
+            </p>
+
+            <div className="bg-[#0A0A14] border border-white/10 rounded-xl p-3 text-xs text-cyan-300 font-mono break-all">
+              {RENEW_COMMAND}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => copyText("renew-cmd", RENEW_COMMAND)}
+                className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white"
+              >
+                {copiedKey === "renew-cmd" ? "✓ Command Copied" : "Copy Renewal Command"}
+              </button>
+              <a
+                href="https://github.com/mahad-ikram/purstech/settings/secrets/actions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2BE8] text-xs font-bold text-white"
+              >
+                Open GitHub Secrets ↗
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowRenewModal(false);
+                  setModalDismissed(true);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-gray-300"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -211,6 +366,7 @@ export default function AdminLinkedInPage() {
             LinkedIn Page Admin ↗
           </a>
           <button
+            type="button"
             onClick={fetchData}
             className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200 transition-all"
           >
@@ -218,6 +374,50 @@ export default function AdminLinkedInPage() {
           </button>
         </div>
       </div>
+
+      {/* Live LinkedIn Refresh Token Expiry Timer Bar */}
+      {tokenHealth && (
+        <div
+          className={`rounded-2xl px-4 py-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            tokenHealth.status === "expired"
+              ? "bg-red-500/10 border-red-500/40 text-red-200"
+              : tokenHealth.status === "expiring_soon"
+              ? "bg-amber-500/10 border-amber-500/40 text-amber-200"
+              : "bg-[#121426] border-emerald-500/25 text-gray-200"
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <span
+              className={`px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                tokenHealth.status === "expired"
+                  ? "bg-red-500/25 text-red-200"
+                  : tokenHealth.status === "expiring_soon"
+                  ? "bg-amber-500/25 text-amber-200"
+                  : "bg-emerald-500/20 text-emerald-300"
+              }`}
+            >
+              {tokenHealth.status === "expired"
+                ? "Token Expired"
+                : tokenHealth.status === "expiring_soon"
+                ? "Renew Soon"
+                : "Token Active"}
+            </span>
+            <span className="font-semibold text-white">
+              Refresh Token Timer: <span className="text-cyan-300 font-mono">{countdownLabel}</span>
+            </span>
+            <span className="text-gray-400">
+              · Expires {expiryDateLabel} ({tokenHealth.source === "live_api" ? "Live LinkedIn TTL" : "365d Mint Timer"})
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowRenewModal(true)}
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex-shrink-0"
+          >
+            Renewal Guide
+          </button>
+        </div>
+      )}
 
       {!schemaReady && (
         <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-sm text-amber-200">
@@ -307,6 +507,7 @@ export default function AdminLinkedInPage() {
           </label>
 
           <button
+            type="button"
             onClick={handleDispatch}
             disabled={dispatching}
             className="ml-auto px-4 py-2 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2BE8] disabled:opacity-50 text-sm font-bold text-white shadow-lg shadow-violet-900/30 transition-all"
@@ -385,6 +586,17 @@ export default function AdminLinkedInPage() {
                         >
                           {p.status}
                         </span>
+                        {p.status === "published" && p.post_urn && (
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              p.comment_urn
+                                ? "bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"
+                                : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                            }`}
+                          >
+                            {p.comment_urn ? "✓ 1st Comment Live" : "⚠ 1st Comment Missing"}
+                          </span>
+                        )}
                         <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300">
                           {FORMAT_LABELS[p.format] || p.format}
                         </span>
@@ -429,6 +641,7 @@ export default function AdminLinkedInPage() {
                         {copiedKey === `cap-${p.id}` ? "✓ Copied" : "Copy Caption"}
                       </button>
                       <button
+                        type="button"
                         onClick={() => copyText(`cmt-${p.id}`, p.first_comment_text)}
                         className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-200"
                       >
@@ -436,6 +649,7 @@ export default function AdminLinkedInPage() {
                       </button>
                       {p.status === "draft_ready" && (
                         <button
+                          type="button"
                           disabled={isBusy}
                           onClick={() => handleMarkPublished(p.id)}
                           className="px-3 py-1.5 rounded-lg bg-green-500/15 hover:bg-green-500/25 disabled:opacity-50 border border-green-500/30 text-xs font-semibold text-green-300"
@@ -444,6 +658,7 @@ export default function AdminLinkedInPage() {
                         </button>
                       )}
                       <button
+                        type="button"
                         disabled={isBusy}
                         onClick={() => handleDeletePost(p.id)}
                         className="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 disabled:opacity-50 border border-red-500/20 text-xs font-semibold text-red-300"
@@ -451,6 +666,7 @@ export default function AdminLinkedInPage() {
                         Delete
                       </button>
                       <button
+                        type="button"
                         onClick={() => setExpandedId(isOpen ? null : p.id)}
                         className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-400"
                       >
