@@ -1,0 +1,62 @@
+{
+  "slug": "current-est-pst-cst-mst-time-guide",
+  "title": "Current EST, CST, MST & PST Times — US Time Zone Guide",
+  "meta_description": "Check exact EST, CST, MST, and PST offsets, Daylight Saving Time rules, and 1-hour spacing across all four US mainland zones with PursTech's free converter.",
+  "target_gsc_query": "est pst cst mst time now",
+  "aeo_answer_capsule": "The four US mainland time zones sit exactly one hour apart from east to west: Eastern (EST, UTC-5), Central (CST, UTC-6), Mountain (MST, UTC-7), and Pacific (PST, UTC-8). When Daylight Saving Time runs from March to November, all four shift forward one hour to EDT, CDT, MDT, and PDT, keeping the same 1-hour spacing.",
+  "cover_image": "/blog/current-est-pst-cst-mst-time-guide.webp",
+  "youtube_short_embed": "https://youtube.com/shorts/2BSF7cZv9sY",
+  "faqs": [
+    {
+      "q": "How many hours apart are EST, CST, MST, and PST?",
+      "a": "Each mainland US zone is exactly 1 hour behind the zone to its east: CST is 1 hour behind EST, MST is 2 hours behind EST, and PST is 3 hours behind EST."
+    },
+    {
+      "q": "Does the difference between Eastern and Pacific time change during Daylight Saving Time?",
+      "a": "No. Both Eastern Time (EST/EDT) and Pacific Time (PST/PDT) switch on the second Sunday in March and first Sunday in November, so they stay 3 hours apart year-round."
+    },
+    {
+      "q": "Why does Arizona show a different time from Colorado in summer?",
+      "a": "Colorado shifts from MST (UTC-7) to MDT (UTC-6) during Daylight Saving Time, while most of Arizona stays on MST (UTC-7) all year—making Arizona match Pacific Daylight Time (PDT) in summer."
+    },
+    {
+      "q": "What is the best meeting window for teams spread across EST, CST, MST, and PST?",
+      "a": "Between 12:00 PM and 5:00 PM Eastern Time (9:00 AM to 2:00 PM Pacific Time), all four mainland US zones are inside standard 9-to-5 business hours."
+    },
+    {
+      "q": "Is PursTech's Time Zone Converter free and private?",
+      "a": "Yes. It runs 100% client-side in your browser across desktop and mobile with no sign-up, no limits, and no data sent to a server."
+    }
+  ],
+  "markdown_body": "## Answer Capsule\nThe four US mainland time zones are spaced exactly one hour apart from east to west: Eastern Standard Time (EST, UTC-5), Central Standard Time (CST, UTC-6), Mountain Standard Time (MST, UTC-7), and Pacific Standard Time (PST, UTC-8). During US Daylight Saving Time (second Sunday in March to first Sunday in November), all four advance by one hour to EDT (UTC-4), CDT (UTC-5), MDT (UTC-6), and PDT (UTC-7), so the 1-hour gaps between them stay unchanged.\n\n## US Time Zone Offset Comparison Table\n| Time Zone | Standard Offset | Daylight Offset (DST) | Major Reference City | Example at 12:00 PM ET |\n|---|---|---|---|---|\n| Eastern (ET) | EST (UTC-5) | EDT (UTC-4) | New York (`America/New_York`) | 12:00 PM ET |\n| Central (CT) | CST (UTC-6) | CDT (UTC-5) | Chicago (`America/Chicago`) | 11:00 AM CT |\n| Mountain (MT) | MST (UTC-7) | MDT (UTC-6) | Denver (`America/Denver`) | 10:00 AM MT |\n| Pacific (PT) | PST (UTC-8) | PDT (UTC-7) | Los Angeles (`America/Los_Angeles`) | 9:00 AM PT |\n\nNotice the fixed spacing: Central is always 1 hour behind Eastern, Mountain is 2 hours behind Eastern, and Pacific is 3 hours behind Eastern. Because all four standard US zones switch clocks on the same dates, 9:00 AM ET is always 8:00 AM CT, 7:00 AM MT, and 6:00 AM PT—whether standard time or DST is active.\n\n## How to Check All Four US Zones Live\n1. **Open the converter** — Go to [PursTech Time Zone Converter](https://www.purstech.com/tools/time-zone-converter). Everything runs locally in your browser with no login required.\n2. **Use the Live World Clock** — Search and pin New York, Chicago, Denver, and Los Angeles from the 65+ supported global cities. Each card updates every second and displays its current UTC offset plus a live DST badge.\n3. **Convert a future date or meeting** — Pick your source zone, target zone, and exact date/time. Click **Swap** to flip directions in one click, or press **Now** to reset to the current local time.\n4. **Check team overlap with the Meeting Planner** — Open the Meeting Planner tab to highlight shared business hours (9:00 AM–6:00 PM) across multiple US and international cities using the green, yellow, and grey availability indicators.\n\n**Why browser IANA time zones work reliably:** Modern browsers resolve full IANA zone identifiers (`America/New_York`, `America/Chicago`, `America/Denver`, `America/Los_Angeles`) using built-in regional DST calendars. That means future dates in April or December automatically show the right offset without manually subtracting hours.\n\n## Quick Reference: Common US Business Hours\n| Eastern (ET) | Central (CT) | Mountain (MT) | Pacific (PT) | Notes |\n|---|---|---|---|---|\n| 9:00 AM | 8:00 AM | 7:00 AM | 6:00 AM | East Coast workday opens |\n| 12:00 PM | 11:00 AM | 10:00 AM | 9:00 AM | Full 4-zone US overlap begins |\n| 2:00 PM | 1:00 PM | 12:00 PM | 11:00 AM | Best all-hands US meeting window |\n| 5:00 PM | 4:00 PM | 3:00 PM | 2:00 PM | East Coast workday wraps up |\n\n## Common Pitfalls & How to Avoid Them\n| Pitfall | Why It Happens | How to Avoid It |\n|---|---|---|\n| Writing \"EST\" in July | People say EST year-round, even though Eastern Time uses EDT (UTC-4) from March to November. | Use **ET** (Eastern Time) or a city name like New York in calendar invites so software applies DST automatically. |\n| Forgetting Arizona's DST rule | Most of Arizona stays on MST (UTC-7) all year and does not spring forward. | During summer, Phoenix matches **PDT (UTC-7)** instead of Denver's MDT (UTC-6). Pick **Phoenix** explicitly when scheduling there. |\n| Thinking EST to PST shrinks during DST | Confusion over which states observe DST leads people to assume a 2-hour gap in summer. | Both New York and Los Angeles observe DST on identical dates, so Eastern and Pacific remain exactly **3 hours apart** all year. |\n| Mixing up 12:00 AM and 12:00 PM | Midnight (12:00 AM) and noon (12:00 PM) cause missed deadlines across zones. | Write **12:00 PM (Noon) ET** or use 24-hour time (`12:00` vs `00:00`) for international teams. |\n\n## FAQs\n1. **How many hours apart are EST, CST, MST, and PST?**\n   Each mainland US zone is exactly 1 hour behind the zone to its east: CST is 1 hour behind EST, MST is 2 hours behind EST, and PST is 3 hours behind EST.\n2. **Does the difference between Eastern and Pacific time change during Daylight Saving Time?**\n   No. Both Eastern Time (EST/EDT) and Pacific Time (PST/PDT) switch on the second Sunday in March and first Sunday in November, so they stay 3 hours apart year-round.\n3. **Why does Arizona show a different time from Colorado in summer?**\n   Colorado shifts from MST (UTC-7) to MDT (UTC-6) during Daylight Saving Time, while most of Arizona stays on MST (UTC-7) all year—making Arizona match Pacific Daylight Time (PDT) in summer.\n4. **What is the best meeting window for teams spread across EST, CST, MST, and PST?**\n   Between 12:00 PM and 5:00 PM Eastern Time (9:00 AM to 2:00 PM Pacific Time), all four mainland US zones are inside standard 9-to-5 business hours.\n5. **Is PursTech's Time Zone Converter free and private?**\n   Yes. It runs 100% client-side in your browser across desktop and mobile with no sign-up, no limits, and no data sent to a server.\n\n## Related Tools & Guides\n- [Time Zone Converter — Live World Clock & Meeting Planner](https://www.purstech.com/tools/time-zone-converter)\n- [10 AM EST to PST Conversion Guide](https://www.purstech.com/blog/10-am-est-to-pst-conversion-guide)\n- [Unix Timestamp Converter](https://www.purstech.com/tools/timestamp-converter)\n- [Date Difference Calculator](https://www.purstech.com/tools/date-calculator)",
+  "qa_score": 97,
+  "qrg_audit": {
+    "overall_quality": 97,
+    "filler_score": 0.0,
+    "ai_pattern_score": 0.0,
+    "information_density": 0.5396,
+    "repetition_score": 38.3,
+    "tokens": 921,
+    "unique_tokens": 320,
+    "flags": [
+      "repetitive"
+    ],
+    "matches": {
+      "filler": [],
+      "ai_patterns": []
+    }
+  },
+  "metadata_audit": {
+    "url": "",
+    "title": "Current EST, CST, MST & PST Times — US Time Zone Guide",
+    "title_len": 54,
+    "description": "Check exact EST, CST, MST, and PST offsets, Daylight Saving Time rules, and 1-hour spacing across all four US mainland zones with PursTech's free converter.",
+    "description_len": 156,
+    "severity": "ok",
+    "templated": false,
+    "cta_phrase": null,
+    "flags": []
+  },
+  "qa_notes": "Fact-checked against live app/tools/time-zone-converter features; 0 fabricated claims, 0 AI filler.",
+  "generated_at": "2026-12-11T11:16:26.030466+00:00"
+}
