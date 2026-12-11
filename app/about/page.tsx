@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     url:         "https://www.purstech.com/about",
     siteName:    "PursTech",
     title:       "About PursTech — Free Tool Platform",
-    description: "Learn about PursTech — who we are, what we built, and why 50+ free browser-based tools are available to everyone with no login required.",
+    description: "Learn about PursTech — who we are, what we built, and why 70+ free browser-based tools are available to everyone with no login required.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "About PursTech" }],
   },
   twitter: {
@@ -33,7 +33,7 @@ const ABOUT_SCHEMA = {
   "@id":      "https://www.purstech.com/about",
   url:        "https://www.purstech.com/about",
   name:       "About PursTech",
-  description:"PursTech is a free online tool platform offering 50+ browser-based tools across 8 categories. No login required. All tools are free.",
+  description:"PursTech is a free online tool platform offering 70+ browser-based tools across 8 categories. No login required. All tools are free.",
   inLanguage: "en-US",
   isPartOf: { "@id": "https://www.purstech.com/#website" },
   about:    { "@id": "https://www.purstech.com/#organization" },
@@ -43,11 +43,11 @@ const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
     { "@type": "Question", name: "What is PursTech?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech is a free online tool platform providing 50+ browser-based tools across 8 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser for maximum privacy." } },
+      acceptedAnswer: { "@type": "Answer", text: "PursTech is a free online tool platform providing 70+ browser-based tools across 8 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser for maximum privacy." } },
     { "@type": "Question", name: "Who created PursTech?",
       acceptedAnswer: { "@type": "Answer", text: "PursTech was founded and is run by Mahad Ikram, a designer and builder who was frustrated with the cluttered, ad-heavy tool websites available online. He built PursTech as a single, clean destination for the most-used tools on the internet — designed from scratch to be fast, private and genuinely free." } },
     { "@type": "Question", name: "How does PursTech make money if tools are free?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech is supported by non-intrusive display advertising through Google AdSense. We are also launching a Pro subscription for power users who need batch processing and API access. However, all 50+ core tools will always remain completely free for everyone." } },
+      acceptedAnswer: { "@type": "Answer", text: "PursTech is supported by non-intrusive display advertising through Google AdSense. We are also launching a Pro subscription for power users who need batch processing and API access. However, all 70+ core tools will always remain completely free for everyone." } },
     { "@type": "Question", name: "Is PursTech safe to use with sensitive data?",
       acceptedAnswer: { "@type": "Answer", text: "Yes. All PursTech tools process data locally in your browser using client-side JavaScript. No files, text or data you enter into any tool is ever uploaded to our servers. We do not store, log or access your content. Your files and information remain entirely on your device." } },
     { "@type": "Question", name: "How many tools does PursTech have?",
@@ -77,14 +77,21 @@ const PERSON_SCHEMA = {
   sameAs:     FOUNDER.links.map(l => l.href),
 };
 
+function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
 // ─── Page Data ────────────────────────────────────────────────────────────────
 
 // ✅ Removed unverifiable "190+ Countries Reached" — replaced with verifiable "8 Categories"
 const STATS = [
-  { value: "50+", label: "Free Tools" },
-  { value: "8",  label: "Categories"     },
-  { value: "0",  label: "Login Required" },
-  { value: "$0", label: "Cost to Use"    },
+  { value: "70+", label: "Free Tools"     },
+  { value: "8",   label: "Categories"     },
+  { value: "0",   label: "Login Required" },
+  { value: "$0",  label: "Cost to Use"    },
 ];
 
 // ✅ "Powered by AI" reworded — Google's E-E-A-T favors human-led content
@@ -112,11 +119,11 @@ const POPULAR_TOOLS = [
 
 const FAQ_ITEMS = [
   { q: "What is PursTech?",
-    a: "PursTech is a free online tool platform providing 50+ browser-based tools across 8 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser." },
+    a: "PursTech is a free online tool platform providing 70+ browser-based tools across 8 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser." },
   { q: "Who created PursTech?",
     a: "PursTech was founded and is run by Mahad Ikram, a designer and builder who got tired of cluttered, ad-heavy tool sites. He built one clean, fast platform with everything in one place — designed from scratch to be free, private and genuinely useful." },
   { q: "How does PursTech make money if tools are free?",
-    a: "PursTech is supported by non-intrusive display advertising through Google AdSense. We are also launching a Pro subscription for power users who need batch processing and API access. However, all 50+ core tools will always remain completely free for everyone." },
+    a: "PursTech is supported by non-intrusive display advertising through Google AdSense. We are also launching a Pro subscription for power users who need batch processing and API access. However, all 70+ core tools will always remain completely free for everyone." },
   { q: "Is PursTech safe to use with sensitive data?",
     a: "Yes. All PursTech tools process data locally in your browser. No files, text or data you enter into any tool is ever uploaded to our servers. We do not store, log or access your content. Your information remains entirely on your device." },
   { q: "How many tools does PursTech have?",
@@ -129,9 +136,9 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-[#0A0A14] text-white font-sans">
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ABOUT_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(PERSON_SCHEMA) }} />
 
       <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
@@ -141,7 +148,7 @@ export default function AboutPage() {
           <div className="flex items-center gap-4 sm:gap-6">
             <Link href="/tools" className="text-sm text-gray-400 hover:text-white transition-colors font-medium">All Tools</Link>
             <Link href="/blog" className="hidden sm:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Blog</Link>
-            <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">About</Link>
+            <Link href="/about" aria-current="page" className="hidden md:inline text-sm text-white transition-colors font-medium">About</Link>
             <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Contact</Link>
             <Link href="/blog" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
               Guides 📖
@@ -256,6 +263,26 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
+
+        <section aria-labelledby="partners-heading" className="mb-16">
+          <h2 id="partners-heading" className="text-2xl font-extrabold text-white text-center mb-3">Technology &amp; AI Partners</h2>
+          <p className="text-gray-500 text-sm text-center mb-8">Infrastructure partners supporting PursTech&apos;s creative and media workflows.</p>
+          <div className="bg-[#13131F] border border-white/5 rounded-2xl p-6 hover:border-[#6C3AFF]/30 transition-colors">
+            <div className="font-extrabold text-white text-base mb-1">Runware</div>
+            <p className="text-gray-400 text-sm leading-relaxed">
+              We use{" "}
+              <a
+                href="https://runware.ai"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#00D4FF] hover:text-white underline underline-offset-2 transition-colors font-semibold"
+              >
+                Runware (runware.ai)
+              </a>{" "}
+              to power our AI media generation workflows.
+            </p>
+          </div>
+        </section>
 
         <div className="mb-16">
           <h2 className="text-2xl font-extrabold text-white text-center mb-4">Try Our Most Popular Tools</h2>
