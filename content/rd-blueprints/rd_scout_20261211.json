@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-11T04:05:01.194412+00:00",
+  "existing_count": 74,
+  "ideas": [
+    {
+      "slug": "code-syntax-highlighter",
+      "name": "Code Syntax Highlighter",
+      "category": "Developer",
+      "target_keyword": "online code syntax highlighter",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Developers constantly need a fast, zero\u2011install way to preview highlighted code for blogs, docs, and forums. High\u2011intent search traffic drives premium CPCs, and the tool can be built entirely with client\u2011side libraries (PrismJS/Highlight.js) for zero API cost.",
+      "core_features": [
+        "Supports 200+ programming languages",
+        "Custom theme picker (light/dark/solarized)",
+        "Copy\u2011to\u2011clipboard button",
+        "Export as HTML or PNG snippet",
+        "Live preview with instant rendering"
+      ]
+    },
+    {
+      "slug": "ai-prompt-optimizer",
+      "name": "AI Prompt Optimizer",
+      "category": "AI",
+      "target_keyword": "AI prompt generator tool",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Prompt engineering is a booming niche with advertisers for AI platforms paying top rates. The optimizer offers instant, client\u2011side suggestions without calling external APIs, attracting both creators and marketers looking to improve LLM outputs.",
+      "core_features": [
+        "Suggests tone, length, and structure for popular LLMs",
+        "Keyword enrichment and token count estimator",
+        "One\u2011click copy to clipboard",
+        "Save favorite prompt templates locally",
+        "Real\u2011time preview of generated prompt"
+      ]
+    },
+    {
+      "slug": "pdf-annotation-tool",
+      "name": "PDF Annotation Tool",
+      "category": "PDF/File",
+      "target_keyword": "online PDF annotator",
+      "estimated_rpm_tier": "medium-high",
+      "why_it_wins": "PDF editing remains a high\u2011value search area with strong advertiser demand from office\u2011suite providers. A pure client\u2011side annotator eliminates server costs while delivering a professional\u2011grade experience that keeps users engaged longer, boosting ad impressions.",
+      "core_features": [
+        "Highlight, underline, and strikethrough text",
+        "Add sticky notes and free\u2011hand drawings",
+        "Insert shapes and arrows",
+        "Save annotated PDF locally or to cloud storage",
+        "Dark mode and responsive UI for tablets"
+      ]
+    }
+  ]
+}
