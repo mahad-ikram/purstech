@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "YouTube Thumbnail Downloader (HD 1280\u00d7720) & CTR Previewer — PursTech" }],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: ["https://www.purstech.com/og-image.png"] },
 };
 
 const webAppSchema = {
@@ -38,7 +38,6 @@ const faqSchema = {
       "@type": "Answer",
       "text": "On a 1280×720 thumbnail, keep the bottom-right 350×200px corner completely clear of text or faces because YouTube overlays a fixed-height duration timestamp badge there (and a thin red watched bar along the bottom edge)."
     }
-    images: ["https://www.purstech.com/og-image.png"],
   },
   {
     "@type": "Question",

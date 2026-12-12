@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Free Typing Speed Test \u2014 Net WPM, Accuracy & Code Mode — PursTech" }],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: ["https://www.purstech.com/og-image.png"] },
 };
 
 const webAppSchema = {
@@ -38,7 +38,6 @@ const faqSchema = {
       "@type": "Answer",
       "text": "Net WPM counts only correctly typed characters divided by 5 per minute. Raw WPM includes every keystroke (mistakes included). Consistency % measures how steady your speed stayed across each second of the test using coefficient of variation (closer to 100% is steadier)."
     }
-    images: ["https://www.purstech.com/og-image.png"],
   },
   {
     "@type": "Question",

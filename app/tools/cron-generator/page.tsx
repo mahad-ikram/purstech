@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Cron Expression Generator \u2014 Plain English & Next 10 Runs — PursTech" }],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: ["https://www.purstech.com/og-image.png"] },
 };
 
 const webAppSchema = {
@@ -38,7 +38,6 @@ const faqSchema = {
       "@type": "Answer",
       "text": "In addition to live plain-English cron translation and special macro support (@hourly, @daily, @weekly, @monthly), PursTech shows the next 10 run timestamps in BOTH UTC and your local timezone side by side, plus 1-click GitHub Actions YAML and Vercel vercel.json snippets."
     }
-    images: ["https://www.purstech.com/og-image.png"],
   },
   {
     "@type": "Question",
