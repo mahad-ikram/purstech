@@ -90,9 +90,25 @@ def main() -> int:
 
     bd = read("app/blog/data.ts")
     data_blogs = re.findall(r'^\s*"([a-z0-9-]+)":\s*\{\s*\n\s*title:', bd, re.M)
+    # Include approved editorial drafts (qa_score >= 85) dynamically merged by lib/blog-registry.server.ts
+    draft_blogs = []
+    drafts_dir = os.path.join(ROOT, "content", "editorial-drafts")
+    if os.path.isdir(drafts_dir):
+        for fn in sorted(os.listdir(drafts_dir)):
+            if not fn.endswith(".json"):
+                continue
+            try:
+                d = json.loads(open(os.path.join(drafts_dir, fn), encoding="utf-8").read())
+                sl = str(d.get("slug") or fn[:-5]).strip().lower()
+                if re.fullmatch(r"[a-z0-9-]{2,120}", sl) and float(d.get("qa_score") or 0) >= 85 and sl not in data_blogs:
+                    draft_blogs.append(sl)
+            except Exception:
+                pass
+
     sm = read("app/sitemap.ts")
     m = re.search(r"const BLOG_SLUGS = \[(.*?)\];", sm, re.S)
     sm_blogs = re.findall(r'"([^"]+)"', m.group(1)) if m else []
+    dynamic_sm = "getAllBlogPosts" in sm
     missing_sm_blogs = [b for b in data_blogs if b not in sm_blogs]
     missing_data_blogs = [b for b in sm_blogs if b not in data_blogs]
     if missing_sm_blogs:
@@ -100,9 +116,10 @@ def main() -> int:
     if missing_data_blogs:
         issues.append({"surface": "app/blog/data.ts", "orphaned_sitemap_blogs": missing_data_blogs})
 
-    total_urls = 8 + len(disk_tools) + 8 + len(sm_blogs)
+    total_blogs_live = total_blogs_live + (len(draft_blogs) if dynamic_sm else 0)
+    total_urls = 8 + len(disk_tools) + 8 + (len(set(sm_blogs + draft_blogs)) if dynamic_sm else len(sm_blogs))
     passed = len(issues) == 0
-    summary = f"Audited {len(disk_tools)} tools, {len(data_blogs)} blogs ({total_urls} canonical URLs). Issues: {len(issues)}."
+    summary = f"Audited {len(disk_tools)} tools, {total_blogs_live} blogs ({total_urls} canonical URLs). Issues: {len(issues)}."
     print(summary)
     if issues:
         print(json.dumps(issues, indent=2))
@@ -125,7 +142,7 @@ def main() -> int:
     post_supabase("seo_health_snapshots", {
         "snapshot_date": today,
         "total_tools": len(disk_tools),
-        "total_blogs": len(data_blogs),
+        "total_blogs": total_blogs_live,
         "sitemap_urls": total_urls,
         "issues": issues,
     }, on_conflict="snapshot_date")
@@ -134,7 +151,7 @@ def main() -> int:
         "department_id": "maintenance_seo",
         "sub_department": "Registry Auditor",
         "task_type": "registry_parity_audit",
-        "title": f"8-Surface Parity Audit ({len(disk_tools)} tools / {len(data_blogs)} blogs)",
+        "title": f"8-Surface Parity Audit ({len(disk_tools)} tools / {total_blogs_live} blogs)",
         "status": "approved" if passed else "rejected",
         "error_trace": None if passed else json.dumps(issues)[:1000],
         "updated_at": now_iso,

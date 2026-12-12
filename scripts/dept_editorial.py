@@ -27,7 +27,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from seo_qrg_lib import analyse_content_quality, analyse_metadata_pair
 
 import requests
+from urllib.parse import quote as url_quote
 from PIL import Image
+from blog_creative_engine import build_youtube_embed_payload, generate_blog_creative_bundle
 
 Image.MAX_IMAGE_PIXELS = 40_000_000  # Block decompression bombs while allowing 4K photos
 
@@ -330,20 +332,74 @@ def fetch_top_genai_pages() -> list[dict[str, Any]]:
         return []
 
 
-def fetch_latest_youtube_short() -> str | None:
-    if not (SUPABASE_URL and SUPABASE_KEY):
+def resolve_live_tool_slug(target_page: str, markdown_body: str = "") -> str | None:
+    """Resolves a verified live tool slug from app/tools/ (never invents slugs)."""
+    tools_dir = os.path.join(ROOT, "app", "tools")
+    live_tools = (
+        set(d for d in os.listdir(tools_dir) if os.path.isdir(os.path.join(tools_dir, d)))
+        if os.path.isdir(tools_dir)
+        else set()
+    )
+    m = re.search(r"/tools/([a-z0-9-]+)", target_page or "")
+    if m and m.group(1) in live_tools:
+        return m.group(1)
+    for m2 in re.finditer(r"/tools/([a-z0-9-]+)", markdown_body or ""):
+        if m2.group(1) in live_tools:
+            return m2.group(1)
+    return None
+
+
+def fetch_matched_youtube_video(tool_slug: str | None) -> dict[str, Any] | None:
+    """Matches a live YouTube video strictly by tool_slug and verifies via YouTube oEmbed."""
+    if not (tool_slug and SUPABASE_URL and SUPABASE_KEY):
         return None
     try:
         r = requests.get(
-            f"{SUPABASE_URL}/rest/v1/ugc_video_queue?yt_url=not.is.null&select=yt_url&order=created_at.desc&limit=1",
+            f"{SUPABASE_URL}/rest/v1/ugc_video_queue"
+            f"?tool_slug=eq.{url_quote(tool_slug, safe='')}&yt_url=not.is.null"
+            f"&select=yt_url,created_at&order=created_at.desc&limit=1",
             headers=sb_headers(),
-            timeout=12,
+            timeout=15,
         )
-        if r.ok and isinstance(r.json(), list) and r.json():
-            return r.json()[0].get("yt_url")
-    except Exception:
-        pass
+        rows = r.json() if r.ok else []
+        if isinstance(rows, list) and rows and rows[0].get("yt_url"):
+            return build_youtube_embed_payload(str(rows[0]["yt_url"]), rows[0].get("created_at"))
+    except Exception as e:
+        print(f"[WARN] Topic-matched YouTube lookup failed: {e}")
     return None
+
+
+def queue_blog_video_request(tool_slug: str | None, blog_slug: str, impressions: int = 0) -> bool:
+    """Upserts a missing tool video into RLS-locked blog_video_requests (capped at 3 active queued jobs, 0 MB storage)."""
+    if not (tool_slug and SUPABASE_URL and SUPABASE_KEY):
+        return False
+    try:
+        r = requests.get(
+            f"{SUPABASE_URL}/rest/v1/blog_video_requests?status=eq.queued&select=tool_slug",
+            headers=sb_headers(),
+            timeout=15,
+        )
+        queued = r.json() if r.ok else []
+        if isinstance(queued, list) and len(queued) >= 3 and not any(q.get("tool_slug") == tool_slug for q in queued):
+            print(f"[VIDEO-QUEUE] Cap (3/3) reached; skipping queue request for {tool_slug}.")
+            return False
+        sb_post(
+            "blog_video_requests",
+            {
+                "tool_slug": tool_slug,
+                "blog_slug": blog_slug,
+                "tool_name": tool_slug.replace("-", " ").title(),
+                "impressions": int(impressions or 0),
+                "status": "queued",
+                "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+            },
+            on_conflict="tool_slug",
+        )
+        print(f"[VIDEO-QUEUE] Queued missing tutorial video for /tools/{tool_slug}")
+        return True
+    except Exception as e:
+        print(f"[WARN] blog_video_requests queue skipped: {e}")
+        return False
 
 
 def _is_allowed_pixabay_url(url: str) -> bool:
@@ -580,7 +636,7 @@ def main() -> int:
             {
                 "id": "editorial",
                 "name": "Editorial & Content",
-                "sub_departments": "Trend Blogger, Pixabay Media Optimizer, 90-Day Refresher",
+                "sub_departments": "Trend Blogger, In-House Discover Media Engine, 90-Day Refresher",
                 "workflow_file": "dept-editorial.yml",
                 "cron_utc": "Daily 05:00 UTC",
                 "status": "idle",
@@ -604,7 +660,6 @@ def main() -> int:
         target_page = "https://www.purstech.com/tools"
 
     print(f"[TARGET] Selected uncovered query: '{target_kw}' -> {target_page}")
-    yt_short = fetch_latest_youtube_short()
     genai_pages = fetch_top_genai_pages()
     genai_hint = ", ".join(p.get("page_url", "") for p in genai_pages[:4]) or target_page
 
@@ -681,11 +736,37 @@ def main() -> int:
     slug = safe_slug(str(draft["slug"]), target_kw, covered_slugs)
     passed_qa = score >= 85
     has_img = False
+    hero_source = "none"
+    discover_score = 0
+    video_state = "None"
 
     # Only write draft JSON & WebP to disk if QA passes (never commit QA-failed drafts to repo)
     if passed_qa:
-        webp_rel = os.path.join(BLOG_IMG_DIR, f"{slug}.webp")
-        has_img = download_pixabay_webp(str(draft.get("pixabay_query") or target_kw), webp_rel)
+        related_tool_slug = resolve_live_tool_slug(target_page, final_md)
+        matched_video = fetch_matched_youtube_video(related_tool_slug)
+        if matched_video:
+            video_state = "Linked"
+        elif related_tool_slug:
+            if queue_blog_video_request(
+                related_tool_slug,
+                slug,
+                int(selected.get("impressions", 0)) if selected else 0,
+            ):
+                video_state = "Queued"
+
+        h2_steps = [m.strip() for m in re.findall(r"^##\s+(.+)$", final_md, re.M)][:3]
+        sidecar = generate_blog_creative_bundle(
+            slug=slug,
+            title=final_title,
+            topic_query=str(draft.get("pixabay_query") or target_kw),
+            related_tool_slug=related_tool_slug,
+            workflow_steps=h2_steps,
+            video_embed=matched_video,
+            bump_updated_iso=False,
+        )
+        has_img = bool(sidecar.get("heroImage"))
+        hero_source = str(sidecar.get("heroSource") or "none")
+        discover_score = int(sidecar.get("discoverScore") or 0)
 
         os.makedirs(DRAFTS_DIR, exist_ok=True)
         draft_file = os.path.join(DRAFTS_DIR, f"{slug}.json")
@@ -700,15 +781,17 @@ def main() -> int:
                     "title": final_title,
                     "meta_description": final_meta,
                     "target_gsc_query": target_kw,
+                    "related_tool_slug": related_tool_slug,
                     "aeo_answer_capsule": str(draft.get("aeo_answer_capsule") or "").strip(),
-                    "cover_image": f"/blog/{slug}.webp" if has_img else None,
-                    "youtube_short_embed": yt_short,
+                    "cover_image": sidecar.get("heroImage"),
+                    "youtube_short_embed": (matched_video or {}).get("ytUrl"),
                     "faqs": sanitize_faqs(draft.get("faqs")),
                     "markdown_body": final_md,
                     "qa_score": score,
+                    "discover_score": sidecar.get("discoverScore"),
                     "qrg_audit": qrg,
                     "metadata_audit": meta_chk,
-                    "qa_notes": str(qa.get("qa_notes") or "Passed 2-pass humanizer & anti-slop gate."),
+                    "qa_notes": str(qa.get("qa_notes") or "Passed 2-pass humanizer & Discover Creative gate."),
                     "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
                 },
                 f,
@@ -733,7 +816,7 @@ def main() -> int:
 
     now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
     verb = "Drafted" if passed_qa else "QA Failed (not saved)"
-    summary = f"{verb} '{final_title}' (QA {score}/100 | Target GSC: '{target_kw}' | Strike-Zone synced: {len(strike)} | WebP: {'YES' if has_img else 'NO'})"
+    summary = f"{verb} '{final_title}' (QA {score}/100 | Discover {discover_score}/100 | Hero: {hero_source} | Video: {video_state} | GSC: '{target_kw}')"
     print(summary)
 
     sb_post(
@@ -741,7 +824,7 @@ def main() -> int:
         {
             "id": "editorial",
             "name": "Editorial & Content",
-            "sub_departments": "Trend Blogger, Pixabay Media Optimizer, 90-Day Refresher",
+            "sub_departments": "Trend Blogger, In-House Discover Media Engine, 90-Day Refresher",
             "workflow_file": "dept-editorial.yml",
             "cron_utc": "Daily 05:00 UTC",
             "status": "idle",

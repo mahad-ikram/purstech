@@ -61,6 +61,28 @@ def detect_new_urls() -> list[tuple[str, str, str]]:
         for m in re.finditer(r'^\+\s*"([a-z0-9-]+)":\s*\{', blog_diff, re.M):
             slug = m.group(1)
             found.append((f"{BASE}/blog/{slug}", "blog", slug.replace("-", " ").title()))
+
+        # Also index newly merged editorial drafts & substantively upgraded blog-media sidecars
+        for ln in diff_files:
+            parts = ln.split("\t")
+            if len(parts) >= 2 and parts[0][:1] in ("A", "M"):
+                m_draft = re.match(r"^content/editorial-drafts/([a-z0-9-]+)\.json$", parts[1])
+                m_media = re.match(r"^content/blog-media/([a-z0-9-]+)\.json$", parts[1])
+                if m_draft:
+                    slug = m_draft.group(1)
+                    found.append((f"{BASE}/blog/{slug}", "blog", slug.replace("-", " ").title()))
+                elif m_media:
+                    slug = m_media.group(1)
+                    found.append((f"{BASE}/blog/{slug}", "blog", slug.replace("-", " ").title()))
+
+        # Deduplicate while preserving order
+        seen_urls = set()
+        deduped = []
+        for item in found:
+            if item[0] not in seen_urls:
+                seen_urls.add(item[0])
+                deduped.append(item)
+        found = deduped
     except Exception as e:
         print(f"[INFO] Diff detection note: {e}")
     return found

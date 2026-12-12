@@ -3,17 +3,17 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import GooglePreferredBadge from "@/components/GooglePreferredBadge";
-import { BLOG_POSTS } from "./data";
+import type { BlogSummaryCard } from "@/lib/blog-registry.server";
 
 // Schemas have been moved to page.tsx (server component) so crawlers see them
 // without JavaScript. This file handles only interactive UI logic.
 
-export default function BlogClient() {
+export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
   const [search,   setSearch]   = useState("");
   const [category, setCategory] = useState("All");
 
-  const allPosts  = Object.values(BLOG_POSTS);
-  const featured  = allPosts[0];
+  const allPosts  = posts;
+  const featured  = allPosts[0] ?? null;
   const restPosts = allPosts.slice(1);
 
   const categories = useMemo(() => {
@@ -106,9 +106,19 @@ export default function BlogClient() {
                 </div>
               </div>
               <div className="hidden md:flex items-center justify-center">
-                <div className="w-full h-64 bg-gradient-to-br from-[#6C3AFF]/30 to-[#00D4FF]/20 rounded-2xl flex items-center justify-center text-7xl">
-                  📖
-                </div>
+                {featured.heroImage ? (
+                  <img
+                    src={featured.heroImage}
+                    alt={featured.heroAlt ?? featured.title}
+                    width={1280}
+                    height={720}
+                    className="w-full h-64 object-cover rounded-2xl border border-white/10"
+                  />
+                ) : (
+                  <div className="w-full h-64 bg-gradient-to-br from-[#6C3AFF]/30 to-[#00D4FF]/20 rounded-2xl flex items-center justify-center text-7xl">
+                    📖
+                  </div>
+                )}
               </div>
             </div>
           </Link>

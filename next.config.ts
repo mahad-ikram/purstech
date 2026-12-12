@@ -110,6 +110,15 @@ const nextConfig: NextConfig = {
   // Turbopack handles WebAssembly natively — no additional rules needed for
   // @imgly/background-removal (ONNX Runtime loads WASM at browser runtime,
   // not at build time, so no bundler WASM config is required).
+  // Guarantee Vercel serverless bundles include per-slug editorial & media JSONs (never public/blog/)
+  outputFileTracingIncludes: {
+    "/blog": ["./content/editorial-drafts/**/*", "./content/blog-media/**/*"],
+    "/blog/[slug]": ["./content/editorial-drafts/**/*", "./content/blog-media/**/*"],
+    "/md/[...slug]": ["./content/editorial-drafts/**/*", "./content/blog-media/**/*"],
+    "/sitemap.xml": ["./content/editorial-drafts/**/*", "./content/blog-media/**/*"],
+    "/api/admin/os/blog-media": ["./content/editorial-drafts/**/*", "./content/blog-media/**/*"],
+  },
+
   turbopack: {},
 
   // ── webpack (fallback — only runs when Next.js is started with --webpack) ─
