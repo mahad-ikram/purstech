@@ -14,8 +14,10 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+
 def read(rel: str) -> str:
     return open(os.path.join(ROOT, rel), encoding="utf-8").read()
+
 
 def post_supabase(table: str, payload: dict, on_conflict: str | None = None):
     url = os.environ.get("SUPABASE_URL", "").rstrip("/")
@@ -48,13 +50,15 @@ def check_master_controls(dept_id: str) -> bool:
     if not (sb_url and sb_key):
         return True
     try:
-        import urllib.request, json as _json
+        headers = {"apikey": sb_key}
+        if not (sb_key.startswith("sb_secret_") or sb_key.startswith("sb_publishable_")):
+            headers["Authorization"] = f"Bearer {sb_key}"
         req = urllib.request.Request(
             f"{sb_url}/rest/v1/company_settings?id=eq.default&select=*",
-            headers={"apikey": sb_key, "Authorization": f"Bearer {sb_key}"},
+            headers=headers,
         )
         with urllib.request.urlopen(req, timeout=12) as resp:
-            rows = _json.loads(resp.read().decode("utf-8"))
+            rows = json.loads(resp.read().decode("utf-8"))
             if rows:
                 st = rows[0]
                 if not st.get("global_autonomy_enabled", True):
@@ -67,8 +71,9 @@ def check_master_controls(dept_id: str) -> bool:
         print(f"[WARN] Master controls check skipped: {e}")
     return True
 
+
 def main() -> int:
-    if not check_master_controls('maintenance_seo'):
+    if not check_master_controls("maintenance_seo"):
         return 0
     tools_dir = os.path.join(ROOT, "app/tools")
     disk_tools = sorted([d for d in os.listdir(tools_dir) if os.path.isdir(os.path.join(tools_dir, d))])
@@ -100,7 +105,12 @@ def main() -> int:
             try:
                 d = json.loads(open(os.path.join(drafts_dir, fn), encoding="utf-8").read())
                 sl = str(d.get("slug") or fn[:-5]).strip().lower()
-                if re.fullmatch(r"[a-z0-9-]{2,120}", sl) and float(d.get("qa_score") or 0) >= 85 and sl not in data_blogs:
+                if (
+                    re.fullmatch(r"[a-z0-9-]{2,120}", sl)
+                    and float(d.get("qa_score") or 0) >= 85
+                    and sl not in data_blogs
+                    and sl not in draft_blogs
+                ):
                     draft_blogs.append(sl)
             except Exception:
                 pass
@@ -116,7 +126,7 @@ def main() -> int:
     if missing_data_blogs:
         issues.append({"surface": "app/blog/data.ts", "orphaned_sitemap_blogs": missing_data_blogs})
 
-    total_blogs_live = total_blogs_live + (len(draft_blogs) if dynamic_sm else 0)
+    total_blogs_live = len(data_blogs) + (len(draft_blogs) if dynamic_sm else 0)
     total_urls = 8 + len(disk_tools) + 8 + (len(set(sm_blogs + draft_blogs)) if dynamic_sm else len(sm_blogs))
     passed = len(issues) == 0
     summary = f"Audited {len(disk_tools)} tools, {total_blogs_live} blogs ({total_urls} canonical URLs). Issues: {len(issues)}."
@@ -167,6 +177,7 @@ def main() -> int:
         })
 
     return 0 if passed else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())
