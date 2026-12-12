@@ -78,12 +78,14 @@ def normalize_page_url(url: str) -> str:
 
 
 def sb_headers() -> dict[str, str]:
-    return {
+    headers = {
         "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
         "Content-Type": "application/json",
         "Prefer": "return=representation",
     }
+    if SUPABASE_KEY and not (SUPABASE_KEY.startswith("sb_secret_") or SUPABASE_KEY.startswith("sb_publishable_")):
+        headers["Authorization"] = f"Bearer {SUPABASE_KEY}"
+    return headers
 
 
 def sb_post(table: str, payload: dict[str, Any], on_conflict: str | None = None):
@@ -244,6 +246,22 @@ def collect_existing_coverage() -> tuple[set[str], set[str], dict[tuple[str, str
         except Exception as e:
             print(f"[WARN] Could not parse existing draft {path}: {e}")
 
+    # 1b. Static blogs in app/blog/data.ts (prevents colliding with or duplicating static posts)
+    blog_data_path = os.path.join(ROOT, "app", "blog", "data.ts")
+    if os.path.exists(blog_data_path):
+        try:
+            with open(blog_data_path, "r", encoding="utf-8") as bf:
+                bd_txt = bf.read()
+            for m in re.finditer(r'^\s*"([a-z0-9-]+)":\s*\{\s*\n\s*title:\s*"([^"]+)"', bd_txt, re.M):
+                st_slug, st_title = m.group(1).strip().lower(), m.group(2).strip()
+                if st_slug:
+                    covered_slugs.add(st_slug)
+                    covered_keys.add(normalize_key(st_slug))
+                if st_title:
+                    covered_keys.add(normalize_key(st_title))
+        except Exception as e:
+            print(f"[WARN] Could not parse app/blog/data.ts coverage: {e}")
+
     if not (SUPABASE_URL and SUPABASE_KEY):
         return covered_keys, covered_slugs, opp_status_map
 
@@ -301,7 +319,13 @@ def is_query_covered(query: str, covered_keys: set[str]) -> bool:
         return True
     if nq in covered_keys:
         return True
+    def _strip_doorway_variants(text: str) -> str:
+        cleaned = re.sub(r"\b(\d{1,4}|am|pm|a\.m\.|p\.m\.|guide|conversion|convert|how|to)\b", " ", text)
+        return re.sub(r"\s+", " ", cleaned).strip()
+
     q_tokens = set(nq.split())
+    q_core = _strip_doorway_variants(nq)
+    q_core_tokens = set(q_core.split())
     for existing in covered_keys:
         if not existing:
             continue
@@ -313,6 +337,14 @@ def is_query_covered(query: str, covered_keys: set[str]) -> bool:
         if len(q_tokens) >= 3 and len(e_tokens) >= 3:
             union = q_tokens | e_tokens
             if union and (len(q_tokens & e_tokens) / len(union)) >= 0.75:
+                return True
+        e_core = _strip_doorway_variants(existing)
+        e_core_tokens = set(e_core.split())
+        if len(q_core_tokens) >= 2 and q_core == e_core:
+            return True
+        if len(q_core_tokens) >= 2 and len(e_core_tokens) >= 2:
+            c_union = q_core_tokens | e_core_tokens
+            if c_union and (len(q_core_tokens & e_core_tokens) / len(c_union)) >= 0.75:
                 return True
     return False
 
@@ -356,7 +388,7 @@ def fetch_matched_youtube_video(tool_slug: str | None) -> dict[str, Any] | None:
     try:
         r = requests.get(
             f"{SUPABASE_URL}/rest/v1/ugc_video_queue"
-            f"?tool_slug=eq.{url_quote(tool_slug, safe='')}&yt_url=not.is.null"
+            f"?tool_slug=eq.{url_quote(tool_slug, safe='')}&yt_url=not.is.null&status=neq.failed"
             f"&select=yt_url,created_at&order=created_at.desc&limit=1",
             headers=sb_headers(),
             timeout=15,
@@ -375,21 +407,27 @@ def queue_blog_video_request(tool_slug: str | None, blog_slug: str, impressions:
         return False
     try:
         r = requests.get(
-            f"{SUPABASE_URL}/rest/v1/blog_video_requests?status=eq.queued&select=tool_slug",
+            f"{SUPABASE_URL}/rest/v1/blog_video_requests?select=tool_slug,status&limit=200",
             headers=sb_headers(),
             timeout=15,
         )
-        queued = r.json() if r.ok else []
-        if isinstance(queued, list) and len(queued) >= 3 and not any(q.get("tool_slug") == tool_slug for q in queued):
+        rows = r.json() if r.ok and isinstance(r.json(), list) else []
+        existing = next((row for row in rows if row.get("tool_slug") == tool_slug), None)
+        if existing and str(existing.get("status") or "").lower() in ("rendering", "published", "skipped", "in_progress", "completed"):
+            print(f"[VIDEO-QUEUE] Skipping {tool_slug}: already '{existing.get('status')}' in blog_video_requests.")
+            return False
+        queued = [row for row in rows if str(row.get("status") or "").lower() == "queued"]
+        if len(queued) >= 3 and not any(q.get("tool_slug") == tool_slug for q in queued):
             print(f"[VIDEO-QUEUE] Cap (3/3) reached; skipping queue request for {tool_slug}.")
             return False
+        safe_impressions = max(0, min(2_147_483_647, int(impressions or 0)))
         sb_post(
             "blog_video_requests",
             {
                 "tool_slug": tool_slug,
                 "blog_slug": blog_slug,
                 "tool_name": tool_slug.replace("-", " ").title(),
-                "impressions": int(impressions or 0),
+                "impressions": safe_impressions,
                 "status": "queued",
                 "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
             },
@@ -593,6 +631,156 @@ def safe_slug(raw: str, fallback: str, covered_slugs: set[str]) -> str:
     return candidate
 
 
+
+def _load_live_slugs() -> tuple[set[str], set[str]]:
+    """Returns (live_tool_slugs, live_blog_slugs) verified directly from disk."""
+    tools_dir = os.path.join(ROOT, "app", "tools")
+    tool_slugs = {
+        d for d in os.listdir(tools_dir)
+        if os.path.isdir(os.path.join(tools_dir, d))
+    } if os.path.isdir(tools_dir) else set()
+
+    blog_slugs: set[str] = set()
+    blog_data_path = os.path.join(ROOT, "app", "blog", "data.ts")
+    if os.path.exists(blog_data_path):
+        with open(blog_data_path, encoding="utf-8") as bf:
+            bd = bf.read()
+        blog_slugs.update(re.findall(r'^\s*"([a-z0-9-]+)":\s*\{\s*\n\s*title:', bd, re.M))
+    if os.path.isdir(DRAFTS_DIR):
+        for fn in os.listdir(DRAFTS_DIR):
+            if fn.endswith(".json"):
+                blog_slugs.add(fn[:-5].lower())
+    return tool_slugs, blog_slugs
+
+
+_BRAND_RE = re.compile(r"(?<![A-Za-z0-9./@_-])purstech(?!\.(?:com|io|org|net))\b", re.I)
+_AD_FREE_RE = re.compile(r"\b(ad[-\u2010\u2011\u2012\u2013\s]?free|no\s+ads|without\s+ads|zero\s+ads)\b", re.I)
+_UNSAFE_HTML_RE = re.compile(r"<\s*(?:script|iframe|object|embed)\b|javascript\s*:|\bon(?:error|load|click)\s*=", re.I)
+_PURSTECH_LINK_RE = re.compile(
+    r"(?:https?://(?:www\.)?purstech\.com|(?<![A-Za-z0-9./:-]))/(tools|blog)/([a-z0-9-]+)(?![\w-]|\.(?:webp|png|jpe?g|gif|svg|pdf|json|xml|txt|css|js)\b)",
+    re.I,
+)
+_CALENDAR_DATE_YEAR_RE = re.compile(
+    r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December|"
+    r"Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2},?\s+(20\d{2})\b|"
+    r"\b(?:in|for|updated|guide)\s+(20\d{2})\b",
+    re.I,
+)
+
+
+def _fix_brand_casing(text: str) -> tuple[str, bool]:
+    changed = False
+    def _repl(m: re.Match[str]) -> str:
+        nonlocal changed
+        if m.group(0) != "PursTech":
+            changed = True
+        return "PursTech"
+    return _BRAND_RE.sub(_repl, text), changed
+
+
+def audit_editorial_sop(
+    markdown_body: str,
+    title: str,
+    meta_description: str,
+    aeo_capsule: str,
+    faqs: list[dict[str, str]],
+    qrg: dict[str, Any],
+) -> tuple[str, str, str, str, list[dict[str, str]], list[str], list[str]]:
+    """
+    Deterministic Pre-PR Editorial SOP Auditor.
+    Checks and auto-fixes ALL user-visible fields (body, title, meta, AEO capsule, FAQs).
+    Returns (fixed_md, fixed_title, fixed_meta, fixed_aeo, fixed_faqs, hard_blockers, auto_fixes).
+    """
+    hard_blockers: list[str] = []
+    auto_fixes: list[str] = []
+
+    fixed_md, c1 = _fix_brand_casing(markdown_body)
+    if c1:
+        auto_fixes.append("brand-casing-body")
+    fixed_title, c2 = _fix_brand_casing(title)
+    if c2:
+        auto_fixes.append("brand-casing-title")
+    fixed_meta, c3 = _fix_brand_casing(meta_description)
+    if c3:
+        auto_fixes.append("brand-casing-meta")
+    fixed_aeo, c4 = _fix_brand_casing(aeo_capsule)
+    if c4:
+        auto_fixes.append("brand-casing-aeo")
+
+    fixed_faqs: list[dict[str, str]] = []
+    faq_cased = False
+    for item in faqs:
+        fq, cq = _fix_brand_casing(item.get("q", ""))
+        fa, ca = _fix_brand_casing(item.get("a", ""))
+        if cq or ca:
+            faq_cased = True
+        fixed_faqs.append({"q": fq, "a": fa})
+    if faq_cased:
+        auto_fixes.append("brand-casing-faqs")
+
+    # 2. Meta description length cap (<= 155 chars, clean word boundary)
+    if len(fixed_meta) > 155:
+        cut = fixed_meta[:152].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        fixed_meta = (cut + "...") if cut else fixed_meta[:155]
+        auto_fixes.append("meta-trimmed-155")
+
+    # 3. Hard blocker: false ad-free claims across ALL user-visible fields
+    all_prose = "\n".join([
+        fixed_title,
+        fixed_meta,
+        fixed_aeo,
+        fixed_md,
+        *[f"{x['q']} {x['a']}" for x in fixed_faqs],
+    ])
+    if _AD_FREE_RE.search(all_prose):
+        hard_blockers.append("false-ad-free-claim")
+    if _UNSAFE_HTML_RE.search(all_prose):
+        hard_blockers.append("unsafe-html-or-script-markup")
+
+    # 4. Hard blocker: broken internal PursTech /blog/<slug> or /tools/<slug> links (ignores external domains & image files)
+    live_tools, live_blogs = _load_live_slugs()
+    seen_broken: set[str] = set()
+    for m in _PURSTECH_LINK_RE.finditer(all_prose):
+        kind, slug_ref = m.group(1).lower(), m.group(2).lower()
+        if kind == "tools" and live_tools and slug_ref not in live_tools:
+            tag = f"broken-tool-link:/tools/{slug_ref}"
+            if tag not in seen_broken:
+                seen_broken.add(tag)
+                hard_blockers.append(tag)
+        elif kind == "blog" and live_blogs and slug_ref not in live_blogs:
+            tag = f"broken-blog-link:/blog/{slug_ref}"
+            if tag not in seen_broken:
+                seen_broken.add(tag)
+                hard_blockers.append(tag)
+
+    # 5. Hard blocker: thin/repetitive body or missing AEO/FAQ structure
+    word_count = len(re.findall(r"\b\w+\b", fixed_md))
+    if word_count < 650:
+        hard_blockers.append(f"thin-content:{word_count}w<650w")
+    qrg_flags = qrg.get("flags") or []
+    rep_score = float(qrg.get("repetition_score") or 0)
+    if "repetitive" in qrg_flags or rep_score > 28.0:
+        hard_blockers.append(f"repetitive-copy:{rep_score}")
+    if len(fixed_faqs) < 3:
+        hard_blockers.append(f"insufficient-faqs:{len(fixed_faqs)}<3")
+    if len(re.findall(r"\b\w+\b", fixed_aeo)) < 20:
+        hard_blockers.append("thin-aeo-capsule")
+
+    # 6. Hard blocker: stale example/guide years (dynamic: <= current_year - 2 in date/guide context)
+    current_year = dt.datetime.now(dt.timezone.utc).year
+    stale_years: set[int] = set()
+    for m in _CALENDAR_DATE_YEAR_RE.finditer(all_prose):
+        yr_str = m.group(1) or m.group(2)
+        if yr_str:
+            yr = int(yr_str)
+            if 2018 <= yr <= current_year - 2:
+                stale_years.add(yr)
+    if stale_years:
+        hard_blockers.append(f"stale-example-years:{sorted(stale_years)}")
+
+    return fixed_md, fixed_title, fixed_meta, fixed_aeo, fixed_faqs, hard_blockers, auto_fixes
+
+
 def main() -> int:
     if not check_master_controls("editorial"):
         return 0
@@ -673,6 +861,7 @@ def main() -> int:
         f"- Factual Verification Rule: Double-check every calculation, unit conversion, and time-zone/DST rule (for example, US Eastern and Pacific time remain 3 hours apart year-round because both switch DST on the same dates). Never invent fake benchmarks or ratings.\n"
         f"- Google Discover Rule (Feb 2026 Update): Write a sharp, specific, curiosity-building headline that delivers honestly (NO clickbait, NO exaggeration), and pick a clean visual pixabay_query with zero text clutter.\n"
         f"- 2026 GEO/AIO Rule: Write comparison tables, concrete numbers, and practical trade-offs.\n"
+        f"- PursTech Truth & SOP Rules: NEVER claim tools are \"ad-free\" or have \"no ads\" (PursTech displays Google AdSense). Always spell the brand \"PursTech\" (capital T). Only link to real PursTech URLs given in this prompt (never invent /blog/ or /tools/ slugs). Use current 2026 examples/dates (never outdated 2023/2024 example dates).\n"
         f"- Return STRICT JSON with keys: slug (kebab-case), title (<=62 chars high CTR), meta_description (<=155 chars), "
         f"pixabay_query (2-3 visual words), aeo_answer_capsule (40-50 words direct answer for Featured Snippets/AI Overviews), "
         f"markdown_body (900-1200 words with H2/H3 sections, 1 Markdown comparison table, step-by-step instructions, concrete numbers), "
@@ -710,20 +899,37 @@ def main() -> int:
     score = min(llm_score, qrg["overall_quality"])
     print(f"[QRG-GATE] LLM={llm_score}/100 | Deterministic QRG={qrg['overall_quality']}/100 | Filler={qrg['filler_score']} | AI={qrg['ai_pattern_score']} | Density={qrg['information_density']} | Flags={qrg['flags']}")
 
-    # Pass 2B Self-Heal: if deterministic QRG < 85 or templated meta or LLM < 85, run 1 surgical cleanup pass
-    if score < 85 or meta_chk["templated"]:
-        print(f"[QRG-HEAL] Score {score} < 85 or templated metadata — running targeted Pass-2B cleanup...")
+    final_aeo = str(draft.get("aeo_answer_capsule") or "").strip()
+    final_faqs = sanitize_faqs(draft.get("faqs"))
+
+    # Pre-Heal Editorial SOP Audit (allows Pass 2B to auto-fix SOP issues before hard rejection)
+    final_md, final_title, final_meta, final_aeo, final_faqs, sop_blockers, sop_fixes = audit_editorial_sop(
+        final_md, final_title, final_meta, final_aeo, final_faqs, qrg
+    )
+    if sop_fixes:
+        print(f"[SOP-AUTOFIX] Applied: {sop_fixes}")
+
+    # Pass 2B Self-Heal: runs if deterministic QRG < 85, templated meta, LLM < 85, or any SOP blocker was detected
+    if score < 85 or meta_chk["templated"] or sop_blockers:
+        print(f"[QRG-HEAL] Score={score} | MetaTemplated={meta_chk['templated']} | SOPBlockers={sop_blockers} — running targeted Pass-2B cleanup...")
         heal_prompt = (
-            f"Surgically remove these exact filler/AI phrases: {qrg['matches']} and fix metadata flags: {meta_chk['flags']}.\n"
-            f"Keep all factual numbers, tables, and internal links intact without shortening the article. Do NOT echo the title verbatim in meta_description.\n"
-            f"Title: {final_title}\nMeta: {final_meta}\nBody:\n{final_md[:12000]}\n\n"
-            f"Return STRICT JSON with keys: quality_score (0-100 integer), humanized_markdown, humanized_title (<=62 chars), meta_description (<=155 chars)."
+            f"Surgically fix ALL of these issues without losing depth (keep >= 850 words):\n"
+            f"- Filler/AI phrases: {qrg['matches']}\n"
+            f"- Metadata flags: {meta_chk['flags']}\n"
+            f"- Hard SOP blockers to eliminate completely: {sop_blockers}\n"
+            f"Rules: NEVER claim tools are ad-free/no-ads (PursTech runs AdSense). Remove or replace any broken /blog/ or /tools/ links. "
+            f"Replace stale 2020-2024 example dates with 2026 examples. Spell brand 'PursTech'. Do NOT echo the title verbatim in meta_description.\n"
+            f"Title: {final_title}\nMeta: {final_meta}\nAEO Capsule: {final_aeo}\nBody:\n{final_md[:12000]}\n\n"
+            f"Return STRICT JSON with keys: quality_score (0-100 integer), humanized_markdown, humanized_title (<=62 chars), "
+            f"meta_description (<=155 chars), aeo_answer_capsule (40-50 words)."
         )
         healed = call_llm_json(heal_prompt, prefer="groq")
         if healed.get("humanized_markdown"):
             final_md = accept_rewritten_markdown(healed.get("humanized_markdown"), final_md)
             final_title = str(healed.get("humanized_title") or final_title).strip()[:120]
             final_meta = str(healed.get("meta_description") or final_meta).strip()[:200]
+            if isinstance(healed.get("aeo_answer_capsule"), str) and len(healed["aeo_answer_capsule"].strip()) >= 40:
+                final_aeo = healed["aeo_answer_capsule"].strip()
             qrg = analyse_content_quality(final_md)
             meta_chk = analyse_metadata_pair(final_title, final_meta)
             if meta_chk["templated"]:
@@ -733,8 +939,19 @@ def main() -> int:
             score = min(healed_llm_score, qrg["overall_quality"])
             print(f"[QRG-HEAL] Post-heal LLM={healed_llm_score}/100 | QRG={qrg['overall_quality']}/100 | Final={score}/100 | Flags={qrg['flags']}")
 
+    # Final Deterministic Pre-PR SOP Gate (hard blocker if any violation remains after Pass 2B)
+    final_md, final_title, final_meta, final_aeo, final_faqs, sop_blockers, post_fixes = audit_editorial_sop(
+        final_md, final_title, final_meta, final_aeo, final_faqs, qrg
+    )
+    if post_fixes:
+        print(f"[SOP-AUTOFIX] Post-heal applied: {post_fixes}")
+    if sop_blockers:
+        print(f"[SOP-BLOCKED] Pre-PR Editorial SOP Auditor rejected draft: {sop_blockers}")
+        qrg["flags"] = list(set((qrg.get("flags") or []) + sop_blockers))
+        score = min(score, 60)
+
     slug = safe_slug(str(draft["slug"]), target_kw, covered_slugs)
-    passed_qa = score >= 85
+    passed_qa = (score >= 85) and (len(sop_blockers) == 0)
     has_img = False
     hero_source = "none"
     discover_score = 0
@@ -782,10 +999,10 @@ def main() -> int:
                     "meta_description": final_meta,
                     "target_gsc_query": target_kw,
                     "related_tool_slug": related_tool_slug,
-                    "aeo_answer_capsule": str(draft.get("aeo_answer_capsule") or "").strip(),
+                    "aeo_answer_capsule": final_aeo,
                     "cover_image": sidecar.get("heroImage"),
                     "youtube_short_embed": (matched_video or {}).get("ytUrl"),
-                    "faqs": sanitize_faqs(draft.get("faqs")),
+                    "faqs": final_faqs,
                     "markdown_body": final_md,
                     "qa_score": score,
                     "discover_score": sidecar.get("discoverScore"),

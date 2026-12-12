@@ -118,17 +118,11 @@ export async function GET() {
       const primaryTool = p.relatedTools[0] ?? null;
       const primaryToolSlug = sidecar?.relatedToolSlug || primaryTool?.slug || null;
 
-      let matchedYtUrl: string | null = null;
-      for (const rt of p.relatedTools) {
-        const hit = ytByTool.get(rt.slug);
-        if (hit) {
-          matchedYtUrl = hit;
-          break;
-        }
-      }
-      if (!matchedYtUrl && primaryToolSlug && ytByTool.has(primaryToolSlug)) {
-        matchedYtUrl = ytByTool.get(primaryToolSlug) ?? null;
-      }
+      // Strict primary-tool-only video match (never attach a secondary footer cross-link's video)
+      const matchedYtUrl: string | null =
+        primaryToolSlug && ytByTool.has(primaryToolSlug)
+          ? (ytByTool.get(primaryToolSlug) ?? null)
+          : null;
 
       const vReq =
         (primaryToolSlug ? reqByTool.get(primaryToolSlug) : undefined) ||
@@ -202,7 +196,7 @@ export async function GET() {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load blog media studio" },
+      { error: "Failed to load blog media studio." },
       { status: 500 }
     );
   }
@@ -279,9 +273,8 @@ export async function POST(req: NextRequest) {
       );
 
       if (!ghRes.ok) {
-        const txt = await ghRes.text();
         return NextResponse.json(
-          { error: `GitHub Actions dispatch failed (${ghRes.status}): ${txt.slice(0, 220)}` },
+          { error: `GitHub Actions dispatch failed (HTTP ${ghRes.status}). Check GITHUB_PAT workflow permissions.` },
           { status: 502 }
         );
       }
@@ -393,7 +386,7 @@ export async function POST(req: NextRequest) {
       );
 
       if (error) {
-        return NextResponse.json({ error: `Supabase error: ${error.message}` }, { status: 500 });
+        return NextResponse.json({ error: "Failed to update blog video priority queue." }, { status: 500 });
       }
 
       return NextResponse.json({
@@ -418,7 +411,7 @@ export async function POST(req: NextRequest) {
         .neq("status", "published");
 
       if (error) {
-        return NextResponse.json({ error: `Supabase error: ${error.message}` }, { status: 500 });
+        return NextResponse.json({ error: "Failed to update blog video priority queue." }, { status: 500 });
       }
       return NextResponse.json({ ok: true, message: `Cleared '${toolSlug}' from priority video queue.` });
     }
@@ -426,7 +419,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Blog media action failed" },
+      { error: "Blog media action failed." },
       { status: 500 }
     );
   }

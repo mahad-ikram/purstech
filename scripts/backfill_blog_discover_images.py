@@ -83,13 +83,12 @@ def mark_video_request_published(tool_slug: str | None, yt_url: str | None) -> N
     if not (SUPABASE_URL and SUPABASE_KEY and tool_slug and yt_url and SAFE_SLUG_RE.match(tool_slug)):
         return
     try:
+        hdrs = {"apikey": SUPABASE_KEY, "Content-Type": "application/json"}
+        if not (SUPABASE_KEY.startswith("sb_secret_") or SUPABASE_KEY.startswith("sb_publishable_")):
+            hdrs["Authorization"] = f"Bearer {SUPABASE_KEY}"
         pr = requests.patch(
             f"{SUPABASE_URL}/rest/v1/blog_video_requests?tool_slug=eq.{url_quote(tool_slug, safe='')}",
-            headers={
-                "apikey": SUPABASE_KEY,
-                "Authorization": f"Bearer {SUPABASE_KEY}",
-                "Content-Type": "application/json",
-            },
+            headers=hdrs,
             json={
                 "status": "published",
                 "yt_url": yt_url,
@@ -110,7 +109,8 @@ def load_all_blog_records() -> list[dict[str, Any]]:
 
     # 1. Parse static posts from app/blog/data.ts (read-only; never mutates data.ts)
     if os.path.exists(BLOG_DATA_PATH):
-        bd = open(BLOG_DATA_PATH, "r", encoding="utf-8").read()
+        with open(BLOG_DATA_PATH, "r", encoding="utf-8") as f:
+            bd = f.read()
         matches = list(re.finditer(r'^\s*"([a-z0-9-]+)"\s*:\s*\{\s*\n\s*title\s*:', bd, flags=re.M))
         for idx, m in enumerate(matches):
             slug = m.group(1)
@@ -190,13 +190,13 @@ def fetch_published_youtube_map() -> dict[str, tuple[str, str | None]]:
     if not (SUPABASE_URL and SUPABASE_KEY):
         return {}
     try:
+        hdrs = {"apikey": SUPABASE_KEY}
+        if not (SUPABASE_KEY.startswith("sb_secret_") or SUPABASE_KEY.startswith("sb_publishable_")):
+            hdrs["Authorization"] = f"Bearer {SUPABASE_KEY}"
         r = requests.get(
             f"{SUPABASE_URL}/rest/v1/ugc_video_queue"
             "?yt_url=not.is.null&status=neq.failed&select=tool_slug,yt_url,created_at&order=created_at.desc&limit=250",
-            headers={
-                "apikey": SUPABASE_KEY,
-                "Authorization": f"Bearer {SUPABASE_KEY}",
-            },
+            headers=hdrs,
             timeout=15,
         )
         if not r.ok:
@@ -220,12 +220,16 @@ def match_video_for_record(
     rec: dict[str, Any],
     yt_map: dict[str, tuple[str, str | None]],
 ) -> tuple[str | None, dict[str, Any] | None]:
-    for ts in rec.get("tool_slugs") or []:
-        if ts in yt_map:
-            yt_url, created_iso = yt_map[ts]
-            payload = build_youtube_embed_payload(yt_url, upload_date_iso=created_iso)
-            if payload:
-                return ts, payload
+    """Matches ONLY the article's primary tool slug (never secondary footer cross-links)."""
+    sidecar = _load_sidecar(str(rec.get("slug") or ""))
+    tool_slugs = rec.get("tool_slugs") or []
+    primary_tool = str((sidecar or {}).get("relatedToolSlug") or (tool_slugs[0] if tool_slugs else "")).strip()
+    if not primary_tool or primary_tool not in yt_map:
+        return None, None
+    yt_url, created_iso = yt_map[primary_tool]
+    payload = build_youtube_embed_payload(yt_url, upload_date_iso=created_iso)
+    if payload:
+        return primary_tool, payload
     return None, None
 
 
@@ -285,7 +289,7 @@ def run_sync_videos(records: list[dict[str, Any]], yt_map: dict[str, tuple[str, 
                     if (not static_hero or str(static_hero).startswith("/blog-images/"))
                     else "pixabay"
                 ),
-                "relatedToolSlug": rec.get("primary_tool"),
+                "relatedToolSlug": matched_tool or rec.get("primary_tool"),
             }
 
         sidecar["videoEmbed"] = matched
