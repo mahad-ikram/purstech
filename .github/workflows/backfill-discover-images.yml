@@ -1,6 +1,8 @@
 name: PursTech OS — Backfill Discover 1280x720 Blog Media
 
 on:
+  schedule:
+    - cron: '30 6 * * *'   # Daily 06:30 UTC (11:30 AM PKT — staggered after 05:00 UTC editorial)
   workflow_dispatch:
     inputs:
       mode:
@@ -46,9 +48,9 @@ jobs:
           cache: 'npm'
       - name: Validate workflow inputs
         env:
-          BACKFILL_MODE: ${{ inputs.mode }}
-          BACKFILL_SLUG: ${{ inputs.slug }}
-          BACKFILL_LIMIT: ${{ inputs.limit }}
+          BACKFILL_MODE: ${{ inputs.mode || 'batch' }}
+          BACKFILL_SLUG: ${{ inputs.slug || '' }}
+          BACKFILL_LIMIT: ${{ inputs.limit || '5' }}
         run: |
           if [[ "$BACKFILL_MODE" != "batch" && "$BACKFILL_MODE" != "single" && "$BACKFILL_MODE" != "sync_videos" ]]; then
             echo "Invalid mode: $BACKFILL_MODE" >&2
@@ -70,7 +72,7 @@ jobs:
         id: pr_guard
         env:
           GH_TOKEN: ${{ github.token }}
-          BACKFILL_MODE: ${{ inputs.mode }}
+          BACKFILL_MODE: ${{ inputs.mode || 'batch' }}
         run: |
           if [[ "$BACKFILL_MODE" == "batch" ]]; then
             OPEN_PRS="$(gh pr list --state open --base main --json headRefName --jq '[.[] | select(.headRefName | startswith("os/discover-media-batch-"))] | length' 2>/dev/null || echo 0)"
@@ -90,9 +92,9 @@ jobs:
       - name: Run In-House Discover Blog Media Engine
         if: steps.pr_guard.outputs.skip != 'true'
         env:
-          BACKFILL_MODE: ${{ inputs.mode }}
-          BACKFILL_SLUG: ${{ inputs.slug }}
-          BACKFILL_LIMIT: ${{ inputs.limit }}
+          BACKFILL_MODE: ${{ inputs.mode || 'batch' }}
+          BACKFILL_SLUG: ${{ inputs.slug || '' }}
+          BACKFILL_LIMIT: ${{ inputs.limit || '5' }}
           RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -106,8 +108,8 @@ jobs:
         if: steps.pr_guard.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          BACKFILL_MODE: ${{ inputs.mode }}
-          BACKFILL_SLUG: ${{ inputs.slug }}
+          BACKFILL_MODE: ${{ inputs.mode || 'batch' }}
+          BACKFILL_SLUG: ${{ inputs.slug || '' }}
         run: |
           mkdir -p content/blog-media public/blog
           git add -- content/blog-media public/blog
