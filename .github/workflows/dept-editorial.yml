@@ -5,6 +5,10 @@ on:
     - cron: '0 5 * * *'   # Daily 05:00 UTC
   workflow_dispatch:
 
+concurrency:
+  group: dept-editorial
+  cancel-in-progress: false
+
 permissions:
   contents: write
   pull-requests: write
@@ -15,34 +19,49 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install Python Deps
-        run: pip install requests Pillow
-      - name: Run 2-Pass Anti-Slop Editorial & GSC Strike-Zone Engine
+      - name: Install Python & Playwright Deps (Resilient)
+        run: |
+          pip install -q requests Pillow playwright
+          playwright install chromium || true
+      - name: Run 2-Pass Anti-Slop Editorial & In-House Discover Creative Engine
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_OPS_REFRESH_TOKEN: ${{ secrets.GOOGLE_OPS_REFRESH_TOKEN }}
         run: python3 scripts/dept_editorial.py
+      - name: Pre-PR Gate — TypeScript & 8-Surface Parity Check
+        run: |
+          if [ -d content/editorial-drafts ] && [ -n "$(git status --porcelain content/editorial-drafts content/blog-media)" ]; then
+            npm ci --prefer-offline
+            npx tsc --noEmit
+            python3 scripts/sync_registries.py
+          fi
       - name: Open Editorial Review PR (if new draft created)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -d content/editorial-drafts ] && [ -n "$(git status --porcelain content/editorial-drafts)" ]; then
+          if [ -d content/editorial-drafts ] && [ -n "$(git status --porcelain content/editorial-drafts content/blog-media)" ]; then
             BRANCH="os/editorial-$(date -u +%Y%m%d-%H%M)"
             git config user.name "PursTech Editorial Bot"
             git config user.email "bot@purstech.com"
             git checkout -b "$BRANCH"
             git add content/editorial-drafts
+            if [ -d content/blog-media ]; then git add content/blog-media; fi
             if [ -d public/blog ]; then git add public/blog; fi
-            git commit -m "feat(editorial): autonomous 2-pass SEO/AEO/GEO/AIO draft & Pixabay WebP"
+            git commit -m "feat(editorial): autonomous 2-pass Discover draft & in-house creative media"
             git push origin "$BRANCH"
-            gh pr create --title "Editorial Draft (2-Pass Anti-Slop SEO/AEO/GEO)" --body "Generated autonomously from live Google Search Console strike-zone data and audited by Groq QA Gate." --base main --head "$BRANCH" || echo "[INFO] Branch $BRANCH pushed. Enable 'Allow GitHub Actions to create and approve pull requests' in Repo Settings -> Actions -> General for auto-PRs."
+            gh pr create --title "Editorial Draft (In-House Discover Media & 2-Pass QA)" --body "Generated autonomously from live GSC strike-zone data with text-free 1280x720 in-house Discover hero, workflow infographic, topic-matched YouTube video linkage, and verified tsc + 8-surface parity." --base main --head "$BRANCH" || echo "[INFO] Branch $BRANCH pushed. Enable 'Allow GitHub Actions to create and approve pull requests' in Repo Settings -> Actions -> General for auto-PRs."
           fi
