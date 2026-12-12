@@ -1,0 +1,18 @@
+{
+  "slug": "how-to-decode-and-verify-jwt-safely",
+  "heroImage": "/blog/how-to-decode-and-verify-jwt-safely.webp",
+  "heroAlt": "How to Decode & Verify JWT Tokens Safely Without Leaking Secrets (2026\u20132027 Guide) \u2014 PursTech visual guide",
+  "heroSource": "pixabay",
+  "relatedToolSlug": "jwt-decoder",
+  "videoEmbed": {
+    "videoId": "7T0VfSXgZyA",
+    "ytUrl": "https://www.youtube.com/shorts/7T0VfSXgZyA",
+    "title": "Data Converters Made Easy: Convert Files in Seconds Shorts",
+    "thumbnailUrl": "https://i.ytimg.com/vi/7T0VfSXgZyA/hq2.jpg",
+    "uploadDateISO": "2026-12-05T16:22:39.257409+00:00",
+    "durationISO": "PT55S",
+    "orientation": "9:16"
+  },
+  "discoverScore": 70,
+  "updatedISO": "2026-12-12T07:10:48.922933+00:00"
+}
