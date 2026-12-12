@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from seo_qrg_lib import audit_repo_seo_hygiene, compute_weighted_health_score  # noqa: E402
 from seo_sentinel_lib import (  # noqa: E402
+    check_blog_video_embeds,
     check_psi_and_crux,
     check_transport_and_headers,
     run_live_drift_check,
@@ -442,6 +443,21 @@ def main() -> int:
             f"INFO: {live_drift['info_count']}"
         )
         save_healthy_live_baselines(live_drift.get("healthy_snapshots") or {})
+        blog_videos = check_blog_video_embeds()
+        print(
+            f"[BLOG-VIDEOS] Checked {blog_videos.get('checked', 0)} embedded YouTube videos | "
+            f"Healthy: {blog_videos.get('healthy', 0)} | Broken: {len(blog_videos.get('broken', []))} | Errors: {len(blog_videos.get('errors', []))}"
+        )
+        for bv in blog_videos.get("broken", []):
+            live_drift.setdefault("findings", []).append({
+                "url": f"https://www.purstech.com/blog/{bv['slug']}",
+                "rule": "broken_youtube_embed",
+                "severity": "WARNING",
+                "message": f"Embedded YouTube video {bv['videoId']} returned HTTP {bv['status_code']} ({bv['reason']})",
+                "old": bv["ytUrl"],
+                "new": None,
+            })
+            live_drift["warning_count"] = int(live_drift.get("warning_count", 0)) + 1
         if args.skip_cwv:
             cwv = {"skipped": True}
         else:

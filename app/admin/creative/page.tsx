@@ -6,7 +6,7 @@ import AdminDataTable from "@/components/admin/AdminDataTable";
 import GeminiDirectorStudio from "@/components/admin/GeminiDirectorStudio";
 
 type StudioTab = "archive" | "director" | "launch";
-type ChannelFilter = "all" | "cinema_v2" | "youtube" | "linkedin" | "launch";
+type ChannelFilter = "all" | "cinema_v2" | "youtube" | "linkedin" | "launch" | "blog_media";
 
 interface UgcRow {
   id?: string | number;
@@ -56,12 +56,34 @@ interface CinemaStoryboardRow {
   created_at: string;
 }
 
+interface BlogMediaItem {
+  slug: string;
+  title: string;
+  heroSource: string;
+  discoverScore: number;
+  infographicImage: string | null;
+  primaryToolSlug: string | null;
+  updatedISO: string;
+  videoEmbed?: { ytUrl?: string; orientation?: string } | null;
+}
+
+interface BlogVideoRequestRow {
+  tool_slug: string;
+  blog_slug: string;
+  tool_name: string;
+  impressions: number;
+  status: string;
+  yt_url?: string | null;
+  updated_at?: string;
+}
+
 interface StudioItem {
   id: string;
-  channel: "youtube" | "linkedin" | "launch" | "cinema_v2";
-  matchesChannels: Array<"cinema_v2" | "youtube" | "linkedin" | "launch">;
+  channel: "youtube" | "linkedin" | "launch" | "cinema_v2" | "blog_media";
+  matchesChannels: Array<"cinema_v2" | "youtube" | "linkedin" | "launch" | "blog_media">;
   title: string;
   tool_slug: string;
+  blog_slug?: string;
   formatLabel: string;
   community?: string;
   status: string;
@@ -86,6 +108,12 @@ const FORMAT_BADGE: Record<string, string> = {
   video: "LinkedIn Video",
 };
 
+function safeHttpUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+}
+
 function safeTimeMs(iso?: string | null): number {
   if (!iso) return 0;
   const ts = new Date(iso).getTime();
@@ -103,10 +131,13 @@ export default function AdminCreativePage() {
   const [ugcRows, setUgcRows] = useState<UgcRow[]>([]);
   const [liRows, setLiRows] = useState<LinkedInRow[]>([]);
   const [cinemaRows, setCinemaRows] = useState<CinemaStoryboardRow[]>([]);
+  const [blogMediaRows, setBlogMediaRows] = useState<BlogMediaItem[]>([]);
+  const [blogVideoRequests, setBlogVideoRequests] = useState<BlogVideoRequestRow[]>([]);
   const [approvalMode, setApprovalMode] = useState<string>("smart_window");
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [copiedKey, setCopiedKey] = useState("");
+  const [skippingTool, setSkippingTool] = useState("");
 
   // Launch Film Generator controls (scoped cleanly to Launch Films tab)
   const [launchRatios, setLaunchRatios] = useState("1x1,9x16");
@@ -119,28 +150,36 @@ export default function AdminCreativePage() {
     setLoading(true);
     setErrorMsg("");
     try {
-      const [ovRes, liRes, sbRes] = await Promise.all([
+      const [ovRes, liRes, sbRes, bmRes] = await Promise.all([
         fetch("/api/admin/os/overview", { cache: "no-store" }),
         fetch("/api/admin/os/linkedin", { cache: "no-store" }),
         fetch("/api/admin/creative/storyboard", { cache: "no-store" }),
+        fetch("/api/admin/os/blog-media", { cache: "no-store" }),
       ]);
       const errs: string[] = [];
       if (ovRes.ok) {
-        const ov = await ovRes.json();
+        const ov = await ovRes.json().catch(() => ({}));
         setUgcRows(Array.isArray(ov?.ugcVideos) ? ov.ugcVideos : []);
+        setBlogVideoRequests(Array.isArray(ov?.blogVideoRequests) ? ov.blogVideoRequests : []);
       } else {
         errs.push(`Video feed HTTP ${ovRes.status}`);
       }
       if (liRes.ok) {
-        const li = await liRes.json();
+        const li = await liRes.json().catch(() => ({}));
         setLiRows(Array.isArray(li?.posts) ? li.posts : []);
       } else {
         errs.push(`LinkedIn feed HTTP ${liRes.status}`);
       }
       if (sbRes.ok) {
-        const sb = await sbRes.json();
+        const sb = await sbRes.json().catch(() => ({}));
         setCinemaRows(Array.isArray(sb?.storyboards) ? sb.storyboards : []);
         if (sb?.settings?.approval_mode) setApprovalMode(sb.settings.approval_mode);
+      }
+      if (bmRes.ok) {
+        const bm = await bmRes.json().catch(() => ({}));
+        setBlogMediaRows(Array.isArray(bm?.posts) ? bm.posts : []);
+      } else {
+        errs.push(`Blog media feed HTTP ${bmRes.status}`);
       }
       if (errs.length > 0) setErrorMsg(errs.join(" · "));
     } catch (e) {
@@ -153,6 +192,27 @@ export default function AdminCreativePage() {
   useEffect(() => {
     fetchAll();
   }, [fetchAll]);
+
+  const handleSkipVideoRequest = async (toolSlug: string) => {
+    setSkippingTool(toolSlug);
+    try {
+      const r = await fetch("/api/admin/os/blog-media", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "skip_video_request", toolSlug }),
+      });
+      if (r.ok) {
+        await fetchAll();
+      } else {
+        const j = await r.json().catch(() => ({}));
+        setErrorMsg(j?.error || `Failed to clear video slot (HTTP ${r.status})`);
+      }
+    } catch (e) {
+      setErrorMsg(String(e));
+    } finally {
+      setSkippingTool("");
+    }
+  };
 
   const handleRenderLaunchFilm = async () => {
     setRenderingLaunch(true);
@@ -171,7 +231,7 @@ export default function AdminCreativePage() {
           },
         }),
       });
-      const j = await r.json();
+      const j = await r.json().catch(() => ({}));
       setLaunchBanner(
         r.ok
           ? `✅ Launch Film render queued (${launchRatios}) — archives straight to 5 TB Google Drive (0 MB Supabase Storage) in ~2–3 min.`
@@ -187,6 +247,11 @@ export default function AdminCreativePage() {
   const pendingReviewCount = useMemo(
     () => cinemaRows.filter((r) => r.status === "pending_review").length,
     [cinemaRows]
+  );
+
+  const activeVideoRequests = useMemo(
+    () => blogVideoRequests.filter((r) => r.status !== "skipped"),
+    [blogVideoRequests]
   );
 
   const allItems = useMemo<StudioItem[]>(() => {
@@ -229,7 +294,11 @@ export default function AdminCreativePage() {
     }));
 
     const cinemaItems: StudioItem[] = cinemaRows
-      .filter((r) => (r.status === "rendered" || r.status === "rendering" || Boolean(r.drive_url)) && (r.youtube_template === "cinema_v2" || r.linkedin_template === "cinema_v2" || Boolean(r.drive_url)))
+      .filter(
+        (r) =>
+          (r.status === "rendered" || r.status === "rendering" || Boolean(r.drive_url)) &&
+          (r.youtube_template === "cinema_v2" || r.linkedin_template === "cinema_v2" || Boolean(r.drive_url))
+      )
       .map((r) => {
         const matches: Array<"cinema_v2" | "youtube" | "linkedin"> = ["cinema_v2"];
         if (r.youtube_template === "cinema_v2") matches.push("youtube");
@@ -251,25 +320,39 @@ export default function AdminCreativePage() {
         };
       });
 
-    return [...cinemaItems, ...videoItems, ...liItems].sort(
+    const blogItems: StudioItem[] = blogMediaRows.map((b) => ({
+      id: `bm-${b.slug}`,
+      channel: "blog_media",
+      matchesChannels: ["blog_media"],
+      title: b.title,
+      tool_slug: b.primaryToolSlug || b.slug,
+      blog_slug: b.slug,
+      formatLabel: `${b.heroSource} · Discover ${b.discoverScore}/100${b.infographicImage ? " · Guide ✓" : ""}`,
+      status: b.discoverScore >= 80 ? "published" : "draft_ready",
+      yt_url: b.videoEmbed?.ytUrl || null,
+      created_at: b.updatedISO,
+    }));
+
+    return [...cinemaItems, ...videoItems, ...liItems, ...blogItems].sort(
       (a, b) => safeTimeMs(b.created_at) - safeTimeMs(a.created_at)
     );
-  }, [ugcRows, liRows, cinemaRows]);
+  }, [ugcRows, liRows, cinemaRows, blogMediaRows]);
 
   const counts = useMemo(
     () => ({
-      all: allItems.length,
+      all: allItems.filter((i) => i.channel !== "blog_media").length,
       cinema_v2: allItems.filter((i) => i.matchesChannels.includes("cinema_v2")).length,
       youtube: allItems.filter((i) => i.matchesChannels.includes("youtube")).length,
       linkedin: allItems.filter((i) => i.matchesChannels.includes("linkedin")).length,
       launch: allItems.filter((i) => i.matchesChannels.includes("launch")).length,
+      blog_media: allItems.filter((i) => i.matchesChannels.includes("blog_media")).length,
     }),
     [allItems]
   );
 
   const filteredItems = useMemo(() => {
     if (activeTab === "launch") return allItems.filter((item) => item.matchesChannels.includes("launch"));
-    if (channel === "all") return allItems;
+    if (channel === "all") return allItems.filter((item) => item.channel !== "blog_media");
     return allItems.filter((item) => item.matchesChannels.includes(channel));
   }, [allItems, activeTab, channel]);
 
@@ -303,11 +386,11 @@ export default function AdminCreativePage() {
             </span>
           </div>
           <p className="text-xs text-gray-400 mt-1">
-            Organized workspace for Cinema v2 AI Director, YouTube &amp; LinkedIn cross-channel archive, and 6-Beat Launch Films.
+            Organized workspace for Cinema v2 AI Director, YouTube &amp; LinkedIn cross-channel archive, Blog Media, and 6-Beat Launch Films.
           </p>
         </div>
 
-        {/* Primary Workspace Tabs (Separates Planning, Archive, and Launch Films) */}
+        {/* Primary Workspace Tabs */}
         <div className="flex flex-wrap items-center gap-2 self-start">
           <div className="inline-flex items-center gap-1 bg-[#121426] border border-white/10 rounded-xl p-1">
             <button
@@ -367,10 +450,10 @@ export default function AdminCreativePage() {
         </div>
       )}
 
-      {/* WORKSPACE 1: AI DIRECTOR STUDIO (Clean, Focused Storyboarding & Autopilot) */}
+      {/* WORKSPACE 1: AI DIRECTOR STUDIO */}
       {activeTab === "director" && <GeminiDirectorStudio onDispatched={fetchAll} />}
 
-      {/* WORKSPACE 2: LAUNCH FILMS (Dedicated 6-Beat Generator + Launch Films Table) */}
+      {/* WORKSPACE 2: LAUNCH FILMS */}
       {activeTab === "launch" && (
         <div className="space-y-5">
           <div className="bg-[#121426] border border-cyan-500/25 rounded-2xl p-5 space-y-3">
@@ -432,7 +515,7 @@ export default function AdminCreativePage() {
         </div>
       )}
 
-      {/* WORKSPACE 3: CONTENT ARCHIVE (Clean Channel Filters + Unified Table) */}
+      {/* WORKSPACE 3: CONTENT ARCHIVE */}
       {(activeTab === "archive" || activeTab === "launch") && (
         <div className="space-y-4">
           {activeTab === "archive" && (
@@ -493,6 +576,17 @@ export default function AdminCreativePage() {
                 >
                   🎬 Launch Films ({counts.launch})
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setChannel("blog_media")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    channel === "blog_media"
+                      ? "bg-emerald-600 text-white shadow-md shadow-emerald-900/40"
+                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  📝 Blog Media ({counts.blog_media})
+                </button>
               </div>
 
               <button
@@ -502,6 +596,85 @@ export default function AdminCreativePage() {
               >
                 ✨ Open AI Director {pendingReviewCount > 0 ? `(${pendingReviewCount} Pending)` : "→"}
               </button>
+            </div>
+          )}
+
+          {/* Priority 3-Slot Blog Video Requests Queue (visible in Blog Media tab) */}
+          {activeTab === "archive" && channel === "blog_media" && (
+            <div className="bg-[#121426] border border-emerald-500/25 rounded-2xl p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                    🎬 Blog Video Priority Queue (3-Slot Cap · 0 MB Supabase)
+                  </h2>
+                  <p className="text-[11px] text-gray-400 mt-0.5">
+                    High-impression blog tools queued for YouTube video generation via <code>public.blog_video_requests</code>.
+                  </p>
+                </div>
+                <Link
+                  href="/admin/blog"
+                  className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-bold border border-emerald-500/30"
+                >
+                  Open Blog Media Studio →
+                </Link>
+              </div>
+
+              {activeVideoRequests.length === 0 ? (
+                <div className="text-xs text-gray-400 bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-3">
+                  No active blog video requests queued. Queue a tool video from{" "}
+                  <Link href="/admin/blog" className="text-[#00D4FF] underline">
+                    /admin/blog
+                  </Link>{" "}
+                  or let Editorial Autopilot fill up to 3 slots automatically.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {activeVideoRequests.slice(0, 6).map((req) => (
+                    <div
+                      key={req.tool_slug}
+                      className="bg-[#0A0A14] border border-white/10 rounded-xl p-3 flex flex-col justify-between gap-2"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-xs text-white truncate">
+                            {req.tool_name || req.tool_slug}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              req.status === "published"
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : req.status === "rendering"
+                                ? "bg-cyan-500/20 text-cyan-300"
+                                : "bg-amber-500/20 text-amber-300"
+                            }`}
+                          >
+                            {req.status}
+                          </span>
+                        </div>
+                        <div className="font-mono text-[11px] text-cyan-300 mt-1">/tools/{req.tool_slug}</div>
+                        <div className="font-mono text-[10px] text-gray-500 truncate">
+                          Blog: /blog/{req.blog_slug}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/5">
+                        <span className="text-[10px] text-gray-400">
+                          {req.impressions > 0 ? `${req.impressions.toLocaleString()} impr` : "Manual priority"}
+                        </span>
+                        {req.status === "queued" && (
+                          <button
+                            type="button"
+                            disabled={skippingTool === req.tool_slug}
+                            onClick={() => handleSkipVideoRequest(req.tool_slug)}
+                            className="text-[10px] font-bold text-rose-300 hover:underline disabled:opacity-50"
+                          >
+                            {skippingTool === req.tool_slug ? "Clearing..." : "Clear Slot"}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -516,13 +689,15 @@ export default function AdminCreativePage() {
                 ? "YouTube Shorts (Agency v7 + Cinema v2 9×16)"
                 : channel === "linkedin"
                 ? "LinkedIn Packs & Cinema v2 1×1 Videos"
+                : channel === "blog_media"
+                ? "Blog Discover Visuals, Infographics & Linked Videos"
                 : "All Published & Archived Content"
             }
-            subtitle="Filter by date range, platform, or tool slug; open 5 TB Drive archives, YouTube Shorts, or copy captions directly."
+            subtitle="Filter by date range, platform, or tool slug; open 5 TB Drive archives, YouTube Shorts, Blog Media Studio, or copy captions directly."
             rows={filteredItems}
             defaultPageSize={12}
             dateAccessor={(r) => r.created_at}
-            searchKeys={(r) => `${r.channel} ${r.formatLabel} ${r.community || ""} ${r.tool_slug} ${r.title} ${r.status}`}
+            searchKeys={(r) => `${r.channel} ${r.formatLabel} ${r.community || ""} ${r.tool_slug} ${r.blog_slug || ""} ${r.title} ${r.status}`}
             emptyText={loading ? "Loading studio feeds..." : "No generated content found for this filter yet."}
             columns={[
               {
@@ -539,6 +714,8 @@ export default function AdminCreativePage() {
                             ? "bg-red-500/20 text-red-300 border border-red-500/30"
                             : r.channel === "launch"
                             ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
+                            : r.channel === "blog_media"
+                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
                             : "bg-sky-500/20 text-sky-300 border border-sky-500/30"
                         }`}
                       >
@@ -552,12 +729,18 @@ export default function AdminCreativePage() {
                           ? "YouTube"
                           : r.channel === "launch"
                           ? "Launch Film"
+                          : r.channel === "blog_media"
+                          ? r.formatLabel
                           : `LinkedIn · ${r.formatLabel}`}
                       </span>
                       <span className="font-semibold text-white">{r.title}</span>
                     </div>
                     <div className="text-[11px] font-mono text-cyan-300 mt-0.5">
-                      {r.channel === "launch" ? "https://www.purstech.com" : `/tools/${r.tool_slug}`}
+                      {r.channel === "launch"
+                        ? "https://www.purstech.com"
+                        : r.channel === "blog_media" && r.blog_slug
+                        ? `/blog/${r.blog_slug}`
+                        : `/tools/${r.tool_slug}`}
                       {r.community && <span className="text-gray-500 font-sans ml-2">· {r.community}</span>}
                     </div>
                   </div>
@@ -586,7 +769,11 @@ export default function AdminCreativePage() {
                           : "bg-gray-500/20 text-gray-300"
                       }`}
                     >
-                      {r.status}
+                      {r.channel === "blog_media"
+                        ? r.status === "published"
+                          ? "Discover Ready"
+                          : "Needs Upgrade"
+                        : r.status}
                     </span>
                   </div>
                 ),
@@ -596,9 +783,27 @@ export default function AdminCreativePage() {
                 label: "Archives & Platforms",
                 render: (r) => (
                   <div className="flex flex-wrap gap-1.5">
-                    {r.drive_url && (
+                    {r.channel === "blog_media" && r.blog_slug && (
+                      <>
+                        <Link
+                          href={`/blog/${r.blog_slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30"
+                        >
+                          Live Article
+                        </Link>
+                        <Link
+                          href="/admin/blog"
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#6C3AFF]/25 text-purple-200 hover:bg-[#6C3AFF]/40"
+                        >
+                          Media Studio
+                        </Link>
+                      </>
+                    )}
+                    {safeHttpUrl(r.drive_url) && (
                       <a
-                        href={r.drive_url}
+                        href={safeHttpUrl(r.drive_url) ?? "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-500/20 text-blue-300 hover:bg-blue-500/30"
@@ -606,19 +811,19 @@ export default function AdminCreativePage() {
                         Google Drive
                       </a>
                     )}
-                    {r.yt_url && (
+                    {safeHttpUrl(r.yt_url) && (
                       <a
-                        href={r.yt_url}
+                        href={safeHttpUrl(r.yt_url) ?? "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/20 text-red-300 hover:bg-red-500/30"
                       >
-                        YouTube Short
+                        YouTube Video
                       </a>
                     )}
-                    {r.ig_url && (
+                    {safeHttpUrl(r.ig_url) && (
                       <a
-                        href={r.ig_url}
+                        href={safeHttpUrl(r.ig_url) ?? "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-pink-500/20 text-pink-300 hover:bg-pink-500/30"
@@ -626,9 +831,9 @@ export default function AdminCreativePage() {
                         Instagram
                       </a>
                     )}
-                    {r.fb_url && (
+                    {safeHttpUrl(r.fb_url) && (
                       <a
-                        href={r.fb_url}
+                        href={safeHttpUrl(r.fb_url) ?? "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30"
@@ -636,9 +841,9 @@ export default function AdminCreativePage() {
                         Facebook
                       </a>
                     )}
-                    {r.pinterest_url && (
+                    {safeHttpUrl(r.pinterest_url) && (
                       <a
-                        href={r.pinterest_url}
+                        href={safeHttpUrl(r.pinterest_url) ?? "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/20 text-rose-300 hover:bg-rose-500/30"
@@ -646,9 +851,9 @@ export default function AdminCreativePage() {
                         Pinterest
                       </a>
                     )}
-                    {r.supabase_staging_url && (
+                    {safeHttpUrl(r.supabase_staging_url) && (
                       <a
-                        href={r.supabase_staging_url}
+                        href={safeHttpUrl(r.supabase_staging_url) ?? "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30"

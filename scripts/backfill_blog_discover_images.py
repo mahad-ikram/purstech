@@ -1,192 +1,417 @@
 #!/usr/bin/env python3
 """
-PursTech OS — One-Click Google Discover 1280x720 (16:9) Hero Image Backfill
-- Scans app/blog/data.ts for every blog post missing `heroImage`
-- Fetches a unique, clean, native-HD (>=1280x720) Pixabay photo per post (zero text clutter, zero duplicate IDs)
-- Center-crops and self-hosts as 1280x720 WebP under public/blog/<slug>.webp (zero hotlinking)
-- Injects `heroImage` and `heroAlt` cleanly into app/blog/data.ts
-- Zero paid APIs ($0.00/mo — uses existing PIXABAY_API_KEY secret).
+PursTech OS — Phase 2 In-House Discover Blog Media Backfill & Video Sync ($0.00/mo)
+- Zero regex edits on app/blog/data.ts (zero merge conflicts, zero broken TS syntax)
+- Writes strictly to atomic per-slug sidecars: content/blog-media/<slug>.json
+  plus 1280x720 text-free WebP heroes (public/blog/<slug>.webp) and
+  1280x720 workflow infographics (public/blog/<slug>-guide.webp)
+- Leaves legacy public/blog-images/*.png untouched so external pins never 404
+- Supports 3 modes via CLI flags or env vars (BACKFILL_MODE, BACKFILL_SLUG, BACKFILL_LIMIT):
+    1. batch       — upgrades up to `limit` (1..10, default 5) legacy/pixabay blogs per PR
+    2. single      — regenerates one validated blog slug on demand from /admin/blog
+    3. sync_videos — matches published Supabase ugc_video_queue YouTube URLs to blogs,
+                     verifies via free YouTube oEmbed, and updates sidecars without
+                     overwriting existing in-house hero visuals
+- Truthful updatedISO: only bumps updatedISO when a substantive visual or video upgrade occurs.
 """
 
 from __future__ import annotations
 
-import io
+import argparse
+import datetime as dt
+import glob
+import json
 import os
 import re
 import sys
-import time
 from typing import Any
 
+import requests
+from urllib.parse import quote as url_quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from blog_creative_engine import (  # noqa: E402
+    SAFE_SLUG_RE,
+    YT_ID_RE,
+    build_youtube_embed_payload,
+    generate_blog_creative_bundle,
+)
+
 BLOG_DATA_PATH = os.path.join(ROOT, "app", "blog", "data.ts")
-PIXABAY_API_KEY = os.environ.get("PIXABAY_API_KEY", "").strip()
+DRAFTS_DIR = os.path.join(ROOT, "content", "editorial-drafts")
+MEDIA_DIR = os.path.join(ROOT, "content", "blog-media")
 
-# Curated clean-visual Pixabay queries (zero text clutter, high-contrast photography)
-CURATED_QUERIES: dict[str, list[str]] = {
-    "best-free-css-gradient-and-glassmorphism-generators": ["abstract purple gradient", "colorful geometric glass"],
-    "best-free-cron-expression-generators": ["server room technology", "digital clock workspace"],
-    "best-free-json-csv-yaml-xml-converters": ["code monitor screen", "software developer desk"],
-    "best-free-typing-speed-tests-for-developers": ["mechanical keyboard desk", "typing laptop hands"],
-    "youtube-thumbnail-size-and-ctr-guide": ["video editing studio", "camera creator desk"],
-    "how-to-check-and-remove-photo-exif-gps-data": ["dslr camera lens", "photographer camera closeup"],
-    "best-free-freelance-invoice-generators": ["freelancer laptop coffee", "accounting finance desk"],
-    "how-to-decode-and-verify-jwt-safely": ["cybersecurity lock screen", "digital security code"],
-    "schema-markup-and-serp-ctr-guide": ["analytics dashboard laptop", "search marketing workspace"],
-    "best-free-online-pdf-signers": ["signing contract pen", "business document desk"],
-    "best-free-passport-photo-makers": ["passport travel document", "studio portrait camera"],
-    "how-to-compress-image-to-exact-kb": ["photo editing monitor", "digital photography workspace"],
-    "best-free-synthid-and-c2pa-removers": ["artificial intelligence digital art", "futuristic abstract technology"],
-    "how-to-fix-google-adsense-low-value-content": ["blogger writing laptop", "website analytics screen"],
-    "best-free-ai-image-upscalers": ["high resolution landscape mountain", "macro photography sharp detail"],
-    "best-free-ai-photo-colorizers": ["vintage retro camera", "historic architecture photography"],
-    "best-free-background-removers": ["studio photography backdrop", "product photography lighting"],
-}
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+
+IN_HOUSE_SOURCES = {"in_house_ui", "in_house_runware", "in_house_vector"}
 
 
-def fetch_unique_pixabay_16x9(queries: list[str], used_ids: set[int], out_path: str) -> bool:
-    """Downloads a unique native-HD Pixabay photo and saves center-cropped 1280x720 WebP."""
-    import requests
-    from PIL import Image
-    if not PIXABAY_API_KEY:
-        print("[ERROR] PIXABAY_API_KEY is not set.")
-        return False
+def _safe_sidecar_path(slug: str) -> str | None:
+    if not SAFE_SLUG_RE.match(slug):
+        return None
+    os.makedirs(MEDIA_DIR, exist_ok=True)
+    root_real = os.path.realpath(MEDIA_DIR)
+    target = os.path.realpath(os.path.join(MEDIA_DIR, f"{slug}.json"))
+    return target if target.startswith(root_real + os.sep) else None
 
-    for q in queries + ["modern technology workspace", "minimalist office desk"]:
-        try:
-            r = requests.get(
-                "https://pixabay.com/api/",
-                params={
-                    "key": PIXABAY_API_KEY,
-                    "q": q[:80],
-                    "image_type": "photo",
-                    "orientation": "horizontal",
-                    "min_width": 1280,
-                    "min_height": 720,
-                    "safesearch": "true",
-                    "per_page": 15,
-                },
-                timeout=20,
-            )
-            if not r.ok:
-                print(f"[WARN] Pixabay HTTP {r.status_code} for '{q}'")
+
+def _load_sidecar(slug: str) -> dict[str, Any] | None:
+    p = _safe_sidecar_path(slug)
+    if not p or not os.path.exists(p):
+        return None
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def _save_sidecar(slug: str, data: dict[str, Any]) -> None:
+    p = _safe_sidecar_path(slug)
+    if not p:
+        raise ValueError(f"Unsafe sidecar slug rejected: {slug}")
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+
+def mark_video_request_published(tool_slug: str | None, yt_url: str | None) -> None:
+    """Closes the blog_video_requests queue loop when a verified YouTube video is linked."""
+    if not (SUPABASE_URL and SUPABASE_KEY and tool_slug and yt_url and SAFE_SLUG_RE.match(tool_slug)):
+        return
+    try:
+        pr = requests.patch(
+            f"{SUPABASE_URL}/rest/v1/blog_video_requests?tool_slug=eq.{url_quote(tool_slug, safe='')}",
+            headers={
+                "apikey": SUPABASE_KEY,
+                "Authorization": f"Bearer {SUPABASE_KEY}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "status": "published",
+                "yt_url": yt_url,
+                "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+            },
+            timeout=12,
+        )
+        if not pr.ok:
+            print(f"[WARN] blog_video_requests PATCH HTTP {pr.status_code} for {tool_slug}: {pr.text[:160]}")
+    except Exception as e:
+        print(f"[WARN] Could not mark blog_video_requests published for {tool_slug}: {e}")
+
+
+def load_all_blog_records() -> list[dict[str, Any]]:
+    """Reads all static blogs from app/blog/data.ts and approved drafts (qa_score >= 85)."""
+    records: list[dict[str, Any]] = []
+    seen_slugs: set[str] = set()
+
+    # 1. Parse static posts from app/blog/data.ts (read-only; never mutates data.ts)
+    if os.path.exists(BLOG_DATA_PATH):
+        bd = open(BLOG_DATA_PATH, "r", encoding="utf-8").read()
+        matches = list(re.finditer(r'^\s*"([a-z0-9-]+)"\s*:\s*\{\s*\n\s*title\s*:', bd, flags=re.M))
+        for idx, m in enumerate(matches):
+            slug = m.group(1)
+            if not SAFE_SLUG_RE.match(slug) or slug in seen_slugs:
                 continue
-            hits: list[dict[str, Any]] = r.json().get("hits", [])
-            for h in hits:
-                pid = int(h.get("id", 0))
-                if pid in used_ids:
-                    continue
-                img_url = h.get("largeImageURL") or h.get("webformatURL")
-                if not img_url:
-                    continue
-                ir = requests.get(img_url, timeout=25)
-                if not ir.ok:
-                    continue
-                im = Image.open(io.BytesIO(ir.content)).convert("RGB")
-                if im.width < 800:
-                    continue
-                # Center-crop cleanly to exact 1280x720 (16:9 Google Discover spec)
-                tw, th = 1280, 720
-                scale = max(tw / im.width, th / im.height)
-                im = im.resize((int(round(im.width * scale)), int(round(im.height * scale))), Image.Resampling.LANCZOS)
-                x0 = max(0, (im.width - tw) // 2)
-                y0 = max(0, (im.height - th) // 2)
-                im = im.crop((x0, y0, x0 + tw, y0 + th))
-                os.makedirs(os.path.dirname(out_path), exist_ok=True)
-                im.save(out_path, "WEBP", quality=84, method=6)
-                used_ids.add(pid)
-                return True
+            start = m.start()
+            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(bd)
+            block = bd[start:end]
+
+            tm = re.search(r'title\s*:\s*"([^"]+)"', block)
+            title = tm.group(1).strip() if tm else slug.replace("-", " ").title()
+
+            rt_block_m = re.search(r"relatedTools\s*:\s*\[(.*?)\]", block, flags=re.S)
+            tool_slugs: list[str] = []
+            if rt_block_m:
+                tool_slugs = re.findall(r'slug\s*:\s*"([a-z0-9-]+)"', rt_block_m.group(1))
+            if not tool_slugs:
+                tool_slugs = list(dict.fromkeys(re.findall(r"/tools/([a-z0-9-]+)", block)))
+
+            hm = re.search(r'heroImage\s*:\s*"([^"]+)"', block)
+            hero_img = hm.group(1) if hm else None
+
+            records.append(
+                {
+                    "slug": slug,
+                    "title": title,
+                    "tool_slugs": tool_slugs,
+                    "primary_tool": tool_slugs[0] if tool_slugs else None,
+                    "static_hero": hero_img,
+                    "source": "static",
+                }
+            )
+            seen_slugs.add(slug)
+
+    # 2. Approved editorial drafts (qa_score >= 85)
+    for path in sorted(glob.glob(os.path.join(DRAFTS_DIR, "*.json"))):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                draft = json.load(f)
+            if not isinstance(draft, dict):
+                continue
+            slug = str(draft.get("slug") or os.path.splitext(os.path.basename(path))[0]).strip().lower()
+            if not SAFE_SLUG_RE.match(slug) or slug in seen_slugs:
+                continue
+            if float(draft.get("qa_score") or 0) < 85:
+                continue
+            title = str(draft.get("title") or slug.replace("-", " ").title()).strip()
+            body = str(draft.get("markdown_body") or "")
+            tool_slugs = []
+            if draft.get("related_tool_slug"):
+                tool_slugs.append(str(draft["related_tool_slug"]).strip())
+            for ts in re.findall(r"/tools/([a-z0-9-]+)", body):
+                if ts not in tool_slugs:
+                    tool_slugs.append(ts)
+            records.append(
+                {
+                    "slug": slug,
+                    "title": title,
+                    "tool_slugs": tool_slugs,
+                    "primary_tool": tool_slugs[0] if tool_slugs else None,
+                    "static_hero": draft.get("cover_image"),
+                    "source": "editorial_draft",
+                }
+            )
+            seen_slugs.add(slug)
         except Exception as e:
-            print(f"[WARN] Pixabay fetch error for '{q}': {e}")
-    return False
+            print(f"[WARN] Skipping unreadable draft {path}: {e}")
+
+    return records
 
 
-def _find_content_field(bd_text: str, start: int) -> int:
-    """Finds the exact top-level `    content: `` property line (never matches 'content:' inside prose/FAQs)."""
-    cm = re.search(r"^[ \t]+content\s*:\s*`", bd_text[start:], flags=re.M)
-    return (start + cm.start()) if cm else -1
+def fetch_published_youtube_map() -> dict[str, tuple[str, str | None]]:
+    """
+    Fetches published YouTube videos from Supabase ugc_video_queue keyed by tool_slug.
+    Returns {tool_slug: (yt_url, created_at_iso)}.
+    """
+    if not (SUPABASE_URL and SUPABASE_KEY):
+        return {}
+    try:
+        r = requests.get(
+            f"{SUPABASE_URL}/rest/v1/ugc_video_queue"
+            "?yt_url=not.is.null&status=neq.failed&select=tool_slug,yt_url,created_at&order=created_at.desc&limit=250",
+            headers={
+                "apikey": SUPABASE_KEY,
+                "Authorization": f"Bearer {SUPABASE_KEY}",
+            },
+            timeout=15,
+        )
+        if not r.ok:
+            return {}
+        rows = r.json()
+        if not isinstance(rows, list):
+            return {}
+        out: dict[str, tuple[str, str | None]] = {}
+        for row in rows:
+            ts = str(row.get("tool_slug") or "").strip().lower()
+            yt = str(row.get("yt_url") or "").strip()
+            if ts and yt and YT_ID_RE.search(yt) and ts not in out:
+                out[ts] = (yt, row.get("created_at"))
+        return out
+    except Exception as e:
+        print(f"[WARN] Could not fetch ugc_video_queue YouTube map: {e}")
+        return {}
 
 
-def inject_hero_into_blog_data(bd_text: str, slug: str, hero_path: str, hero_alt: str) -> str:
-    """Safely injects heroImage and heroAlt right before the exact `content: `` property."""
-    m = re.search(rf'"{re.escape(slug)}"\s*:\s*\{{', bd_text)
-    if not m:
-        return bd_text
-    start = m.start()
-    line_start = _find_content_field(bd_text, start)
-    if line_start == -1:
-        return bd_text
-    header = bd_text[start:line_start]
-    if "heroImage:" in header:
-        return bd_text
+def match_video_for_record(
+    rec: dict[str, Any],
+    yt_map: dict[str, tuple[str, str | None]],
+) -> tuple[str | None, dict[str, Any] | None]:
+    for ts in rec.get("tool_slugs") or []:
+        if ts in yt_map:
+            yt_url, created_iso = yt_map[ts]
+            payload = build_youtube_embed_payload(yt_url, upload_date_iso=created_iso)
+            if payload:
+                return ts, payload
+    return None, None
 
-    safe_alt = re.sub(r"[\r\n]+", " ", hero_alt).replace("\\", "\\\\").replace('"', '\\"').strip()
-    insertion = f'    heroImage: "{hero_path}",\n    heroAlt: "{safe_alt}",\n'
-    return bd_text[:line_start] + insertion + bd_text[line_start:]
+
+def _recompute_discover_score(sidecar: dict[str, Any]) -> int:
+    score = 0
+    hero = str(sidecar.get("heroImage") or "")
+    src = str(sidecar.get("heroSource") or "")
+    if hero:
+        if src in ("in_house_ui", "in_house_runware"):
+            score += 60
+        elif src == "in_house_vector":
+            score += 55
+        elif hero.startswith("/blog/") and hero.endswith(".webp"):
+            score += 45
+        else:
+            score += 20  # legacy /blog-images/*.png
+    if sidecar.get("infographicImage"):
+        score += 15
+    if sidecar.get("relatedToolSlug"):
+        score += 15
+    ve = sidecar.get("videoEmbed")
+    if isinstance(ve, dict) and ve.get("videoId"):
+        score += 10
+    return min(100, score)
+
+
+def run_sync_videos(records: list[dict[str, Any]], yt_map: dict[str, tuple[str, str | None]], dry_run: bool) -> int:
+    if not yt_map:
+        print("[SYNC-VIDEOS] No published YouTube videos found in Supabase ugc_video_queue (or credentials unset).")
+        return 0
+
+    synced = 0
+    for rec in records:
+        slug = rec["slug"]
+        sidecar = _load_sidecar(slug)
+        existing_vid = (sidecar or {}).get("videoEmbed") or {}
+        if isinstance(existing_vid, dict) and existing_vid.get("videoId"):
+            continue
+
+        matched_tool, matched = match_video_for_record(rec, yt_map)
+        if not matched:
+            continue
+
+        if dry_run:
+            print(f"  [DRY-RUN] Would attach {matched['orientation']} video {matched['videoId']} to /blog/{slug}")
+            synced += 1
+            continue
+
+        if sidecar is None:
+            static_hero = rec.get("static_hero")
+            sidecar = {
+                "slug": slug,
+                "heroImage": static_hero or None,
+                "heroAlt": f"{rec['title']} — PursTech visual guide",
+                "heroSource": (
+                    "legacy"
+                    if (not static_hero or str(static_hero).startswith("/blog-images/"))
+                    else "pixabay"
+                ),
+                "relatedToolSlug": rec.get("primary_tool"),
+            }
+
+        sidecar["videoEmbed"] = matched
+        sidecar["discoverScore"] = _recompute_discover_score(sidecar)
+        sidecar["updatedISO"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        _save_sidecar(slug, sidecar)
+        mark_video_request_published(matched_tool, matched.get("ytUrl"))
+        synced += 1
+        print(f"  [SYNC-OK] {slug} <- {matched['ytUrl']} ({matched['orientation']}) | Discover={sidecar['discoverScore']}/100")
+
+    print(f"[SYNC-VIDEOS] Attached verified YouTube embeds to {synced} blog sidecar(s).")
+    return 0
+
+
+def run_visual_backfill(
+    records: list[dict[str, Any]],
+    yt_map: dict[str, tuple[str, str | None]],
+    mode: str,
+    target_slug: str,
+    limit: int,
+    dry_run: bool,
+) -> int:
+    if mode == "single":
+        if not SAFE_SLUG_RE.match(target_slug):
+            print(f"[ERROR] Invalid slug for single mode: '{target_slug}'")
+            return 1
+        targets = [r for r in records if r["slug"] == target_slug]
+        if not targets:
+            print(f"[ERROR] Slug '{target_slug}' not found in app/blog/data.ts or approved editorial drafts.")
+            return 1
+    else:
+        # Batch mode: prioritize legacy /blog-images/*.png first, then pixabay/no-sidecar posts
+        pending: list[dict[str, Any]] = []
+        for rec in records:
+            sidecar = _load_sidecar(rec["slug"])
+            if sidecar and sidecar.get("heroSource") in IN_HOUSE_SOURCES and sidecar.get("infographicImage"):
+                continue
+            pending.append(rec)
+
+        pending.sort(key=lambda r: (0 if str(r.get("static_hero") or "").startswith("/blog-images/") else 1, r["slug"]))
+        targets = pending[:limit]
+        print(f"[BACKFILL] Total blogs: {len(records)} | Pending in-house upgrade: {len(pending)} | Processing batch: {len(targets)}")
+
+    if not targets:
+        print("[OK] All blogs are already upgraded with in-house Discover visuals + workflow infographics!")
+        return 0
+
+    upgraded = 0
+    for rec in targets:
+        slug = rec["slug"]
+        title = rec["title"]
+        tool_slug = rec.get("primary_tool")
+        existing = _load_sidecar(slug) or {}
+        existing_video = existing.get("videoEmbed")
+        if isinstance(existing_video, dict) and existing_video.get("videoId"):
+            matched_tool, video_embed = tool_slug, existing_video
+        else:
+            matched_tool, video_embed = match_video_for_record(rec, yt_map)
+
+        if dry_run:
+            print(f"  [DRY-RUN] Would generate in-house bundle for /blog/{slug} (tool={tool_slug}, video={'YES' if video_embed else 'NO'})")
+            upgraded += 1
+            continue
+
+        steps = [
+            f"Open PursTech's free {tool_slug.replace('-', ' ').title() if tool_slug else 'online'} tool directly in your browser.",
+            "Load or paste your input locally — zero file uploads, zero watermarks, zero sign-up.",
+            "Review the instant output and export your production-ready result in one click.",
+        ]
+        # Truthful updatedISO: only bump when upgrading from legacy/pixabay or attaching a new video
+        was_in_house = existing.get("heroSource") in IN_HOUSE_SOURCES
+        had_video = isinstance(existing_video, dict) and bool(existing_video.get("videoId"))
+        should_bump_iso = (not was_in_house) or (bool(video_embed) and not had_video)
+
+        sidecar_out = generate_blog_creative_bundle(
+            slug=slug,
+            title=title,
+            topic_query=title,
+            related_tool_slug=tool_slug,
+            workflow_steps=steps,
+            video_embed=video_embed,
+            bump_updated_iso=should_bump_iso,
+        )
+        # Preserve previous updatedISO monotonically so re-runs never move dateModified backwards
+        if not should_bump_iso and existing.get("updatedISO") and not sidecar_out.get("updatedISO"):
+            sidecar_out["updatedISO"] = existing["updatedISO"]
+            _save_sidecar(slug, sidecar_out)
+        if video_embed and video_embed.get("ytUrl"):
+            mark_video_request_published(matched_tool, video_embed.get("ytUrl"))
+        upgraded += 1
+
+    print(f"[DONE] Upgraded {upgraded} blog(s) into atomic content/blog-media/<slug>.json sidecars.")
+    return 0
 
 
 def main() -> int:
-    dry_run = "--dry-run" in sys.argv
-    bd = open(BLOG_DATA_PATH, encoding="utf-8").read()
-    slugs = re.findall(r'^\s*"([a-z0-9-]+)":\s*\{\s*\n\s*title:', bd, re.M)
+    parser = argparse.ArgumentParser(description="PursTech Discover Blog Media Backfill & Video Sync")
+    parser.add_argument("--mode", default=os.environ.get("BACKFILL_MODE", "batch").strip() or "batch")
+    parser.add_argument("--slug", default=os.environ.get("BACKFILL_SLUG", "").strip().lower())
+    parser.add_argument("--limit", default=os.environ.get("BACKFILL_LIMIT", "5"))
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
 
-    missing: list[tuple[str, str]] = []
-    for slug in slugs:
-        m = re.search(rf'"{re.escape(slug)}"\s*:\s*\{{', bd)
-        if not m:
-            continue
-        c_pos = _find_content_field(bd, m.start())
-        if c_pos == -1:
-            continue
-        hdr = bd[m.start():c_pos]
-        if "heroImage:" not in hdr:
-            tm = re.search(r'title\s*:\s*"([^"]+)"', hdr)
-            title = tm.group(1) if tm else slug.replace("-", " ").title()
-            missing.append((slug, title))
-
-    print(f"[DISCOVER-BACKFILL] Total blogs: {len(slugs)} | Missing heroImage: {len(missing)}")
-    if not missing:
-        print("[OK] All blogs already have Discover heroImage!")
-        return 0
-    if not dry_run and not PIXABAY_API_KEY:
-        print("[ERROR] PIXABAY_API_KEY secret is missing.")
+    mode = args.mode.strip().lower()
+    if mode not in ("batch", "single", "sync_videos"):
+        print(f"[ERROR] Unsupported mode '{mode}'. Use batch, single, or sync_videos.")
         return 1
 
-    used_ids: set[int] = set()
-    updated_count = 0
+    try:
+        limit = max(1, min(10, int(str(args.limit or "5").strip())))
+    except ValueError:
+        limit = 5
+    records = load_all_blog_records()
+    yt_map = fetch_published_youtube_map()
 
-    for slug, title in missing:
-        rel_img = f"/blog/{slug}.webp"
-        abs_img = os.path.join(ROOT, "public", "blog", f"{slug}.webp")
-        queries = CURATED_QUERIES.get(slug, [" ".join(slug.replace("best-free-", "").split("-")[:3])])
+    if mode == "sync_videos":
+        return run_sync_videos(records, yt_map, dry_run=args.dry_run)
 
-        if dry_run:
-            bd = inject_hero_into_blog_data(bd, slug, rel_img, title)
-            updated_count += 1
-            print(f"  [DRY-RUN] Would backfill {slug} -> {rel_img} (queries={queries})")
-            continue
-
-        if os.path.exists(abs_img):
-            ok = True
-        else:
-            ok = fetch_unique_pixabay_16x9(queries, used_ids, abs_img)
-            time.sleep(0.35)
-
-        if ok:
-            bd = inject_hero_into_blog_data(bd, slug, rel_img, title)
-            updated_count += 1
-            print(f"  [OK] {slug} -> {rel_img}")
-        else:
-            print(f"  [WARN] Could not fetch image for {slug}")
-
-    if not dry_run and updated_count > 0:
-        with open(BLOG_DATA_PATH, "w", encoding="utf-8") as f:
-            f.write(bd)
-        print(f"[DONE] Backfilled {updated_count}/{len(missing)} blogs with 1280x720 (16:9) Discover WebP hero images.")
-    elif dry_run:
-        assert bd.count("{") == bd.count("}"), "Unbalanced braces after dry-run injection!"
-        print(f"[DRY-RUN PASS] Simulated {updated_count} injections cleanly with balanced braces.")
-    return 0
+    return run_visual_backfill(
+        records=records,
+        yt_map=yt_map,
+        mode=mode,
+        target_slug=args.slug,
+        limit=limit,
+        dry_run=args.dry_run,
+    )
 
 
 if __name__ == "__main__":

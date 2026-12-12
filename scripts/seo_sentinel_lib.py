@@ -28,7 +28,7 @@ import os
 import re
 import time
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import quote as url_quote, urlparse
 
 try:
     import requests
@@ -400,5 +400,84 @@ def check_psi_and_crux(urls: list[str] | None = None, strategy: str = "mobile") 
         "urls_measured": len(results),
         "avg_performance_score": avg_perf,
         "pages": results,
+        "errors": errors,
+    }
+def check_blog_video_embeds(media_dir: str | None = None, timeout: int = 10) -> dict[str, Any]:
+    """
+    Verifies every YouTube video embedded in content/blog-media/*.json via free YouTube oEmbed.
+    Distinguishes confirmed dead/private videos (HTTP 401/403/404) from transient network errors.
+    """
+    if requests is None:
+        return {"skipped": True, "checked": 0, "healthy": 0, "broken": [], "errors": ["requests not installed"]}
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    target_dir = media_dir or os.path.join(root, "content", "blog-media")
+    if not os.path.isdir(target_dir):
+        return {"skipped": False, "checked": 0, "healthy": 0, "broken": [], "errors": []}
+
+    checked = 0
+    healthy = 0
+    broken: list[dict[str, Any]] = []
+    errors: list[str] = []
+
+    for fname in sorted(os.listdir(target_dir)):
+        if not fname.endswith(".json"):
+            continue
+        slug = fname[:-5]
+        fpath = os.path.join(target_dir, fname)
+        try:
+            with open(fpath, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+        except Exception as e:
+            errors.append(f"{slug}: invalid JSON ({e})")
+            continue
+
+        ve = data.get("videoEmbed") if isinstance(data, dict) else None
+        if not isinstance(ve, dict) or not ve.get("videoId"):
+            continue
+
+        video_id = str(ve.get("videoId", "")).strip()
+        if not re.match(r"^[A-Za-z0-9_-]{11}$", video_id):
+            broken.append({
+                "slug": slug,
+                "videoId": video_id[:20],
+                "ytUrl": "",
+                "status_code": 400,
+                "reason": "Malformed YouTube videoId in sidecar",
+            })
+            continue
+        if checked >= 200:
+            break
+        orientation = str(ve.get("orientation") or "16:9")
+        yt_url = (
+            f"https://www.youtube.com/shorts/{video_id}"
+            if orientation == "9:16"
+            else f"https://www.youtube.com/watch?v={video_id}"
+        )
+        checked += 1
+        try:
+            oembed_url = f"https://www.youtube.com/oembed?url={url_quote(yt_url, safe='')}&format=json"
+            r = _get_with_retry(oembed_url, timeout=timeout, allow_redirects=True)
+            if r.status_code == 200:
+                healthy += 1
+            elif r.status_code in (401, 403, 404):
+                broken.append({
+                    "slug": slug,
+                    "videoId": video_id,
+                    "ytUrl": yt_url,
+                    "status_code": r.status_code,
+                    "reason": "Video deleted, private, or embedding disabled",
+                })
+            else:
+                errors.append(f"{slug} ({video_id}): transient HTTP {r.status_code}")
+        except Exception as e:
+            errors.append(f"{slug} ({video_id}): {e}")
+        time.sleep(0.15)
+
+    return {
+        "skipped": False,
+        "checked": checked,
+        "healthy": healthy,
+        "broken": broken,
         "errors": errors,
     }

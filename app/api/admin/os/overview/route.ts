@@ -1,12 +1,14 @@
 import { createAdminClient } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const sb = createAdminClient();
     const today = new Date().toISOString().slice(0, 10);
 
-    const [deptsRes, tasksRes, qaRes, quotaRes, gscRes, ugcRes, seoRes, revRes] = await Promise.all([
+    const [deptsRes, tasksRes, qaRes, quotaRes, gscRes, ugcRes, seoRes, revRes, blogVidReqRes] = await Promise.all([
       sb.from("company_departments").select("*").order("id"),
       sb.from("company_tasks").select("*").order("created_at", { ascending: false }).limit(100),
       sb.from("qa_verifications").select("*").order("created_at", { ascending: false }).limit(40),
@@ -15,6 +17,7 @@ export async function GET() {
       sb.from("ugc_video_queue").select("*").order("created_at", { ascending: false }).limit(50),
       sb.from("seo_health_snapshots").select("*").order("snapshot_date", { ascending: false }).limit(1),
       sb.from("revenue_snapshots").select("*").order("snapshot_date", { ascending: false }).limit(30),
+      sb.from("blog_video_requests").select("*").order("impressions", { ascending: false }).limit(50),
     ]);
 
     const missingTables = deptsRes.error?.code === "42P01" || tasksRes.error?.code === "42P01";
@@ -44,6 +47,7 @@ export async function GET() {
       quotas: quotaRes.data ?? [],
       gscCounts,
       ugcVideos: ugcRes.data ?? [],
+      blogVideoRequests: blogVidReqRes.error ? [] : (blogVidReqRes.data ?? []),
       latestSeoSnapshot: seoRes.data?.[0] ?? null,
       revenueSnapshots: revRes.data ?? [],
       envStatus: {
