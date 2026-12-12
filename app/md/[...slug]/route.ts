@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BLOG_POSTS } from "@/app/blog/data";
+import { getAllBlogPosts, getBlogPostBySlug } from "@/lib/blog-registry.server";
 import { PURSTECH_TOOL_CATALOG } from "@/lib/distilled-vault";
 
 const BASE_URL = "https://www.purstech.com";
@@ -49,12 +49,12 @@ export async function GET(
     return mdResponse("# Not Found\n\nUse `/md/index`, `/md/blog/<slug>`, or `/md/tools/<slug>`.", 404);
   }
 
-  // GET /md/index — full Markdown directory for AI agents (crawlable under robots.txt)
+  // GET /md/index — full Markdown directory for AI agents
   if (slug.length === 1 && slug[0] === "index") {
     const toolLines = PURSTECH_TOOL_CATALOG.map(
       (t) => `- [${t.name}](${BASE_URL}/tools/${t.slug}) ([md](${BASE_URL}/md/tools/${t.slug})): ${t.description}`
     );
-    const blogLines = Object.values(BLOG_POSTS).map(
+    const blogLines = getAllBlogPosts().map(
       (b) => `- [${b.title}](${BASE_URL}/blog/${b.slug}) ([md](${BASE_URL}/md/blog/${b.slug})): ${b.excerpt}`
     );
     const body = [
@@ -75,15 +75,16 @@ export async function GET(
   if (slug.length === 2 && slug[0] === "blog") {
     const key = slug[1].replace(/\.md$/i, "").toLowerCase();
     if (!SAFE_SLUG_RE.test(key)) return mdResponse("# Invalid slug", 400);
-    const post = BLOG_POSTS[key];
+    const post = getBlogPostBySlug(key);
     if (!post) return mdResponse(`# 404 — Blog post '${key}' not found`, 404);
 
-    const faqMd = (post.faqs ?? [])
-      .map((f) => `### ${f.q}\n${f.a}`)
-      .join("\n\n");
+    const faqMd = (post.faqs ?? []).map((f) => `### ${f.q}\n${f.a}`).join("\n\n");
     const relatedMd = (post.relatedTools ?? [])
       .map((t) => `- [${t.name}](${BASE_URL}/tools/${t.slug})`)
       .join("\n");
+    const videoLine = post.videoEmbed?.ytUrl
+      ? `- **Video Walkthrough:** [${post.videoEmbed.title}](${post.videoEmbed.ytUrl})`
+      : "";
 
     const md = [
       `# ${post.title}`,
@@ -92,6 +93,7 @@ export async function GET(
       `- **Category:** ${post.category}`,
       `- **Updated:** ${post.updatedAt} (${post.readTime})`,
       `- **Summary:** ${post.excerpt}`,
+      videoLine,
       "",
       stripHtmlToMarkdown(post.content),
       faqMd ? `\n## Frequently Asked Questions\n\n${faqMd}` : "",
