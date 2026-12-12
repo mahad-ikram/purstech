@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import DataConverterClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free CSV, JSON, YAML & SQL Converter \u2014 Developer Data Studio",
+  title: "Free CSV, JSON, YAML & SQL Converter",
   description: "Convert CSV to JSON, JSON to CSV, JSON to YAML, and JSON to SQL INSERT statements 100% locally in your browser with instant copy and file export.",
   alternates: { canonical: "/tools/data-converter" },
   keywords: ["csv to json converter", "json to csv online", "json to yaml converter", "json to sql insert generator", "developer data converter"],
@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     description: "Convert CSV to JSON, JSON to CSV, JSON to YAML, and JSON to SQL INSERT statements 100% locally in your browser with instant copy and file export.",
     url: "https://www.purstech.com/tools/data-converter",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Free CSV, JSON, YAML & SQL Converter — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free CSV, JSON, YAML & SQL Converter \u2014 Developer Data Studio | PursTech",
     description: "Convert CSV to JSON, JSON to CSV, JSON to YAML, and JSON to SQL INSERT statements 100% locally in your browser with instant copy and file export.",
+    images: ["https://www.purstech.com/og-image.png"],
   },
 };
 

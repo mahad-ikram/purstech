@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     description: "Create clean, watermark-free PDF invoices for freelancers and agencies 100% locally in your browser. Supports USD, EUR, GBP, PKR, INR, tax/VAT/GST, discounts, and instant PDF export.",
     url: "https://www.purstech.com/tools/invoice-generator",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Free Invoice PDF Generator \u2014 Multi-Currency Billing — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free Invoice PDF Generator \u2014 Multi-Currency Freelance & Agency Billing | PursTech",
     description: "Create clean, watermark-free PDF invoices for freelancers and agencies 100% locally in your browser. Supports USD, EUR, GBP, PKR, INR, tax/VAT/GST, discounts, and instant PDF export.",
+    images: ["https://www.purstech.com/og-image.png"],
   },
 };
 

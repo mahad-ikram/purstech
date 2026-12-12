@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SynthIdRemoverClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free SynthID & C2PA Metadata Remover — Clean AI Image Provenance",
+  title: "Free SynthID & C2PA Metadata Remover",
   description:
     "Inspect and strip C2PA Content Credentials, TC260 AIGC tags, EXIF/XMP/IPTC metadata & SynthID carriers locally in your browser (up to 30MB).",
   alternates: { canonical: "/tools/synthid-remover" },
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 const APP_SCHEMA = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
+  "@type": "WebApplication",
   "@id": "https://www.purstech.com/tools/synthid-remover/#software",
   isPartOf: { "@id": "https://www.purstech.com/#website" },
   applicationCategory: "MultimediaApplication",

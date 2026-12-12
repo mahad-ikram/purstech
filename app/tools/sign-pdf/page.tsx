@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     description: "Sign any PDF document 100% locally in your browser. Draw a handwritten signature, type in cursive, or upload a PNG stamp with date stamping and zero server uploads.",
     url: "https://www.purstech.com/tools/sign-pdf",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Free Online PDF Signer — Draw, Type or Upload Signature — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free Online PDF Signer — Draw, Type or Upload Signature (No Watermark) | PursTech",
     description: "Sign any PDF document 100% locally in your browser. Draw a handwritten signature, type in cursive, or upload a PNG stamp with date stamping and zero server uploads.",
+    images: ["https://www.purstech.com/og-image.png"],
   },
 };
 

@@ -41,7 +41,12 @@ const CONTACT_SCHEMA = {
   url:          "https://www.purstech.com/contact",
   isPartOf:     { "@id": "https://www.purstech.com/#website" },
   about:        { "@id": "https://www.purstech.com/#organization" },
-  contactPoint: [
+  mainEntity: {
+    "@type": "Organization",
+    "@id": "https://www.purstech.com/#organization",
+    name: "PursTech",
+    url: "https://www.purstech.com",
+    contactPoint: [
     {
       "@type":            "ContactPoint",
       email:              "hello@purstech.com",
@@ -59,6 +64,7 @@ const CONTACT_SCHEMA = {
       contactType:  "billing support",
     },
   ],
+  },
 };
 
 const FAQ_SCHEMA = {

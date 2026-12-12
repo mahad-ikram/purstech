@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     description: "Download MaxRes HD 1280\u00d7720 YouTube thumbnails and audit your own drafts with 2MB/16:9 checks, 350\u00d7200px duration safe-zone overlays, 4.5px squint blur, 168px sidebar, and A/B feed previews.",
     url: "https://www.purstech.com/tools/youtube-thumbnail-downloader",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "YouTube Thumbnail Downloader (HD 1280\u00d7720) & CTR Previewer — PursTech" }],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -37,6 +38,7 @@ const faqSchema = {
       "@type": "Answer",
       "text": "On a 1280×720 thumbnail, keep the bottom-right 350×200px corner completely clear of text or faces because YouTube overlays a fixed-height duration timestamp badge there (and a thin red watched bar along the bottom edge)."
     }
+    images: ["https://www.purstech.com/og-image.png"],
   },
   {
     "@type": "Question",

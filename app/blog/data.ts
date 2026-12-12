@@ -1,5 +1,7 @@
 export const BLOG_POSTS: Record<string, {
   title:        string;
+  seoTitle?:    string;
+  seoDescription?: string;
   slug:         string;
   excerpt:      string;
   category:     string;
@@ -25,6 +27,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-css-gradient-and-glassmorphism-generators": {
     title: "7 Best Free CSS Gradient & Glassmorphism Generators (Tailwind v4 Ready)",
     slug: "best-free-css-gradient-and-glassmorphism-generators",
+    seoTitle: "7 Best Free CSS Gradient & Glassmorphism Tools",
+    seoDescription: "Compare 7 free CSS gradient, glassmorphism, and layered shadow generators for Tailwind v4—tested on radial/conic stops, speed, and browser privacy.",
     relatedPosts: ["hex-vs-rgb-vs-hsl-color-formats", "best-free-typing-speed-tests-for-developers"],
     excerpt: "Compare the 7 best free CSS gradient, glassmorphism, and layered shadow generators in 2026—evaluated on Tailwind v4 export, 3-stop radial/conic support, performance, and zero-login privacy.",
     category: "Developer Tools",
@@ -90,6 +94,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-cron-expression-generators": {
     title: "6 Best Free Cron Expression Generators & Schedule Simulators (2026)",
     slug: "best-free-cron-expression-generators",
+    seoTitle: "6 Best Free Cron Expression Generators (2026)",
+    seoDescription: "Compare 6 free cron expression generators for Linux crontab, GitHub Actions, and Vercel Cron with plain-English parsing, UTC previews, and YAML export.",
     relatedPosts: ["best-free-typing-speed-tests-for-developers", "best-free-json-formatter-tools"],
     excerpt: "Compare the 6 best free cron expression generators and editors for Linux crontab, GitHub Actions, and Vercel Cron—covering plain-English translation, UTC vs. local next-run previews, and YAML export.",
     category: "Developer Tools",
@@ -158,6 +164,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-json-csv-yaml-xml-converters": {
     title: "6 Best Free JSON, CSV, YAML & XML Data Converters (100% Local)",
     slug: "best-free-json-csv-yaml-xml-converters",
+    seoTitle: "6 Best Free JSON, CSV, YAML & XML Converters",
+    seoDescription: "Compare 6 free browser-based JSON, CSV, YAML, and XML converters with zero-upload privacy, nested array flattening, and instant schema validation.",
     relatedPosts: ["best-free-json-formatter-tools", "url-encoding-developer-guide"],
     excerpt: "Compare the 6 best free browser-based JSON, CSV, YAML, and XML converters in 2026—focusing on zero-upload privacy for sensitive payloads, nested array flattening, and instant schema validation.",
     category: "Developer Tools",
@@ -222,6 +230,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-typing-speed-tests-for-developers": {
     title: "7 Best Free Typing Speed Tests (Including Code Mode for Developers, 2026–2027)",
     slug: "best-free-typing-speed-tests-for-developers",
+    seoTitle: "7 Best Free Typing Speed Tests for Developers",
+    seoDescription: "Compare 7 free WPM typing speed tests for programmers and writers—covering JS/Python code modes, accuracy scoring, zero-login privacy, and benchmarks.",
     relatedPosts: ["best-free-word-counter-tools", "how-to-decode-and-verify-jwt-safely"],
     excerpt: "Compare the best free WPM typing speed tests for writers and programmers—covering JavaScript/Python code syntax modes, zero-login privacy, accuracy scoring, and global WPM benchmarks.",
     category: "Developer Tools",
@@ -281,6 +291,8 @@ export const BLOG_POSTS: Record<string, {
   "youtube-thumbnail-size-and-ctr-guide": {
     title: "YouTube Thumbnail Size, Safe Zones & High-CTR Design Guide (2026–2027)",
     slug: "youtube-thumbnail-size-and-ctr-guide",
+    seoTitle: "YouTube Thumbnail Size, Safe Zones & CTR Guide",
+    seoDescription: "Master 1280×720 YouTube thumbnail specs, mobile timestamp safe zones, and how to preview thumbnails in Dark and Light YouTube feeds before publishing.",
     relatedPosts: ["best-free-background-removers", "best-free-ai-image-upscalers"],
     excerpt: "Master exact 1280×720 YouTube thumbnail specs, mobile timestamp safe zones, and how to test your draft thumbnail & title inside Dark and Light YouTube feeds before publishing.",
     category: "Image Tools",
@@ -341,6 +353,8 @@ export const BLOG_POSTS: Record<string, {
   "how-to-check-and-remove-photo-exif-gps-data": {
     title: "How to Check & Strip Hidden EXIF & GPS Location Data From Photos (2026–2027)",
     slug: "how-to-check-and-remove-photo-exif-gps-data",
+    seoTitle: "How to Check & Remove Photo EXIF & GPS Data",
+    seoDescription: "Smartphone photos hide GPS coordinates, camera IDs, and AI C2PA tags. Learn how to inspect binary EXIF headers locally and strip every tag in one click.",
     relatedPosts: ["best-free-synthid-and-c2pa-removers", "how-to-compress-image-to-exact-kb"],
     excerpt: "Smartphone photos silently embed GPS home coordinates, camera serial tags, and AI C2PA credentials. Learn how to inspect binary EXIF headers locally and strip every tag in one click.",
     category: "Image Tools",
@@ -400,6 +414,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-freelance-invoice-generators": {
     title: "7 Best Free Invoice PDF Generators for Freelancers & Agencies (2026–2027 Compared)",
     slug: "best-free-freelance-invoice-generators",
+    seoTitle: "7 Best Free Invoice PDF Generators (2026)",
+    seoDescription: "We tested 7 free invoice PDF generators for freelancers and agencies—comparing watermarks, multi-currency tax math, login walls, and local privacy.",
     relatedPosts: ["best-free-online-pdf-signers", "how-to-fix-google-adsense-low-value-content", "best-free-word-counter-tools"],
     excerpt: "We tested 7 free invoice PDF generators for freelancers and small agencies—comparing watermarks, multi-currency USD/EUR/GBP/PKR/INR support, VAT/GST math, login walls, and local browser privacy.",
     category: "Finance",
@@ -471,6 +487,8 @@ export const BLOG_POSTS: Record<string, {
   "how-to-decode-and-verify-jwt-safely": {
     title: "How to Decode & Verify JWT Tokens Safely Without Leaking Secrets (2026–2027 Guide)",
     slug: "how-to-decode-and-verify-jwt-safely",
+    seoTitle: "How to Decode & Verify JWT Tokens Safely",
+    seoDescription: "Avoid leaking production Bearer tokens to cloud tools. Learn client-side Base64URL decoding, exp inspection, and Web Crypto HS256 JWT verification.",
     relatedPosts: ["best-free-json-formatter-tools", "best-free-online-pdf-signers", "best-free-word-counter-tools"],
     excerpt: "Pasting production Bearer tokens into server-backed web tools can expose session claims and PII. Learn how client-side Base64URL decoding, exp inspection, and Web Crypto HS256 verification keep JWT debugging 100% private.",
     category: "Developer Tools",
@@ -528,6 +546,8 @@ export const BLOG_POSTS: Record<string, {
   "schema-markup-and-serp-ctr-guide": {
     title: "Schema.org JSON-LD & Pixel-Perfect SERP Snippets: Complete CTR Guide (2026–2027)",
     slug: "schema-markup-and-serp-ctr-guide",
+    seoTitle: "Schema.org JSON-LD & SERP Snippet CTR Guide",
+    seoDescription: "Learn exact Google desktop and mobile SERP truncation limits, which JSON-LD types drive Rich Results and AI citations, and how to validate pages fast.",
     relatedPosts: ["how-to-fix-google-adsense-low-value-content", "best-free-word-counter-tools", "best-free-online-pdf-signers"],
     excerpt: "Learn exact Google desktop (580px) and mobile SERP truncation limits, which Schema.org JSON-LD types drive Rich Results and AI Overview citations, and how to validate every page in 2 minutes.",
     category: "SEO Tools",
@@ -590,6 +610,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-online-pdf-signers": {
     title: "7 Best Free Online PDF Signers Without Watermarks (2026–2027 Tested)",
     slug: "best-free-online-pdf-signers",
+    seoTitle: "7 Best Free Online PDF Signers (No Watermark)",
+    seoDescription: "Most free PDF signers cap monthly docs or upload contracts to cloud servers. Compare 7 free PDF signature tools on privacy, watermarks, and legality.",
     relatedPosts: ["compress-pdf-without-losing-quality", "best-free-freelance-invoice-generators", "how-to-fix-google-adsense-low-value-content"],
     excerpt: "Most free PDF signers cap you at 3 documents per month or upload confidential contracts to cloud servers. We tested 7 free PDF signature tools on privacy, watermarks, cursive styles, and legal validity.",
     category: "PDF Tools",
@@ -652,6 +674,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-passport-photo-makers": {
     title: "Best Free Online Passport Size Photo Makers & 4×6 Print Sheets (2026–2027)",
     slug: "best-free-passport-photo-makers",
+    seoTitle: "Best Free Passport Photo Makers & 4×6 Sheets",
+    seoDescription: "Skip $15 pharmacy fees. Compare official 300 DPI passport sizes (US 2×2 in vs. UK/EU/India/Pakistan 35×45 mm) and the best free 4×6 print sheet makers.",
     relatedPosts: ["best-free-background-removers", "how-to-compress-image-to-exact-kb", "best-free-ai-image-upscalers"],
     excerpt: "Stop paying $15 at a pharmacy for two passport photos. Compare official 300 DPI dimensions (US 2×2 in vs. UK/EU/India/Pakistan 35×45 mm) and the best truly free 4×6 print sheet makers.",
     category: "Image Tools",
@@ -708,6 +732,8 @@ export const BLOG_POSTS: Record<string, {
   "how-to-compress-image-to-exact-kb": {
     title: "How to Compress Any Image to 20KB, 50KB, or 100KB Without Blurring (2026–2027)",
     slug: "how-to-compress-image-to-exact-kb",
+    seoTitle: "Compress Any Image to 20KB, 50KB or 100KB",
+    seoDescription: "Exam, visa, and job portals reject photos over 20KB or 50KB. Learn how binary-search JPEG/WebP compression hits exact KB caps without blurring faces.",
     relatedPosts: ["tinypng-alternatives", "best-free-passport-photo-makers", "webp-vs-jpeg-vs-png-2026"],
     excerpt: "University, exam, scholarship, and visa portals reject photos over 20KB or 50KB. Learn how automated binary-search JPEG/WebP compression hits exact KB caps while keeping faces and signatures crystal clear.",
     category: "Image Tools",
@@ -763,6 +789,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-synthid-and-c2pa-removers": {
     title:        "7 Best Free SynthID & C2PA AI Metadata Removers in 2026 (Compared Honestly)",
     slug:         "best-free-synthid-and-c2pa-removers",
+    seoTitle: "7 Best Free SynthID & C2PA Metadata Removers",
+    seoDescription: "Basic EXIF strippers miss C2PA manifests, TC260 AIGC tags, and SynthID carriers. Compare 7 free AI metadata removers—including 100% local browser tools.",
     relatedPosts: ["best-free-background-removers", "tinypng-alternatives", "webp-vs-jpeg-vs-png-2026"],
     excerpt:      "Basic EXIF strippers miss PNG caBX C2PA manifests, China TC260 AIGC tags, and pixel-level SynthID carriers. We tested 7 free AI metadata and watermark tools honestly — including which ones run 100% locally in your browser.",
     category:     "Image Tools",
@@ -821,6 +849,8 @@ export const BLOG_POSTS: Record<string, {
   "how-to-fix-google-adsense-low-value-content": {
     title:        "How to Fix Google AdSense 'Low Value Content' in 2026 (26-Point Audit Guide)",
     slug:         "how-to-fix-google-adsense-low-value-content",
+    seoTitle: "Fix Google AdSense Low Value Content (2026)",
+    seoDescription: "Rejected by Google AdSense for Low Value Content? Follow this 26-point technical, E-E-A-T, and editorial audit checklist to pass your next review.",
     relatedPosts: ["free-seo-tools-that-work", "word-count-guide-every-platform", "best-free-word-counter-tools"],
     excerpt:      "Rejected by Google AdSense for 'Low value content' or 'Ads on screens without publisher content'? Here is the exact 26-point technical and V-O-T-C-R editorial checklist to get approved on your next review.",
     category:     "SEO Tools",
@@ -870,6 +900,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-ai-image-upscalers": {
     title:        "7 Best Free 4× AI Image Upscalers in 2026 (No Watermark, Compared Honestly)",
     slug:         "best-free-ai-image-upscalers",
+    seoTitle: "7 Best Free 4× AI Image Upscalers (2026)",
+    seoDescription: "Most free AI upscalers add watermarks or cap daily exports. Compare 7 free 4× super-resolution tools—including local browser-based Swin2SR upscalers.",
     relatedPosts: ["best-free-background-removers", "how-to-compress-images-without-losing-quality", "webp-vs-jpeg-vs-png-2026"],
     excerpt:      "Most 'free' AI image upscalers cap you at 2 images, stamp a watermark, or upload your photos to a cloud queue. We compared 7 free 4× super-resolution tools — including local Swin2SR browser upscalers.",
     category:     "Image Tools",
@@ -918,6 +950,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-ai-photo-colorizers": {
     title:        "Best Free AI Photo Colorizers in 2026 (Restore B&W Photos Without Uploading)",
     slug:         "best-free-ai-photo-colorizers",
+    seoTitle: "Best Free AI Photo Colorizers (No Upload)",
+    seoDescription: "Colorize black-and-white portraits and vintage photos in your browser without uploading family archives to a cloud server or losing full resolution.",
     relatedPosts: ["best-free-ai-image-upscalers", "best-free-background-removers", "how-to-compress-images-without-losing-quality"],
     excerpt:      "Colorize black-and-white family portraits and historical photos without uploading private family archives to a cloud server or losing full-resolution sharpness.",
     category:     "Image Tools",
@@ -955,6 +989,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-background-removers": {
     title:        "7 Best Free Background Removers in 2026 (remove.bg Alternatives, Compared Honestly)",
     slug:         "best-free-background-removers",
+    seoTitle: "7 Best Free Background Removers (2026)",
+    seoDescription: "Compare 7 free remove.bg alternatives honestly—covering full-res exports, watermarks, signup walls, and 100% local browser AI background removal.",
     relatedPosts: ["how-to-remove-background-gimp-canva", "tinypng-alternatives", "webp-vs-jpeg-vs-png-2026"],
     excerpt:      "remove.bg's free tier quietly hands back a low-resolution image, Canva locks its remover behind Pro, and PhotoRoom stamps a watermark. We compared 7 free background removers honestly — including which ones never upload your photo at all.",
     category:     "Image Tools",
@@ -1039,6 +1075,8 @@ export const BLOG_POSTS: Record<string, {
   "best-free-pdf-mergers": {
     title:        "7 Best Free PDF Mergers in 2026 (No Signup, Compared Honestly)",
     slug:         "best-free-pdf-mergers",
+    seoTitle: "7 Best Free PDF Mergers (No Signup, 2026)",
+    seoDescription: "Most free PDF mergers add watermarks, limit daily tasks, or upload files to servers. Compare 7 free PDF mergers—including 100% browser-local tools.",
     relatedPosts: ["merge-pdf-files-without-uploading", "compress-pdf-without-losing-quality", "tinypng-alternatives"],
     heroImage:    "/blog-images/best-free-pdf-mergers.png",
     heroAlt:      "Comparison card: seven free PDF mergers tested on watermarks, forced signup, free-tier limits and where files are processed — only PursTech merges entirely in the browser with no upload, no signup and no task limit",
@@ -1127,6 +1165,7 @@ export const BLOG_POSTS: Record<string, {
   "best-free-word-counter-tools": {
     title:        "7 Best Free Word Counter Tools in 2026 (Honestly Compared)",
     slug:         "best-free-word-counter-tools",
+    seoTitle: "7 Best Free Word Counter Tools (2026)",
     relatedPosts: ["how-to-check-word-count", "word-count-guide-every-platform", "free-seo-tools-that-work"],
     heroImage:    "/blog-images/best-free-word-counter-tools.png",
     heroAlt:      "Comparison card: seven free word counters tested against full statistics, keyword density, signup walls and privacy — only two offer keyword density and only one runs entirely in the browser",

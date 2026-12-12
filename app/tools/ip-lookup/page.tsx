@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 // ✅ Moved from client.tsx + SoftwareApplication → WebApplication
 
 const APP_SCHEMA = {
-  "@context": "https://schema.org", "@type": "SoftwareApplication",
+  "@context": "https://schema.org", "@type": "WebApplication",
   applicationCategory: "SecurityApplication",
   operatingSystem: "Web Browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

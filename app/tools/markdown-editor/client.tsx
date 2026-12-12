@@ -1,4 +1,5 @@
 "use client";
+import { sanitizePreviewHtml } from "@/lib/sanitize-html";
 import AdSlot from "@/components/AdSlot";
 
 import { useState, useMemo, useRef, useCallback } from "react";
@@ -281,7 +282,7 @@ ${html || ""}
                 <div
                   className={`min-h-full p-6 prose max-w-none break-words ${darkPreview ? "bg-gray-900 text-gray-100" : "bg-white text-gray-900"}`}
                   style={{ fontFamily:"system-ui, sans-serif", lineHeight: 1.7 }}
-                  dangerouslySetInnerHTML={{ __html: html || "" }} />
+                  dangerouslySetInnerHTML={{ __html: sanitizePreviewHtml(html || "") }} />
               </div>
             )}
           </div>

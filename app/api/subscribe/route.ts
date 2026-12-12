@@ -35,7 +35,12 @@ export async function POST(req: NextRequest) {
     }
 
     const normalizedEmail = email.trim().toLowerCase().slice(0, 200);
-    const taggedSource = [source || "pro-waitlist", plan ? plan.toLowerCase() : null]
+    const cleanToken = (v: unknown, fallback: string | null) => {
+      if (typeof v !== "string") return fallback;
+      const t = v.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+      return t || fallback;
+    };
+    const taggedSource = [cleanToken(source, "pro-waitlist"), cleanToken(plan, null)]
       .filter(Boolean)
       .join(":");
 

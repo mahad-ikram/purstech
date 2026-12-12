@@ -30,6 +30,8 @@ export interface BlogMediaSidecar {
 
 export interface UnifiedBlogPost {
   title: string;
+  seoTitle?: string;
+  seoDescription?: string;
   slug: string;
   excerpt: string;
   category: string;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ImageConverterClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free Batch Image Converter — WEBP to JPG, PNG to JPG, JPG to PNG",
+  title: "Free Batch Image Converter (WebP/JPG/PNG)",
   description: "Convert multiple WEBP, PNG, JPG, and BMP images in batch 100% locally in your browser with custom background fill and 1-click ZIP download.",
   alternates: { canonical: "/tools/image-converter" },
   keywords: ["webp to jpg converter", "png to jpg batch", "jpg to png converter", "free image format converter", "convert images online locally"],
@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     description: "Convert multiple WEBP, PNG, JPG, and BMP images in batch 100% locally in your browser with custom background fill and 1-click ZIP download.",
     url: "https://www.purstech.com/tools/image-converter",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Free Batch Image Converter (WebP/JPG/PNG) — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free Batch Image Converter — WEBP to JPG, PNG to JPG, JPG to PNG | PursTech",
     description: "Convert multiple WEBP, PNG, JPG, and BMP images in batch 100% locally in your browser with custom background fill and 1-click ZIP download.",
+    images: ["https://www.purstech.com/og-image.png"],
   },
 };
 

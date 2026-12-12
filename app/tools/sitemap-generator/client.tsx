@@ -139,7 +139,7 @@ export default function SitemapGeneratorClient({ children }: { children?: React.
   }
   async function pingGoogle() {
     const sitemapUrl = `${base}/sitemap.xml`;
-    window.open(`https://www.google.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`, "_blank");
+    window.open(`https://www.google.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`, "_blank", "noopener,noreferrer");
     setPinged(true); setTimeout(() => setPinged(false), 3000);
   }
 

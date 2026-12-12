@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertSafePublicUrl } from "@/lib/ssrf-guard";
+
+const MAX_RESPONSE_BYTES = 2 * 1024 * 1024; // 2 MB cap per fetched page
+
 
 export const runtime = "nodejs";
 
@@ -45,24 +49,42 @@ async function fetchWithTimeout(url: string, timeoutMs = 6500): Promise<{ ok: bo
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      redirect: "follow",
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; PursTechAdSenseAuditor/2.0; +https://www.purstech.com/tools/adsense-checker)",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8,*/*;q=0.7",
-      },
-    });
-    const text = await res.text();
+    let currentUrl = url;
+    for (let hop = 0; hop < 4; hop++) {
+      const safeUrl = await assertSafePublicUrl(currentUrl);
+      if (!safeUrl) {
+        clearTimeout(timer);
+        return { ok: false, status: 403, text: "", finalUrl: currentUrl, contentType: "", timeMs: Date.now() - start };
+      }
+      const res = await fetch(safeUrl.toString(), {
+        signal: controller.signal,
+        redirect: "manual",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; PursTechAdSenseAuditor/2.0; +https://www.purstech.com/tools/adsense-checker)",
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8,*/*;q=0.7",
+        },
+      });
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get("location");
+        if (!loc) break;
+        currentUrl = new URL(loc, safeUrl).toString();
+        continue;
+      }
+      const rawBuf = await res.arrayBuffer();
+      const sliced = rawBuf.byteLength > MAX_RESPONSE_BYTES ? rawBuf.slice(0, MAX_RESPONSE_BYTES) : rawBuf;
+      const text = new TextDecoder("utf-8", { fatal: false }).decode(sliced);
+      clearTimeout(timer);
+      return {
+        ok: res.ok,
+        status: res.status,
+        text,
+        finalUrl: safeUrl.toString(),
+        contentType: res.headers.get("content-type") || "",
+        timeMs: Date.now() - start,
+      };
+    }
     clearTimeout(timer);
-    return {
-      ok: res.ok,
-      status: res.status,
-      text,
-      finalUrl: res.url || url,
-      contentType: res.headers.get("content-type") || "",
-      timeMs: Date.now() - start,
-    };
+    return { ok: false, status: 310, text: "", finalUrl: currentUrl, contentType: "", timeMs: Date.now() - start };
   } catch {
     clearTimeout(timer);
     return { ok: false, status: 0, text: "", finalUrl: url, contentType: "", timeMs: Date.now() - start };

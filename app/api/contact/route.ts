@@ -40,11 +40,14 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Validation ───────────────────────────────────────────────────────
-    if (!name || typeof name !== "string" || name.trim().length < 2) {
-      return NextResponse.json({ ok: false, error: "Name is required" }, { status: 400 });
+    if (!name || typeof name !== "string" || name.trim().length < 2 || name.length > 120) {
+      return NextResponse.json({ ok: false, error: "Valid name is required (2-120 chars)" }, { status: 400 });
     }
-    if (!email || typeof email !== "string" || !EMAIL_RE.test(email)) {
-      return NextResponse.json({ ok: false, error: "Valid email is required" }, { status: 400 });
+    if (!email || typeof email !== "string" || email.length > 200 || !EMAIL_RE.test(email)) {
+      return NextResponse.json({ ok: false, error: "Valid email is required (max 200 chars)" }, { status: 400 });
+    }
+    if (subject !== undefined && subject !== null && (typeof subject !== "string" || subject.length > 200)) {
+      return NextResponse.json({ ok: false, error: "Subject must be a string under 200 characters" }, { status: 400 });
     }
     if (!message || typeof message !== "string" || message.trim().length < 10) {
       return NextResponse.json({ ok: false, error: "Message must be at least 10 characters" }, { status: 400 });

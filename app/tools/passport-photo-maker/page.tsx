@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     description: "Create official 300 DPI passport and visa photos locally in your browser. Includes US 2×2 in, UK/EU/Schengen/India/Pakistan 35×45 mm presets, AI background removal, and 4×6 printable sheets.",
     url: "https://www.purstech.com/tools/passport-photo-maker",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Free AI Passport Photo Maker — 2×2 in, 35×45 mm & 4×6 — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free AI Passport Size Photo Maker — 2×2 in, 35×45 mm & 4×6 Print Sheet | PursTech",
     description: "Create official 300 DPI passport and visa photos locally in your browser. Includes US 2×2 in, UK/EU/Schengen/India/Pakistan 35×45 mm presets, AI background removal, and 4×6 printable sheets.",
+    images: ["https://www.purstech.com/og-image.png"],
   },
 };
 

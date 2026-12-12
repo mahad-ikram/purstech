@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     description: "Visually design 3-stop Linear/Radial/Conic CSS gradients, frosted glassmorphism cards, and 3-layer smooth elevation box shadows with Pure CSS and Tailwind v4 export.",
     url: "https://www.purstech.com/tools/css-studio",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "CSS & Tailwind v4 Studio \u2014 Gradients, Glass & Shadows — PursTech" }],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -37,6 +38,7 @@ const faqSchema = {
       "@type": "Answer",
       "text": "Real light casts both a tight ambient contact shadow and a wide diffused penumbra. Stacking 3 progressive box-shadow layers (like shadows.brumm.af) eliminates harsh digital bands."
     }
+    images: ["https://www.purstech.com/og-image.png"],
   },
   {
     "@type": "Question",

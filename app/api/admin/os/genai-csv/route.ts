@@ -67,10 +67,16 @@ export async function POST(req: NextRequest) {
     if (!csvText || typeof csvText !== "string") {
       return NextResponse.json({ error: "csvText is required" }, { status: 400 });
     }
+    if (csvText.length > 2 * 1024 * 1024) {
+      return NextResponse.json({ error: "CSV payload too large (2 MB max)." }, { status: 413 });
+    }
     const cleaned = csvText.replace(/^\uFEFF/, "").trim();
     const lines = cleaned.split(/\r?\n/).filter((l) => l.trim().length > 0);
     if (lines.length < 2) {
       return NextResponse.json({ error: "CSV must include a header row and at least 1 data row." }, { status: 400 });
+    }
+    if (lines.length > 5001) {
+      return NextResponse.json({ error: "CSV exceeds maximum of 5,000 rows." }, { status: 413 });
     }
 
     const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());

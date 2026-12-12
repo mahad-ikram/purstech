@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     description: "Reorder, rotate, delete PDF pages, add page numbers, and stamp custom diagonal watermarks 100% locally in your browser with zero file uploads.",
     url: "https://www.purstech.com/tools/organize-pdf",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Organize PDF Online — Reorder, Rotate, Delete & Watermark — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Organize PDF Online — Delete, Reorder, Rotate, Number & Watermark Pages | PursTech",
     description: "Reorder, rotate, delete PDF pages, add page numbers, and stamp custom diagonal watermarks 100% locally in your browser with zero file uploads.",
+    images: ["https://www.purstech.com/og-image.png"],
   },
 };
 

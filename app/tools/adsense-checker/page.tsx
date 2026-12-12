@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 
 const APP_SCHEMA = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
+  "@type": "WebApplication",
   "@id": "https://www.purstech.com/tools/adsense-checker/#software",
   isPartOf: { "@id": "https://www.purstech.com/#website" },
   datePublished: "2026-11-05",

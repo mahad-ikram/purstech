@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 
 const APP_SCHEMA = {
   "@context":          "https://schema.org",
-  "@type": "SoftwareApplication",
+  "@type": "WebApplication",
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Web Browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

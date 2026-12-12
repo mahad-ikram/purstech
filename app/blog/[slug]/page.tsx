@@ -60,17 +60,23 @@ export async function generateMetadata({
   if (!post) return { title: "Post Not Found" };
 
   const postUrl = `https://www.purstech.com/blog/${post.slug}`;
+  const metaTitle = post.seoTitle ?? post.title;
+  const metaDescription = post.seoDescription ?? post.excerpt;
+  const rawOgImage = post.heroImage ?? "/og-image.png";
+  const ogImageUrl = rawOgImage.startsWith("http")
+    ? rawOgImage
+    : `https://www.purstech.com${rawOgImage}`;
 
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: metaTitle,
+    description: metaDescription,
     keywords: post.keywords,
     authors: [{ name: AUTHOR.name, url: AUTHOR.url }],
     alternates: { canonical: postUrl },
     openGraph: {
       type: "article",
-      title: post.title,
-      description: post.excerpt,
+      title: metaTitle,
+      description: metaDescription,
       url: postUrl,
       siteName: "PursTech",
       publishedTime: post.publishedISO,
@@ -79,7 +85,7 @@ export async function generateMetadata({
       tags: post.keywords,
       images: [
         {
-          url: post.heroImage ?? "/og-image.png",
+          url: ogImageUrl,
           width: post.heroImage ? 1280 : 1200,
           height: post.heroImage ? 720 : 630,
           alt: post.heroAlt ?? post.title,
@@ -88,9 +94,9 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
-      images: [post.heroImage ?? "/og-image.png"],
+      title: metaTitle,
+      description: metaDescription,
+      images: [ogImageUrl],
       creator: "@purstech",
     },
     robots: {
@@ -287,7 +293,7 @@ export default async function BlogPostPage({
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <article className="lg:col-span-3" itemScope itemType="https://schema.org/BlogPosting">
+          <article className="lg:col-span-3">
             <header className="mb-8">
               <div className="flex items-center gap-3 mb-4 flex-wrap">
                 <span className="text-xs bg-[#6C3AFF]/10 text-[#6C3AFF] border border-[#6C3AFF]/20 px-3 py-1 rounded-full font-semibold">
@@ -295,10 +301,10 @@ export default async function BlogPostPage({
                 </span>
                 <span className="text-xs text-gray-500">{post.readTime}</span>
               </div>
-              <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight mb-4" itemProp="headline">
+              <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight mb-4">
                 {post.title}
               </h1>
-              <p className="text-gray-400 text-lg leading-relaxed mb-6" itemProp="description">
+              <p className="text-gray-400 text-lg leading-relaxed mb-6">
                 {post.excerpt}
               </p>
               <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/5">
@@ -306,17 +312,17 @@ export default async function BlogPostPage({
                   <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#6C3AFF] to-[#00D4FF] flex items-center justify-center text-white font-extrabold flex-shrink-0">
                     {AUTHOR_INITIALS}
                   </div>
-                  <div itemProp="author" itemScope itemType="https://schema.org/Person">
-                    <Link href="/about" className="text-sm font-semibold text-white hover:text-[#6C3AFF] transition-colors" itemProp="url">
-                      <span itemProp="name">{AUTHOR.name}</span>
+                  <div>
+                    <Link href="/about" className="text-sm font-semibold text-white hover:text-[#6C3AFF] transition-colors">
+                      <span>{AUTHOR.name}</span>
                     </Link>
                     <div className="text-xs text-gray-500 flex items-center gap-2 flex-wrap">
                       <span>
-                        Published&nbsp;<time dateTime={post.publishedISO} itemProp="datePublished">{post.publishedAt}</time>
+                        Published&nbsp;<time dateTime={post.publishedISO}>{post.publishedAt}</time>
                       </span>
                       <span>·</span>
                       <span>
-                        Updated&nbsp;<time dateTime={post.updatedISO} itemProp="dateModified">{post.updatedAt}</time>
+                        Updated&nbsp;<time dateTime={post.updatedISO}>{post.updatedAt}</time>
                       </span>
                     </div>
                   </div>
@@ -342,7 +348,7 @@ export default async function BlogPostPage({
               />
             )}
 
-            <div itemProp="articleBody" className="blog-content" dangerouslySetInnerHTML={{ __html: post.content }} />
+            <div className="blog-content" dangerouslySetInnerHTML={{ __html: post.content }} />
 
             {/* In-House Branded Visual Infographic (never touches og:image) */}
             {post.infographicImage && (

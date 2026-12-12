@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 
 const APP_SCHEMA = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
+  "@type": "WebApplication",
   "@id": "https://www.purstech.com/tools/image-upscaler/#software",
   isPartOf: { "@id": "https://www.purstech.com/#website" },
   datePublished: "2026-11-12",

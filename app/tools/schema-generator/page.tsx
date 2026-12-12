@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     description: "Generate valid Google Rich Results Schema.org JSON-LD markup for Articles, FAQPages, Products, Local Businesses, and Software Applications in seconds.",
     url: "https://www.purstech.com/tools/schema-generator",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Free Schema.org JSON-LD Generator \u2014 Article & Product — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free Schema.org JSON-LD Generator \u2014 Article, FAQ, Product & LocalBusiness | PursTech",
     description: "Generate valid Google Rich Results Schema.org JSON-LD markup for Articles, FAQPages, Products, Local Businesses, and Software Applications in seconds.",
+    images: ["https://www.purstech.com/og-image.png"],
   },
 };
 

@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 
 // ✅ WebApplication — was SoftwareApplication in client.tsx (wrong type, wrong location)
 const APP_SCHEMA = {
-  "@context": "https://schema.org", "@type": "SoftwareApplication",
+  "@context": "https://schema.org", "@type": "WebApplication",
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Web Browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

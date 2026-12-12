@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ImageColorizerClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free AI Photo Colorizer — Colorize Black & White Photos Online",
+  title: "Free AI Photo Colorizer Online (Local)",
   description:
     "Colorize black and white, vintage, or sepia photos automatically in your browser using DeOldify ONNX AI with chroma fusion. 100% private, free.",
   keywords: [
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 
 const APP_SCHEMA = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
+  "@type": "WebApplication",
   "@id": "https://www.purstech.com/tools/image-colorizer/#software",
   isPartOf: { "@id": "https://www.purstech.com/#website" },
   datePublished: "2026-11-12",

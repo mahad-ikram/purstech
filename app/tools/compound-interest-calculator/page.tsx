@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CompoundInterestClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Compound Interest Calculator — Monthly, Daily & Growth Chart",
+  title: "Compound Interest Calculator & Chart",
 
   description:
     "Calculate compound interest with monthly or daily compounding, regular deposits, inflation-adjusted real returns, CAGR & interactive year-by-year charts.",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 // ✅ Moved from client.tsx + SoftwareApplication → WebApplication + www URL
 
 const APP_SCHEMA = {
-  "@context": "https://schema.org", "@type": "SoftwareApplication",
+  "@context": "https://schema.org", "@type": "WebApplication",
   applicationCategory: "FinanceApplication",
   operatingSystem: "Web Browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

@@ -41,7 +41,7 @@ const COLLECTION_SCHEMA = {
   name: "All Free Online Tools — PursTech",
   description: "70+ free online tools across 8 categories — PDF, image, developer, SEO, AI, finance, security and text. No login required.",
   url: "https://www.purstech.com/tools",
-  numberOfItems: 70,
+  mainEntity: { "@id": "https://www.purstech.com/#toollist" },
   inLanguage: "en-US",
   isAccessibleForFree: true,
   publisher: { "@id": "https://www.purstech.com/#organization" },

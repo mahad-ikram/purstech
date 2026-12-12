@@ -1,5 +1,6 @@
 import tls from "tls";
 import { NextRequest, NextResponse } from "next/server";
+import { assertSafePublicHostname } from "@/lib/ssrf-guard";
 
 export const runtime = "nodejs";
 
@@ -24,9 +25,17 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Domain is required" }, { status: 400 });
   }
 
+  const safeDomain = await assertSafePublicHostname(domain.split(":")[0]);
+  if (!safeDomain) {
+    return NextResponse.json(
+      { error: "Please enter a valid public domain name (private/internal hosts are blocked)." },
+      { status: 400 }
+    );
+  }
+
   return new Promise<NextResponse>((resolve) => {
     const socket = tls.connect(
-      { host: domain, port: 443, servername: domain, rejectUnauthorized: false, timeout: 12000 },
+      { host: safeDomain, port: 443, servername: safeDomain, rejectUnauthorized: false, timeout: 12000 },
       () => {
         try {
           const cert     = socket.getPeerCertificate(true);

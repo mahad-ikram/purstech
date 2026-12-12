@@ -6,9 +6,13 @@ const nextConfig: NextConfig = {
   // in Vercel Dashboard → Domains. No duplicate rule needed here.
 
   images: {
-    // Allow loading images from any HTTPS source
+    // Restrict Next.js Image Optimization to verified HTTPS hosts
     remotePatterns: [
-      { protocol: "https", hostname: "**" },
+      { protocol: "https", hostname: "www.purstech.com" },
+      { protocol: "https", hostname: "i.ytimg.com" },
+      { protocol: "https", hostname: "img.youtube.com" },
+      { protocol: "https", hostname: "cdn.pixabay.com" },
+      { protocol: "https", hostname: "pixabay.com" },
     ],
   },
 
@@ -22,6 +26,7 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Content-Signal", value: "ai-train=yes, search=yes, ai-input=yes" },
         ],
       },

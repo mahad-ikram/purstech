@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import LoanCalculatorClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Loan Payment & Amortization Calculator — Extra Payment Savings",
-  description: "Calculate monthly loan payments, total interest, and full amortization schedules—plus simulate extra monthly payments to see exact interest saved & payoff date.",
+  title: "Loan Payment & Amortization Calculator",
+  description: "Calculate monthly loan payments, total interest, and full amortization schedules—plus simulate extra payments to see exact interest saved and payoff date.",
   alternates: { canonical: "/tools/loan-calculator" },
   keywords: ["loan calculator","loan payment calculator","amortization calculator","car loan calculator","auto loan calculator","personal loan calculator","interest calculator","calculate early payoff loan","apr calculator"],
   openGraph: {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 const APP_SCHEMA = {
-  "@context": "https://schema.org", "@type": "SoftwareApplication",
+  "@context": "https://schema.org", "@type": "WebApplication",
   applicationCategory: "FinanceApplication",
   operatingSystem: "Web Browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

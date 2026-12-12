@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 // ─── JSON-LD schemas ──────────────────────────────────────────────────────────
 
 const APP_SCHEMA = {
-  "@context": "https://schema.org", "@type": "SoftwareApplication",
+  "@context": "https://schema.org", "@type": "WebApplication",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web Browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

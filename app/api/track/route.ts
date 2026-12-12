@@ -13,16 +13,25 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { slug, category, sessionId } = body;
 
-    if (!slug || typeof slug !== "string") {
-      return NextResponse.json({ ok: false, error: "Missing slug" }, { status: 400 });
+    const SAFE_SLUG_RE = /^[a-z0-9-]{1,80}$/;
+    const SAFE_SESSION_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+    const cleanSlug = typeof slug === "string" ? slug.toLowerCase().trim() : "";
+    if (!SAFE_SLUG_RE.test(cleanSlug)) {
+      return NextResponse.json({ ok: false, error: "Invalid slug" }, { status: 400 });
     }
+    const rawCat = typeof category === "string" ? category.toLowerCase().trim() : "unknown";
+    const cleanCat = SAFE_SLUG_RE.test(rawCat) ? rawCat : "unknown";
+    const cleanSession =
+      typeof sessionId === "string" && SAFE_SESSION_RE.test(sessionId.trim())
+        ? sessionId.trim()
+        : null;
 
     const supabase = createAdminClient();
 
     const { error } = await supabase.from("tool_uses").insert({
-      tool_slug:     slug.toLowerCase().trim(),
-      tool_category: (category ?? "unknown").toLowerCase().trim(),
-      session_id:    sessionId ?? null,
+      tool_slug:     cleanSlug,
+      tool_category: cleanCat,
+      session_id:    cleanSession,
     });
 
     if (error) {

@@ -7,7 +7,7 @@ import AgeCalculatorClient from "./client";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const metadata: Metadata = {
-  title: "Exact Age Calculator by Date of Birth — Years, Months & Days",
+  title: "Exact Age Calculator by Date of Birth",
 
   description:
     "Find your exact chronological age in years, months, weeks, days & hours from your Date of Birth—plus age on any past/future date and birthday countdown.",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 const APP_SCHEMA = {
-  "@context": "https://schema.org", "@type": "SoftwareApplication",
+  "@context": "https://schema.org", "@type": "WebApplication",
   applicationCategory: "UtilityApplication",
   operatingSystem: "Web Browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     description: "Inspect hidden EXIF camera make, model, ISO, aperture, focal length, exact GPS map coordinates, and C2PA AI flags\u2014and scrub all metadata in 1 click 100% locally in your browser.",
     url: "https://www.purstech.com/tools/exif-viewer",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Free EXIF & GPS Metadata Viewer + 1-Click Photo Scrubber — PursTech" }],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -37,6 +38,7 @@ const faqSchema = {
       "@type": "Answer",
       "text": "Cloud tools upload your private photos to remote servers and cap files at 50 MB. PursTech parses raw binary JPEG APP1, ExifIFD (ISO, F-Number, Focal Length), and GPS IFD coordinates 100% locally in your browser with zero file-size limit."
     }
+    images: ["https://www.purstech.com/og-image.png"],
   },
   {
     "@type": "Question",

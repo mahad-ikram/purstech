@@ -33,36 +33,8 @@ function recordTeacherCall() {
 }
 
 // Safe GET health check (exposes booleans only, never secret values)
-export async function GET(req: NextRequest) {
-  const info: Record<string, unknown> = {
-    status: 'ok',
-    geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
-    model: (process.env.GEMINI_MODEL || 'gemini-3.8-flash').includes('2.5') ? 'gemini-3.8-flash' : (process.env.GEMINI_MODEL || 'gemini-3.8-flash'),
-    githubSyncConfigured: Boolean(process.env.GITHUB_PAT),
-    privateRepo: process.env.PURSTECH_AI_PRIVATE_REPO || 'mahad-ikram/purstech-ai-engine'
-  };
-
-  if (req.nextUrl.searchParams.get('test') === '1' && process.env.GEMINI_API_KEY) {
-    const rawModel = (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
-    const model = rawModel.includes('2.5') ? 'gemini-3.8-flash' : rawModel;
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY.trim()}`;
-    try {
-      const r = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: 'Say OK in 2 words.' }] }],
-          generationConfig: { maxOutputTokens: 20 }
-        }),
-        signal: AbortSignal.timeout(8000)
-      });
-      info.liveTestHttpStatus = r.status;
-      info.liveTestResponse = (await r.text()).slice(0, 350);
-    } catch (e: unknown) {
-      info.liveTestError = e instanceof Error ? e.message : String(e);
-    }
-  }
-  return NextResponse.json(info);
+export async function GET() {
+  return NextResponse.json({ status: "ok" });
 }
 
 function handleConversationalIntent(query: string, historyLength: number) {
@@ -272,8 +244,13 @@ async function callGeminiWithFallback(
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const query = String(body?.query || '').trim();
-    const history: { role: string; text: string }[] = Array.isArray(body?.history) ? body.history : [];
+    const query = String(body?.query || '').trim().slice(0, 1000);
+    const history: { role: string; text: string }[] = Array.isArray(body?.history)
+      ? body.history.slice(-10).map((m: { role?: unknown; text?: unknown }) => ({
+          role: m?.role === 'assistant' ? 'assistant' : 'user',
+          text: String(m?.text || '').slice(0, 600),
+        }))
+      : [];
 
     if (!query) {
       return NextResponse.json({ error: 'Query is required' }, { status: 400 });
@@ -307,7 +284,7 @@ export async function POST(req: NextRequest) {
 
     // 3. Local Catalog Match Evaluation (only short-circuits on simple direct tool lookups)
     const localEval = runLocalCatalogReasoner(query);
-    if (localEval.confidence >= 0.85 && !body?.forceTeacher && localEval.recommendedTools.length > 0) {
+    if (localEval.confidence >= 0.85  && localEval.recommendedTools.length > 0) {
       const topTool = localEval.recommendedTools[0];
       return NextResponse.json({
         badge: '',

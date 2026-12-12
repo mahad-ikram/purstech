@@ -1230,25 +1230,25 @@ Sitemap: https://${domainForGen.replace(/^https?:\/\//, "")}/sitemap.xml`;
               <span className="text-gray-600 group-hover:text-[#6C3AFF] transition-colors flex-shrink-0">→</span>
             </Link>
             <Link
-              href="/blog/what-is-llms-txt-guide"
+              href="/blog/how-to-fix-google-adsense-low-value-content"
               className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
             >
               <div className="min-w-0">
                 <div className="text-xs font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
                 <div className="text-sm font-bold text-white group-hover:text-[#00D4FF] transition-colors truncate">
-                  What Is llms.txt? Make Your Site AI-Ready
+                  How to Fix Google AdSense Low Value Content
                 </div>
               </div>
               <span className="text-gray-600 group-hover:text-[#6C3AFF] transition-colors flex-shrink-0">→</span>
             </Link>
             <Link
-              href="/blog/how-to-improve-readability-score"
+              href="/blog/schema-markup-and-serp-ctr-guide"
               className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
             >
               <div className="min-w-0">
                 <div className="text-xs font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
                 <div className="text-sm font-bold text-white group-hover:text-[#00D4FF] transition-colors truncate">
-                  How to Improve Your Readability Score
+                  Schema.org JSON-LD & SERP CTR Guide
                 </div>
               </div>
               <span className="text-gray-600 group-hover:text-[#6C3AFF] transition-colors flex-shrink-0">→</span>

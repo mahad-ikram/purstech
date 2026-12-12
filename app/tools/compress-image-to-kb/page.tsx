@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import CompressToKbClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Compress Image to Exact KB — 20KB, 50KB, 100KB, 200KB Online Free",
-  description: "Shrink any JPG, PNG, or WebP photo to an exact target file size (20KB, 50KB, 100KB, or custom KB) using automated binary-search compression 100% inside your browser.",
+  title: "Compress Image to Exact KB (20KB–200KB)",
+  description: "Shrink any JPG, PNG, or WebP photo to an exact KB target (20KB, 50KB, 100KB, or custom) using automated binary-search compression locally in your browser.",
   alternates: { canonical: "/tools/compress-image-to-kb" },
   keywords: ["compress image to 50kb", "resize image to 20kb", "compress image to 100kb", "exact kb image compressor", "passport photo 50kb"],
   openGraph: {
@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     description: "Shrink any JPG, PNG, or WebP photo to an exact target file size (20KB, 50KB, 100KB, or custom KB) using automated binary-search compression 100% inside your browser.",
     url: "https://www.purstech.com/tools/compress-image-to-kb",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Compress Image to Exact KB (20KB–200KB) — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Compress Image to Exact KB — 20KB, 50KB, 100KB, 200KB Online Free | PursTech",
     description: "Shrink any JPG, PNG, or WebP photo to an exact target file size (20KB, 50KB, 100KB, or custom KB) using automated binary-search compression 100% inside your browser.",
+    images: ["https://www.purstech.com/og-image.png"],
   },
 };
 

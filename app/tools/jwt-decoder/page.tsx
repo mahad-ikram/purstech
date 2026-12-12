@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import JwtDecoderClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free JWT Decoder, Claims Inspector & HS256 Verifier (100% Local)",
-  description: "Decode JSON Web Tokens (JWT), inspect exp/iat timestamps, verify HS256 signatures with Web Crypto API, and generate signed test tokens 100% locally in your browser.",
+  title: "Free JWT Decoder & HS256 Verifier (Local)",
+  description: "Decode JSON Web Tokens (JWT), inspect exp/iat claims, verify HS256 signatures via Web Crypto API, and generate signed test tokens locally in your browser.",
   alternates: { canonical: "/tools/jwt-decoder" },
   keywords: ["jwt decoder online", "json web token inspector", "verify jwt hs256", "decode jwt safely locally", "jwt generator"],
   openGraph: {
@@ -11,11 +11,13 @@ export const metadata: Metadata = {
     description: "Decode JSON Web Tokens (JWT), inspect exp/iat timestamps, verify HS256 signatures with Web Crypto API, and generate signed test tokens 100% locally in your browser.",
     url: "https://www.purstech.com/tools/jwt-decoder",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Free JWT Decoder & HS256 Verifier (Local) — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free JWT Decoder, Claims Inspector & HS256 Verifier (100% Local) | PursTech",
     description: "Decode JSON Web Tokens (JWT), inspect exp/iat timestamps, verify HS256 signatures with Web Crypto API, and generate signed test tokens 100% locally in your browser.",
+    images: ["https://www.purstech.com/og-image.png"],
   },
 };
 

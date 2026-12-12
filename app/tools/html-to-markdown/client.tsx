@@ -1,4 +1,5 @@
 "use client";
+import { sanitizePreviewHtml } from "@/lib/sanitize-html";
 import AdSlot from "@/components/AdSlot";
 
 // ✅ Removed unused useEffect + useRef imports (lint warnings)
@@ -356,7 +357,7 @@ export default function HtmlToMarkdownClient() {
             {showPreview ? (
               <div className="bg-white rounded-xl p-5 min-h-[400px] prose prose-sm max-w-none overflow-auto"
                 style={{ color:"#1a1a2e", fontFamily:"system-ui, sans-serif" }}
-                dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                dangerouslySetInnerHTML={{ __html: sanitizePreviewHtml(previewHtml) }} />
             ) : (
               <textarea readOnly value={output} rows={22}
                 className="w-full px-4 py-3 rounded-xl bg-[#0A0A14] border border-white/10 text-green-400 text-xs font-mono resize-none leading-relaxed" />

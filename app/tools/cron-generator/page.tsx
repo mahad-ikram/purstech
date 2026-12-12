@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     description: "Build and translate 5-field Linux, Vercel, and GitHub Actions cron expressions into plain English, simulate the next 10 UTC + Local runs, and copy ready-to-use YAML/JSON configs.",
     url: "https://www.purstech.com/tools/cron-generator",
     type: "website",
+    images: [{ url: "https://www.purstech.com/og-image.png", width: 1200, height: 630, alt: "Cron Expression Generator \u2014 Plain English & Next 10 Runs — PursTech" }],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -37,6 +38,7 @@ const faqSchema = {
       "@type": "Answer",
       "text": "In addition to live plain-English cron translation and special macro support (@hourly, @daily, @weekly, @monthly), PursTech shows the next 10 run timestamps in BOTH UTC and your local timezone side by side, plus 1-click GitHub Actions YAML and Vercel vercel.json snippets."
     }
+    images: ["https://www.purstech.com/og-image.png"],
   },
   {
     "@type": "Question",
