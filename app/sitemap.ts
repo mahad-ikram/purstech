@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getAllBlogPosts } from "@/lib/blog-registry.server";
 
 const BASE_URL = "https://www.purstech.com";
 
@@ -205,11 +206,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // ── Blog pages (15) ─────────────────────────────────────────────────────────
   // New articles get priority 0.7 + weekly (fresher, needs more crawl frequency).
   // Older articles stay at priority 0.6 + monthly (established, slower-changing).
-  const blogPages: MetadataRoute.Sitemap = BLOG_SLUGS.map(slug => {
-    const isNew = NEW_BLOG_SLUGS.has(slug);
+  const dynamicBlogs = getAllBlogPosts();
+  const blogBySlug = new Map(dynamicBlogs.map(p => [p.slug, p]));
+  const mergedBlogSlugs = Array.from(new Set([...BLOG_SLUGS, ...dynamicBlogs.map(p => p.slug)]));
+  const blogPages: MetadataRoute.Sitemap = mergedBlogSlugs.map(slug => {
+    const post = blogBySlug.get(slug);
+    const isNew = NEW_BLOG_SLUGS.has(slug) || post?.source === "editorial_draft";
+    const modDate = post?.updatedISO ? new Date(post.updatedISO) : (isNew ? BLOG_REV : STATIC_REV);
     return {
       url:             `${BASE_URL}/blog/${slug}`,
-      lastModified:    isNew ? BLOG_REV : STATIC_REV,
+      lastModified:    Number.isNaN(modDate.getTime()) ? BLOG_REV : modDate,
       changeFrequency: isNew ? ("weekly" as const) : ("monthly" as const),
       priority:        isNew ? 0.7 : 0.6,
     };
