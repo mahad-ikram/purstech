@@ -1,7 +1,27 @@
-name: PursTech OS — Backfill Discover 1280x720 Blog Images
+name: PursTech OS — Backfill Discover 1280x720 Blog Media
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Backfill mode: batch (next N legacy blogs), single (one slug), or sync_videos (link YT videos)"
+        required: true
+        default: "batch"
+        type: choice
+        options:
+          - batch
+          - single
+          - sync_videos
+      slug:
+        description: "Blog slug (required only when mode = single)"
+        required: false
+        default: ""
+        type: string
+      limit:
+        description: "Max blogs to upgrade per PR in batch mode (1-10)"
+        required: false
+        default: "5"
+        type: string
 
 concurrency:
   group: backfill-discover-images
@@ -24,35 +44,95 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-      - name: Install dependencies
-        run: |
-          pip install -q requests pillow
-          npm ci --prefer-offline
-      - name: Backfill 1280x720 (16:9) Discover WebP Hero Images
+      - name: Validate workflow inputs
         env:
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          BACKFILL_MODE: ${{ inputs.mode }}
+          BACKFILL_SLUG: ${{ inputs.slug }}
+          BACKFILL_LIMIT: ${{ inputs.limit }}
+        run: |
+          if [[ "$BACKFILL_MODE" != "batch" && "$BACKFILL_MODE" != "single" && "$BACKFILL_MODE" != "sync_videos" ]]; then
+            echo "Invalid mode: $BACKFILL_MODE" >&2
+            exit 1
+          fi
+          if [[ -n "$BACKFILL_SLUG" && ! "$BACKFILL_SLUG" =~ ^[a-z0-9-]{2,120}$ ]]; then
+            echo "Invalid slug format: $BACKFILL_SLUG" >&2
+            exit 1
+          fi
+          if [[ "$BACKFILL_MODE" == "single" && -z "$BACKFILL_SLUG" ]]; then
+            echo "slug is required when mode=single" >&2
+            exit 1
+          fi
+          if [[ -n "$BACKFILL_LIMIT" && ! "$BACKFILL_LIMIT" =~ ^[0-9]+$ ]]; then
+            echo "Invalid limit: $BACKFILL_LIMIT" >&2
+            exit 1
+          fi
+      - name: Guard against duplicate open batch backfill PR
+        id: pr_guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKFILL_MODE: ${{ inputs.mode }}
+        run: |
+          if [[ "$BACKFILL_MODE" == "batch" ]]; then
+            OPEN_PRS="$(gh pr list --state open --base main --json headRefName --jq '[.[] | select(.headRefName | startswith("os/discover-media-batch-"))] | length' 2>/dev/null || echo 0)"
+            if [[ "${OPEN_PRS:-0}" -gt 0 ]]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "An open os/discover-media-batch-* PR already exists. Merge or close it before starting the next batch."
+              exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Install Python, Playwright & Node dependencies
+        if: steps.pr_guard.outputs.skip != 'true'
+        run: |
+          pip install -q requests pillow playwright
+          playwright install --with-deps chromium || playwright install chromium || true
+          npm ci --prefer-offline
+      - name: Run In-House Discover Blog Media Engine
+        if: steps.pr_guard.outputs.skip != 'true'
+        env:
+          BACKFILL_MODE: ${{ inputs.mode }}
+          BACKFILL_SLUG: ${{ inputs.slug }}
+          BACKFILL_LIMIT: ${{ inputs.limit }}
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 scripts/backfill_blog_discover_images.py
-      - name: Verify TypeScript & 8-Surface Blog Parity
+      - name: Verify TypeScript & Blog Registry Parity
+        if: steps.pr_guard.outputs.skip != 'true'
         run: |
           npx tsc --noEmit
           python3 scripts/sync_registries.py
       - name: Open Pull Request for CEO Merge
+        if: steps.pr_guard.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          BACKFILL_MODE: ${{ inputs.mode }}
+          BACKFILL_SLUG: ${{ inputs.slug }}
         run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            BRANCH="os/discover-hero-backfill-$(date -u +%Y%m%d-%H%M)"
+          mkdir -p content/blog-media public/blog
+          git add -- content/blog-media public/blog
+          if ! git diff --cached --quiet; then
+            BRANCH="os/discover-media-${BACKFILL_MODE}-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
             git config user.name "PursTech OS Bot"
             git config user.email "bot@purstech.com"
             git checkout -b "$BRANCH"
-            git add app/blog/data.ts public/blog/
-            git commit -m "feat(seo-discover): backfill 1280x720 (16:9) WebP hero images for all existing blogs"
+            git commit -m "feat(discover-media): ${BACKFILL_MODE} in-house blog visuals & sidecars"
             git push origin "$BRANCH"
+            BODY_FILE="$(mktemp)"
+            {
+              echo "Automated Phase 2 Discover Media Studio run."
+              echo ""
+              echo "- **Mode:** \`${BACKFILL_MODE}\`"
+              echo "- **Target:** \`${BACKFILL_SLUG:-batch}\`"
+              echo "- **Scope:** Atomic \`content/blog-media/<slug>.json\` sidecars + \`public/blog/*.webp\` (zero edits to \`app/blog/data.ts\`, legacy PNGs preserved)"
+              echo "- **Checks Passed:** \`npx tsc --noEmit\` + \`scripts/sync_registries.py\`"
+            } > "$BODY_FILE"
             gh pr create \
-              --title "feat(seo-discover): backfill 1280x720 (16:9) WebP hero images for existing blogs" \
-              --body "Automatically downloaded unique native-HD Pixabay photos, center-cropped to exact 1280x720 (16:9 Google Discover spec) WebP under public/blog/, wired heroImage + heroAlt into app/blog/data.ts, and passed npx tsc --noEmit + sync_registries.py." \
+              --title "feat(discover-media): ${BACKFILL_MODE} in-house blog visuals & sidecars" \
+              --body-file "$BODY_FILE" \
               --base main \
               --head "$BRANCH"
+            rm -f "$BODY_FILE"
           else
-            echo "All blogs already have heroImage — nothing to commit."
+            echo "No changes in content/blog-media/ or public/blog/ — nothing to commit."
           fi
