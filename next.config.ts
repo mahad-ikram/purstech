@@ -106,6 +106,16 @@ const nextConfig: NextConfig = {
         destination: "/tools/grammar-checker",  // closest live cousin
         permanent:   true,
       },
+      {
+        source:      "/tools/timestamp-converter",
+        destination: "/tools/time-zone-converter",
+        permanent:   true,
+      },
+      {
+        source:      "/tools/date-calculator",
+        destination: "/tools/age-calculator",
+        permanent:   true,
+      },
     ];
   },
 

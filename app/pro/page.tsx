@@ -44,8 +44,8 @@ export const metadata: Metadata = {
 
   robots: {
     index:  false,
-    follow: false,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    follow: true,
+    googleBot: { index: false, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
 };
 
@@ -54,13 +54,14 @@ export const metadata: Metadata = {
 // FAQPage schema matching the FAQS rendered in ProClient
 
 const PRODUCT_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type":    "Product",
-  name:       "PursTech Pro",
-  description:"Unlimited access to all 70+ PursTech tools — no ads, API access, batch processing and priority support.",
-  url:        "https://www.purstech.com/pro",
-  brand:      { "@type": "Brand", name: "PursTech" },
-  category:   "Software Subscription",
+  "@context":          "https://schema.org",
+  "@type":             "WebApplication",
+  name:                "PursTech Pro",
+  description:         "Unlimited access to all 70+ PursTech tools — no ads, API access, batch processing and priority support.",
+  url:                 "https://www.purstech.com/pro",
+  image:               "https://www.purstech.com/og-image.png",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem:     "Any",
   offers: [
     {
       "@type":           "Offer",

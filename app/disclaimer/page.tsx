@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Disclaimer",
   description:
-    "PursTech Disclaimer — our tools and articles are provided for general informational purposes only. Read our financial, health, professional advice and third-party content disclaimers.",
+    "PursTech Disclaimer: all tools and guides are for general informational use only and not financial, legal, medical, or professional advice.",
   alternates: { canonical: "/disclaimer" },
   openGraph: {
     type:        "website",

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "Free Favicon Generator & ICO Editor — All 18 Sizes",
 
   description:
-    "The most advanced free favicon generator online. Create favicons from image, text, emoji or pixel art.",
+    "Create crisp favicons in all 18 sizes from any image, text, emoji, or SVG icon in your browser. Export ICO, PNG, Apple Touch, and manifest files free.",
 
   keywords: ["favicon generator","ico editor","favicon size","make favicon","icon generator","png to ico","emoji favicon","how to make a favicon","favicon checker","apple touch icon"],
 

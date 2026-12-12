@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tools/color-code-converter" },
 
   openGraph: {
+    type:        "website",
     title:       "Free Color Code Converter — HEX, RGB, HSL, CMYK & Color Schemes",
     description: "Convert between all color formats. Generate tints, shades, color schemes and check WCAG accessibility contrast. Free.",
     url:         "https://www.purstech.com/tools/color-code-converter", // ✅ www

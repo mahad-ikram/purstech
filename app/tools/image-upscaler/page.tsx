@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/tools/image-upscaler" },
   openGraph: {
+    type:        "website",
     title: "Free 4× AI Image Upscaler — Local Swin2SR Super-Resolution",
     description: "Enhance image resolution up to 4× with on-device Swin2SR ONNX AI and tiled patch inference. 100% private, works offline after caching.",
     url: "https://www.purstech.com/tools/image-upscaler",

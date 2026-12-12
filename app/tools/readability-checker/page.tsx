@@ -3,7 +3,7 @@ import ReadabilityCheckerClient from "./client";
 
 export const metadata: Metadata = {
   title: "Free Readability Checker — 7 Formulas",
-  description: "The most advanced free readability analyser. 7 formulas including Flesch, Gunning Fog, SMOG, ARI.",
+  description: "Analyze text readability free with 7 formulas—Flesch Reading Ease, Flesch-Kincaid, Gunning Fog, SMOG, and ARI—plus sentence difficulty highlights.",
   alternates: { canonical: "/tools/readability-checker" },
   keywords: ["readability checker", "flesch reading ease", "flesch kincaid grade level", "readability score", "gunning fog index", "smog readability", "readability test"],
   openGraph: {

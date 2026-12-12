@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "Free Hash Generator — MD5, SHA256 & SHA-512 Hashes",
 
   description:
-    "Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes instantly. Free online hash generator.",
+    "Generate MD5, SHA-1, SHA-256, SHA-384, and SHA-512 cryptographic hashes instantly in your browser. Verify checksums locally with zero uploads.",
 
   alternates: { canonical: "/tools/hash-generator" },
 

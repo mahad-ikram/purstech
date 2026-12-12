@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/tools/image-colorizer" },
   openGraph: {
+    type:        "website",
     title: "Free AI Photo Colorizer — Local DeOldify B&W Restoration",
     description: "Restore black and white photographs into vibrant color locally in your browser using DeOldify ONNX Runtime Web and luminance-preserving chroma fusion.",
     url: "https://www.purstech.com/tools/image-colorizer",

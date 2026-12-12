@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/tools/background-remover" },
   openGraph: {
+    type:        "website",
     title:       "Free Background Remover — Remove Background from Image",
     description: "Remove image backgrounds automatically with free AI. Browser-based — no upload needed. Comparison slider, manual brush refinement and PNG export.",
     url:         "https://www.purstech.com/tools/background-remover",
