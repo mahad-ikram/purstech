@@ -62,11 +62,43 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
+const FAQ_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does UTF-8 Text to Hex conversion work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Each character is encoded into UTF-8 bytes (1 byte for standard ASCII characters like A = 41, and 2–4 bytes for accented letters or emoji), then formatted as two-digit base-16 hexadecimal pairs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What hex formats can Hex to Text decode?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Paste space-separated hex (48 65 6C 6C 6F), colon-separated bytes (48:65:6C), 0x-prefixed hex (0x48 0x65), C-style escapes (\\x48\\x65), or a continuous hex string (48656c6c6f)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my input sent to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Encoding and decoding run 100% locally in your browser using native TextEncoder and TextDecoder APIs."
+      }
+    }
+  ]
+};
+
 export default function HexTextConverterPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA).replace(/</g, "\\u003c") }} />
       <HexTextClient />
     </>
   );

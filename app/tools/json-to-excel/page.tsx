@@ -62,11 +62,43 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
+const FAQ_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does nested JSON flattening work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nested objects are automatically flattened into dot-notation spreadsheet columns (for example, location.city and metrics.score) so every key becomes a clean column in Excel or Google Sheets."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the exported Excel file open in Microsoft Excel and Google Sheets?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. We generate a standards-compliant Excel SpreadsheetML (.xls) workbook with typed numeric/string cells and bold headers, plus an RFC 4180 UTF-8 CSV option."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my JSON data uploaded to any server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Never. All JSON parsing, flattening, table rendering, and Excel/CSV file generation happen 100% locally in your browser RAM."
+      }
+    }
+  ]
+};
+
 export default function JsonToExcelPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA).replace(/</g, "\\u003c") }} />
       <JsonToExcelClient />
     </>
   );

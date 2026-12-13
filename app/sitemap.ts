@@ -153,6 +153,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // (dynamic dates train Googlebot to ignore lastModified & waste crawl budget).
   // Bump these ONLY when the underlying pages actually change.
   const TOOLS_REV      = new Date("2026-12-09");  // last tool-content revision (SEO batches)
+  const PHASE1_FAQ_REV = new Date("2026-12-13");  // 4 tools updated with verbatim FAQPage JSON-LD
+  const PHASE1_FAQ_SLUGS = new Set([
+    "hex-text-converter",
+    "image-to-excel",
+    "json-to-excel",
+    "wifi-qr-generator",
+  ]);
   const CATEGORIES_REV = new Date("2026-06-15");  // category pages last touched
   const STATIC_REV     = new Date("2026-06-15");  // about/privacy/terms rarely change
   const BLOG_REV       = new Date("2026-12-09");  // newest blog batch (GIMP/Canva, TinyPNG)
@@ -176,7 +183,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...BATCH10_SLUGS,
   ].map(slug => ({
     url:             `${BASE_URL}/tools/${slug}`,
-    lastModified:    TOOLS_REV,
+    lastModified:    PHASE1_FAQ_SLUGS.has(slug) ? PHASE1_FAQ_REV : TOOLS_REV,
     changeFrequency: "weekly" as const,
     priority:        0.9,
   }));

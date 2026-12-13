@@ -62,11 +62,51 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
+const FAQ_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is my WiFi password sent to any server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Never. Your WiFi QR code is rendered 100% locally in your browser using JavaScript canvas and SVG. Zero network requests are made with your SSID or password."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does a WiFi QR code work on both iPhone (iOS) and Android?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. iPhone (iOS 11+) and Android (10+) natively recognize the standard WIFI:T:WPA;S:...;P:...;; format directly in the built-in Camera app—guests simply point their camera and tap Join."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which security mode should I choose for modern routers?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Choose WPA / WPA2 / WPA3 (encoded as T:WPA in the QR specification). Virtually all home, office, and cafe routers manufactured in the last decade use WPA2 or WPA3."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I print a guest WiFi card for my Airbnb, office, or cafe?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes—click Print Guest Card to print a clean card showing the scannable QR code, network name, and optional password, or download a crisp SVG/PNG to drop into any poster."
+      }
+    }
+  ]
+};
+
 export default function WifiQrGeneratorPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA).replace(/</g, "\\u003c") }} />
       <WifiQrClient />
     </>
   );
