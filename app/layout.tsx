@@ -4,6 +4,7 @@ import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
 import AdSenseScript from "@/components/AdSenseScript";
 import PursTechAiAssistant from "@/components/PursTechAiAssistant";
+import WebMcpRegistrar from "@/components/WebMcpRegistrar";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -11,12 +12,12 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default:  "PursTech — 70+ Free Online Tools | No Login, No Limits",
+    default:  "PursTech — 74+ Free Online Tools | No Login, No Limits",
     template: "%s | PursTech",
   },
 
   description:
-    "70+ free browser-based online tools — no login, no uploads, 100% client-side privacy. PDF, image, AI, developer, finance, and SEO utilities built for instant speed.",
+    "74+ free browser-based online tools — no login, no uploads, 100% client-side privacy. PDF, image, AI, developer, finance, and SEO utilities built for instant speed.",
 
   keywords: [
     "purstech", "purstech tools",
@@ -59,16 +60,16 @@ export const metadata: Metadata = {
     locale:      "en_US",
     url:         "https://www.purstech.com",
     siteName:    "PursTech",
-    title:       "PursTech — 70+ Free Online Tools. No Login. No Limits.",
-    description: "PDF tools, image tools, grammar checker, JSON formatter, meta tag generator, SSL checker and 45+ more — all free, all browser-based, all with no account required.",
+    title:       "PursTech — 74+ Free Online Tools. No Login. No Limits.",
+    description: "PDF tools, image tools, grammar checker, JSON formatter, meta tag generator, SSL checker and 65+ more — all free, all browser-based, all with no account required.",
     images: [
-      { url: "/og-image.png", width: 1200, height: 630, alt: "PursTech — 70+ Free Online Tools" },
+      { url: "/og-image.png", width: 1200, height: 630, alt: "PursTech — 74+ Free Online Tools" },
     ],
   },
 
   twitter: {
     card:        "summary_large_image",
-    title:       "PursTech — 70+ Free Online Tools. No Login. No Limits.",
+    title:       "PursTech — 74+ Free Online Tools. No Login. No Limits.",
     description: "PDF compressor, grammar checker, image tools, SEO tools, dev tools and more — all free, all browser-based.",
     images:      ["/og-image.png"],
     creator:     "@purstech",
@@ -85,7 +86,7 @@ export const metadata: Metadata = {
   other: {
     "application-name": "PursTech",
     "description:extended":
-      "PursTech is a free online tool platform offering 70+ tools in 8 categories: " +
+      "PursTech is a free online tool platform offering 74+ tools in 8 categories: " +
       "text tools (word counter, case converter, lorem ipsum, diff checker, text to speech), " +
       "developer tools (JSON formatter, regex tester, base64 encoder, markdown editor, SVG editor, QR code generator), " +
       "image tools (image compressor, image resizer, background remover, favicon generator, OCR), " +
@@ -106,7 +107,7 @@ const WEBSITE_SCHEMA = {
   "@id":       "https://www.purstech.com/#website",
   name:        "PursTech",
   url:         "https://www.purstech.com",
-  description: "70+ free browser-based online tools — PDF, image, AI, developer, finance, SEO, grammar, and security utilities. No login required.",
+  description: "74+ free browser-based online tools — PDF, image, AI, developer, finance, SEO, grammar, and security utilities. No login required.",
   inLanguage:  "en-US",
   publisher:   { "@id": "https://www.purstech.com/#organization" },
   potentialAction: {
@@ -123,7 +124,7 @@ const ORGANIZATION_SCHEMA = {
   name:         "PursTech",
   url:          "https://www.purstech.com",
   logo: { "@type": "ImageObject", url: "https://www.purstech.com/og-image.png", width: 1200, height: 630 },
-  description:  "PursTech provides 70+ free browser-based online tools for developers, writers, SEO professionals, students and everyday users. All tools run locally in your browser with no account required.",
+  description:  "PursTech provides 74+ free browser-based online tools for developers, writers, SEO professionals, students and everyday users. All tools run locally in your browser with no account required.",
   foundingDate: "2025",
   slogan:       "Stop Searching. Start Doing.",
   knowsAbout: [
@@ -149,7 +150,7 @@ const TOOLS_LIST_SCHEMA = {
   "@type":       "ItemList",
   "@id":         "https://www.purstech.com/#toollist",
   name:          "All Free Tools — PursTech",
-  description:   "Complete list of all 70+ free online tools available on PursTech.",
+  description:   "Complete list of all 74+ free online tools available on PursTech.",
   numberOfItems: 55,
   itemListElement: [
     { "@type":"ListItem", position:1,  name:"Word Counter",                  url:"https://www.purstech.com/tools/word-counter"                 },
@@ -261,9 +262,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         ` }} />
 
         {/* Structured data */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_SCHEMA)      }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_SCHEMA) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(TOOLS_LIST_SCHEMA)   }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_SCHEMA).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_SCHEMA).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(TOOLS_LIST_SCHEMA).replace(/</g, "\\u003c") }} />
 
         {/* Performance hints */}
         <link rel="preconnect"   href="https://fonts.googleapis.com" />
@@ -285,6 +286,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AdSenseScript />
         {children}
         <PursTechAiAssistant />
+        <WebMcpRegistrar />
         <CookieConsent />
       </body>
     </html>
