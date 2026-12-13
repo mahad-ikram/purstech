@@ -1882,6 +1882,53 @@ export default function SynthIdRemoverClient({ children }: { children?: React.Re
           </div>
         </section>
 
+        {/* Verified Technical Architecture & Specifications (Phase 2 Information Gain) */}
+        <section className="mt-14 bg-[#13131F] border border-white/10 rounded-2xl p-6 sm:p-8" aria-labelledby="tech-specs-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 id="tech-specs-heading" className="text-xl font-bold text-white">
+              Technical Specifications &amp; Processing Architecture
+            </h2>
+            <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#6C3AFF]/15 text-[#00D4FF] border border-[#6C3AFF]/30">
+              100% Browser-Local · Zero Uploads
+            </span>
+          </div>
+          <p className="text-sm text-gray-400 mb-5 leading-relaxed">
+            Every metadata inspection, 2D frequency analysis, and watermark neutralization pass executes locally inside your browser using HTML5 Canvas and TypedArrays. No image bytes are transmitted to any external server.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-white/10 text-gray-400">
+                  <th scope="col" className="py-2.5 pr-4 font-semibold">Subsystem</th>
+                  <th scope="col" className="py-2.5 font-semibold">Verified Implementation Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-gray-300">
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Metadata &amp; Provenance</td>
+                  <td className="py-2.5">Detects &amp; strips 31 C2PA AI vendors/signers, 20 official C2PA soft-binding watermark IDs, TC260 national AIGC markers (18 USCC producers), IPTC 2025.1 digitalSourceType / Iptc4xmpExt tags, EXIF, XMP, xAI Grok UUID, Samsung Galaxy AI, and Higgsfield hf-job-id chunks.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Invisible Carrier Modes</td>
+                  <td className="py-2.5">4 selectable modes: Full Hybrid Suite, SynthID 16–32px Spatial Octave &amp; Opponent-Color (R-G / B-Y) Scrambler + 12th-order Butterworth low-pass filter with high-band detail restore, Surgical Microsoft InvisMark (Haar LL 4×4 DCT-SVD Q=24) &amp; SD/SDXL/FLUX DWT-DCT (YUV Chroma mod 36), and Lossless Metadata-Only Container Re-Synthesis.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Spectral Diagnostics</td>
+                  <td className="py-2.5">Built-in 2D Fast Fourier Transform (Cooley-Tukey Radix-2 FFT) spectral inspector for visualizing periodic frequency-domain carrier energy before and after processing.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Visible Corner Presets</td>
+                  <td className="py-2.5">Calibrated Gemini sparkle geometry (48×48 @ 32px margin for ≤1024px; 96×96 @ 64px margin for &gt;1024px) plus ByteDance Doubao, Jimeng/Dreamina, Kling AI, Alibaba Qwen/Wan, Samsung Galaxy AI, Microsoft Designer, and RunningHub/LiblibAI corner presets.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Privacy &amp; Cost Model</td>
+                  <td className="py-2.5">Zero server uploads, zero account sign-up, free to use (supported by non-intrusive display ads).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <AdSlot slot="1704266115" variant="display" />
 
         {/* Editorial E-E-A-T & Verification Attribution */}
@@ -1890,7 +1937,7 @@ export default function SynthIdRemoverClient({ children }: { children?: React.Re
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
             <div>
               <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline">Mahad Ikram</Link></span>
-              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Nov 2026)</span>
+              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)</span>
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
@@ -1907,7 +1954,7 @@ export default function SynthIdRemoverClient({ children }: { children?: React.Re
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            74+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

@@ -1299,6 +1299,49 @@ Sitemap: https://${domainForGen.replace(/^https?:\/\//, "")}/sitemap.xml`;
           </div>
         </section>
 
+        {/* Verified Technical Architecture & Audit Methodology (Phase 2 Information Gain) */}
+        <section className="mt-14 bg-[#13131F] border border-white/10 rounded-2xl p-6 sm:p-8" aria-labelledby="tech-specs-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 id="tech-specs-heading" className="text-xl font-bold text-white">
+              Audit Methodology &amp; Security Specifications
+            </h2>
+            <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#6C3AFF]/15 text-[#00D4FF] border border-[#6C3AFF]/30">
+              Stateless · SSRF-Protected
+            </span>
+          </div>
+          <p className="text-sm text-gray-400 mb-5 leading-relaxed">
+            Because browsers block cross-origin HTML reads via CORS, URL fetching runs through PursTech&apos;s stateless <code className="text-gray-300">/api/adsense-check</code> Node.js endpoint with strict SSRF protection, hard response caps, and zero database storage of audited URLs.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-white/10 text-gray-400">
+                  <th scope="col" className="py-2.5 pr-4 font-semibold">Audit Layer</th>
+                  <th scope="col" className="py-2.5 font-semibold">Verified Implementation Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-gray-300">
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Content Quality Scoring</td>
+                  <td className="py-2.5">Evaluates per-page word count, text-to-HTML content ratio, H1/H2 hierarchy, structured JSON-LD schema count, interactive/details depth, and 26 checks across 7 weighted categories (2,600 points) plus a 5-dimension V/O/T/C/R (Value, Originality, Translation, Compliance, Relevance) rubric across homepage, required trust pages, listings, articles, and tool pages.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Policy &amp; Compliance Checks</td>
+                  <td className="py-2.5">Scans for restricted AdSense policy categories, missing legal/trust pages (Privacy, Terms, About, Contact), HTTPS status, and crawlability signals.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">SSRF &amp; Fetch Guardrails</td>
+                  <td className="py-2.5">Validates every hop against public DNS/IP allowlists via <code className="text-gray-300">assertSafePublicUrl()</code> (blocks private RFC 1918, loopback, link-local, and metadata IPs), caps redirects at 4 hops, enforces a 6.5-second request timeout, and truncates fetched HTML at 2 MB per page.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Data Retention</td>
+                  <td className="py-2.5">Stateless execution: audited HTML is parsed in ephemeral memory and discarded immediately after the JSON report is returned.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <AdSlot slot="1704266115" variant="display" />
 
         {/* Editorial E-E-A-T & Verification Attribution */}
@@ -1307,7 +1350,7 @@ Sitemap: https://${domainForGen.replace(/^https?:\/\//, "")}/sitemap.xml`;
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
             <div>
               <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline">Mahad Ikram</Link></span>
-              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Nov 2026)</span>
+              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · Stateless SSRF-Protected Auditor Verified (Dec 2026)</span>
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
@@ -1324,7 +1367,7 @@ Sitemap: https://${domainForGen.replace(/^https?:\/\//, "")}/sitemap.xml`;
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            74+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

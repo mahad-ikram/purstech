@@ -32,11 +32,11 @@ const FAQ = [
   { q:"How do I make an image with a transparent background?",
     a:"That is exactly what this tool does. The AI removes the background and exports a PNG with true transparency, ready to drop onto any design, product listing or slide — no checkerboard baked in." },
   { q:"How does the automatic background removal work?",
-    a:"PursTech uses a neural network model (ONNX Runtime) that runs entirely inside your browser using WebAssembly. The model analyses every pixel of your image to classify it as foreground or background and produces a clean transparent result. Your image is never sent to any server. On first use the model downloads (~5MB) and is cached locally for instant future use." },
+    a:"PursTech uses a neural network model (ONNX Runtime) that runs entirely inside your browser using WebAssembly. The model analyses every pixel of your image to classify it as foreground or background and produces a clean transparent result. Your image is never sent to any server. On first use the selected model downloads (~25 MB–224 MB depending on model; ~44 MB for the default ORMBG model) and is cached locally in IndexedDB for instant future use." },
   { q:"Is my image uploaded anywhere?",
     a:"No. The AI model downloads to your device once and runs locally in your browser using WebAssembly. Your image is processed entirely in memory — nothing is ever transmitted over the internet. Safe for confidential product photos, personal photos and private documents." },
   { q:"Why does the first removal take longer?",
-    a:"On the very first use the browser downloads the AI model files (~5MB) and compiles them via WebAssembly. This takes 5–20 seconds depending on your connection. After that the model is cached and every subsequent removal completes in 2–5 seconds." },
+    a:"On the very first use the browser downloads the selected ONNX model weights (~25 MB–224 MB depending on model; ~44 MB default) and compiles them via WebAssembly. This takes 5–20 seconds depending on your connection. After that the model is cached and every subsequent removal completes in 2–5 seconds." },
   { q:"What types of images work best?",
     a:"The AI works on any type of image — people, animals, products, logos, cars and complex scenes. It produces particularly clean results on people, product photography and animals. For best results use a high-resolution image (at least 512×512px) with reasonable lighting." },
   { q:"Can I refine the result after automatic removal?",
@@ -562,7 +562,7 @@ export default function BackgroundRemoverClient({ children }: { children?: React
               </div>
             </div>
             {progress < 30 && (
-              <p className="text-xs text-gray-600">💡 First-time use downloads the AI model (~5MB) and caches it locally. Future removals are instant.</p>
+              <p className="text-xs text-gray-600">💡 First-time use downloads the selected ONNX model (~25 MB–224 MB; ~44 MB default) and caches it locally in IndexedDB. Future removals are instant.</p>
             )}
           </div>
         )}
@@ -722,7 +722,7 @@ export default function BackgroundRemoverClient({ children }: { children?: React
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 min-w-0 w-full">
             {[
               { icon:"🔒", title:"100% Private",         desc:"The AI model runs entirely in your browser. Your image is never uploaded or transmitted — safe for confidential product photos and personal images." },
-              { icon:"⚡", title:"Fast After First Use", desc:"After the initial ~5MB model download (cached locally), every subsequent removal completes in 2–5 seconds on most devices." },
+              { icon:"⚡", title:"Fast After First Use", desc:"After the initial ONNX model download (~25 MB–224 MB, cached in IndexedDB), every subsequent removal completes in 2–5 seconds on most devices." },
               { icon:"⇔", title:"Comparison Slider",    desc:"Drag the slider to see exactly what was removed and what was kept, side by side, before downloading." },
               { icon:"🖌", title:"Manual Refinement",    desc:"Erase remaining background patches or restore accidentally removed subject pixels using the soft-edge brush tools." },
               { icon:"🎨", title:"Background Fill",      desc:"Add a solid colour behind the subject before downloading — perfect for product photos on white or any custom colour." },
@@ -852,6 +852,41 @@ export default function BackgroundRemoverClient({ children }: { children?: React
           </div>
         </section>
 
+        {/* Verified Technical Architecture & Model Matrix (Phase 2 Information Gain) */}
+        <section className="mt-14 bg-[#13131F] border border-white/10 rounded-2xl p-6 sm:p-8" aria-labelledby="tech-specs-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 id="tech-specs-heading" className="text-xl font-bold text-white">
+              9-Model ONNX Runtime Specifications &amp; Architecture
+            </h2>
+            <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#6C3AFF]/15 text-[#00D4FF] border border-[#6C3AFF]/30">
+              onnxruntime-web@1.24.3 · IndexedDB Cache
+            </span>
+          </div>
+          <p className="text-sm text-gray-400 mb-5 leading-relaxed">
+            All 9 neural segmentation models run locally inside your browser via WebAssembly (ONNX Runtime Web 1.24.3). Model weights download once from Hugging Face and cache in your browser&apos;s <code className="text-gray-300">PursTechOnnxModelDB</code> IndexedDB store with a 30-second stall guard; your images never leave device memory.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-white/10 text-gray-400">
+                  <th scope="col" className="py-2.5 pr-4 font-semibold">Model Variant</th>
+                  <th scope="col" className="py-2.5 pr-4 font-semibold">Download Size</th>
+                  <th scope="col" className="py-2.5 pr-4 font-semibold">Input Tensor</th>
+                  <th scope="col" className="py-2.5 pr-4 font-semibold">License</th>
+                  <th scope="col" className="py-2.5 font-semibold">Best Use Case</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-gray-300">
+                <tr><td className="py-2 pr-4 font-medium text-white whitespace-nowrap">MODNet (Quantized)</td><td className="py-2 pr-4 whitespace-nowrap">~25 MB</td><td className="py-2 pr-4 whitespace-nowrap">512px (shortestEdge)</td><td className="py-2 pr-4 whitespace-nowrap">Apache-2.0</td><td className="py-2">Fastest portrait matting &amp; mobile browsers</td></tr>
+                <tr><td className="py-2 pr-4 font-medium text-white whitespace-nowrap">ORMBG (Quantized / FP16)</td><td className="py-2 pr-4 whitespace-nowrap">~44 MB / ~88 MB</td><td className="py-2 pr-4 whitespace-nowrap">1024×1024</td><td className="py-2 pr-4 whitespace-nowrap">Apache-2.0</td><td className="py-2">Balanced default for hair edges &amp; general subjects</td></tr>
+                <tr><td className="py-2 pr-4 font-medium text-white whitespace-nowrap">ISNet (Quantized / FP16)</td><td className="py-2 pr-4 whitespace-nowrap">~44 MB / ~88 MB</td><td className="py-2 pr-4 whitespace-nowrap">1024×1024</td><td className="py-2 pr-4 whitespace-nowrap">AGPL-3.0</td><td className="py-2">Sharp silhouettes for products, logos &amp; hard edges</td></tr>
+                <tr><td className="py-2 pr-4 font-medium text-white whitespace-nowrap">BRIA RMBG 1.4 (Quantized / FP16)</td><td className="py-2 pr-4 whitespace-nowrap">~44 MB / ~88 MB</td><td className="py-2 pr-4 whitespace-nowrap">1024×1024</td><td className="py-2 pr-4 whitespace-nowrap">Non-Commercial</td><td className="py-2">Portraits, e-commerce items &amp; semi-transparent glass</td></tr>
+                <tr><td className="py-2 pr-4 font-medium text-white whitespace-nowrap">BiRefNet v2 Lite (FP16 / FP32)</td><td className="py-2 pr-4 whitespace-nowrap">~115 MB / 224 MB</td><td className="py-2 pr-4 whitespace-nowrap">1024×1024</td><td className="py-2 pr-4 whitespace-nowrap">MIT</td><td className="py-2">Fine hair, fur &amp; complex bilateral matting</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <AdSlot slot="1704266115" variant="display" />
 
         {/* Editorial E-E-A-T & Verification Attribution */}
@@ -860,7 +895,7 @@ export default function BackgroundRemoverClient({ children }: { children?: React
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
             <div>
               <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline">Mahad Ikram</Link></span>
-              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Nov 2026)</span>
+              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)</span>
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
@@ -877,7 +912,7 @@ export default function BackgroundRemoverClient({ children }: { children?: React
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            74+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

@@ -465,6 +465,53 @@ export default function ImageColorizerClient({ children }: { children?: React.Re
           </div>
         </section>
 
+        {/* Verified Technical Architecture & Colorization Specs (Phase 2 Information Gain) */}
+        <section className="mt-14 bg-[#13131F] border border-white/10 rounded-2xl p-6 sm:p-8" aria-labelledby="tech-specs-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 id="tech-specs-heading" className="text-xl font-bold text-white">
+              DeOldify ONNX &amp; Chroma Fusion Specifications
+            </h2>
+            <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#6C3AFF]/15 text-[#00D4FF] border border-[#6C3AFF]/30">
+              onnxruntime-web@1.24.3 · MIT License
+            </span>
+          </div>
+          <p className="text-sm text-gray-400 mb-5 leading-relaxed">
+            Runs DeOldify NoGAN deep-learning weights locally via ONNX Runtime Web 1.24.3 and caches them in IndexedDB (<code className="text-gray-300">PursTechOnnxModelDB</code>) so archival family photos never leave your device.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-white/10 text-gray-400">
+                  <th scope="col" className="py-2.5 pr-4 font-semibold">Component</th>
+                  <th scope="col" className="py-2.5 font-semibold">Verified Specification</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-gray-300">
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">DeOldify Quantized (MIT)</td>
+                  <td className="py-2.5">~61 MB quantized NoGAN artistic weights; recommended default for portraits and vintage scans with local IndexedDB reuse.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">DeOldify Full Precision (MIT)</td>
+                  <td className="py-2.5">~243 MB uncompressed artistic weights for maximum tonal gradation on archival photography.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Instant Tonal Mode</td>
+                  <td className="py-2.5">0 MB download; deterministic multi-zone luminance elevation curves for immediate color previews.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Sharpness Preservation</td>
+                  <td className="py-2.5">Luminance-Preserving Chroma Fusion: smooths predicted chrominance with a 1.25px Gaussian filter and composites onto the original full-resolution luminance via HTML5 Canvas <code className="text-gray-300">color</code> blending.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-medium text-white whitespace-nowrap">Privacy &amp; Execution</td>
+                  <td className="py-2.5">100% browser-local WebAssembly execution; zero server uploads, no account required.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <AdSlot slot="1704266115" variant="display" />
 
         {/* Editorial E-E-A-T & Verification Attribution */}
@@ -473,7 +520,7 @@ export default function ImageColorizerClient({ children }: { children?: React.Re
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
             <div>
               <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline">Mahad Ikram</Link></span>
-              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Nov 2026)</span>
+              <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)</span>
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
@@ -490,7 +537,7 @@ export default function ImageColorizerClient({ children }: { children?: React.Re
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            74+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

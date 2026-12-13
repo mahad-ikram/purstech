@@ -153,12 +153,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // (dynamic dates train Googlebot to ignore lastModified & waste crawl budget).
   // Bump these ONLY when the underlying pages actually change.
   const TOOLS_REV      = new Date("2026-12-09");  // last tool-content revision (SEO batches)
-  const PHASE1_FAQ_REV = new Date("2026-12-13");  // 4 tools updated with verbatim FAQPage JSON-LD
-  const PHASE1_FAQ_SLUGS = new Set([
+  const DEC13_TOOL_REV = new Date("2026-12-13");  // Phase 1 (4 FAQ schemas) + Phase 2 (5 Technical Spec sections)
+  const DEC13_UPDATED_TOOL_SLUGS = new Set([
     "hex-text-converter",
     "image-to-excel",
     "json-to-excel",
     "wifi-qr-generator",
+    "synthid-remover",
+    "background-remover",
+    "image-upscaler",
+    "image-colorizer",
+    "adsense-checker",
   ]);
   const CATEGORIES_REV = new Date("2026-06-15");  // category pages last touched
   const STATIC_REV     = new Date("2026-06-15");  // about/privacy/terms rarely change
@@ -183,7 +188,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...BATCH10_SLUGS,
   ].map(slug => ({
     url:             `${BASE_URL}/tools/${slug}`,
-    lastModified:    PHASE1_FAQ_SLUGS.has(slug) ? PHASE1_FAQ_REV : TOOLS_REV,
+    lastModified:    DEC13_UPDATED_TOOL_SLUGS.has(slug) ? DEC13_TOOL_REV : TOOLS_REV,
     changeFrequency: "weekly" as const,
     priority:        0.9,
   }));
@@ -197,7 +202,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...BATCH7_SLUGS,
   ].map(slug => ({
     url:             `${BASE_URL}/tools/${slug}`,
-    lastModified:    TOOLS_REV,
+    lastModified:    DEC13_UPDATED_TOOL_SLUGS.has(slug) ? DEC13_TOOL_REV : TOOLS_REV,
     changeFrequency: "weekly" as const,
     priority:        0.8,
   }));

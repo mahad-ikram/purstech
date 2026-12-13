@@ -73,11 +73,11 @@ const FAQ_SCHEMA = {
     { "@type": "Question", name: "How do I make an image with a transparent background?",
       acceptedAnswer: { "@type": "Answer", text: "That is exactly what this tool does. The AI removes the background and exports a PNG with true transparency, ready to drop onto any design, product listing or slide — no checkerboard baked in." } },
     { "@type": "Question", name: "How does the automatic background removal work?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech uses a neural network model (ONNX Runtime) that runs entirely inside your browser using WebAssembly. The model analyses every pixel of your image to classify it as foreground or background and produces a clean transparent result. Your image is never sent to any server. On first use the model downloads (~5MB) and is cached locally for instant future use." } },
+      acceptedAnswer: { "@type": "Answer", text: "PursTech uses a neural network model (ONNX Runtime) that runs entirely inside your browser using WebAssembly. The model analyses every pixel of your image to classify it as foreground or background and produces a clean transparent result. Your image is never sent to any server. On first use the selected model downloads (~25 MB–224 MB depending on model; ~44 MB for the default ORMBG model) and is cached locally in IndexedDB for instant future use." } },
     { "@type": "Question", name: "Is my image uploaded anywhere?",
       acceptedAnswer: { "@type": "Answer", text: "No. The AI model downloads to your device once and runs locally in your browser using WebAssembly. Your image is processed entirely in memory — nothing is ever transmitted over the internet. Safe for confidential product photos, personal photos and private documents." } },
     { "@type": "Question", name: "Why does the first removal take longer?",
-      acceptedAnswer: { "@type": "Answer", text: "On the very first use the browser downloads the AI model files (~5MB) and compiles them via WebAssembly. This takes 5–20 seconds depending on your connection. After that the model is cached and every subsequent removal completes in 2–5 seconds." } },
+      acceptedAnswer: { "@type": "Answer", text: "On the very first use the browser downloads the selected ONNX model weights (~25 MB–224 MB depending on model; ~44 MB default) and compiles them via WebAssembly. This takes 5–20 seconds depending on your connection. After that the model is cached and every subsequent removal completes in 2–5 seconds." } },
     { "@type": "Question", name: "What types of images work best?",
       acceptedAnswer: { "@type": "Answer", text: "The AI works on any type of image — people, animals, products, logos, cars and complex scenes. It produces particularly clean results on people, product photography and animals. For best results use a high-resolution image (at least 512×512px) with reasonable lighting." } },
     { "@type": "Question", name: "Can I refine the result after automatic removal?",
@@ -88,9 +88,9 @@ const FAQ_SCHEMA = {
 export default function BackgroundRemoverPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA).replace(/</g, "\\u003c") }} />
       <BackgroundRemoverClient />
     </>
   );
