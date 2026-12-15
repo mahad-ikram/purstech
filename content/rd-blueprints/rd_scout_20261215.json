@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-15T08:13:01.790363+00:00",
+  "existing_count": 74,
+  "ideas": [
+    {
+      "slug": "code-snippet-formatter",
+      "name": "Online Code Snippet Formatter & Minifier",
+      "category": "Developer",
+      "target_keyword": "online code formatter",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Instant, zero\u2011latency formatting for dozens of languages keeps developers on\u2011page longer, boosting ad impressions; fully client\u2011side eliminates hosting costs and privacy concerns.",
+      "core_features": [
+        "Syntax highlighting for 50+ languages",
+        "Beautify & minify code",
+        "Copy to clipboard button",
+        "Download as .txt or .js",
+        "Theme switch (light/dark)"
+      ]
+    },
+    {
+      "slug": "ai-prompt-generator",
+      "name": "Free AI Prompt Generator for ChatGPT & Stable Diffusion",
+      "category": "AI",
+      "target_keyword": "free AI prompt generator",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Prompt crafting is a high\u2011intent search with strong CPM; the tool offers ready\u2011made templates and a live preview without any API calls, driving repeat visits from creators and marketers.",
+      "core_features": [
+        "Curated prompt library by use\u2011case",
+        "Dynamic placeholder insertion",
+        "One\u2011click copy to clipboard",
+        "Export as markdown or JSON",
+        "Category filters (writing, image, coding)"
+      ]
+    },
+    {
+      "slug": "pdf-ocr-extractor",
+      "name": "Client\u2011Side PDF OCR Text Extractor",
+      "category": "PDF/File",
+      "target_keyword": "online PDF OCR",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Businesses and students constantly need to pull text from scanned PDFs; a pure\u2011JS OCR (Tesseract.js) runs in the browser, ensuring privacy and high engagement, which translates to premium RPM rates.",
+      "core_features": [
+        "Drag\u2011and\u2011drop PDF upload",
+        "Batch page processing",
+        "Selectable, searchable output",
+        "Download as .txt or .docx",
+        "Language selection (English, Spanish, etc.)"
+      ]
+    }
+  ]
+}
