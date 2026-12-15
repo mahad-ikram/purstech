@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import CookieConsent from "@/components/CookieConsent";
+import ClarityGuard from "@/components/ClarityGuard";
 import AdSenseScript from "@/components/AdSenseScript";
 import PursTechAiAssistant from "@/components/PursTechAiAssistant";
 import WebMcpRegistrar from "@/components/WebMcpRegistrar";
@@ -242,6 +242,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         ` }} />
 
         {/* Google AdSense loaded conditionally via <AdSenseScript /> on content routes only */}
+        <meta name="google-adsense-account" content="ca-pub-6963502356186067" />
 
         {/* Google Analytics 4 */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-NP2Q5W1K5L" />
@@ -250,15 +251,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
           gtag('config', 'G-NP2Q5W1K5L', { send_page_view: true });
-        ` }} />
-
-        {/* Microsoft Clarity */}
-        <script dangerouslySetInnerHTML={{ __html: `
-          (function(c,l,a,r,i,t,y){
-              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i+"?ref=bwt";
-              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-          })(window, document, "clarity", "script", "xcn63iiqpm");
         ` }} />
 
         {/* Structured data */}
@@ -270,6 +262,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect"   href="https://fonts.googleapis.com" />
         <link rel="preconnect"   href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        <link rel="preconnect"   href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
+        <link rel="preconnect"   href="https://googleads.g.doubleclick.net" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://fundingchoicesmessages.google.com" />
 
         {/* LLM discovery */}
         <meta name="category"       content="Online Tools, Utilities, Developer Tools, SEO Tools, PDF Tools, AI Writing Tools" />
@@ -287,7 +282,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <PursTechAiAssistant />
         <WebMcpRegistrar />
-        <CookieConsent />
+        <ClarityGuard />
       </body>
     </html>
   );

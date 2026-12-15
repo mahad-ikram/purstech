@@ -319,7 +319,7 @@ export default function PursTechAiAssistant() {
         <button
           onClick={() => setIsOpen(true)}
           aria-label="Open PursTech AI Assistant"
-          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 rounded-full bg-[#13131F]/95 backdrop-blur-xl border border-[#6C3AFF]/50 hover:border-[#00D4FF]/70 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_8px_30px_rgba(108,58,255,0.35)] transition-all duration-200 hover:scale-105 active:scale-95"
+          className="fixed bottom-24 right-3 sm:bottom-24 sm:right-6 z-50 flex items-center gap-2.5 rounded-full bg-[#13131F]/95 backdrop-blur-xl border border-[#6C3AFF]/50 hover:border-[#00D4FF]/70 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_8px_30px_rgba(108,58,255,0.35)] transition-all duration-200 hover:scale-105 active:scale-95"
         >
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#6C3AFF] to-[#00D4FF] text-white shadow-sm">
             <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">

@@ -18,6 +18,64 @@ const AUTHOR_INITIALS = "MI";
 
 // ─── Helper Functions ─────────────────────────────────────────────────────────
 
+const NESTED_CONTAINER_TAGS = new Set([
+  "blockquote",
+  "ul",
+  "ol",
+  "table",
+  "pre",
+  "div",
+  "section",
+  "aside",
+  "figure",
+]);
+
+function splitBlogContentForAd(html: string): {
+  part1: string;
+  part2: string | null;
+  wordCount: number;
+} {
+  const plainText = html.replace(/<[^>]+>/g, " ").trim();
+  const wordCount = plainText ? plainText.split(/\s+/).length : 0;
+
+  if (wordCount < 400) {
+    return { part1: html, part2: null, wordCount };
+  }
+
+  const tagRegex = /<\/?([a-zA-Z0-9]+)(?:\s[^>]*)?\/?>/g;
+  let depth = 0;
+  let topLevelH2Count = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = tagRegex.exec(html)) !== null) {
+    const fullTag = match[0];
+    const tagName = match[1].toLowerCase();
+    const isClosing = fullTag.startsWith("</");
+    const isSelfClosing = fullTag.endsWith("/>");
+
+    if (!isClosing && !isSelfClosing && tagName === "h2" && depth === 0) {
+      topLevelH2Count += 1;
+      if (topLevelH2Count === 3) {
+        return {
+          part1: html.slice(0, match.index),
+          part2: html.slice(match.index),
+          wordCount,
+        };
+      }
+    }
+
+    if (NESTED_CONTAINER_TAGS.has(tagName) && !isSelfClosing) {
+      if (isClosing) {
+        depth = Math.max(0, depth - 1);
+      } else {
+        depth += 1;
+      }
+    }
+  }
+
+  return { part1: html, part2: null, wordCount };
+}
+
 function extractTOC(html: string): { id: string; text: string }[] {
   return [...html.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map((m) => ({
     id: m[1],
@@ -131,6 +189,7 @@ export default async function BlogPostPage({
   const allPosts = getAllBlogPosts();
   const postMap = new Map(allPosts.map((p) => [p.slug, p]));
   const toc = extractTOC(post.content);
+  const { part1: contentPart1, part2: contentPart2, wordCount } = splitBlogContentForAd(post.content);
   const nextPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 3);
 
   const shareUrl = `https://www.purstech.com/blog/${post.slug}`;
@@ -348,7 +407,15 @@ export default async function BlogPostPage({
               />
             )}
 
-            <div className="blog-content" dangerouslySetInnerHTML={{ __html: post.content }} />
+            {contentPart2 ? (
+              <div className="blog-content">
+                <div dangerouslySetInnerHTML={{ __html: contentPart1 }} />
+                <AdSlot slot="9578227560" variant="in-article" instanceId="mid" className="my-10" />
+                <div className="[&>h2:first-child]:mt-8" dangerouslySetInnerHTML={{ __html: contentPart2 }} />
+              </div>
+            ) : (
+              <div className="blog-content" dangerouslySetInnerHTML={{ __html: contentPart1 }} />
+            )}
 
             {/* In-House Branded Visual Infographic (never touches og:image) */}
             {post.infographicImage && (
@@ -379,7 +446,9 @@ export default async function BlogPostPage({
               />
             )}
 
-            <AdSlot slot="9578227560" variant="in-article" />
+            {(!contentPart2 || wordCount > 1200) && (
+              <AdSlot slot="9578227560" variant="in-article" instanceId="bottom" />
+            )}
 
             {post.relatedTools.length > 0 && (
               <div className="mt-12 bg-[#13131F] border border-white/5 rounded-2xl p-6">
