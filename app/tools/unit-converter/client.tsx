@@ -11,6 +11,8 @@ const RELATED_TOOLS = [
   { icon:"🔢", name:"Percentage Calculator", slug:"percentage-calculator" },
   { icon:"💱", name:"Currency Converter",    slug:"currency-converter"    },
   { icon:"🏦", name:"Loan Calculator",       slug:"loan-calculator"       },
+  { icon:"🌍", name:"Time Zone Converter",   slug:"time-zone-converter"   },
+  { icon:"🧾", name:"Tip Calculator",        slug:"tip-calculator"        },
 ];
 
 const FAQ = [

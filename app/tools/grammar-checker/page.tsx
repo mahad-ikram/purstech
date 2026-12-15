@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import GrammarCheckerClient from "./client";
 
 export const metadata: Metadata = {
-  // Renders: "Free Grammar Checker — Style & Passive Voice | PursTech" (55 chars ✅)
-  title: "Free Grammar Checker — Style & Passive Voice",
+  // Renders: "Free Grammar Check & Spell Checker Online | PursTech" (52 chars ✅)
+  title: "Free Grammar Check & Spell Checker Online",
 
   description:
-    "Free grammar checker powered by LanguageTool's 6,000+ rules. Checks grammar, spelling, punctuation and style with colour-coded highlights.",
+    "Free online English grammar check & spell checker powered by 6,000+ LanguageTool rules. Fix grammar, punctuation, passive voice & tone instantly—no login.",
 
   keywords: [
-    "grammar checker","free grammar checker online","grammar and spell checker",
+    "grammar check","grammar checker","check grammar","free grammar checker online","grammar and spell checker",
     "sentence checker","is it grammatically correct","check my grammar",
     "grammar checker online free","english grammar checker","spell checker",
     "punctuation checker","writing checker","languagetool","grammarly alternative",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     url:      "https://www.purstech.com/tools/grammar-checker",
     siteName: "PursTech",
     // ✅ Cleaned — removed "| PursTech" (was double-branding)
-    title:       "Free Grammar Checker — Fix Grammar, Spelling & Style",
+    title:       "Free Grammar Check & Spell Checker Online — No Login",
     description: "6,000+ grammar rules, error breakdown chart, passive voice & adverb scanner, tone detector. Best free grammar checker online.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Free Grammar Checker Online" }],
   },
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     // ✅ Cleaned — removed "| PursTech"
-    title:       "Free Grammar Checker Online",
+    title:       "Free Grammar Check & Spell Checker Online — No Login",
     description: "Grammar, spelling, style, passive voice, adverbs, tone analysis. Powered by LanguageTool. Free.",
     images:      ["/og-image.png"],
     creator:     "@purstech",
@@ -56,7 +56,7 @@ const APP_SCHEMA = {
   operatingSystem: "Web Browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   name:       "Grammar Checker",
-  description:"Free online grammar checker powered by LanguageTool with 6,000+ rules. Colour-coded highlights, error breakdown chart, passive voice detection, adverb scanner, tone analysis and overused word finder.",
+  description:"Free online grammar checker powered by LanguageTool with 6,000+ rules. Color-coded highlights, error breakdown chart, passive voice detection, adverb scanner, tone analysis and overused word finder.",
   url:        "https://www.purstech.com/tools/grammar-checker",
   inLanguage:          "en-US",
   isAccessibleForFree: true,
@@ -64,7 +64,7 @@ const APP_SCHEMA = {
     "Grammar, spelling, punctuation and style checking",
     "LanguageTool 6,000+ rule engine",
     "6 writing goal presets (email, essay, blog, business, creative, general)",
-    "Colour-coded in-text highlights by error type",
+    "Color-coded in-text highlights by error type",
     "Error breakdown donut chart",
     "Passive voice detection",
     "Adverb (-ly) scanner",
@@ -126,12 +126,14 @@ const BREADCRUMB_SCHEMA = {
 
 // ✅ Removed `as any` cast — component is typed correctly with React.ReactNode children
 
+const safeJsonLd = (data: unknown): string => JSON.stringify(data).replace(/</g, "\\u003c");
+
 export default function GrammarCheckerPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(APP_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
 
       <GrammarCheckerClient>
         <div className="mb-6">

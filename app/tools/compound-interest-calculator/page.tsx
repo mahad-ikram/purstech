@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import CompoundInterestClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Compound Interest Calculator & Chart",
+  title: "Compound Interest Calculator — Monthly & Daily",
 
   description:
-    "Calculate compound interest with monthly or daily compounding, regular deposits, inflation-adjusted real returns, CAGR & interactive year-by-year charts.",
+    "Free compound interest calculator with monthly & daily compounding, regular deposits, inflation-adjusted real returns, CAGR & year-by-year charts. No login.",
 
   alternates: { canonical: "/tools/compound-interest-calculator" },
 
@@ -16,20 +16,21 @@ export const metadata: Metadata = {
     "compound interest calculated daily", "compound interest formula",
     "high yield savings account calculator", "cagr calculator",
     "inflation adjusted returns", "investment growth chart",
+    "monthly interest payment calculator", "interest calculator compounded",
   ],
 
   openGraph: {
     type:        "website",
     url:         "https://www.purstech.com/tools/compound-interest-calculator", // ✅ www
     siteName:    "PursTech",
-    title:       "Free Compound Interest Calculator — Contributions & Growth Chart",
+    title:       "Compound Interest Calculator — Monthly & Daily Growth Chart",
     description: "Calculate compound interest with contributions, multiple compounding frequencies and year-by-year growth. Inflation-adjusted real returns. Free and instant.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Compound Interest Calculator — PursTech" }],
   },
 
   twitter: {
     card:        "summary_large_image",
-    title:       "Free Compound Interest Calculator — Growth Chart & Contributions",
+    title:       "Compound Interest Calculator — Monthly & Daily Growth Chart",
     description: "See how your money grows with compound interest and regular contributions. CAGR, inflation-adjusted returns. Free.",
     images:      ["/og-image.png"],
     creator:     "@purstech",
@@ -107,12 +108,14 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
+const safeJsonLd = (data: unknown): string => JSON.stringify(data).replace(/</g, "\\u003c");
+
 export default function CompoundInterestPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(APP_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
       <CompoundInterestClient />
     </>
   );

@@ -7,10 +7,10 @@ import AgeCalculatorClient from "./client";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const metadata: Metadata = {
-  title: "Exact Age Calculator by Date of Birth",
+  title: "Age Calculator — Exact Age by Date of Birth",
 
   description:
-    "Find your exact chronological age in years, months, weeks, days & hours from your Date of Birth—plus age on any past/future date and birthday countdown.",
+    "Free age calculator by date of birth—find your exact chronological age in years, months, weeks, days & hours, age on any date & next birthday countdown.",
 
   alternates: { canonical: "/tools/age-calculator" },
 
@@ -24,14 +24,14 @@ export const metadata: Metadata = {
     type:        "website",
     url:         "https://www.purstech.com/tools/age-calculator",
     siteName:    "PursTech",
-    title:       "Free Age Calculator — Exact Age in Years, Months & Days",
+    title:       "Age Calculator — Exact Age by Date of Birth (Years & Days)",
     description: "Calculate your exact age instantly. Total days, weeks, hours, minutes and next birthday countdown. Free, no login.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Age Calculator — PursTech" }],
   },
 
   twitter: {
     card:        "summary_large_image",
-    title:       "Free Age Calculator — Exact Age in Years, Months & Days",
+    title:       "Age Calculator — Exact Age by Date of Birth (Years & Days)",
     description: "Instant age calculation. Total days, weeks, hours and birthday countdown. Free, no login.",
     images:      ["/og-image.png"],
     creator:     "@purstech",
@@ -93,12 +93,14 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
+const safeJsonLd = (data: unknown): string => JSON.stringify(data).replace(/</g, "\\u003c");
+
 export default function AgeCalculatorPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(APP_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
       <AgeCalculatorClient />
     </>
   );

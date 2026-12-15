@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import TimeZoneClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Time Zone Converter — EST to PST, UTC & Meeting Planner",
-  description: "Convert EST to PST, CST, GMT, UTC & 65+ global cities with automatic Daylight Saving Time (DST) and a visual overlap meeting planner. Instant, no login.",
+  title: "Time Zone Converter — EST to PST & World Clock",
+  description: "Convert EST to PST, CST, GMT, UTC & 65+ cities with automatic DST and a visual multi-city meeting overlap planner—compare multiple zones at once, no login.",
   alternates: { canonical: "/tools/time-zone-converter" },
   keywords: ["time zone converter","time difference calculator","est to pst","4pm est to pst","5pm est to pst","12pm est to pst","6pm est to pst","9am et to pst","world time converter","pacific time zone converter","world clock","utc time"],
   openGraph: {
     type: "website",
     url: "https://www.purstech.com/tools/time-zone-converter",
     siteName: "PursTech",
-    title: "Time Zone Converter — EST to PST, GMT & World Clock",
+    title: "Time Zone Converter — EST to PST & World Clock",
     description: "Convert times between any time zones. Live world clock, DST-aware, best meeting time finder. Free.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Time Zone Converter — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Time Zone Converter — World Clock & Meeting Planner",
+    title: "Time Zone Converter — EST to PST & World Clock",
     description: "Live world clock, DST-aware time converter, meeting overlap finder. 65+ cities. Free.",
     images: ["/og-image.png"],
     creator: "@purstech",
@@ -79,12 +79,14 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
+const safeJsonLd = (data: unknown): string => JSON.stringify(data).replace(/</g, "\\u003c");
+
 export default function TimeZoneConverterPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(APP_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
       <TimeZoneClient>
         <div className="mb-8">
           <div className="inline-flex items-center gap-2 bg-[#6C3AFF]/10 border border-[#6C3AFF]/20 rounded-full px-3 py-1 text-xs text-[#6C3AFF] font-semibold mb-3">

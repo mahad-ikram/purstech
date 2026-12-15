@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import PasswordGeneratorClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free Strong Password Generator — Random & Secure",
-  description: "Free password generator — create strong, random, cryptographically secure passwords instantly. Any length up to 64 with symbols, numbers and one-tap copy.",
+  title: "Password Generator — Free Strong & Random (6–64)",
+  description: "Free random password generator using cryptographic browser randomness (6–64 chars). Entropy strength meter, symbol toggles & 1-click copy—100% private.",
   alternates: { canonical: "/tools/password-generator" },
   keywords: ["password generator","strong password generator","random password generator","secure password generator","best free password generator","password generator 12 characters","password creator"],
   openGraph: {
     type: "website",
     url: "https://www.purstech.com/tools/password-generator",
     siteName: "PursTech",
-    title: "Free Strong Password Generator — Random & Secure",
+    title: "Password Generator — Free Strong & Random (6–64)",
     description: "Generate strong random passwords instantly. Entropy meter, any length from 6 to 64 characters. 100% private. Free, no login.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Password Generator — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Strong Password Generator — Random & Secure",
+    title: "Password Generator — Free Strong & Random (6–64)",
     description: "Strong random passwords with entropy meter and any length from 6 to 64 characters. 100% private.",
     images: ["/og-image.png"],
     creator: "@purstech",
@@ -75,12 +75,14 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
+const safeJsonLd = (data: unknown): string => JSON.stringify(data).replace(/</g, "\\u003c");
+
 export default function PasswordGeneratorPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(APP_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
       <PasswordGeneratorClient />
     </>
   );

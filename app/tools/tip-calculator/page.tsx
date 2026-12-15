@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import TipCalculatorClient from "./client";
 
 export const metadata: Metadata = {
-  title: "Free Tip Calculator — Gratuity & Bill Split Per Person",
-  description: "Free tip calculator — work out the tip and split a restaurant bill in seconds. Set any tip %, split between any number of people, rounding included.",
+  title: "Tip Calculator Free — Instant Tip & Bill Split",
+  description: "Free online tip calculator — see how much to tip (15%, 18%, 20% or custom) and split any restaurant or delivery bill evenly or itemized per person. No login.",
   alternates: { canonical: "/tools/tip-calculator" },
-  keywords: ["tip calculator","how to calculate tip","gratuity calculator","how much to tip","average tip percentage","tip chart","split bill calculator","tipping calculator","tip calc"],
+  keywords: ["tip calculator free","tip calculator","free tip calculator","tip calculator how much to tip","how to calculate tip","gratuity calculator","how much to tip","average tip percentage","tip chart","split bill calculator","tipping calculator","tip calc"],
   openGraph: {
     type: "website",
     url: "https://www.purstech.com/tools/tip-calculator",
     siteName: "PursTech",
-    title: "Free Tip Calculator — Gratuity & Bill Split Per Person",
+    title: "Tip Calculator Free — Instant Tip & Bill Split",
     description: "Calculate tip and split bills instantly. Custom tip %, any number of people, tax, rounding. Free.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Tip Calculator — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Tip Calculator — Gratuity & Bill Split",
+    title: "Tip Calculator Free — Instant Tip & Bill Split",
     description: "Custom tip %, itemized split, tax, per-person totals and rounding. Free, instant.",
     images: ["/og-image.png"],
     creator: "@purstech",
@@ -77,12 +77,14 @@ const BREADCRUMB_SCHEMA = {
   ],
 };
 
+const safeJsonLd = (data: unknown): string => JSON.stringify(data).replace(/</g, "\\u003c");
+
 export default function TipCalculatorPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(APP_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
       <TipCalculatorClient>
         <div className="mb-8">
           <div className="inline-flex items-center gap-2 bg-[#6C3AFF]/10 border border-[#6C3AFF]/20 rounded-full px-3 py-1 text-xs text-[#6C3AFF] font-semibold mb-3">
