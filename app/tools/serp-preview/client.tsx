@@ -297,6 +297,8 @@ export default function SerpPreviewClient() {
           </div>
         </div>
 
+        <AdSlot slot="1704266115" variant="display" className="my-10" />
+
         <section className="mt-14 space-y-10">
           {/* 4-Step How-To Guide */}
           <div className="bg-[#13131F]/60 border border-white/5 rounded-2xl p-6 md:p-8">
@@ -366,9 +368,7 @@ export default function SerpPreviewClient() {
           <p className="text-sm text-gray-200 leading-relaxed">Google truncates desktop titles around 580–600px (~55–60 characters in 20px Arial) and desktop meta descriptions around 920px (~150–155 characters in 14px Arial; ~680px / 120 characters on mobile). Measuring exact pixel width prevents awkward mid-word cutoffs.</p>
         </section>
 
-        <AdSlot slot="1704266115" variant="display" />
-
-        {/* Editorial E-E-A-T & Verification Attribution */}
+{/* Editorial E-E-A-T & Verification Attribution */}
         <div className="mt-10 bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
           <div className="flex items-center gap-3">
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>

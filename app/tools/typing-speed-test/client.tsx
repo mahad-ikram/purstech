@@ -297,6 +297,8 @@ export default function TypingSpeedClient() {
           )}
         </div>
 
+        <AdSlot slot="1704266115" variant="display" className="my-10" />
+
         <section className="mt-14 space-y-10">
           {/* Direct-Answer GEO / AI Overview Capsule */}
           <div className="rounded-2xl border border-[#00D4FF]/25 bg-gradient-to-r from-[#6C3AFF]/10 via-[#13131F] to-[#00D4FF]/10 p-5">
@@ -358,9 +360,7 @@ export default function TypingSpeedClient() {
             </div>
           </div>
         </section>
-        <AdSlot slot="1704266115" variant="display" />
-
-        {/* Editorial E-E-A-T & Verification Attribution */}
+{/* Editorial E-E-A-T & Verification Attribution */}
         <div className="mt-10 bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
           <div className="flex items-center gap-3">
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>

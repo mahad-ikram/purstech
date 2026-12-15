@@ -380,6 +380,8 @@ export default function LoanCalculatorClient() {
           </div>
         </div>
       
+        <AdSlot slot="1704266115" variant="display" className="my-10" />
+
         {/* ── Related PursTech Blog Guides ── */}
         <section className="mt-10 min-w-0 w-full">
           <h2 className="text-lg font-extrabold text-white mb-4">📖 Related Guides &amp; Tutorials</h2>
@@ -417,9 +419,7 @@ export default function LoanCalculatorClient() {
           </div>
         </section>
 
-        <AdSlot slot="1704266115" variant="display" />
-
-        {/* Editorial E-E-A-T & Verification Attribution */}
+{/* Editorial E-E-A-T & Verification Attribution */}
         <div className="mt-10 bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
           <div className="flex items-center gap-3">
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
