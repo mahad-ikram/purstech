@@ -44,6 +44,37 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "public, max-age=3600, s-maxage=3600" },
         ],
       },
+      {
+        source: "/admin",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate" },
+          { key: "Content-Signal", value: "ai-train=no, search=no, ai-input=no" },
+        ],
+      },
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "private, no-store, no-cache, must-revalidate" },
+          { key: "Content-Signal", value: "ai-train=no, search=no, ai-input=no" },
+        ],
+      },
+      {
+        source: "/admin-sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/admin" },
+        ],
+      },
+      {
+        source: "/admin-manifest.webmanifest",
+        headers: [
+          { key: "Content-Type", value: "application/manifest+json; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=3600, s-maxage=3600" },
+        ],
+      },
     ];
   },
   // ── 301 redirects for renamed blog slugs (preserve Google indexing) ───────

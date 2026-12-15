@@ -110,6 +110,10 @@ def _capture_tool_ui_playwright(tool_slug: str) -> Image.Image | None:
                 viewport={"width": 1280, "height": 720},
                 device_scale_factor=1,
             )
+            # Pre-accept cookie consent so CookieConsent.tsx never renders over tool UI
+            context.add_init_script(
+                "try { window.localStorage.setItem('purstech-cookie-consent', 'granted'); } catch (e) {}"
+            )
             page = context.new_page()
             resp = page.goto(url, wait_until="networkidle", timeout=25_000)
             if not resp or resp.status != 200:
@@ -120,7 +124,9 @@ def _capture_tool_ui_playwright(tool_slug: str) -> Image.Image | None:
             page.add_style_tag(
                 content=(
                     "header, nav, footer, ins.adsbygoogle, [data-ad-slot], "
-                    ".adsbygoogle, [aria-label='Breadcrumb'] { display: none !important; } "
+                    ".adsbygoogle, [aria-label='Breadcrumb'], "
+                    "[role='dialog'][aria-label='Cookie consent'], "
+                    "[aria-label='Open PursTech AI Assistant'] { display: none !important; } "
                     "body { overflow: hidden !important; background: #0A0A14 !important; }"
                 )
             )
@@ -268,7 +274,13 @@ def _render_vector_studio_hero(seed_key: str) -> Image.Image:
 
 # ── In-Article Branded Infographic (1280x720 WebP <= 75KB) ───────────────────
 
-def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: Any, max_width: int) -> list[str]:
+def _wrap_text(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: Any,
+    max_width: int,
+    max_lines: int = 6,
+) -> list[str]:
     words = text.split()
     lines: list[str] = []
     cur = ""
@@ -282,7 +294,7 @@ def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: Any, max_width: int) 
             cur = w
     if cur:
         lines.append(cur)
-    return lines[:3]
+    return lines[:max_lines]
 
 
 def render_in_article_infographic(
@@ -306,7 +318,7 @@ def render_in_article_infographic(
     f_footer = _load_font(20, bold=True)
 
     draw.text((64, 44), "PURSTECH WORKFLOW BLUEPRINT", font=f_eyebrow, fill=(167, 139, 250))
-    title_lines = _wrap_text(draw, title, f_title, 1152)[:2]
+    title_lines = _wrap_text(draw, title, f_title, 1152, max_lines=2)
     y_t = 82
     for tl in title_lines:
         draw.text((64, y_t), tl, font=f_title, fill=(255, 255, 255))
@@ -336,7 +348,7 @@ def render_in_article_infographic(
         draw.text((x0 + 47, card_top + 40), str(idx + 1), font=f_step_num, fill=(255, 255, 255))
         draw.text((x0 + 96, card_top + 42), f"STEP 0{idx + 1}", font=f_eyebrow, fill=(*accent, 255))
 
-        wrapped = _wrap_text(draw, step_text, f_step_txt, card_w - 56)
+        wrapped = _wrap_text(draw, step_text, f_step_txt, card_w - 56, max_lines=6)
         sy = card_top + 114
         for wl in wrapped:
             draw.text((x0 + 28, sy), wl, font=f_step_txt, fill=(226, 232, 240))
@@ -400,6 +412,8 @@ def generate_blog_creative_bundle(
     workflow_steps: list[str] | None = None,
     video_embed: dict[str, Any] | None = None,
     bump_updated_iso: bool = False,
+    capture_tool_slug: str | None = None,
+    skip_ui_capture: bool = False,
 ) -> dict[str, Any]:
     if not SAFE_SLUG_RE.match(slug):
         raise ValueError(f"Unsafe blog slug rejected: {slug}")
@@ -412,7 +426,8 @@ def generate_blog_creative_bundle(
 
     # 3-Tier Discover-Safe Hero Generation (Text-Free)
     hero_source = "in_house_vector"
-    hero_im = _capture_tool_ui_playwright(related_tool_slug or "")
+    ui_target = "" if skip_ui_capture else (capture_tool_slug or related_tool_slug or "")
+    hero_im = _capture_tool_ui_playwright(ui_target) if ui_target else None
     if hero_im is not None:
         hero_source = "in_house_ui"
     else:
@@ -449,6 +464,7 @@ def generate_blog_creative_bundle(
         "infographicImage": f"/blog/{slug}-guide.webp" if guide_ok else None,
         "infographicAlt": f"Step-by-step workflow for {title}",
         "relatedToolSlug": related_tool_slug,
+        "capturedToolSlug": ui_target if hero_source == "in_house_ui" else None,
         "videoEmbed": video_embed,
         "discoverScore": min(100, score),
     }

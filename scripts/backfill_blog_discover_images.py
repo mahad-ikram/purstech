@@ -48,6 +48,83 @@ SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 
 IN_HOUSE_SOURCES = {"in_house_ui", "in_house_runware", "in_house_vector"}
 
+ACRONYM_MAP = {
+    "pdf": "PDF", "seo": "SEO", "json": "JSON", "qr": "QR", "ai": "AI",
+    "css": "CSS", "html": "HTML", "rgb": "RGB", "hsl": "HSL", "hex": "HEX",
+    "svg": "SVG", "csv": "CSV", "url": "URL", "bmi": "BMI", "ip": "IP",
+    "sql": "SQL", "xml": "XML", "c2pa": "C2PA", "synthid": "SynthID",
+    "wifi": "WiFi", "utm": "UTM", "llms": "LLMs", "adsense": "AdSense",
+    "webp": "WebP", "png": "PNG", "jpg": "JPG", "jpeg": "JPEG",
+}
+
+SEO_TOOL_PRIORITY = [
+    "adsense-checker", "meta-tag-generator", "sitemap-generator",
+    "llms-txt-generator", "robots-txt-generator", "keyword-density-checker",
+]
+
+
+MINOR_WORDS = {"to", "and", "of", "in", "for", "vs", "or", "with"}
+
+
+def _format_tool_label(tool_slug: str | None) -> str:
+    if not tool_slug:
+        return "online"
+    parts = []
+    for idx, tok in enumerate(tool_slug.split("-")):
+        low = tok.lower()
+        if low in ACRONYM_MAP:
+            parts.append(ACRONYM_MAP[low])
+        elif idx > 0 and low in MINOR_WORDS:
+            parts.append(low)
+        else:
+            parts.append(tok.capitalize())
+    return " ".join(parts)
+
+
+def _select_unique_tool_for_hero(
+    rec: dict[str, Any],
+    used_ui_tools: set[str],
+) -> tuple[str | None, str | None]:
+    """
+    Returns (display_tool_slug, hero_capture_tool_slug).
+    - Picks the most topically aligned tool for the blog (e.g., SEO posts prefer SEO tools).
+    - Prevents duplicate Playwright UI hero screenshots across multiple blogs sharing a tool:
+      if the primary tool's UI screenshot is already used by another blog, chooses an unused
+      relevant tool from tool_slugs or returns hero_capture_tool_slug=None (falling back to
+      a unique Tier-2 Runware / Tier-3 studio visual).
+    """
+    slug = str(rec.get("slug") or "").lower()
+    title = str(rec.get("title") or "").lower()
+    slug_tokens = set(re.findall(r"[a-z0-9]+", f"{slug} {title}"))
+    candidates: list[str] = list(rec.get("tool_slugs") or [])
+
+    if "seo" in slug_tokens or "adsense" in slug_tokens:
+        for t in SEO_TOOL_PRIORITY:
+            if t not in candidates:
+                candidates.append(t)
+
+    tools_dir = os.path.join(ROOT, "app", "tools")
+    if os.path.isdir(tools_dir):
+        candidates = [c for c in candidates if os.path.isdir(os.path.join(tools_dir, c))]
+
+    if not candidates:
+        return None, None
+
+    def _relevance(ts: str) -> tuple[int, int]:
+        t_tokens = set(re.findall(r"[a-z0-9]+", ts.lower()))
+        overlap = len(slug_tokens & t_tokens)
+        is_seo_bonus = 2 if (("seo" in slug_tokens or "adsense" in slug_tokens) and ts in SEO_TOOL_PRIORITY) else 0
+        return (overlap + is_seo_bonus, -candidates.index(ts))
+
+    ranked = sorted(candidates, key=_relevance, reverse=True)
+    primary = ranked[0]
+
+    for cand in ranked:
+        if cand not in used_ui_tools:
+            return primary, cand
+    return primary, None
+
+
 
 def _safe_sidecar_path(slug: str) -> str | None:
     if not SAFE_SLUG_RE.match(slug):
@@ -219,11 +296,16 @@ def fetch_published_youtube_map() -> dict[str, tuple[str, str | None]]:
 def match_video_for_record(
     rec: dict[str, Any],
     yt_map: dict[str, tuple[str, str | None]],
+    primary_tool_override: str | None = None,
 ) -> tuple[str | None, dict[str, Any] | None]:
     """Matches ONLY the article's primary tool slug (never secondary footer cross-links)."""
     sidecar = _load_sidecar(str(rec.get("slug") or ""))
     tool_slugs = rec.get("tool_slugs") or []
-    primary_tool = str((sidecar or {}).get("relatedToolSlug") or (tool_slugs[0] if tool_slugs else "")).strip()
+    primary_tool = str(
+        primary_tool_override
+        or (sidecar or {}).get("relatedToolSlug")
+        or (tool_slugs[0] if tool_slugs else "")
+    ).strip()
     if not primary_tool or primary_tool not in yt_map:
         return None, None
     yt_url, created_iso = yt_map[primary_tool]
@@ -337,17 +419,31 @@ def run_visual_backfill(
         print("[OK] All blogs are already upgraded with in-house Discover visuals + workflow infographics!")
         return 0
 
+    # Track which tool UI screenshots are already claimed by other blogs to prevent duplicates
+    used_ui_tools: set[str] = set()
+    for p in glob.glob(os.path.join(MEDIA_DIR, "*.json")):
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                sc = json.load(f)
+            if isinstance(sc, dict) and sc.get("heroSource") == "in_house_ui":
+                if sc.get("slug") not in {t["slug"] for t in targets}:
+                    claimed = str(sc.get("capturedToolSlug") or sc.get("relatedToolSlug") or "").strip()
+                    if claimed:
+                        used_ui_tools.add(claimed)
+        except Exception:
+            pass
+
     upgraded = 0
     for rec in targets:
         slug = rec["slug"]
         title = rec["title"]
-        tool_slug = rec.get("primary_tool")
+        tool_slug, hero_tool_slug = _select_unique_tool_for_hero(rec, used_ui_tools)
         existing = _load_sidecar(slug) or {}
         existing_video = existing.get("videoEmbed")
         if isinstance(existing_video, dict) and existing_video.get("videoId"):
             matched_tool, video_embed = tool_slug, existing_video
         else:
-            matched_tool, video_embed = match_video_for_record(rec, yt_map)
+            matched_tool, video_embed = match_video_for_record(rec, yt_map, primary_tool_override=tool_slug)
 
         if dry_run:
             print(f"  [DRY-RUN] Would generate in-house bundle for /blog/{slug} (tool={tool_slug}, video={'YES' if video_embed else 'NO'})")
@@ -355,7 +451,7 @@ def run_visual_backfill(
             continue
 
         steps = [
-            f"Open PursTech's free {tool_slug.replace('-', ' ').title() if tool_slug else 'online'} tool directly in your browser.",
+            f"Open PursTech's free {_format_tool_label(tool_slug)} tool directly in your browser.",
             "Load or paste your input locally — zero file uploads, zero watermarks, zero sign-up.",
             "Review the instant output and export your production-ready result in one click.",
         ]
@@ -372,7 +468,11 @@ def run_visual_backfill(
             workflow_steps=steps,
             video_embed=video_embed,
             bump_updated_iso=should_bump_iso,
+            capture_tool_slug=hero_tool_slug,
+            skip_ui_capture=(hero_tool_slug is None),
         )
+        if hero_tool_slug and sidecar_out.get("heroSource") == "in_house_ui":
+            used_ui_tools.add(hero_tool_slug)
         # Preserve previous updatedISO monotonically so re-runs never move dateModified backwards
         if not should_bump_iso and existing.get("updatedISO") and not sidecar_out.get("updatedISO"):
             sidecar_out["updatedISO"] = existing["updatedISO"]
