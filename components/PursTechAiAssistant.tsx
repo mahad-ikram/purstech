@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { BLOG_POSTS } from '@/app/blog/data';
 import {
   searchDistilledVault,
@@ -179,6 +180,8 @@ const INITIAL_MESSAGE: ChatMessage = {
 };
 
 export default function PursTechAiAssistant() {
+  const pathname = usePathname() || '/';
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -187,6 +190,7 @@ export default function PursTechAiAssistant() {
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (isAdminRoute) return;
     try {
       const saved = localStorage.getItem('purstech_learned_vault_v1');
       if (saved) {
@@ -196,7 +200,7 @@ export default function PursTechAiAssistant() {
         }
       }
     } catch {}
-  }, []);
+  }, [isAdminRoute]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -306,6 +310,8 @@ export default function PursTechAiAssistant() {
       setIsLoading(false);
     }
   }
+
+  if (isAdminRoute) return null;
 
   return (
     <>

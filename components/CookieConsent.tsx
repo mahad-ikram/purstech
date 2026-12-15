@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Cookie consent banner — Google Consent Mode v2
@@ -38,6 +39,8 @@ function applyConsent(choice: Choice) {
 }
 
 export default function CookieConsent() {
+  const pathname = usePathname() || "/";
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -46,10 +49,10 @@ export default function CookieConsent() {
 
     if (stored === "granted" || stored === "denied") {
       applyConsent(stored);          // re-apply previous choice
-    } else {
+    } else if (!isAdminRoute) {
       setVisible(true);              // first visit — ask
     }
-  }, []);
+  }, [isAdminRoute]);
 
   const choose = (choice: Choice) => {
     try { localStorage.setItem(STORAGE_KEY, choice); } catch { /* storage blocked */ }
@@ -57,7 +60,7 @@ export default function CookieConsent() {
     setVisible(false);
   };
 
-  if (!visible) return null;
+  if (isAdminRoute || !visible) return null;
 
   return (
     <div
