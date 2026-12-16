@@ -2,8 +2,11 @@
   "slug": "10-am-est-to-pst-conversion-guide",
   "heroImage": "/blog/10-am-est-to-pst-conversion-guide.webp",
   "heroAlt": "10\u202fAM EST \u2192 PST: Quick Conversion & Time\u2011Zone Rules \u2014 PursTech visual guide",
-  "heroSource": "pixabay",
+  "heroSource": "in_house_ui",
+  "infographicImage": "/blog/10-am-est-to-pst-conversion-guide-guide.webp",
+  "infographicAlt": "Step-by-step workflow for 10\u202fAM EST \u2192 PST: Quick Conversion & Time\u2011Zone Rules",
   "relatedToolSlug": "time-zone-converter",
+  "capturedToolSlug": "time-zone-converter",
   "videoEmbed": {
     "videoId": "ffzkbHcydI0",
     "ytUrl": "https://www.youtube.com/shorts/ffzkbHcydI0",
@@ -13,6 +16,6 @@
     "durationISO": "PT55S",
     "orientation": "9:16"
   },
-  "discoverScore": 70,
-  "updatedISO": "2026-12-12T09:41:04.335256+00:00"
+  "discoverScore": 100,
+  "updatedISO": "2026-12-16T17:29:28.879398+00:00"
 }
