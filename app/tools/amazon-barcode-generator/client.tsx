@@ -585,12 +585,11 @@ export default function AmazonBarcodeGeneratorClient({
         // EAN/UPC/ISBN symbologies use native GS1/ISO guard-bar split-digit placement
         // and elevated +2/+5 add-on text. Forcing textxalign:"center" on them causes
         // digits to collide with center guard bars and supplemental add-on bars.
-        const isEanUpcFamily =
+                const isEanUpcFamily =
           symbology === "ean13" ||
           symbology === "ean8" ||
           symbology === "upca" ||
-          symbology === "upce" ||
-          symbology === "isbn";
+          symbology === "upce";
 
         const padPx = Math.max(6, Math.round(quietMm * 2.835));
         const opts: Record<string, unknown> = {
@@ -607,7 +606,7 @@ export default function AmazonBarcodeGeneratorClient({
           ...(isEanUpcFamily
             ? {
                 guardwhitespace:
-                  symbology === "ean13" || symbology === "ean8" || symbology === "isbn",
+                  symbology === "ean13" || symbology === "ean8",
               }
             : {
                 textxalign: "center",
