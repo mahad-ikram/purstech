@@ -175,6 +175,30 @@ const PRESETS: { id: PresetId; label: string; icon: string; sym: SymbologyId }[]
   { id: "isbn5", label: "Book ISBN +5", icon: "📚", sym: "ean13" },
 ];
 
+interface ColorThemePreset {
+  id: string;
+  label: string;
+  fg: string;
+  bg: string;
+}
+
+const COLOR_PRESETS: ColorThemePreset[] = [
+  { id: "gs1", label: "Classic GS1", fg: "#000000", bg: "#FFFFFF" },
+  { id: "navy", label: "Navy Retail", fg: "#0F172A", bg: "#FFFFFF" },
+  { id: "forest", label: "Forest Eco", fg: "#064E3B", bg: "#FFFFFF" },
+  { id: "kraft", label: "Kraft Tag", fg: "#1C1917", bg: "#F5E6D3" },
+  { id: "dark", label: "Inverted Dark", fg: "#FFFFFF", bg: "#000000" },
+];
+
+function hexToRgbUnit(hex: string, fallback = "000000"): [number, number, number] {
+  const c = safeHex6(hex, fallback);
+  return [
+    parseInt(c.slice(0, 2), 16) / 255,
+    parseInt(c.slice(2, 4), 16) / 255,
+    parseInt(c.slice(4, 6), 16) / 255,
+  ];
+}
+
 const RELATED_TOOLS = [
   { icon: "🔬", name: "Prepress QC Inspector", slug: "prepress-qc-inspector" },
   { icon: "🔲", name: "QR Code Generator", slug: "qr-code-generator" },
@@ -293,6 +317,7 @@ interface ComplianceResult {
   headline: string;
   notes: string[];
   suggestedFix?: string;
+  colorIssue?: boolean;
 }
 
 function evaluateCompliance(
@@ -304,6 +329,8 @@ function evaluateCompliance(
   widthMm: number,
   fgHex: string,
   bgHex: string,
+  textHex: string,
+  hasVisibleText: boolean,
   isFbaMode: boolean
 ): ComplianceResult {
   const notes: string[] = [];
@@ -366,15 +393,28 @@ function evaluateCompliance(
   }
 
   // Contrast check (GS1 / ISO 15416 demands high dark-on-light contrast)
+  let colorIssue = false;
   const cr = contrastRatio(fgHex, bgHex);
   const fgLum = hexLuminance(fgHex);
   const bgLum = hexLuminance(bgHex);
   if (fgLum >= bgLum || cr < 7) {
     level = "fail";
+    colorIssue = true;
     notes.push(`Low/inverted contrast (${cr.toFixed(1)}:1). Use pure black bars (#000000) on white (#FFFFFF).`);
   } else if (cr < 15) {
     if (level === "pass") level = "warn";
+    colorIssue = true;
     notes.push(`Contrast is ${cr.toFixed(1)}:1. Pure #000000 on #FFFFFF (21:1) gives highest scan grade.`);
+  }
+
+  // Human-readable & custom label text readability check
+  if (hasVisibleText) {
+    const textCr = contrastRatio(textHex, bgHex);
+    if (textCr < 4.5) {
+      level = "fail";
+      colorIssue = true;
+      notes.push(`Text color contrast (${textCr.toFixed(1)}:1) is too low against background — digits/header may disappear.`);
+    }
   }
 
   // Quiet zone check
@@ -410,7 +450,7 @@ function evaluateCompliance(
       ? "Review Prepress Warning"
       : "Fix Compliance Error";
 
-  return { level, headline, notes, suggestedFix };
+  return { level, headline, notes, suggestedFix, colorIssue };
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -444,6 +484,9 @@ export default function AmazonBarcodeGeneratorClient({
   const [rotation, setRotation] = useState<RotationOpt>("N");
   const [fgColor, setFgColor] = useState("#000000");
   const [bgColor, setBgColor] = useState("#FFFFFF");
+  const [syncTextWithBars, setSyncTextWithBars] = useState(true);
+  const [customTextColor, setCustomTextColor] = useState("#000000");
+  const resolvedTextColor = syncTextWithBars ? fgColor : customTextColor;
 
   // Render state
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -468,9 +511,24 @@ export default function AmazonBarcodeGeneratorClient({
         widthMm,
         fgColor,
         bgColor,
+        resolvedTextColor,
+        includeText || labelPosition !== "none",
         symbology === "code128" && labelPosition === "below"
       ),
-    [symMeta, codeValue, addonMode, addonDigits, quietMm, widthMm, fgColor, bgColor, symbology, labelPosition]
+    [
+      symMeta,
+      codeValue,
+      addonMode,
+      addonDigits,
+      quietMm,
+      widthMm,
+      fgColor,
+      bgColor,
+      resolvedTextColor,
+      includeText,
+      symbology,
+      labelPosition,
+    ]
   );
 
   // Apply one-click preset
@@ -534,6 +592,8 @@ export default function AmazonBarcodeGeneratorClient({
     }
     setFgColor("#000000");
     setBgColor("#FFFFFF");
+    setSyncTextWithBars(true);
+    setCustomTextColor("#000000");
     setRotation("N");
   }, []);
 
@@ -585,7 +645,7 @@ export default function AmazonBarcodeGeneratorClient({
         // EAN/UPC/ISBN symbologies use native GS1/ISO guard-bar split-digit placement
         // and elevated +2/+5 add-on text. Forcing textxalign:"center" on them causes
         // digits to collide with center guard bars and supplemental add-on bars.
-                const isEanUpcFamily =
+        const isEanUpcFamily =
           symbology === "ean13" ||
           symbology === "ean8" ||
           symbology === "upca" ||
@@ -602,6 +662,7 @@ export default function AmazonBarcodeGeneratorClient({
           paddingwidth: padPx,
           paddingheight: Math.max(6, Math.round(padPx * 0.65)),
           barcolor: safeHex6(fgColor, "000000"),
+          textcolor: safeHex6(resolvedTextColor, "000000"),
           backgroundcolor: safeHex6(bgColor, "FFFFFF"),
           ...(isEanUpcFamily
             ? {
@@ -610,7 +671,6 @@ export default function AmazonBarcodeGeneratorClient({
               }
             : {
                 textxalign: "center",
-                textyoffset: 4,
               }),
         };
 
@@ -641,7 +701,7 @@ export default function AmazonBarcodeGeneratorClient({
         const finalVbH = vbH + extraUnits;
         const safeTitle = escapeXml(cleanTitleRaw);
         const safeSub = escapeXml(cleanSubRaw);
-        const fgHex = safeHex6(fgColor, "000000");
+        const fgHex = safeHex6(resolvedTextColor, "000000");
 
         // Auto-fit font size so long product titles never overflow viewBox width
         const maxTextW = vbW * 0.9;
@@ -720,6 +780,7 @@ export default function AmazonBarcodeGeneratorClient({
     rotation,
     fgColor,
     bgColor,
+    resolvedTextColor,
     labelPosition,
     productTitle,
     itemCondition,
@@ -780,7 +841,7 @@ export default function AmazonBarcodeGeneratorClient({
     ctx.drawImage(src, drawX, drawY);
 
     if (hasMeta && extraPx > 0) {
-      const fgHex = `#${safeHex6(fgColor, "000000")}`;
+      const fgHex = `#${safeHex6(resolvedTextColor, "000000")}`;
       ctx.fillStyle = fgHex;
       ctx.textAlign = "center";
       const maxTextW = rawW - 28;
@@ -869,11 +930,26 @@ export default function AmazonBarcodeGeneratorClient({
       const titlePt = safeTitle ? fitPdfSize(safeTitle, titleFont, isAbove ? 7.8 : 6.8) : 7;
       const subPt = safeSub ? fitPdfSize(safeSub, subFont, isAbove ? 6.8 : 7.0) : 6.8;
       const textBlockH = includeMeta ? (safeTitle && safeSub ? 22 : 12) : 0;
+      const [tr, tg, tb] = hexToRgbUnit(resolvedTextColor, "000000");
+      const pdfTextColor = rgb(tr, tg, tb);
+      const cleanBgHex = safeHex6(bgColor, "FFFFFF");
+      const [br, bgG, bb] = hexToRgbUnit(cleanBgHex, "FFFFFF");
+      const pdfBgColor = rgb(br, bgG, bb);
+      const fillLabelBg = cleanBgHex !== "FFFFFF";
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const x = marginX + c * (labelW + colGap);
           const yTop = pageH - marginTop - r * labelH;
+          if (fillLabelBg) {
+            page.drawRectangle({
+              x: x + 2,
+              y: yTop - labelH + 2,
+              width: labelW - 4,
+              height: labelH - 4,
+              color: pdfBgColor,
+            });
+          }
           const padX = 10;
           const availW = labelW - padX * 2;
           const availH = includeMeta ? labelH - textBlockH - 10 : labelH - 10;
@@ -892,7 +968,7 @@ export default function AmazonBarcodeGeneratorClient({
                 y: cursorY,
                 size: titlePt,
                 font: titleFont,
-                color: rgb(0, 0, 0),
+                color: pdfTextColor,
               });
               cursorY -= 9.5;
             }
@@ -903,7 +979,7 @@ export default function AmazonBarcodeGeneratorClient({
                 y: cursorY,
                 size: subPt,
                 font: subFont,
-                color: rgb(0, 0, 0),
+                color: pdfTextColor,
               });
             }
             const barcodeTop = yTop - textBlockH - 3;
@@ -921,7 +997,7 @@ export default function AmazonBarcodeGeneratorClient({
                   y: yTop - labelH + (safeSub ? 14 : 8),
                   size: titlePt,
                   font: titleFont,
-                  color: rgb(0, 0, 0),
+                  color: pdfTextColor,
                 });
               }
               if (safeSub) {
@@ -931,7 +1007,7 @@ export default function AmazonBarcodeGeneratorClient({
                   y: yTop - labelH + 5,
                   size: subPt,
                   font: subFont,
-                  color: rgb(0, 0, 0),
+                  color: pdfTextColor,
                 });
               }
             }
@@ -1168,6 +1244,146 @@ export default function AmazonBarcodeGeneratorClient({
               )}
             </div>
 
+            {/* 4. Recolor & Print Theme Studio */}
+            <div className="p-3.5 rounded-xl bg-[#0A0A14] border border-white/5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                  4. Recolor &amp; Print Theme
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prevFg = fgColor;
+                      setFgColor(bgColor);
+                      setBgColor(prevFg);
+                      if (!syncTextWithBars) setCustomTextColor(bgColor);
+                    }}
+                    title="Swap bar and background colors"
+                    className="px-2 py-1 rounded-md bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-gray-300 hover:text-white cursor-pointer transition-colors"
+                  >
+                    ⇄ Swap
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFgColor("#000000");
+                      setBgColor("#FFFFFF");
+                      setSyncTextWithBars(true);
+                      setCustomTextColor("#000000");
+                    }}
+                    title="Reset to GS1 Black on White"
+                    className="px-2 py-1 rounded-md bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-gray-300 hover:text-white cursor-pointer transition-colors"
+                  >
+                    ↺ Reset
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick Prepress Swatches */}
+              <div className="flex flex-wrap gap-1.5">
+                {COLOR_PRESETS.map((cp) => {
+                  const active =
+                    fgColor.toUpperCase() === cp.fg &&
+                    bgColor.toUpperCase() === cp.bg &&
+                    syncTextWithBars;
+                  return (
+                    <button
+                      key={cp.id}
+                      type="button"
+                      onClick={() => {
+                        setFgColor(cp.fg);
+                        setBgColor(cp.bg);
+                        setSyncTextWithBars(true);
+                        setCustomTextColor(cp.fg);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer transition-all ${
+                        active
+                          ? "bg-[#6C3AFF]/20 border-[#6C3AFF] text-white"
+                          : "bg-[#12121F] border-white/10 text-gray-300 hover:border-white/25"
+                      }`}
+                    >
+                      <span
+                        className="inline-flex w-3.5 h-3.5 rounded-sm overflow-hidden border border-white/20 flex-shrink-0"
+                        aria-hidden="true"
+                      >
+                        <span className="w-1/2 h-full" style={{ backgroundColor: cp.fg }} />
+                        <span className="w-1/2 h-full" style={{ backgroundColor: cp.bg }} />
+                      </span>
+                      {cp.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Bar, Background & Text Color Pickers */}
+              <div className="grid grid-cols-3 gap-2">
+                <div className="p-2 rounded-lg bg-[#12121F] border border-white/5">
+                  <label htmlFor="bar-color-input" className="block text-[10px] text-gray-400 mb-1">
+                    Bar Color
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      id="bar-color-input"
+                      type="color"
+                      value={fgColor}
+                      onChange={(e) => setFgColor(e.target.value)}
+                      className="w-6 h-6 rounded bg-transparent cursor-pointer flex-shrink-0"
+                    />
+                    <span className="text-[11px] font-mono text-gray-200 truncate">{fgColor.toUpperCase()}</span>
+                  </div>
+                </div>
+                <div className="p-2 rounded-lg bg-[#12121F] border border-white/5">
+                  <label htmlFor="bg-color-input" className="block text-[10px] text-gray-400 mb-1">
+                    Background
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      id="bg-color-input"
+                      type="color"
+                      value={bgColor}
+                      onChange={(e) => setBgColor(e.target.value)}
+                      className="w-6 h-6 rounded bg-transparent cursor-pointer flex-shrink-0"
+                    />
+                    <span className="text-[11px] font-mono text-gray-200 truncate">{bgColor.toUpperCase()}</span>
+                  </div>
+                </div>
+                <div className="p-2 rounded-lg bg-[#12121F] border border-white/5">
+                  <label htmlFor="text-color-input" className="block text-[10px] text-gray-400 mb-1">
+                    Text Color
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      id="text-color-input"
+                      type="color"
+                      value={resolvedTextColor}
+                      onChange={(e) => {
+                        setSyncTextWithBars(false);
+                        setCustomTextColor(e.target.value);
+                      }}
+                      className="w-6 h-6 rounded bg-transparent cursor-pointer flex-shrink-0"
+                    />
+                    <span className="text-[11px] font-mono text-gray-200 truncate">
+                      {resolvedTextColor.toUpperCase()}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-[11px] text-gray-400 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={syncTextWithBars}
+                  onChange={(e) => {
+                    setSyncTextWithBars(e.target.checked);
+                    if (e.target.checked) setCustomTextColor(fgColor);
+                  }}
+                  className="accent-[#6C3AFF] w-3.5 h-3.5"
+                />
+                <span>Auto-sync barcode &amp; header text color with bar color</span>
+              </label>
+            </div>
+
             {/* Collapsible Pro Prepress Drawer (Progressive Disclosure) */}
             <div className="border-t border-white/10 pt-3">
               <button
@@ -1220,33 +1436,6 @@ export default function AmazonBarcodeGeneratorClient({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] text-gray-400 mb-1">Bar Color</label>
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="color"
-                          value={fgColor}
-                          onChange={(e) => setFgColor(e.target.value)}
-                          className="w-8 h-8 rounded bg-transparent cursor-pointer"
-                        />
-                        <span className="text-xs font-mono text-gray-300">{fgColor.toUpperCase()}</span>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] text-gray-400 mb-1">Background</label>
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="color"
-                          value={bgColor}
-                          onChange={(e) => setBgColor(e.target.value)}
-                          className="w-8 h-8 rounded bg-transparent cursor-pointer"
-                        />
-                        <span className="text-xs font-mono text-gray-300">{bgColor.toUpperCase()}</span>
-                      </div>
-                    </div>
-                  </div>
-
                   <div className="flex items-center justify-between gap-3">
                     <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
                       <input
@@ -1278,6 +1467,8 @@ export default function AmazonBarcodeGeneratorClient({
             <div>
               {/* Traffic-Light Compliance Pill */}
               <div
+                role="status"
+                aria-live="polite"
                 className={`rounded-xl px-4 py-3 mb-5 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${
                   renderError || compliance.level === "fail"
                     ? "bg-red-500/10 border-red-500/30 text-red-300"
@@ -1296,9 +1487,17 @@ export default function AmazonBarcodeGeneratorClient({
                       ? `⚠ ${compliance.headline}`
                       : `✕ ${compliance.headline}`}
                   </div>
-                  <p className="text-xs opacity-90 mt-0.5">
-                    {renderError ?? compliance.notes[0]}
-                  </p>
+                  {renderError ? (
+                    <p className="text-xs opacity-90 mt-0.5">{renderError}</p>
+                  ) : (
+                    <div className="space-y-0.5 mt-0.5">
+                      {compliance.notes.map((note, idx) => (
+                        <p key={idx} className="text-xs opacity-90">
+                          {compliance.notes.length > 1 ? `• ${note}` : note}
+                        </p>
+                      ))}
+                    </div>
+                  )}
                   {compliance.suggestedFix && (
                     <button
                       type="button"
@@ -1306,6 +1505,20 @@ export default function AmazonBarcodeGeneratorClient({
                       className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-[11px] font-bold text-rose-100 cursor-pointer transition-colors"
                     >
                       Auto-Fix Check Digit → {compliance.suggestedFix}
+                    </button>
+                  )}
+                  {compliance.colorIssue && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFgColor("#000000");
+                        setBgColor("#FFFFFF");
+                        setSyncTextWithBars(true);
+                        setCustomTextColor("#000000");
+                      }}
+                      className="mt-1.5 ml-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-[11px] font-bold text-white cursor-pointer transition-colors"
+                    >
+                      Fix Colors → Black on White
                     </button>
                   )}
                 </div>
@@ -1330,24 +1543,28 @@ export default function AmazonBarcodeGeneratorClient({
                 </div>
                 <div className="min-h-[290px] rounded-2xl bg-[#EAECEF] p-4 sm:p-6 flex items-center justify-center border border-white/10 overflow-x-auto">
                   <div
-                    className={`w-full max-w-[460px] rounded-xl bg-white shadow-md px-5 py-4 flex flex-col items-center justify-center transition-all ${
-                      showDieCutGuide ? "ring-1 ring-gray-300" : ""
+                    style={{ backgroundColor: `#${safeHex6(bgColor, "FFFFFF")}` }}
+                    className={`w-full max-w-[460px] rounded-xl shadow-md px-5 py-4 flex flex-col items-center justify-center transition-all ${
+                      showDieCutGuide ? "ring-1 ring-gray-400/60" : ""
                     }`}
                   >
                     <div
                       className={`w-full flex flex-col items-center justify-center px-3 py-2.5 rounded-lg ${
-                        showDieCutGuide ? "border border-dashed border-rose-400/70" : ""
+                        showDieCutGuide ? "border border-dashed border-rose-400/80" : ""
                       }`}
                     >
                       {labelPosition === "above" && !renderError && (productTitle.trim() || itemCondition.trim()) && (
-                        <div className="mb-1.5 text-center text-black leading-snug w-full px-1">
+                        <div
+                          style={{ color: `#${safeHex6(resolvedTextColor, "000000")}` }}
+                          className="mb-1.5 text-center leading-snug w-full px-1"
+                        >
                           {productTitle.trim() && (
                             <div className="text-sm font-bold tracking-tight break-words">
                               {productTitle.trim()}
                             </div>
                           )}
                           {itemCondition.trim() && (
-                            <div className="text-xs font-normal text-gray-900 mt-0.5 break-words">
+                            <div className="text-xs font-normal opacity-90 mt-0.5 break-words">
                               {itemCondition.trim()}
                             </div>
                           )}
@@ -1361,7 +1578,10 @@ export default function AmazonBarcodeGeneratorClient({
                       />
 
                       {labelPosition === "below" && !renderError && (productTitle.trim() || itemCondition.trim()) && (
-                        <div className="mt-1.5 text-center text-black leading-snug w-full px-1">
+                        <div
+                          style={{ color: `#${safeHex6(resolvedTextColor, "000000")}` }}
+                          className="mt-1.5 text-center leading-snug w-full px-1"
+                        >
                           {productTitle.trim() && (
                             <div className="text-xs font-semibold break-words">
                               {productTitle.trim()}

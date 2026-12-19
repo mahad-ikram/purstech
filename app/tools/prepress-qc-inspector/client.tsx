@@ -27,6 +27,35 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024; // 20 MB hard cap
 const MAX_DECODED_PIXELS = 16_777_216; // 16 MP decompression bomb cap
 const ALLOWED_MIME = new Set(["image/png", "image/jpeg", "image/webp"]);
 
+type OverlayPaletteId = "standard" | "colorblind" | "highcontrast" | "custom";
+
+interface StageTheme {
+  id: string;
+  label: string;
+  hex: string;
+}
+
+const STAGE_THEMES: StageTheme[] = [
+  { id: "darkroom", label: "Darkroom", hex: "#050811" },
+  { id: "paper", label: "Paper White", hex: "#FFFFFF" },
+  { id: "midgray", label: "Mid Gray", hex: "#64748B" },
+  { id: "kraft", label: "Kraft Board", hex: "#D6BA92" },
+];
+
+function safeHex6(hex: string, fallback: string): string {
+  const clean = hex.replace(/[^0-9a-fA-F]/g, "");
+  return clean.length === 6 ? clean.toUpperCase() : fallback;
+}
+
+function hexToRgb255(hex: string, fallback: string): [number, number, number] {
+  const c = safeHex6(hex, fallback);
+  return [
+    parseInt(c.slice(0, 2), 16),
+    parseInt(c.slice(2, 4), 16),
+    parseInt(c.slice(4, 6), 16),
+  ];
+}
+
 interface QcStats {
   width: number;
   height: number;
@@ -284,11 +313,28 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
   });
   const [probe, setProbe] = useState<CursorProbe | null>(null);
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+  const [showOriginal, setShowOriginal] = useState<boolean>(false);
+
+  // Recolor & Stage Theme controls
+  const [stageBg, setStageBg] = useState<string>("#050811");
+  const [overlayPalette, setOverlayPalette] = useState<OverlayPaletteId>("standard");
+  const [customAlertColor, setCustomAlertColor] = useState<string>("#EF235F");
 
   const sourceCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const displayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadTokenRef = useRef<number>(0);
+  const cmykCacheRef = useRef<{
+    key: string;
+    w: number;
+    h: number;
+    c: Float32Array;
+    m: Float32Array;
+    y: Float32Array;
+    k: Float32Array;
+    tac: Float32Array;
+  } | null>(null);
   const [imageVersion, setImageVersion] = useState<number>(0);
 
   // Cleanup any object URL on unmount
@@ -303,7 +349,9 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
 
   // Load instant packaging sample on initial mount
   const loadSampleArtwork = useCallback(() => {
+    uploadTokenRef.current += 1;
     setErrorMsg("");
+    setShowOriginal(false);
     sourceCanvasRef.current = createSamplePackagingCanvas();
     setSourceName("sample-packaging-proof.png (Built-in Test Target)");
     setImageVersion((v) => v + 1);
@@ -345,11 +393,16 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
       objectUrlRef.current = null;
     }
 
+    const myToken = ++uploadTokenRef.current;
     const url = URL.createObjectURL(file);
     objectUrlRef.current = url;
 
     const img = new Image();
     img.onload = () => {
+      if (myToken !== uploadTokenRef.current) {
+        URL.revokeObjectURL(url);
+        return;
+      }
       const totalPixels = img.naturalWidth * img.naturalHeight;
       if (totalPixels > MAX_DECODED_PIXELS) {
         URL.revokeObjectURL(url);
@@ -385,8 +438,10 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      objectUrlRef.current = null;
-      setErrorMsg("Could not decode image file. Please try another PNG, JPEG, or WebP proof.");
+      if (myToken === uploadTokenRef.current) {
+        objectUrlRef.current = null;
+        setErrorMsg("Could not decode image file. Please try another PNG, JPEG, or WebP proof.");
+      }
     };
     img.src = url;
   }, []);
@@ -420,6 +475,63 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
     let gamutCount = 0;
 
     // Precompute registration pixel offsets (mm -> pixels at active DPI, scaled relative to artwork width)
+    // Cache CMYK plate buffers per (imageVersion, gcrStrength) for instant 60fps sliders
+    const cacheKey = `${imageVersion}-${gcrStrength.toFixed(2)}-${w}x${h}`;
+    let cache = cmykCacheRef.current;
+    if (!cache || cache.key !== cacheKey) {
+      const cBuf = new Float32Array(totalPx);
+      const mBuf = new Float32Array(totalPx);
+      const yBuf = new Float32Array(totalPx);
+      const kBuf = new Float32Array(totalPx);
+      const tacBuf = new Float32Array(totalPx);
+      for (let pIdx = 0; pIdx < totalPx; pIdx++) {
+        const i4 = pIdx * 4;
+        const cmyk = rgbToCmykGcr(s[i4], s[i4 + 1], s[i4 + 2], gcrStrength);
+        cBuf[pIdx] = cmyk.c;
+        mBuf[pIdx] = cmyk.m;
+        yBuf[pIdx] = cmyk.y;
+        kBuf[pIdx] = cmyk.k;
+        tacBuf[pIdx] = cmyk.tac;
+      }
+      cache = { key: cacheKey, w, h, c: cBuf, m: mBuf, y: yBuf, k: kBuf, tac: tacBuf };
+      cmykCacheRef.current = cache;
+    }
+
+    const { c: cBuf, m: mBuf, y: yBuf, k: kBuf, tac: tacBuf } = cache;
+    const bMin = Math.min(breakoutMin, breakoutMax);
+    const bMax = Math.max(breakoutMin, breakoutMax);
+
+    // Resolve Recolor Overlay Palette
+    const [critR, critG, critB]: [number, number, number] =
+      overlayPalette === "colorblind"
+        ? [0, 114, 178] // Okabe-Ito Blue
+        : overlayPalette === "highcontrast"
+        ? [0, 255, 136] // Electric Green
+        : overlayPalette === "custom"
+        ? hexToRgb255(customAlertColor, "EF235F")
+        : [239, 35, 95]; // Standard Vivid Red-Magenta
+
+    const [warnR, warnG, warnB]: [number, number, number] =
+      overlayPalette === "colorblind"
+        ? [230, 159, 0] // Okabe-Ito Orange
+        : overlayPalette === "highcontrast"
+        ? [255, 0, 255] // Electric Magenta
+        : [250, 204, 21]; // Standard Amber-Yellow
+
+    const [brkR, brkG, brkB]: [number, number, number] =
+      overlayPalette === "colorblind"
+        ? [86, 180, 233] // Sky Blue
+        : overlayPalette === "custom"
+        ? hexToRgb255(customAlertColor, "06D6F5")
+        : [6, 214, 245]; // Standard Cyan
+
+    const [gamR, gamG, gamB]: [number, number, number] =
+      overlayPalette === "colorblind"
+        ? [204, 121, 167] // Reddish Purple
+        : overlayPalette === "custom"
+        ? hexToRgb255(customAlertColor, "A3E635")
+        : [163, 230, 53]; // Standard Lime
+
     const pxPerMm = (dpi / 25.4) * (w / 1400);
     const offCx = Math.round(shiftC.x * pxPerMm * 2.2);
     const offCy = Math.round(shiftC.y * pxPerMm * 2.2);
@@ -430,22 +542,27 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
     const offKx = Math.round(shiftK.x * pxPerMm * 2.2);
     const offKy = Math.round(shiftK.y * pxPerMm * 2.2);
 
-    const samplePlate = (px: number, py: number) => {
-      const cx = Math.max(0, Math.min(w - 1, px));
-      const cy = Math.max(0, Math.min(h - 1, py));
-      const idx = (cy * w + cx) * 4;
-      return rgbToCmykGcr(s[idx], s[idx + 1], s[idx + 2], gcrStrength);
-    };
+    const paper =
+      paperStock === "coated"
+        ? { pr: 251, pg: 251, pb: 252, dmax: 0.94 }
+        : paperStock === "uncoated"
+        ? { pr: 244, pg: 240, pb: 232, dmax: 0.84 }
+        : { pr: 214, pg: 186, pb: 146, dmax: 0.78 };
 
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        const i = (y * w + x) * 4;
+        const pIdx = y * w + x;
+        const i = pIdx * 4;
         const r = s[i];
         const g = s[i + 1];
         const b = s[i + 2];
 
-        const cmyk = rgbToCmykGcr(r, g, b, gcrStrength);
-        const tac = cmyk.tac;
+        const cPct = cBuf[pIdx];
+        const mPct = mBuf[pIdx];
+        const yPct = yBuf[pIdx];
+        const kPct = kBuf[pIdx];
+        const tac = tacBuf[pIdx];
+
         if (tac > peakTac) peakTac = tac;
         sumTac += tac;
 
@@ -453,31 +570,34 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
         if (tac > tacLimit + 25) critCount++;
 
         const inBreakout =
-          (cmyk.c >= breakoutMin && cmyk.c <= breakoutMax) ||
-          (cmyk.m >= breakoutMin && cmyk.m <= breakoutMax) ||
-          (cmyk.y >= breakoutMin && cmyk.y <= breakoutMax) ||
-          (cmyk.k >= breakoutMin && cmyk.k <= breakoutMax);
+          (cPct >= bMin && cPct <= bMax) ||
+          (mPct >= bMin && mPct <= bMax) ||
+          (yPct >= bMin && yPct <= bMax) ||
+          (kPct >= bMin && kPct <= bMax);
         if (inBreakout) breakoutCount++;
 
         const outGamut = isOutOfCmykGamut(r, g, b);
         if (outGamut) gamutCount++;
 
-        if (mode === "tac") {
+        if (showOriginal) {
+          o[i] = r;
+          o[i + 1] = g;
+          o[i + 2] = b;
+          o[i + 3] = 255;
+        } else if (mode === "tac") {
           const gray = Math.round(r * 0.299 + g * 0.587 + b * 0.114);
           const dimR = Math.round(gray * 0.45 + r * 0.25);
           const dimG = Math.round(gray * 0.45 + g * 0.25);
           const dimB = Math.round(gray * 0.45 + b * 0.25);
 
           if (tac > tacLimit + 25) {
-            // Critical over-ink: Vivid Red-Magenta
-            o[i] = Math.round(dimR * (1 - overlayOpacity) + 239 * overlayOpacity);
-            o[i + 1] = Math.round(dimG * (1 - overlayOpacity) + 35 * overlayOpacity);
-            o[i + 2] = Math.round(dimB * (1 - overlayOpacity) + 95 * overlayOpacity);
+            o[i] = Math.round(dimR * (1 - overlayOpacity) + critR * overlayOpacity);
+            o[i + 1] = Math.round(dimG * (1 - overlayOpacity) + critG * overlayOpacity);
+            o[i + 2] = Math.round(dimB * (1 - overlayOpacity) + critB * overlayOpacity);
           } else if (tac > tacLimit) {
-            // Warning over-ink: Bright Amber-Yellow
-            o[i] = Math.round(dimR * (1 - overlayOpacity) + 250 * overlayOpacity);
-            o[i + 1] = Math.round(dimG * (1 - overlayOpacity) + 204 * overlayOpacity);
-            o[i + 2] = Math.round(dimB * (1 - overlayOpacity) + 21 * overlayOpacity);
+            o[i] = Math.round(dimR * (1 - overlayOpacity) + warnR * overlayOpacity);
+            o[i + 1] = Math.round(dimG * (1 - overlayOpacity) + warnG * overlayOpacity);
+            o[i + 2] = Math.round(dimB * (1 - overlayOpacity) + warnB * overlayOpacity);
           } else {
             o[i] = dimR;
             o[i + 1] = dimG;
@@ -485,10 +605,15 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
           }
           o[i + 3] = 255;
         } else if (mode === "registration") {
-          const cVal = platesOn.c ? samplePlate(x - offCx, y - offCy).c / 100 : 0;
-          const mVal = platesOn.m ? samplePlate(x - offMx, y - offMy).m / 100 : 0;
-          const yVal = platesOn.y ? samplePlate(x - offYx, y - offYy).y / 100 : 0;
-          const kVal = platesOn.k ? samplePlate(x - offKx, y - offKy).k / 100 : 0;
+          const cIdx = Math.max(0, Math.min(h - 1, y - offCy)) * w + Math.max(0, Math.min(w - 1, x - offCx));
+          const mIdx = Math.max(0, Math.min(h - 1, y - offMy)) * w + Math.max(0, Math.min(w - 1, x - offMx));
+          const yIdx = Math.max(0, Math.min(h - 1, y - offYy)) * w + Math.max(0, Math.min(w - 1, x - offYx));
+          const kIdx = Math.max(0, Math.min(h - 1, y - offKy)) * w + Math.max(0, Math.min(w - 1, x - offKx));
+
+          const cVal = platesOn.c ? cBuf[cIdx] / 100 : 0;
+          const mVal = platesOn.m ? mBuf[mIdx] / 100 : 0;
+          const yVal = platesOn.y ? yBuf[yIdx] / 100 : 0;
+          const kVal = platesOn.k ? kBuf[kIdx] / 100 : 0;
 
           o[i] = Math.round(255 * (1 - Math.min(1, cVal)) * (1 - kVal * 0.92));
           o[i + 1] = Math.round(255 * (1 - Math.min(1, mVal)) * (1 - kVal * 0.92));
@@ -497,10 +622,9 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
         } else if (mode === "breakout") {
           const gray = Math.round(r * 0.3 + g * 0.59 + b * 0.11);
           if (inBreakout) {
-            // Highlight vulnerable 1-4% dots in electric cyan
-            o[i] = Math.round(gray * 0.25 + 6 * 0.75);
-            o[i + 1] = Math.round(gray * 0.25 + 214 * 0.75);
-            o[i + 2] = Math.round(gray * 0.25 + 245 * 0.75);
+            o[i] = Math.round(gray * 0.25 + brkR * 0.75);
+            o[i + 1] = Math.round(gray * 0.25 + brkG * 0.75);
+            o[i + 2] = Math.round(gray * 0.25 + brkB * 0.75);
           } else {
             o[i] = Math.round(gray * 0.55 + r * 0.45);
             o[i + 1] = Math.round(gray * 0.55 + g * 0.45);
@@ -508,34 +632,25 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
           }
           o[i + 3] = 255;
         } else {
-          // Soft-Proof Preview: TVI Midtone Dot Gain + Paper White Point + Gamut Warning
           const applyTvi = (inkPct: number) => {
-            const p = inkPct / 100;
-            const gain = (tviGain / 100) * 4 * p * (1 - p);
-            return Math.min(1, p + gain);
+            const pv = inkPct / 100;
+            const gain = (tviGain / 100) * 4 * pv * (1 - pv);
+            return Math.min(1, pv + gain);
           };
 
-          const cT = applyTvi(cmyk.c);
-          const mT = applyTvi(cmyk.m);
-          const yT = applyTvi(cmyk.y);
-          const kT = applyTvi(cmyk.k);
-
-          // Paper stock tint & max ink density (black point compression)
-          const paper =
-            paperStock === "coated"
-              ? { pr: 251, pg: 251, pb: 252, dmax: 0.94 }
-              : paperStock === "uncoated"
-              ? { pr: 244, pg: 240, pb: 232, dmax: 0.84 }
-              : { pr: 214, pg: 186, pb: 146, dmax: 0.78 };
+          const cT = applyTvi(cPct);
+          const mT = applyTvi(mPct);
+          const yT = applyTvi(yPct);
+          const kT = applyTvi(kPct);
 
           let pr = Math.round(paper.pr * (1 - cT * paper.dmax) * (1 - kT * paper.dmax));
           let pg = Math.round(paper.pg * (1 - mT * paper.dmax) * (1 - kT * paper.dmax));
           let pb = Math.round(paper.pb * (1 - yT * paper.dmax) * (1 - kT * paper.dmax));
 
           if (showGamutWarn && outGamut) {
-            pr = Math.round(pr * 0.35 + 163 * 0.65);
-            pg = Math.round(pg * 0.35 + 230 * 0.65);
-            pb = Math.round(pb * 0.35 + 53 * 0.65);
+            pr = Math.round(pr * 0.35 + gamR * 0.65);
+            pg = Math.round(pg * 0.35 + gamG * 0.65);
+            pb = Math.round(pb * 0.35 + gamB * 0.65);
           }
 
           o[i] = pr;
@@ -600,18 +715,21 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
     tviGain,
     paperStock,
     showGamutWarn,
+    showOriginal,
+    overlayPalette,
+    customAlertColor,
     imageVersion,
   ]);
 
-  // Live Cursor Pixel Loupe
-  const handleCanvasMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  // Live Cursor & Touch Pixel Loupe
+  const probeAtClientPoint = (clientX: number, clientY: number) => {
     const src = sourceCanvasRef.current;
     const dst = displayCanvasRef.current;
     if (!src || !dst) return;
     const rect = dst.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
-    const x = Math.floor(((e.clientX - rect.left) / rect.width) * src.width);
-    const y = Math.floor(((e.clientY - rect.top) / rect.height) * src.height);
+    const x = Math.floor(((clientX - rect.left) / rect.width) * src.width);
+    const y = Math.floor(((clientY - rect.top) / rect.height) * src.height);
     if (x < 0 || y < 0 || x >= src.width || y >= src.height) return;
     const ctx = src.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
@@ -631,34 +749,57 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
     });
   };
 
-  // Export Annotated QC Report PNG
+  const handleCanvasMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    probeAtClientPoint(e.clientX, e.clientY);
+  };
+
+  const handleCanvasTouch = (e: React.TouchEvent<HTMLCanvasElement>) => {
+    const t = e.touches[0];
+    if (t) probeAtClientPoint(t.clientX, t.clientY);
+  };
+
+  // Export Annotated QC Report PNG (with 4096px Safari OOM cap & auto-fit header text)
   const exportQcPng = () => {
     const dst = displayCanvasRef.current;
     if (!dst || dst.width === 0 || dst.height === 0) return;
 
     const bannerH = 72;
+    const rawW = Math.max(dst.width, 640);
+    const rawH = dst.height + bannerH;
+    const clampScale = Math.min(1, 4096 / rawW, 4096 / rawH);
+
     const exp = document.createElement("canvas");
-    exp.width = dst.width;
-    exp.height = dst.height + bannerH;
+    exp.width = Math.max(1, Math.round(rawW * clampScale));
+    exp.height = Math.max(1, Math.round(rawH * clampScale));
     const ctx = exp.getContext("2d");
     if (!ctx) return;
 
+    ctx.scale(clampScale, clampScale);
     ctx.fillStyle = "#0F172A";
-    ctx.fillRect(0, 0, exp.width, bannerH);
+    ctx.fillRect(0, 0, rawW, rawH);
 
+    const titleLine = `PursTech Prepress QC Report — Mode: ${mode.toUpperCase()} (${stats.status})`;
+    let titlePx = 18;
+    ctx.font = `bold ${titlePx}px system-ui, -apple-system, sans-serif`;
+    while (titlePx > 11 && ctx.measureText(titleLine).width > rawW - 36) {
+      titlePx -= 1;
+      ctx.font = `bold ${titlePx}px system-ui, -apple-system, sans-serif`;
+    }
     ctx.fillStyle = "#F8FAFC";
-    ctx.font = "bold 18px system-ui, -apple-system, sans-serif";
-    ctx.fillText(`PursTech Prepress QC Report — Mode: ${mode.toUpperCase()} (${stats.status})`, 20, 30);
+    ctx.fillText(titleLine, 18, 30);
 
+    const metaLine = `File: ${sourceName.slice(0, 48)} | Limit: ${tacLimit}% | Peak TAC: ${stats.peakTac}% | Over-Limit: ${stats.overLimitPct}% | Breakout: ${stats.breakoutPct}% | Gamut: ${stats.outOfGamutPct}%`;
+    let metaPx = 13;
+    ctx.font = `${metaPx}px system-ui, -apple-system, sans-serif`;
+    while (metaPx > 9 && ctx.measureText(metaLine).width > rawW - 36) {
+      metaPx -= 1;
+      ctx.font = `${metaPx}px system-ui, -apple-system, sans-serif`;
+    }
     ctx.fillStyle = "#94A3B8";
-    ctx.font = "13px system-ui, -apple-system, sans-serif";
-    ctx.fillText(
-      `File: ${sourceName.slice(0, 48)} | Limit: ${tacLimit}% | Peak TAC: ${stats.peakTac}% | Over-Limit: ${stats.overLimitPct}% | Breakout: ${stats.breakoutPct}% | Gamut Warn: ${stats.outOfGamutPct}%`,
-      20,
-      54
-    );
+    ctx.fillText(metaLine, 18, 54);
 
-    ctx.drawImage(dst, 0, bannerH);
+    const drawX = Math.round((rawW - dst.width) / 2);
+    ctx.drawImage(dst, drawX, bannerH);
 
     exp.toBlob((blob) => {
       if (!blob) return;
@@ -997,6 +1138,16 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                       <input type="range" min={-0.5} max={0.5} step={0.02} value={shiftY.y} onChange={(e) => setShiftY({ ...shiftY, y: Number(e.target.value) })} className="accent-yellow-400" />
                     </div>
                   </div>
+                  <div>
+                    <div className="flex justify-between text-slate-300">
+                      <span>Black (K) X / Y (mm)</span>
+                      <span className="font-mono">{shiftK.x.toFixed(2)} / {shiftK.y.toFixed(2)}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 mt-1">
+                      <input type="range" min={-0.5} max={0.5} step={0.02} value={shiftK.x} onChange={(e) => setShiftK({ ...shiftK, x: Number(e.target.value) })} className="accent-slate-300" />
+                      <input type="range" min={-0.5} max={0.5} step={0.02} value={shiftK.y} onChange={(e) => setShiftK({ ...shiftK, y: Number(e.target.value) })} className="accent-slate-300" />
+                    </div>
+                  </div>
                 </div>
               </>
             )}
@@ -1018,7 +1169,11 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                     max={3}
                     step={0.5}
                     value={breakoutMin}
-                    onChange={(e) => setBreakoutMin(Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setBreakoutMin(val);
+                      if (val >= breakoutMax) setBreakoutMax(Math.min(8, val + 0.5));
+                    }}
                     className="w-full accent-cyan-400"
                   />
                 </div>
@@ -1033,7 +1188,11 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                     max={8}
                     step={0.5}
                     value={breakoutMax}
-                    onChange={(e) => setBreakoutMax(Number(e.target.value))}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setBreakoutMax(val);
+                      if (val <= breakoutMin) setBreakoutMin(Math.max(0.5, val - 0.5));
+                    }}
                     className="w-full accent-cyan-400"
                   />
                 </div>
@@ -1173,32 +1332,118 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
           <div className="rounded-2xl border border-slate-800 bg-[#0B1120] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="truncate font-medium text-slate-300">{sourceName}</span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={showOriginal}
+                  onClick={() => setShowOriginal((v) => !v)}
+                  className={`rounded-lg border px-2.5 py-1.5 font-semibold transition cursor-pointer ${
+                    showOriginal
+                      ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                      : "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                  }`}
+                >
+                  {showOriginal ? "Showing Original" : "Compare Original"}
+                </button>
                 <button
                   type="button"
                   onClick={exportQcPng}
-                  className="rounded-lg bg-amber-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-400 transition"
+                  className="rounded-lg bg-amber-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-400 transition cursor-pointer"
                 >
                   Download QC Report PNG
                 </button>
                 <button
                   type="button"
                   onClick={exportQcJson}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 transition"
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 transition cursor-pointer"
                 >
                   Export JSON
                 </button>
               </div>
             </div>
 
-            <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-xl border border-slate-800/90 bg-[#050811] p-2">
+            {/* Stage Backdrop & QC Overlay Recolor Bar */}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/60 px-3 py-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-slate-400 font-semibold mr-1">Stage:</span>
+                {STAGE_THEMES.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setStageBg(st.hex)}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border transition cursor-pointer ${
+                      stageBg.toUpperCase() === st.hex
+                        ? "border-amber-400 bg-amber-500/15 text-white"
+                        : "border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600"
+                    }`}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full border border-white/30"
+                      style={{ backgroundColor: st.hex }}
+                      aria-hidden="true"
+                    />
+                    {st.label}
+                  </button>
+                ))}
+                <label className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-slate-800 bg-slate-900 text-slate-300 cursor-pointer" title="Custom Stage Background">
+                  <input
+                    type="color"
+                    value={stageBg}
+                    onChange={(e) => setStageBg(e.target.value)}
+                    className="w-4 h-4 rounded bg-transparent cursor-pointer"
+                  />
+                  <span className="font-mono text-[10px]">{stageBg.toUpperCase()}</span>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-slate-400 font-semibold mr-1">Overlay:</span>
+                {(
+                  [
+                    { id: "standard", label: "Standard" },
+                    { id: "colorblind", label: "Colorblind-Safe" },
+                    { id: "highcontrast", label: "Neon" },
+                    { id: "custom", label: "Custom" },
+                  ] as { id: OverlayPaletteId; label: string }[]
+                ).map((pal) => (
+                  <button
+                    key={pal.id}
+                    type="button"
+                    onClick={() => setOverlayPalette(pal.id)}
+                    className={`px-2 py-1 rounded-md border transition cursor-pointer ${
+                      overlayPalette === pal.id
+                        ? "border-amber-400 bg-amber-500/15 text-white"
+                        : "border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600"
+                    }`}
+                  >
+                    {pal.label}
+                  </button>
+                ))}
+                {overlayPalette === "custom" && (
+                  <input
+                    type="color"
+                    aria-label="Custom overlay alert color"
+                    value={customAlertColor}
+                    onChange={(e) => setCustomAlertColor(e.target.value)}
+                    className="w-5 h-5 rounded bg-transparent cursor-pointer"
+                  />
+                )}
+              </div>
+            </div>
+
+            <div
+              style={{ backgroundColor: `#${safeHex6(stageBg, "050811")}` }}
+              className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-xl border border-slate-800/90 p-2 transition-colors"
+            >
               <canvas
                 ref={displayCanvasRef}
                 aria-label="Interactive Prepress QC Inspection Canvas"
                 onMouseMove={handleCanvasMove}
                 onClick={handleCanvasMove}
+                onTouchStart={handleCanvasTouch}
+                onTouchMove={handleCanvasTouch}
                 onMouseLeave={() => setProbe(null)}
-                className="max-h-[500px] w-auto max-w-full cursor-crosshair rounded shadow-2xl"
+                className="max-h-[500px] w-auto max-w-full cursor-crosshair rounded shadow-2xl touch-none"
               />
             </div>
 
