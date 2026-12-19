@@ -142,7 +142,7 @@ export default function PassportPhotoClient() {
         <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
             <span className="text-xl font-black tracking-tight text-white">Purs<span className="text-[#6C3AFF]">Tech</span></span>
-            <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] border border-[#6C3AFF]/30">50+ Tools</span>
+            <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] border border-[#6C3AFF]/30">76+ Tools</span>
           </Link>
           <div className="flex items-center gap-4 text-xs font-semibold text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">← All Tools</Link>

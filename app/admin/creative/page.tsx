@@ -142,7 +142,7 @@ export default function AdminCreativePage() {
   // Launch Film Generator controls (scoped cleanly to Launch Films tab)
   const [launchRatios, setLaunchRatios] = useState("1x1,9x16");
   const [launchHook, setLaunchHook] = useState("Too many logins. Too many paywalls.");
-  const [launchTagline, setLaunchTagline] = useState("74+ Free Browser Tools · Zero Uploads");
+  const [launchTagline, setLaunchTagline] = useState("76+ Free Browser Tools · Zero Uploads");
   const [renderingLaunch, setRenderingLaunch] = useState(false);
   const [launchBanner, setLaunchBanner] = useState("");
 
@@ -227,7 +227,7 @@ export default function AdminCreativePage() {
           inputs: {
             ratios: launchRatios,
             headline_hook: launchHook.trim() || "Too many logins. Too many paywalls.",
-            tagline: launchTagline.trim() || "74+ Free Browser Tools · Zero Uploads",
+            tagline: launchTagline.trim() || "76+ Free Browser Tools · Zero Uploads",
           },
         }),
       });

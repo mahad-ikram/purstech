@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "Read PursTech's Terms of Service — rules for using our 50+ free online tools, acceptable use policy, Pro subscription terms, disclaimers and liability limits.",
+    "Read PursTech's Terms of Service — rules for using our 76+ free online tools, acceptable use policy, Pro subscription terms, disclaimers and liability limits.",
   alternates: { canonical: "/terms" },
   openGraph: {
     type:        "website",
@@ -257,7 +257,7 @@ export default function TermsPage() {
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            76+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

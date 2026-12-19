@@ -39,7 +39,7 @@ const COLLECTION_SCHEMA = {
   "@context": "https://schema.org", "@type": "CollectionPage",
   "@id": "https://www.purstech.com/tools/#collectionpage",
   name: "All Free Online Tools — PursTech",
-  description: "70+ free online tools across 8 categories — PDF, image, developer, SEO, AI, finance, security and text. No login required.",
+  description: "76+ free online tools across 9 categories — PDF, image, developer, SEO, AI, finance, security, text, and print & packaging. No login required.",
   url: "https://www.purstech.com/tools",
   mainEntity: { "@id": "https://www.purstech.com/#toollist" },
   inLanguage: "en-US",
@@ -210,8 +210,8 @@ const HERO = (
               </span>
             </h1>
             <p className="text-gray-500 text-lg max-w-2xl mx-auto mb-5">
-              <strong className="text-white">70+ tools</strong> across 8 categories —
-              PDF, image, developer, SEO, AI, finance, security and text.
+              <strong className="text-white">76+ tools</strong> across 9 categories —
+              PDF, image, developer, SEO, AI, finance, security, text, and print & packaging.
               No login. No limits. All free.
             </p>
 

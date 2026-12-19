@@ -71,11 +71,13 @@ const BATCH10_SLUGS = [
   "schema-generator",
   "jwt-decoder",
   "invoice-generator",
+  "amazon-barcode-generator",
+  "prepress-qc-inspector",
 ];
 
 // ── Category pages (exist at /categories/[slug]) ──────────────────────────────
 const CATEGORY_SLUGS = [
-  "text", "image", "dev", "seo", "ai", "finance", "security", "pdf",
+  "text", "image", "dev", "seo", "ai", "finance", "security", "pdf", "print",
 ];
 
 // ── Blog posts (18 — 10 original + 8 added June–July 2026) ───────────────────
@@ -120,6 +122,8 @@ const BLOG_SLUGS = [
   "how-to-fix-google-adsense-low-value-content",
   "best-free-ai-image-upscalers",
   "best-free-ai-photo-colorizers",
+  "amazon-fnsku-barcode-requirements",
+  "prepress-tac-ink-limits-guide",
 ];
 
 // ── Recently published blog slugs — get higher priority + weekly frequency ────
@@ -146,13 +150,15 @@ const NEW_BLOG_SLUGS = new Set([
   "merge-pdf-files-without-uploading",
   "loan-calculator-with-extra-payments",
   "webp-vs-jpeg-vs-png-2026",
+  "amazon-fnsku-barcode-requirements",
+  "prepress-tac-ink-limits-guide",
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Stable per-content dates so lastModified stops changing every request
   // (dynamic dates train Googlebot to ignore lastModified & waste crawl budget).
   // Bump these ONLY when the underlying pages actually change.
-  const TOOLS_REV      = new Date("2026-12-09");  // last tool-content revision (SEO batches)
+  const TOOLS_REV      = new Date("2026-12-17");  // last tool-content revision (SEO batches)
   const DEC13_TOOL_REV = new Date("2026-12-13");  // Phase 1 (4 FAQ schemas) + Phase 2 (5 Technical Spec sections)
   const DEC13_UPDATED_TOOL_SLUGS = new Set([
     "hex-text-converter",
@@ -165,9 +171,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "image-colorizer",
     "adsense-checker",
   ]);
-  const CATEGORIES_REV = new Date("2026-06-15");  // category pages last touched
+  const CATEGORIES_REV = new Date("2026-12-17");  // category pages last touched
   const STATIC_REV     = new Date("2026-06-15");  // about/privacy/terms rarely change
-  const BLOG_REV       = new Date("2026-12-09");  // newest blog batch (GIMP/Canva, TinyPNG)
+  const BLOG_REV       = new Date("2026-12-17");  // newest blog batch (GIMP/Canva, TinyPNG)
 
   // ── Core pages (8) ──────────────────────────────────────────────────────────
   const corePages: MetadataRoute.Sitemap = [
@@ -233,7 +239,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  // Grand total: 8 core + 10 new tools + 40 established tools + 8 categories + 18 blog = 84 URLs
+  // Grand total: 8 core + 76 tools + 9 categories + 41 live blogs (38 data.ts + 3 editorial drafts) = 134 canonical URLs
   return [
     ...corePages,
     ...newToolPages,

@@ -1,9 +1,10 @@
 {
-  "generated_at": "2026-12-15T13:24:17.304720+00:00",
-  "tools_count": 74,
+  "generated_at": "2026-12-17T18:39:49.037085+00:00",
+  "tools_count": 76,
   "fingerprints": {
     "/tools/adsense-checker": "2c223fee97bf5f4f",
     "/tools/age-calculator": "1cf08bafce7f141f",
+    "/tools/amazon-barcode-generator": "a89eb05f6b8f290b",
     "/tools/background-remover": "33cd54f0a65e827f",
     "/tools/base64-encoder": "56bdc518c01b328d",
     "/tools/bmi-calculator": "9c4100bf1f67cacf",
@@ -54,6 +55,7 @@
     "/tools/pdf-splitter": "e33d1dad448ea551",
     "/tools/pdf-to-word": "a955c17c08bef857",
     "/tools/percentage-calculator": "aab6509ebc29b01b",
+    "/tools/prepress-qc-inspector": "4f9c91196840fd74",
     "/tools/qr-code-generator": "513d59faccc2ec02",
     "/tools/readability-checker": "9d02f07732d9045f",
     "/tools/regex-tester": "b731c0117ff22272",

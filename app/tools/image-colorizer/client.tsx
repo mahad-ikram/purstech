@@ -537,7 +537,7 @@ export default function ImageColorizerClient({ children }: { children?: React.Re
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            74+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            76+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

@@ -127,7 +127,7 @@ def main() -> int:
         issues.append({"surface": "app/blog/data.ts", "orphaned_sitemap_blogs": missing_data_blogs})
 
     total_blogs_live = len(data_blogs) + (len(draft_blogs) if dynamic_sm else 0)
-    total_urls = 8 + len(disk_tools) + 8 + (len(set(sm_blogs + draft_blogs)) if dynamic_sm else len(sm_blogs))
+    total_urls = 8 + len(disk_tools) + 9 + (len(set(sm_blogs + draft_blogs)) if dynamic_sm else len(sm_blogs))
     passed = len(issues) == 0
     summary = f"Audited {len(disk_tools)} tools, {total_blogs_live} blogs ({total_urls} canonical URLs). Issues: {len(issues)}."
     print(summary)

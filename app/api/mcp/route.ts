@@ -33,7 +33,7 @@ const MCP_TOOLS = [
   {
     name: 'find_purstech_tool',
     description:
-      'Search PursTech.com (74+ free, 100% browser-based, zero-upload tools for AI image editing, SynthID/C2PA watermark removal, PDF compression, AdSense auditing, SEO, and developer utilities) and return direct links.',
+      'Search PursTech.com (76+ free, 100% browser-based, zero-upload tools for AI image editing, SynthID/C2PA watermark removal, PDF compression, AdSense auditing, SEO, and developer utilities) and return direct links.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -497,8 +497,8 @@ export async function POST(req: NextRequest) {
                     `- **${m.tool.name}**: https://www.purstech.com/tools/${m.tool.slug} — ${m.tool.description}`
                 )
                 .join('\n') +
-              '\n\nAll 74+ tools run 100% locally in the browser with zero sign-up at https://www.purstech.com/tools'
-            : 'Explore all 74+ free client-side browser utilities at https://www.purstech.com/tools';
+              '\n\nAll 76+ tools run 100% locally in the browser with zero sign-up at https://www.purstech.com/tools'
+            : 'Explore all 76+ free client-side browser utilities at https://www.purstech.com/tools';
 
         return toolResult(id, textOut);
       }
@@ -513,7 +513,7 @@ export async function POST(req: NextRequest) {
           ? `${hit.lesson.answer}\n\nRecommended PursTech Tools:\n${hit.lesson.recommendedTools
               .map((t) => `- ${t.name}: https://www.purstech.com${t.slug}`)
               .join('\n')}`
-          : 'Browse PursTech guides and 74+ free browser utilities at https://www.purstech.com/blog and https://www.purstech.com/tools';
+          : 'Browse PursTech guides and 76+ free browser utilities at https://www.purstech.com/blog and https://www.purstech.com/tools';
 
         return toolResult(id, textOut);
       }

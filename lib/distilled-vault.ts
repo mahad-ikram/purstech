@@ -11,6 +11,20 @@ export interface ToolCatalogItem {
 
 export const PURSTECH_TOOL_CATALOG: ToolCatalogItem[] = [
   {
+    "icon": "📦",
+    "name": "Amazon FBA Barcode Studio",
+    "slug": "amazon-barcode-generator",
+    "category": "print",
+    "description": "Generate Amazon FNSKU, UPC-A, EAN-13, ISBN-13, ITF-14 vectors and Avery 5160 30-up / A4 24-up PDF label sheets locally."
+  },
+  {
+    "icon": "🔬",
+    "name": "Prepress QC Inspector",
+    "slug": "prepress-qc-inspector",
+    "category": "print",
+    "description": "Inspect Total Area Coverage (TAC 240%–320%) ink-limit heatmaps, ±0.50mm CMYK plate shifts, 1–4% flexo breakout dots, and print soft-proofs locally."
+  },
+  {
     "icon": "⌨️",
     "name": "Typing Speed & Code Test",
     "slug": "typing-speed-test",

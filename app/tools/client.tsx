@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTrackTool } from "@/hooks/useTrackTool"; // ✅ Rule 3
 
-// ─── All 50+ live tools ────────────────────────────────────────────────────────
+// ─── All 76+ live tools ────────────────────────────────────────────────────────
 // batch field drives "Newest" sort: higher = more recent
 const ALL_TOOLS = [
   // Text Tools (5)
@@ -90,6 +90,9 @@ const ALL_TOOLS = [
   // AI Tools (2)
   { name:"Grammar Checker",           slug:"grammar-checker",            category:"ai",       icon:"✓",  desc:"Check grammar, spelling and style with LanguageTool's 6,000+ rules, error breakdown chart and passive voice detector.", badge:"🆕 New",  batch:9 },
   { name:"Readability Checker",       slug:"readability-checker",        category:"ai",       icon:"📊", desc:"Analyse readability with 7 formulas, target audience mode, sentence difficulty map and famous text benchmarks.",        badge:"🆕 New",  batch:9 },
+  // Print & Packaging Tools (2)
+  { name:"Amazon FBA Barcode Studio", slug:"amazon-barcode-generator",   category:"print",    icon:"📦", desc:"Generate Amazon FNSKU, UPC-A, EAN-13, ISBN-13, ITF-14 vectors and Avery 5160 30-up / A4 24-up PDF label sheets locally.", badge:"🆕 New",  batch:14 },
+  { name:"Prepress QC Inspector",     slug:"prepress-qc-inspector",      category:"print",    icon:"🔬", desc:"Run Total Area Coverage (TAC 240%–320%) ink heatmaps, ±0.50mm CMYK plate shift simulations, and 1–4% breakout dot checks.", badge:"🆕 New",  batch:14 },
 ];
 
 // ✅ Categories now include desc for SEO and rich content per section
@@ -103,6 +106,7 @@ const CATEGORIES = [
   { id:"finance",  label:"Finance",     icon:"💰", desc:"Loan, mortgage, compound interest, currency, tip, BMI, unit, age and time-zone calculators."                 },
   { id:"security", label:"Security",    icon:"🔒", desc:"Password generation, SSL certificate checking and IP address lookup for security-conscious professionals."   },
   { id:"text",     label:"Text",        icon:"📝", desc:"Word counting, case conversion, diff checking, Lorem Ipsum generation and text-to-speech for writers."       },
+  { id:"print",    label:"Print & Pack",icon:"📦", desc:"Amazon FBA barcodes, GS1/UPC label sheets, TAC ink-limit heatmaps and prepress QC preflight tools."         },
 ].map(c => ({
   ...c,
   count: c.id === "all" ? ALL_TOOLS.length : ALL_TOOLS.filter(t => t.category === c.id).length,
@@ -467,7 +471,7 @@ export default function AllToolsClient({ children }: { children?: React.ReactNod
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            76+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

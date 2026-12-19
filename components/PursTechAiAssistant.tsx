@@ -299,10 +299,10 @@ export default function PursTechAiAssistant() {
           role: 'assistant',
           text: matchedT.length
             ? `Here is the best tool on PursTech for your task: **${matchedT[0].name}**. Everything runs locally in your browser with zero file uploads.`
-            : 'You can explore all 50+ free browser tools below:',
+            : 'You can explore all 76+ free browser tools below:',
           matchedTools: matchedT.length
             ? matchedT
-            : [{ name: 'Browse All 50+ Tools', slug: '/tools', reason: 'Explore all 8 tool categories' }],
+            : [{ name: 'Browse All 76+ Tools', slug: '/tools', reason: 'Explore all 9 tool categories' }],
           matchedBlogs: matchedB
         }
       ]);
@@ -467,7 +467,7 @@ export default function PursTechAiAssistant() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a question or search 50+ tools..."
+              placeholder="Ask a question or search 76+ tools..."
               className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0A0A14] px-3 py-2 text-xs text-white placeholder-gray-500 focus:border-[#6C3AFF] focus:outline-none"
             />
             <button

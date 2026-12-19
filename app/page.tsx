@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     url:         "https://www.purstech.com",
     siteName:    "PursTech",
     title:       "PursTech — 70+ Free Online Tools. No Login. No Limits.",
-    description: "70+ free tools across 8 categories — PDF, image, dev, SEO, AI, finance, security and text. No account needed. Works in your browser.",
+    description: "76+ free tools across 9 categories — PDF, image, dev, SEO, AI, finance, security, text, and print & packaging. No account needed. Works in your browser.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "PursTech — 70+ Free Online Tools" }],
   },
 
@@ -60,7 +60,7 @@ const FAQ_SCHEMA = {
     { "@type": "Question", name: "Are my files and data kept private?",
       acceptedAnswer: { "@type": "Answer", text: "Yes. All PursTech tools run entirely in your browser. Files are processed locally on your device and never uploaded to any server. We have no access to your files, documents, or the content you use in the tools. Everything stays on your device." } },
     { "@type": "Question", name: "What tools does PursTech offer?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech offers 70+ free tools across 8 categories: Text Tools (word counter, case converter, lorem ipsum, diff checker), Developer Tools (JSON formatter, regex tester, base64 encoder, SVG editor, markdown editor, QR code generator), Image Tools (image compressor, background remover, image resizer, favicon generator, OCR), SEO Tools (meta tag generator, robots.txt generator, sitemap generator), PDF Tools (compress, merge, split, convert), Finance Tools (loan, mortgage, currency, compound interest), Security Tools (password generator, SSL checker, IP lookup), and AI Tools (grammar checker, readability checker)." } },
+      acceptedAnswer: { "@type": "Answer", text: "PursTech offers 76+ free tools across 9 categories: Text Tools (word counter, case converter, lorem ipsum, diff checker), Developer Tools (JSON formatter, regex tester, base64 encoder, SVG editor, markdown editor, QR code generator), Image Tools (image compressor, background remover, image resizer, favicon generator, OCR), SEO Tools (meta tag generator, robots.txt generator, sitemap generator), PDF Tools (compress, merge, split, convert), Finance Tools (loan, mortgage, currency, compound interest), Security Tools (password generator, SSL checker, IP lookup), AI Tools (grammar checker, readability checker), and Print & Packaging Tools (Amazon FBA barcode generator, prepress TAC QC inspector)." } },
     { "@type": "Question", name: "Do the tools work on mobile phones?",
       acceptedAnswer: { "@type": "Answer", text: "Yes. All PursTech tools are fully mobile-responsive and work on smartphones and tablets. The interface adapts to any screen size. You can compress images, format JSON, check grammar, and use all 70+ tools directly from your phone's browser." } },
     { "@type": "Question", name: "Is there a usage limit?",

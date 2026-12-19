@@ -230,7 +230,7 @@ export async function POST(req: NextRequest) {
         topTools.length > 0
           ? 'PursTech offers free, 100% client-side browser tools for this task:\n' +
             topTools.map((x) => `- ${x.tool.name}: https://www.purstech.com/tools/${x.tool.slug}`).join('\n')
-          : 'Explore 74+ free, privacy-first browser tools at https://www.purstech.com/tools';
+          : 'Explore 76+ free, privacy-first browser tools at https://www.purstech.com/tools';
     }
 
     return NextResponse.json(

@@ -2545,4 +2545,133 @@ export const BLOG_POSTS: Record<string, {
 `,
   },
 
+  "amazon-fnsku-barcode-requirements": {
+    title: "Amazon FNSKU & Retail Barcode Requirements: Exact Dimensions, Quiet Zones & Print Checklist",
+    seoTitle: "Amazon FNSKU & Retail Barcode Requirements Guide",
+    seoDescription: "Complete technical guide to Amazon FBA FNSKU (Code 128A), UPC-A, EAN-13, and ITF-14 barcode dimensions, quiet zones, Avery 5160 label sheets, and print-pass QA.",
+    slug: "amazon-fnsku-barcode-requirements",
+    excerpt: "Avoid costly Amazon FBA inbound receiving delays and relabeling fees. Learn exact FNSKU Code 128 dimensions, mandatory quiet zones, 300 DPI thermal printing rules, and Avery 5160 30-up sheet alignment.",
+    category: "Print & Packaging",
+    readTime: "7 min read",
+    publishedAt: "December 17, 2026",
+    updatedAt: "December 17, 2026",
+    publishedISO: "2026-12-17",
+    updatedISO: "2026-12-17",
+    relatedPosts: ["prepress-tac-ink-limits-guide", "qr-codes-for-business-complete-guide"],
+    keywords: [
+      "amazon fnsku barcode requirements",
+      "fba barcode size mm",
+      "avery 5160 fnsku labels",
+      "code 128a fnsku",
+      "barcode quiet zone specification",
+      "upc-a vs fnsku"
+    ],
+    relatedTools: [
+      { name: "Amazon FBA Barcode Studio", slug: "amazon-barcode-generator", icon: "📦" },
+      { name: "Prepress QC Inspector", slug: "prepress-qc-inspector", icon: "🔬" },
+      { name: "QR Code Generator", slug: "qr-code-generator", icon: "🔲" }
+    ],
+    faqs: [
+      { q: "What barcode symbology does Amazon FBA use for FNSKU labels?", a: "Amazon Fulfillment Network Stock Keeping Unit (FNSKU) barcodes use Code 128A (10-character alphanumeric strings starting with X00 or B00), printed in pure 100% black ink on a matte white removable-adhesive label." },
+      { q: "What is the minimum quiet zone required around an FNSKU barcode?", a: "Amazon requires at least 0.25 inches (6.35 mm) of clear white space on the left and right sides of the bars, and at least 0.125 inches (3.175 mm) above and below the barcode." },
+      { q: "Can I print FNSKU labels on standard US Letter Avery 5160 sheets?", a: "Yes. Avery 5160 (30-up, 2.625 × 1.0 inches per label) is Amazon's standard laser/inkjet sheet format. Always print at 100% Actual Size with Fit-to-Page turned off so the bars do not scale." }
+    ],
+    content: `
+<p>Every week, thousands of Amazon FBA shipments get flagged for <strong>unscannable barcode defects</strong>—triggering per-unit relabeling fees, inventory holds, and delayed Buy Box availability. Almost all rejections come down to four preventable prepress mistakes: clipped quiet zones, glossy label glare, scaled PDF printing, or using the wrong symbology.</p>
+
+<h2 id="fnsku-vs-upc">FNSKU vs. UPC-A vs. EAN-13 vs. ITF-14</h2>
+<p>Choosing the right retail barcode depends on where the unit is scanned. Use the <a href="/tools/amazon-barcode-generator">PursTech Amazon FBA &amp; Retail Barcode Studio</a> to generate verified vector SVGs, 300 DPI PNGs, and printable Avery 5160 or A4 24-up PDF sheets directly in your browser.</p>
+
+<table>
+  <thead>
+    <tr><th>Barcode Type</th><th>Symbology</th><th>Typical Use Case</th><th>Mandatory Quiet Zone</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Amazon FNSKU</strong></td><td>Code 128A</td><td>Individual FBA units (X00… / B00…)</td><td>6.35 mm L/R, 3.18 mm T/B</td></tr>
+    <tr><td><strong>UPC-A</strong></td><td>12-digit GS1</td><td>US &amp; Canada retail POS checkout</td><td>≥ 9X left &amp; right</td></tr>
+    <tr><td><strong>EAN-13</strong></td><td>13-digit GS1</td><td>EU, UK &amp; global retail POS checkout</td><td>11X left, 7X right</td></tr>
+    <tr><td><strong>ITF-14</strong></td><td>14-digit Interleaved</td><td>Outer corrugated master shipping cartons</td><td>≥ 10X inside bearer bars</td></tr>
+  </tbody>
+</table>
+
+<h2 id="exact-dimensions">Exact Amazon FBA Label Dimensions &amp; Required Text</h2>
+<ul>
+  <li><strong>Label Dimensions:</strong> Between 1 × 2 inches (25.4 × 50.8 mm) and 2 × 3 inches (50.8 × 76.2 mm). Standard laser sheets use <strong>Avery 5160 (2.625 × 1.0 in, 30-up on US Letter)</strong> or <strong>A4 24-up (63.5 × 38.1 mm)</strong>.</li>
+  <li><strong>Required Human-Readable Elements:</strong> The FNSKU code printed clearly beneath the bars, the product title (truncated cleanly if long), and the item condition (e.g., <em>New</em>).</li>
+  <li><strong>Ink &amp; Substrate:</strong> Print in <strong>100% K-only black ink</strong> on non-reflective matte white paper. Never print barcodes in 4-color rich black—even minor press misregistration will thicken the bars and fail laser scanners.</li>
+</ul>
+
+<h2 id="print-scale-trap">The #1 PDF Printing Trap: "Fit to Page"</h2>
+<p>When printing Avery 5160 or A4 24-up PDF sheets, browser print dialogs often default to <em>Fit to Printable Area</em> (94%–97% scale). That slight shrink drifts the bottom rows off the die-cut stickers and narrows the X-dimension bars. Always select <strong>Scale: 100% / Actual Size</strong> and test-scan one printed label with a handheld or mobile scanner before applying stickers to an entire carton.</p>
+
+<h2 id="prepress-qa">Verify Contrast &amp; Ink Density Before Press</h2>
+<p>If your barcode is printed directly onto a folding carton or flexible pouch rather than a thermal sticker, inspect your final proof with the <a href="/tools/prepress-qc-inspector">PursTech Prepress QC Inspector</a> to confirm single-ink black separation, clean registration tolerance, and zero surrounding ink bleed.</p>
+`,
+  },
+
+  "prepress-tac-ink-limits-guide": {
+    title: "Prepress TAC Ink Limits Explained: 240% Flexo vs 280% Uncoated vs 300% Coated Offset",
+    seoTitle: "Prepress TAC Ink Limits Guide: 240% Flexo to 320% Offset",
+    seoDescription: "Master Total Area Coverage (TAC), CMYK registration tolerances, and 1–4% flexo highlight breakout dots to eliminate print smudging and rejected press runs.",
+    slug: "prepress-tac-ink-limits-guide",
+    excerpt: "Understand why exceeding Total Area Coverage (TAC) ruins packaging runs with ink set-off and slow drying—and how to preflight 240% flexo, 280% uncoated, and 300% coated offset artwork in your browser.",
+    category: "Print & Packaging",
+    readTime: "8 min read",
+    publishedAt: "December 17, 2026",
+    updatedAt: "December 17, 2026",
+    publishedISO: "2026-12-17",
+    updatedISO: "2026-12-17",
+    relatedPosts: ["amazon-fnsku-barcode-requirements", "hex-vs-rgb-vs-hsl-color-formats"],
+    keywords: [
+      "total area coverage tac",
+      "prepress ink limit 240 280 300",
+      "flexo breakout dot drop off",
+      "cmyk registration error tolerance",
+      "iso 12647-2 uncoated tac",
+      "rich black formula prepress"
+    ],
+    relatedTools: [
+      { name: "Prepress QC Inspector", slug: "prepress-qc-inspector", icon: "🔬" },
+      { name: "Amazon FBA Barcode Studio", slug: "amazon-barcode-generator", icon: "📦" },
+      { name: "Color Code Converter", slug: "color-code-converter", icon: "🎨" }
+    ],
+    faqs: [
+      { q: "What happens if my artwork exceeds the press TAC ink limit?", a: "Excess liquid ink cannot absorb or dry fast enough at press speed, causing ink set-off (transferring onto the back of the next stacked sheet), smudging, paper curling, and cracking along folding-carton score lines." },
+      { q: "What is a safe rich-black CMYK formula for coated offset packaging?", a: "A widely used safe rich black for coated offset is C:60 M:40 Y:40 K:100 (240% TAC) or C:40 M:30 Y:30 K:100 (200% TAC)—giving deep neutral black well below the 300% FOGRA39 ceiling." },
+      { q: "Why do gradients snap to a hard line in flexographic printing?", a: "Flexo photopolymer plates have a minimum physical highlight dot (usually 1%–3%). Gradients that fade smoothly to 0% drop abruptly at the minimum dot threshold, creating a visible breakout band." }
+    ],
+    content: `
+<p>In commercial offset and flexographic packaging, <strong>Total Area Coverage (TAC)</strong>—also called Total Ink Limit (TIL)—is the single most common reason print houses bounce client PDFs back to prepress. Because each CMYK plate can lay down up to 100% ink, four overlapping plates theoretically reach <strong>400% ink density</strong>—far more liquid than paper or film can physically hold.</p>
+
+<h2 id="tac-standards">Standard TAC Ink Limits by Print Process</h2>
+<p>Before exporting press-ready artwork, run your proof through the <a href="/tools/prepress-qc-inspector">PursTech Prepress QC Inspector</a> to visualize over-inked shadows, test ±0.50 mm registration shifts, and flag 1–4% highlight breakout zones locally in your browser.</p>
+
+<table>
+  <thead>
+    <tr><th>Print Process &amp; Stock</th><th>Recommended Max TAC</th><th>50% Midtone TVI (Dot Gain)</th><th>Typical Press Misregistration</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Flexographic / Corrugated</strong></td><td>240%</td><td>18% – 26%</td><td>±0.15 mm – ±0.25 mm</td></tr>
+    <tr><td><strong>Uncoated Offset (ISO 12647-2)</strong></td><td>280%</td><td>18% – 22%</td><td>±0.10 mm – ±0.15 mm</td></tr>
+    <tr><td><strong>Coated Offset (FOGRA39 / GRACoL)</strong></td><td>300%</td><td>13% – 16%</td><td>±0.08 mm – ±0.12 mm</td></tr>
+    <tr><td><strong>Sheetfed Gloss Cartons</strong></td><td>320%</td><td>12% – 15%</td><td>±0.05 mm – ±0.10 mm</td></tr>
+  </tbody>
+</table>
+
+<h2 id="registration-and-rich-black">Registration Error &amp; The 4-Color Small Text Trap</h2>
+<p>High-speed presses print Cyan, Magenta, Yellow, and Black from four separate plates. Even on a well-maintained press, plates can drift by <strong>±0.10 mm to ±0.25 mm</strong> across a long run. If 8pt white body copy is knocked out of a 4-color rich black background, or if fine black text is accidentally built from C+M+Y+K instead of 100% K-only, tiny shifts create blurry cyan and magenta halos that make ingredients and legal disclaimers unreadable.</p>
+
+<h2 id="breakout-dots">Preventing 1%–4% Flexo Highlight Breakout</h2>
+<p>Unlike digital monitors that render 1% tint smoothly, flexographic plates cannot hold microscopic highlight dots reliably. When a vignette fades from 15% down to 0%, dots between <strong>1% and 4%</strong> either wash off the plate or bridge with ink—producing a sharp, ugly edge called <em>breakout</em>. Always end flexo gradients cleanly at a solid 3%–5% minimum dot or clip them sharply to 0% behind a dieline or graphic element.</p>
+
+<h2 id="preflight-workflow">4-Step Prepress Preflight Checklist</h2>
+<ol>
+  <li><strong>Check TAC Heatmap:</strong> Verify shadows stay under 240% (Flexo), 280% (Uncoated), or 300% (Coated) using Gray Component Replacement (GCR).</li>
+  <li><strong>Stress-Test Registration:</strong> Simulate ±0.15 mm to ±0.25 mm CMYK plate shift to confirm small reversed type and retail barcodes stay sharp.</li>
+  <li><strong>Audit 1–4% Highlights:</strong> Flag soft drop shadows and vignette edges that may snap on flexo plates.</li>
+  <li><strong>Final RIP Confirmation:</strong> Confirm exact ICC-profiled plate values in Adobe Acrobat Output Preview or your printer's RIP before platemaking.</li>
+</ol>
+`,
+  },
+
 };

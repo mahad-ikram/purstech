@@ -89,6 +89,9 @@ const ALL_TOOLS = [
   // ── AI (2) ────────────────────────────────────────────────────────────────
   { icon:"✓",  name:"Grammar Checker",            slug:"grammar-checker",            category:"ai",       badge:"🆕 New",  desc:"Check grammar, spelling, style and passive voice using LanguageTool."            },
   { icon:"📊", name:"Readability Checker",        slug:"readability-checker",        category:"ai",       badge:"🆕 New",  desc:"Analyze text readability with 7 formulas and audience targeting."                },
+  // ── Print & Packaging (2) ─────────────────────────────────────────────────
+  { icon:"📦", name:"Amazon FBA Barcode Studio",  slug:"amazon-barcode-generator",   category:"print",    badge:"🆕 New",  desc:"Generate Amazon FNSKU, UPC-A, EAN-13, ITF-14 & Avery 5160 30-up PDF label sheets locally." },
+  { icon:"🔬", name:"Prepress QC Inspector",      slug:"prepress-qc-inspector",      category:"print",    badge:"🆕 New",  desc:"Inspect TAC ink limits (240%–320%), ±0.50mm CMYK registration shift & 1–4% breakout dots." },
 ];
 
 // ─── Category metadata ────────────────────────────────────────────────────────
@@ -136,6 +139,11 @@ const CATEGORY_META: Record<string, {
     name:"PDF Tools", icon:"📄", color:"from-orange-600 to-orange-400",
     description:"Compress, convert, merge and split PDF files online free.",
     longDesc:"Everything you need to work with PDFs. Compress file sizes by up to 80%, convert to Word, merge multiple documents, split pages and convert text to PDF — all free, no upload limits.",
+  },
+  print: {
+    name:"Print & Packaging", icon:"📦", color:"from-amber-600 to-orange-400",
+    description:"Amazon FBA barcodes, GS1/UPC labels, TAC ink heatmaps & prepress QC.",
+    longDesc:"Professional print, packaging, and e-commerce prepress utilities running 100% locally in your browser. Generate FNSKU, UPC-A, EAN-13, and Avery 5160 PDF sheets, inspect Total Area Coverage (TAC) ink limits, and simulate CMYK plate registration shifts with zero file uploads.",
   },
 };
 
@@ -283,6 +291,22 @@ const CATEGORY_EDITORIAL: Record<string, {
       { title: "How to Compress a PDF Without Losing Quality", slug: "compress-pdf-without-losing-quality", readTime: "7 min read" },
       { title: "How to Merge PDF Files Privately Without Uploading", slug: "merge-pdf-files-without-uploading", readTime: "6 min read" },
       { title: "Best Free PDF Mergers Tested for Privacy & Speed", slug: "best-free-pdf-mergers", readTime: "8 min read" }
+    ]
+  },
+  print: {
+    heading: "Browser-Local Prepress QC & Retail Barcode Generation for Packaging Teams",
+    paragraphs: [
+      "Packaging designers, prepress operators, and Amazon FBA sellers lose thousands of dollars every year to preventable print-room rejections: barcodes with clipped quiet zones, over-inked rich blacks that smudge on flexo or uncoated stock, and fine reversed type that blurs when CMYK plates shift by 0.20 mm on press. PursTech's Print & Packaging suite brings Esko-inspired preflight diagnostics and retail barcode studios directly into your browser with zero software subscriptions.",
+      "Every pixel analysis and vector barcode export executes 100% locally in browser RAM. Confidential client packaging proofs, unreleased SKU labels, and proprietary dielines never touch a remote server. Generate exact-millimeter SVG vectors, 300 DPI PNGs, and Avery 5160 (30-up Letter) or A4 (24-up) printable PDF sheets for FNSKU, UPC-A, EAN-13, ISBN-13, and ITF-14—or run real-time TAC ink-limit heatmaps (240% Flexo to 320% Sheetfed) and 1–4% highlight breakout checks before sending files to your print house."
+    ],
+    faqs: [
+      { q: "Are my packaging proofs or FNSKU lists uploaded to a server?", a: "No. Both the Amazon FBA Barcode Studio and Prepress QC Inspector execute 100% locally in your browser using client-side JavaScript, HTML5 Canvas, and pdf-lib." },
+      { q: "Do exported Avery 5160 PDF sheets align with real thermal and laser label stock?", a: "Yes. Sheets are calculated in exact PostScript points (72 pt = 1 inch) matching US Letter 30-up (2.625 × 1.0 in) and A4 24-up templates. Always print at 100% Actual Size with Fit-to-Page disabled." },
+      { q: "What TAC ink limit should I select for my packaging job?", a: "Use 240% for flexographic and corrugated packaging, 280% for uncoated offset (ISO 12647-2), 300% for coated offset (FOGRA39/GRACoL), and up to 320% for high-end sheetfed gloss presses." }
+    ],
+    blogs: [
+      { title: "Amazon FNSKU & Retail Barcode Requirements: Exact Dimensions, Quiet Zones & Print Checklist", slug: "amazon-fnsku-barcode-requirements", readTime: "7 min read" },
+      { title: "Prepress TAC Ink Limits Explained: 240% Flexo vs 280% Uncoated vs 300% Coated Offset", slug: "prepress-tac-ink-limits-guide", readTime: "8 min read" }
     ]
   }
 };

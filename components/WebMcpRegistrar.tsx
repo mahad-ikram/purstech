@@ -55,7 +55,7 @@ export default function WebMcpRegistrar() {
       {
         name: "purstech_find_tool",
         description:
-          "Search PursTech's 74+ free browser-based utilities (AI image editing, SynthID/C2PA watermark removal, PDF tools, AdSense auditing, SEO, and developer tools) and return direct URLs.",
+          "Search PursTech's 76+ free browser-based utilities (AI image editing, SynthID/C2PA watermark removal, PDF tools, AdSense auditing, SEO, and developer tools) and return direct URLs.",
         annotations: { readOnlyHint: true },
         inputSchema: {
           type: "object",
@@ -97,7 +97,7 @@ export default function WebMcpRegistrar() {
               .slice(0, 5);
 
             if (matches.length === 0) {
-              return textResponse("Browse all 74+ free PursTech browser utilities at https://www.purstech.com/tools");
+              return textResponse("Browse all 76+ free PursTech browser utilities at https://www.purstech.com/tools");
             }
             return textResponse(
               matches

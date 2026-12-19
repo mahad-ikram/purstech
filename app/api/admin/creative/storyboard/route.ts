@@ -356,7 +356,7 @@ async function generatePlanWithGemini(args: {
       `assert(network.bytesUploaded === 0); // 100% private`,
       `downloadLocal(result.blob, "${tool.slug}-output");`,
     ],
-    outro_positioning: "74+ Private Browser Utilities · Zero Signups",
+    outro_positioning: "76+ Private Browser Utilities · Zero Signups",
     voice_id: defaultVoice,
     voiceover_script: `Still uploading private files to slow online converters? Meet ${tool.name} on PursTech. ${tool.hookHint} — right inside your browser with zero uploads and zero paywalls. Try it free right now at purstech.com, link is right below!`,
   };
@@ -388,7 +388,7 @@ async function generatePlanWithGemini(args: {
   if (!apiKey) return { ...fallbackPlan, geminiError: "GEMINI_API_KEY not set on Vercel" };
 
   const prompt = [
-    `You are the Head Creative Director for PursTech (https://www.purstech.com — 74+ free client-side browser tools, 0 uploads, 0 signups).`,
+    `You are the Head Creative Director for PursTech (https://www.purstech.com — 76+ free client-side browser tools, 0 uploads, 0 signups).`,
     `Plan a fresh, non-repetitive 24-second video campaign for tool: "${tool.name}" (slug: "${tool.slug}", category: "${tool.category}", angle: "${tool.hookHint}").`,
     `Recently published slugs to contrast against: ${recentSlugs.slice(0, 6).join(", ") || "none"}.`,
     `Use these pre-selected non-repeating DNA defaults unless you have a stronger fit from the exact allowed enums:`,
