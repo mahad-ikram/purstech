@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { safeJsonLd } from "@/lib/safe-jsonld";
+import { safeJsonLd } from "@/lib/blog-registry.server";
 import PrepressQcClient from "./client";
 
 const URL = "https://www.purstech.com/tools/prepress-qc-inspector";
