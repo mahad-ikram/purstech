@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic"; // never cache messages
 // ── GET /api/admin/messages — list all messages, newest first ──────────────
 export async function GET(req: NextRequest) {
   const status = req.nextUrl.searchParams.get("status"); // optional filter
-  const limit  = Math.min(Number(req.nextUrl.searchParams.get("limit") ?? "100"), 500);
+  const rawLim = Number(req.nextUrl.searchParams.get("limit") ?? "100");
+  const limit  = Number.isFinite(rawLim) ? Math.max(1, Math.min(Math.floor(rawLim), 500)) : 100;
 
   try {
     const supabase = createAdminClient();

@@ -1,3 +1,4 @@
+import { safeJsonLd } from "@/lib/blog-registry.server";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -48,7 +49,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-[#0A0A14] text-white font-sans selection:bg-[#6C3AFF]/30">
       
       {/* Schema Injection */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
 
       {/* ── Navbar ── */}
       <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">

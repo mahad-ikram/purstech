@@ -1,3 +1,4 @@
+import { safeJsonLd } from "@/lib/blog-registry.server";
 import type { Metadata } from "next";
 import HomeClient from "./client";
 
@@ -71,7 +72,7 @@ const FAQ_SCHEMA = {
 export default function HomePage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA) }} />
       <HomeClient />
     </>
   );

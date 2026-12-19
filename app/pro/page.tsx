@@ -1,3 +1,4 @@
+import { safeJsonLd } from "@/lib/blog-registry.server";
 import type { Metadata } from "next";
 import ProClient from "./client";
 
@@ -133,11 +134,11 @@ export default function ProPage() {
   return (
     <>
       <script type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(PRODUCT_SCHEMA)    }} />
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(PRODUCT_SCHEMA) }} />
       <script type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA) }} />
       <script type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
       <ProClient />
     </>
   );

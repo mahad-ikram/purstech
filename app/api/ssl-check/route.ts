@@ -34,6 +34,12 @@ export async function GET(req: NextRequest) {
   }
 
   return new Promise<NextResponse>((resolve) => {
+    let settled = false;
+    const finish = (res: NextResponse) => {
+      if (settled) return;
+      settled = true;
+      resolve(res);
+    };
     const socket = tls.connect(
       { host: safeDomain, port: 443, servername: safeDomain, rejectUnauthorized: false, timeout: 12000 },
       () => {
@@ -44,7 +50,7 @@ export async function GET(req: NextRequest) {
           socket.end();
 
           if (!cert || !Object.keys(cert).length) {
-            resolve(NextResponse.json({ error: "No certificate returned by server" }, { status: 400 }));
+            finish(NextResponse.json({ error: "No certificate returned by server" }, { status: 400 }));
             return;
           }
 
@@ -57,7 +63,7 @@ export async function GET(req: NextRequest) {
           const pctUsed   = totalDays > 0 ? Math.round((elapsed / totalDays) * 100) : 0;
           const bits      = (cert as any).bits ?? 0;
 
-          resolve(NextResponse.json({
+          finish(NextResponse.json({
             domain,
             grade:       grade(daysLeft, bits, protocol),
             valid:       daysLeft >= 0,
@@ -78,12 +84,20 @@ export async function GET(req: NextRequest) {
             selfSigned:  cert.subject?.CN === cert.issuer?.CN,
           }));
         } catch (err) {
-          socket.end();
-          resolve(NextResponse.json({ error: String(err) }, { status: 500 }));
+          console.error("[ssl-check] cert parse failed:", err);
+          socket.destroy();
+          finish(NextResponse.json({ error: "Could not parse SSL certificate for this host." }, { status: 500 }));
         }
       }
     );
-    socket.on("error",   (e) => resolve(NextResponse.json({ error: e.message },    { status: 400 })));
-    socket.on("timeout", ()  => { socket.destroy(); resolve(NextResponse.json({ error: "Connection timed out" }, { status: 408 })); });
+    socket.on("error", (e) => {
+      console.warn("[ssl-check] TLS connect error:", e.message);
+      socket.destroy();
+      finish(NextResponse.json({ error: "Could not establish TLS connection on port 443." }, { status: 400 }));
+    });
+    socket.on("timeout", () => {
+      socket.destroy();
+      finish(NextResponse.json({ error: "Connection timed out" }, { status: 408 }));
+    });
   });
 }
