@@ -502,7 +502,7 @@ export default function AmazonBarcodeGeneratorClient({
       if (!canvas || !effectiveText) return;
       try {
         const bwipMod = await import("bwip-js/browser");
-        const bwipjs = (bwipMod as { default?: typeof bwipMod }).default ?? bwipMod;
+        const bwipjs = bwipMod.default ?? bwipMod;
         if (cancelled) return;
 
         const padPx = Math.max(4, Math.round(quietMm * 2.835));
@@ -520,10 +520,10 @@ export default function AmazonBarcodeGeneratorClient({
           backgroundcolor: safeHex6(bgColor, "FFFFFF"),
         };
 
-        bwipjs.toCanvas(canvas, opts as Parameters<typeof bwipjs.toCanvas>[1]);
+        bwipjs.toCanvas(canvas, opts as unknown as Parameters<typeof bwipjs.toCanvas>[1]);
 
         // Generate print-ready vector SVG with explicit physical mm dimensions
-        const rawSvg = bwipjs.toSVG(opts as Parameters<typeof bwipjs.toSVG>[0]);
+        const rawSvg = bwipjs.toSVG(opts as unknown as Parameters<typeof bwipjs.toSVG>[0]);
         const vbMatch = rawSvg.match(/viewBox="([^"]+)"/);
         const vb = vbMatch ? vbMatch[1] : "0 0 200 100";
         const parts = vb.split(/\s+/).map(Number);
