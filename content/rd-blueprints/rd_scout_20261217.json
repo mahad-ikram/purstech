@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-17T17:02:09.327285+00:00",
+  "existing_count": 74,
+  "ideas": [
+    {
+      "slug": "svg-to-png-converter",
+      "name": "SVG to PNG Converter",
+      "category": "Creator/Image/Video",
+      "target_keyword": "svg to png converter",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Vector graphics are ubiquitous for logos and icons, but many users need quick raster versions for websites, presentations, or social media. A pure\u2011client\u2011side converter runs instantly, respects user privacy and incurs zero server cost, delivering strong CPMs from design\u2011focused advertisers.",
+      "core_features": [
+        "Drag\u2011and\u2011drop or file\u2011picker upload of .svg files",
+        "Live preview of SVG and resulting PNG",
+        "Adjust output dimensions, background color, and DPI",
+        "Batch conversion of multiple SVGs",
+        "Download individual PNGs or a ZIP archive"
+      ]
+    },
+    {
+      "slug": "css-to-tailwind-converter",
+      "name": "CSS to Tailwind Converter",
+      "category": "Developer",
+      "target_keyword": "css to tailwind converter",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Tailwind CSS dominates modern front\u2011end stacks, yet teams often need to migrate legacy CSS. A client\u2011side parser that maps common properties to Tailwind utility classes attracts high\u2011value developer traffic and premium ad placements without any backend processing.",
+      "core_features": [
+        "Paste or upload CSS stylesheet",
+        "Instant mapping to Tailwind utility classes",
+        "Handle media queries, pseudo\u2011classes, and custom properties",
+        "Export ready\u2011to\u2011paste Tailwind markup",
+        "Copy\u2011to\u2011clipboard and download as .txt"
+      ]
+    },
+    {
+      "slug": "pdf-ocr-extractor",
+      "name": "PDF OCR Text Extractor",
+      "category": "PDF/File",
+      "target_keyword": "pdf ocr extractor",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Scanned PDFs still represent a large share of business documents. Providing a zero\u2011cost, client\u2011side OCR tool (powered by Tesseract.js) lets users extract searchable text instantly, drawing high\u2011value ad impressions from productivity and enterprise software advertisers.",
+      "core_features": [
+        "Upload one or multiple scanned PDFs",
+        "Client\u2011side OCR processing with language auto\u2011detect",
+        "Preserve original layout with selectable text overlay",
+        "Export extracted text as .txt, .docx, or searchable PDF",
+        "Progress bar, cancel button, and privacy\u2011first design"
+      ]
+    }
+  ]
+}
