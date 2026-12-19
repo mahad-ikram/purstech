@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T18:39:49.037085+00:00",
+  "generated_at": "2026-12-19T17:39:55.395266+00:00",
   "tools_count": 76,
   "fingerprints": {
     "/tools/adsense-checker": "2c223fee97bf5f4f",
@@ -55,7 +55,7 @@
     "/tools/pdf-splitter": "e33d1dad448ea551",
     "/tools/pdf-to-word": "a955c17c08bef857",
     "/tools/percentage-calculator": "aab6509ebc29b01b",
-    "/tools/prepress-qc-inspector": "4f9c91196840fd74",
+    "/tools/prepress-qc-inspector": "143df5a4d6307933",
     "/tools/qr-code-generator": "513d59faccc2ec02",
     "/tools/readability-checker": "9d02f07732d9045f",
     "/tools/regex-tester": "b731c0117ff22272",

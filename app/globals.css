@@ -84,3 +84,12 @@ body {
 .blog-content th { text-align: left; color: #fff; font-weight: 700; background: #13131F; padding: 0.65rem 0.9rem; border-bottom: 1px solid rgba(255,255,255,.12); white-space: nowrap; }
 .blog-content td { color: #9CA3AF; padding: 0.6rem 0.9rem; border-bottom: 1px solid rgba(255,255,255,.05); }
 .blog-content tr:hover td { background: rgba(108,58,255,.04); }
+
+/* ─── Clean horizontal scrollbars (Tailwind v4 CSS-first) ─────────────────── */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

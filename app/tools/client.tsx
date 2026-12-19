@@ -295,17 +295,17 @@ export default function AllToolsClient({ children }: { children?: React.ReactNod
               placeholder={`Search ${totalLive} tools — grammar checker, pdf compressor, regex tester…`}
               className="w-full pl-12 pr-10 py-4 rounded-2xl bg-[#13131F] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#6C3AFF]/50 transition-all text-sm truncate" />
             {search && (
-              <button onClick={() => setSearch("")}
+              <button type="button" onClick={() => setSearch("")}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600 hover:text-white transition-colors">✕</button>
             )}
           </div>
         </div>
 
         {/* ✅ Category chips — sticky just under navbar, scroll target navigation */}
-        <div className="sticky top-[73px] z-30 -mx-4 px-4 py-2 bg-[#0A0A14]/95 backdrop-blur-md mb-5 min-w-0 w-full">
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide min-w-0 w-full">
+        <div className="sticky top-16 z-30 -mx-4 px-4 py-2.5 bg-[#0A0A14]/95 backdrop-blur-md border-b border-white/5 mb-5 min-w-0 w-full">
+          <div className="flex flex-nowrap md:flex-wrap md:justify-center gap-2 overflow-x-auto scrollbar-hide min-w-0 w-full">
             {CATEGORIES.map(cat => (
-              <button key={cat.id} onClick={() => handleCategoryClick(cat.id)}
+              <button type="button" key={cat.id} onClick={() => handleCategoryClick(cat.id)}
                 className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all flex-shrink-0 ${
                   category === cat.id
                     ? "bg-[#6C3AFF] text-white shadow-lg shadow-violet-900/30"
@@ -369,7 +369,7 @@ export default function AllToolsClient({ children }: { children?: React.ReactNod
             <p className="text-gray-500 mb-6 truncate whitespace-normal break-words min-w-0 w-full">
               No results for &ldquo;{search}&rdquo; — try a different search term.
             </p>
-            <button onClick={() => { setSearch(""); setCategory("all"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            <button type="button" onClick={() => { setSearch(""); setCategory("all"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
               className="px-6 py-3 rounded-xl bg-[#6C3AFF] hover:bg-[#FF3A6C] text-white font-bold transition-all">
               Clear filters
             </button>

@@ -317,9 +317,10 @@ export default function PursTechAiAssistant() {
     <>
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Open PursTech AI Assistant"
-          className="fixed bottom-24 right-3 sm:bottom-24 sm:right-6 z-50 flex items-center gap-2.5 rounded-full bg-[#13131F]/95 backdrop-blur-xl border border-[#6C3AFF]/50 hover:border-[#00D4FF]/70 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_8px_30px_rgba(108,58,255,0.35)] transition-all duration-200 hover:scale-105 active:scale-95"
+          className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex items-center gap-2 rounded-full bg-[#13131F]/95 backdrop-blur-xl border border-[#6C3AFF]/50 hover:border-[#00D4FF]/70 px-4 py-2.5 text-xs sm:text-sm font-bold text-white whitespace-nowrap shadow-[0_8px_30px_rgba(108,58,255,0.35)] transition-all duration-200 hover:scale-105 active:scale-95"
         >
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#6C3AFF] to-[#00D4FF] text-white shadow-sm">
             <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
@@ -348,14 +349,14 @@ export default function PursTechAiAssistant() {
               </div>
             </div>
             <div className="flex items-center gap-1 flex-shrink-0">
-              <button
+              <button type="button"
                 onClick={() => setMessages([INITIAL_MESSAGE])}
                 title="Reset conversation"
                 className="rounded-lg px-2 py-1 text-[11px] font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors"
               >
                 Reset
               </button>
-              <button
+              <button type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close PursTech Assistant"
                 className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
@@ -372,7 +373,7 @@ export default function PursTechAiAssistant() {
               { label: '🕒 4pm EST to PST', prompt: 'What is 4pm EST in PST?' },
               { label: '✅ Fix AdSense issue', prompt: 'Why did Google AdSense reject my site for Low value content?' }
             ].map((chip) => (
-              <button
+              <button type="button"
                 key={chip.label}
                 onClick={() => handleSend(chip.prompt)}
                 className="rounded-lg border border-white/10 bg-[#13131F] px-2.5 py-1 text-[11px] font-medium text-gray-300 transition hover:border-[#6C3AFF]/60 hover:text-white"

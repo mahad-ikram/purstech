@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { safeJsonLd } from "@/lib/blog-registry.server";
 import AllToolsClient from "./client";
 
 // ─── Metadata ─────────────────────────────────────────────────────────────────
 
 export const metadata: Metadata = {
-  title: "All 70+ Free Online Tools — Browse by Category",
-  description: "Browse all 70+ free online tools on PursTech — no login, no limits. PDF compressor, image compressor, grammar checker, JSON formatter, meta tag generator.",
+  title: "All 76+ Free Online Tools — Browse by Category",
+  description: "Browse all 76+ free online tools on PursTech — no login, no limits. PDF compressor, image compressor, grammar checker, JSON formatter, meta tag generator.",
   alternates: { canonical: "/tools" },
   keywords: [
     "free online tools","all free tools","pdf tools free","image tools online",
@@ -18,13 +19,13 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://www.purstech.com/tools",
     siteName: "PursTech",
-    title: "All 70+ Free Online Tools — Browse by Category",
-    description: "70+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security. No login, no uploads, 100% client-side privacy.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "All 70+ Free Online Tools — PursTech" }],
+    title: "All 76+ Free Online Tools — Browse by Category",
+    description: "76+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security. No login, no uploads, 100% client-side privacy.",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "All 76+ Free Online Tools — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "All 70+ Free Online Tools — PursTech",
+    title: "All 76+ Free Online Tools — PursTech",
     description: "PDF, image, SEO, dev, AI tools — all free, no login.",
     images: ["/og-image.png"],
     creator: "@purstech",
@@ -60,7 +61,7 @@ const WEBSITE_SCHEMA = {
   "@context": "https://schema.org", "@type": "WebSite",
   "@id": "https://www.purstech.com/#website",
   url: "https://www.purstech.com", name: "PursTech",
-  description: "70+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security.",
+  description: "76+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security.",
   publisher: { "@id": "https://www.purstech.com/#organization" },
   potentialAction: {
     "@type": "SearchAction",
@@ -142,11 +143,15 @@ const CATEGORY_TOOLS: Record<string, { name: string; slug: string }[]> = {
     { name:"Diff Checker",          slug:"diff-checker"     },
     { name:"Text to Speech",        slug:"text-to-speech"   },
   ],
+  print: [
+    { name:"Amazon FBA & Retail Barcode Studio", slug:"amazon-barcode-generator" },
+    { name:"Prepress QC Inspector",              slug:"prepress-qc-inspector"    },
+  ],
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
   pdf:"PDF", image:"Image", dev:"Developer", seo:"SEO",
-  ai:"AI", finance:"Finance", security:"Security", text:"Text",
+  ai:"AI", finance:"Finance", security:"Security", text:"Text", print:"Print & Packaging",
 };
 
 const CATEGORY_SCHEMAS = Object.entries(CATEGORY_TOOLS).map(([cat, tools]) => ({
@@ -188,6 +193,7 @@ const CATEGORY_HIGHLIGHTS = [
   { emoji:"💰", cat:"Finance Tools",   tools:"Loan, mortgage, compound interest, currency, tip"       },
   { emoji:"🔒", cat:"Security Tools",  tools:"Password generator, SSL checker, IP lookup"             },
   { emoji:"📝", cat:"Text Tools",      tools:"Word counter, case converter, diff checker, lorem ipsum" },
+  { emoji:"🖨️", cat:"Print & Packaging", tools:"Amazon FBA FNSKU barcodes, prepress TAC heatmap, CMYK shift" },
 ];
 
 const TOOL_INDEX: { label: string; items: { name: string; slug: string }[] }[] = [
@@ -199,6 +205,7 @@ const TOOL_INDEX: { label: string; items: { name: string; slug: string }[] }[] =
   { label: "Finance", items: [{ name: "Age Calculator", slug: "age-calculator" }, { name: "BMI Calculator", slug: "bmi-calculator" }, { name: "Percentage Calculator", slug: "percentage-calculator" }, { name: "Unit Converter", slug: "unit-converter" }, { name: "Currency Converter", slug: "currency-converter" }, { name: "Loan Calculator", slug: "loan-calculator" }, { name: "Compound Interest Calc", slug: "compound-interest-calculator" }, { name: "Tip Calculator", slug: "tip-calculator" }, { name: "Time Zone Converter", slug: "time-zone-converter" }, { name: "Mortgage Calculator", slug: "mortgage-calculator" }] },
   { label: "Security", items: [{ name: "Password Generator", slug: "password-generator" }, { name: "SSL Certificate Checker", slug: "ssl-checker" }, { name: "IP Address Lookup", slug: "ip-lookup" }] },
   { label: "Text", items: [{ name: "Word Counter", slug: "word-counter" }, { name: "Case Converter", slug: "case-converter" }, { name: "Lorem Ipsum Generator", slug: "lorem-ipsum" }, { name: "Diff Checker", slug: "diff-checker" }, { name: "Text to Speech", slug: "text-to-speech" }] },
+  { label: "Print & Packaging", items: [{ name: "Amazon FBA & Retail Barcode Studio", slug: "amazon-barcode-generator" }, { name: "Prepress QC Inspector", slug: "prepress-qc-inspector" }] },
 ];
 
 const HERO = (
@@ -215,7 +222,7 @@ const HERO = (
               No login. No limits. All free.
             </p>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 max-w-4xl mx-auto mt-6 text-left">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 max-w-4xl mx-auto mt-6 text-left">
               {CATEGORY_HIGHLIGHTS.map(c => (
                 <div key={c.cat} className="bg-[#13131F] border border-white/5 rounded-xl px-3 py-2.5 min-w-0">
                   <div className="text-xs font-bold text-white mb-0.5 truncate">{c.emoji} {c.cat}</div>
@@ -229,12 +236,12 @@ const HERO = (
 export default function AllToolsPage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(COLLECTION_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_SCHEMA)    }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA)        }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(COLLECTION_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(WEBSITE_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA) }} />
       {CATEGORY_SCHEMAS.map((s, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(s) }} />
       ))}
 
       {/* Suspense required — AllToolsClient uses useSearchParams() */}

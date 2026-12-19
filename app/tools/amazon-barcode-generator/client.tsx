@@ -20,7 +20,8 @@ type SymbologyId =
   | "code2of5"
   | "msi";
 
-type PresetId = "fnsku" | "upca" | "ean13" | "itf14" | "isbn5";
+type PresetId = "fnsku" | "walmart" | "upca" | "ean13" | "itf14" | "isbn5";
+type LabelPosition = "none" | "above" | "below";
 type RotationOpt = "N" | "R" | "L" | "I";
 type AddonMode = "none" | "2" | "5";
 
@@ -167,6 +168,7 @@ const SYMBOLOGIES: SymbologyMeta[] = [
 
 const PRESETS: { id: PresetId; label: string; icon: string; sym: SymbologyId }[] = [
   { id: "fnsku", label: "Amazon FBA FNSKU", icon: "📦", sym: "code128" },
+  { id: "walmart", label: "Retail / WMT Label", icon: "🏷️", sym: "upca" },
   { id: "upca", label: "Retail UPC-A", icon: "🛒", sym: "upca" },
   { id: "ean13", label: "Global EAN-13", icon: "🌍", sym: "ean13" },
   { id: "itf14", label: "Carton ITF-14", icon: "🚚", sym: "itf14" },
@@ -184,27 +186,35 @@ const RELATED_TOOLS = [
 const FAQ = [
   {
     q: "What barcode format does Amazon FBA require for FNSKU labels?",
-    a: "Amazon FBA requires Code 128A (or Code 128 auto) for FNSKU labels, printed in pure black ink on a white non-reflective label with at least 6.35 mm (0.25 in) left/right quiet zones and 3.175 mm (0.125 in) top/bottom margins, alongside the FNSKU string, product title, and condition.",
+    a: "Amazon FBA requires Code 128A (standard Code 128) for all Fulfillment Network Stock Keeping Unit (FNSKU) labels starting with X00 or B00. Labels must sit on a non-reflective matte white background with at least 6.35 mm (0.25 in) left/right quiet zones, 3.175 mm (0.125 in) top/bottom margins, the human-readable FNSKU string, the product title, and the item condition such as New.",
   },
   {
-    q: "What is the difference between FNSKU, UPC-A, EAN-13, and ITF-14?",
-    a: "FNSKU (Code 128) identifies your specific seller inventory inside Amazon warehouses. UPC-A (12 digits) and EAN-13 (13 digits) are GS1 point-of-sale barcodes on consumer retail packaging. ITF-14 (14 digits with thick bearer bars) is designed for corrugated master shipping cartons.",
+    q: "What is the exact physical size of a GS1 UPC-A or EAN-13 retail barcode?",
+    a: "At 100% nominal magnification (X-dimension 0.33 mm), a standard GS1 UPC-A or EAN-13 barcode measures 37.29 mm wide by 25.93 mm tall including quiet zones. GS1 permits scaling between 80% minimum (29.83 × 20.74 mm) and 200% maximum (74.58 × 51.86 mm); shrinking below 80% risks retail POS checkout scanner failures.",
   },
   {
-    q: "Why do printed barcodes fail to scan at warehouses or checkout?",
-    a: "Most scan failures come from cramped quiet zones (blank white margins around the bars), low color contrast (colored bars or glossy/metallic packaging), low-resolution raster PNGs, or printing PDF sheets with 'Fit to Page' turned on instead of '100% / Actual Size'.",
+    q: "How do I print Avery 5160 30-up FNSKU sheets without alignment drift?",
+    a: "Download the Avery 5160 (30-Up US Letter) PDF from this studio, open it in Adobe Acrobat or Chrome, and set Scale to 100% (Actual Size). Never enable Fit to Page or Shrink Oversized Pages, which shifts the 3 × 10 grid off the die-cut sticker edges. Print one test sheet on plain paper and hold it behind a label sheet against a light before mass printing.",
   },
   {
-    q: "Can I print Avery 5160 30-up FNSKU sheets directly from this tool?",
-    a: "Yes. Click Download 30-Up PDF (Avery 5160 US Letter) or 24-Up A4 PDF to generate an exact PostScript-point print sheet locally in your browser. Always print at 100% Actual Size.",
+    q: "Can I import the exported SVG directly into Adobe Illustrator or InDesign at 1:1 scale?",
+    a: "Yes. Every vector SVG exported by PursTech embeds explicit width and height attributes in millimeters (mm) alongside a clean viewBox. When you File → Place the SVG into Adobe Illustrator, InDesign, or Affinity Designer, it lands at exact physical print dimensions with crisp vector paths.",
   },
   {
-    q: "Are my SKUs or FNSKU codes uploaded to any server?",
-    a: "No. All vector SVG, 300 DPI PNG, and multi-up PDF generation executes 100% inside your browser using JavaScript. Your product codes and titles never leave your device.",
+    q: "Why should I use 100% K-only black instead of 4-color rich black for printed barcodes?",
+    a: "In CMYK offset and flexographic printing, 4-color rich black (for example C60 M40 Y40 K100) prints across four separate plates. Even a ±0.10 mm plate registration shift blurs bar edges and narrows white spaces, failing ANSI/ISO barcode verification grades. Always convert barcode vector fills to 100% K (C0 M0 Y0 K100) in your prepress file.",
   },
   {
-    q: "How do supplemental +2 and +5 digits work on EAN-13 and UPC-A?",
-    a: "Supplemental add-ons place a smaller 2-digit (magazine issue number) or 5-digit (book price code, e.g., 51999 for $19.99) barcode immediately to the right of an EAN-13 or UPC-A barcode.",
+    q: "When do I need +2 or +5 supplemental add-on digits on UPC-A or EAN-13?",
+    a: "Book publishers use EAN-13 (ISBN-13) with a 5-digit supplemental add-on (Bookland EAN) where the first digit indicates currency (5 for USD) and the next four encode the retail price (for example 51999 = $19.99). Magazine and periodical publishers use a 2-digit add-on to encode the issue number (01–99).",
+  },
+  {
+    q: "Does PursTech upload my FNSKU codes, SKU lists, or product titles to a server?",
+    a: "No. Barcode encoding (bwip-js), SVG assembly, 300 DPI PNG rendering, and multi-up PDF sheet creation (pdf-lib) execute 100% locally in your browser memory. Your proprietary SKUs, unreleased product titles, and FNSKUs never leave your device.",
+  },
+  {
+    q: "Do I still need to register official GTINs with GS1 before selling in retail stores?",
+    a: "Yes. This tool generates print-ready barcode artwork from numbers you already own. For commercial retail distribution (Amazon brand registry, Walmart, Target, global supermarkets), you must license your unique company prefix and GTIN/UPC/EAN numbers directly from GS1.",
   },
 ];
 
@@ -229,13 +239,35 @@ function safeFileSlug(str: string): string {
   return cleaned || "barcode";
 }
 
-function escapeXml(str: string): string {
+function stripControlChars(str: string): string {
   return str
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .replace(/[\u200B-\u200D\uFEFF\u202A-\u202E\u2066-\u2069]/g, "");
+}
+
+function escapeXml(str: string): string {
+  return stripControlChars(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+function clampFinite(val: number, min: number, max: number, fallback: number): number {
+  if (!Number.isFinite(val)) return fallback;
+  return Math.min(max, Math.max(min, val));
+}
+
+/** Standard GS1 Modulo-10 check digit for UPC-A (11->12), EAN-13 (12->13), EAN-8 (7->8), ITF-14 (13->14). */
+function computeGs1CheckDigit(bodyDigits: string): number {
+  let sum = 0;
+  const len = bodyDigits.length;
+  for (let i = 0; i < len; i++) {
+    const d = bodyDigits.charCodeAt(len - 1 - i) - 48;
+    sum += i % 2 === 0 ? d * 3 : d;
+  }
+  return (10 - (sum % 10)) % 10;
 }
 
 function hexLuminance(hex: string): number {
@@ -260,6 +292,7 @@ interface ComplianceResult {
   level: "pass" | "warn" | "fail";
   headline: string;
   notes: string[];
+  suggestedFix?: string;
 }
 
 function evaluateCompliance(
@@ -275,7 +308,8 @@ function evaluateCompliance(
 ): ComplianceResult {
   const notes: string[] = [];
   let level: "pass" | "warn" | "fail" = "pass";
-  const trimmed = code.trim();
+  let suggestedFix: string | undefined;
+  const trimmed = stripControlChars(code).trim();
 
   if (!trimmed) {
     return { level: "fail", headline: "Enter a barcode value to validate", notes: ["Input cannot be empty."] };
@@ -303,6 +337,24 @@ function evaluateCompliance(
   } else if ((sym.id === "code2of5" || sym.id === "msi") && !/^\d+$/.test(trimmed)) {
     level = "fail";
     notes.push(`${sym.label} accepts numeric digits (0–9) only.`);
+  }
+
+  // Exact GS1 Modulo-10 Check-Digit Verification (catches typos before bwip-js throws)
+  if (level !== "fail") {
+    const expectedLen =
+      sym.id === "upca" ? 12 : sym.id === "ean13" ? 13 : sym.id === "ean8" ? 8 : sym.id === "itf14" ? 14 : 0;
+    if (expectedLen > 0 && trimmed.length === expectedLen && /^\d+$/.test(trimmed)) {
+      const body = trimmed.slice(0, expectedLen - 1);
+      const actual = Number(trimmed[expectedLen - 1]);
+      const expected = computeGs1CheckDigit(body);
+      if (actual !== expected) {
+        level = "fail";
+        suggestedFix = `${body}${expected}`;
+        notes.push(
+          `Invalid GS1 check digit: last digit should be ${expected} (not ${actual}).`
+        );
+      }
+    }
   }
 
   if (sym.supportsAddon && addonMode !== "none") {
@@ -358,7 +410,7 @@ function evaluateCompliance(
       ? "Review Prepress Warning"
       : "Fix Compliance Error";
 
-  return { level, headline, notes };
+  return { level, headline, notes, suggestedFix };
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -374,9 +426,10 @@ export default function AmazonBarcodeGeneratorClient({
   const [preset, setPreset] = useState<PresetId>("fnsku");
   const [symbology, setSymbology] = useState<SymbologyId>("code128");
   const [codeValue, setCodeValue] = useState("X001ABC234");
-  const [productTitle, setProductTitle] = useState("Organic Matcha Green Tea Powder — 250g Tin");
+  const [productTitle, setProductTitle] = useState("Organic Matcha Green Tea Powder - 250g Tin");
   const [itemCondition, setItemCondition] = useState("New");
-  const [showFbaMeta, setShowFbaMeta] = useState(true);
+  const [labelPosition, setLabelPosition] = useState<LabelPosition>("below");
+  const [showDieCutGuide, setShowDieCutGuide] = useState(true);
 
   // Supplemental digits (+2 / +5)
   const [addonMode, setAddonMode] = useState<AddonMode>("none");
@@ -415,9 +468,9 @@ export default function AmazonBarcodeGeneratorClient({
         widthMm,
         fgColor,
         bgColor,
-        showFbaMeta && symbology === "code128"
+        symbology === "code128" && labelPosition === "below"
       ),
-    [symMeta, codeValue, addonMode, addonDigits, quietMm, widthMm, fgColor, bgColor, showFbaMeta, symbology]
+    [symMeta, codeValue, addonMode, addonDigits, quietMm, widthMm, fgColor, bgColor, symbology, labelPosition]
   );
 
   // Apply one-click preset
@@ -426,17 +479,29 @@ export default function AmazonBarcodeGeneratorClient({
     if (p === "fnsku") {
       setSymbology("code128");
       setCodeValue("X001ABC234");
-      setProductTitle("Organic Matcha Green Tea Powder — 250g Tin");
+      setProductTitle("Organic Matcha Green Tea Powder - 250g Tin");
       setItemCondition("New");
-      setShowFbaMeta(true);
+      setLabelPosition("below");
+      setShowDieCutGuide(true);
       setAddonMode("none");
       setWidthMm(50.8);
       setHeightMm(25.4);
       setQuietMm(6.35);
+    } else if (p === "walmart") {
+      setSymbology("upca");
+      setCodeValue("759126435882");
+      setProductTitle("Made Easy Kit DVD Media Storage Bag");
+      setItemCondition("Black - 6-Pack (WMT)(New)");
+      setLabelPosition("above");
+      setShowDieCutGuide(true);
+      setAddonMode("none");
+      setWidthMm(66.7);
+      setHeightMm(25.4);
+      setQuietMm(4.0);
     } else if (p === "upca") {
       setSymbology("upca");
       setCodeValue("012345678905");
-      setShowFbaMeta(false);
+      setLabelPosition("none");
       setAddonMode("none");
       setWidthMm(37.29);
       setHeightMm(25.93);
@@ -444,7 +509,7 @@ export default function AmazonBarcodeGeneratorClient({
     } else if (p === "ean13") {
       setSymbology("ean13");
       setCodeValue("5901234123457");
-      setShowFbaMeta(false);
+      setLabelPosition("none");
       setAddonMode("none");
       setWidthMm(37.29);
       setHeightMm(25.93);
@@ -452,7 +517,7 @@ export default function AmazonBarcodeGeneratorClient({
     } else if (p === "itf14") {
       setSymbology("itf14");
       setCodeValue("10012345678902");
-      setShowFbaMeta(false);
+      setLabelPosition("none");
       setAddonMode("none");
       setWidthMm(152.4);
       setHeightMm(41.4);
@@ -460,7 +525,7 @@ export default function AmazonBarcodeGeneratorClient({
     } else if (p === "isbn5") {
       setSymbology("ean13");
       setCodeValue("9780141036144");
-      setShowFbaMeta(false);
+      setLabelPosition("none");
       setAddonMode("5");
       setAddonDigits("51999");
       setWidthMm(48.0);
@@ -481,43 +546,73 @@ export default function AmazonBarcodeGeneratorClient({
       setHeightMm(meta.defaultHeightMm);
       setQuietMm(Math.max(meta.minQuietMm, 4));
       if (!meta.supportsAddon) setAddonMode("none");
-      setShowFbaMeta(nextId === "code128");
+      // Preserve user-selected custom label header/footer across symbologies
     }
   };
 
-  // Build exact encoded text (including +2/+5 add-on when enabled)
+  // Build exact encoded text (including +2/+5 add-on only when exact digit length is valid)
   const effectiveText = useMemo(() => {
-    const base = codeValue.trim().slice(0, 80);
-    if (symMeta.supportsAddon && addonMode !== "none" && addonDigits.trim()) {
-      return `${base} ${addonDigits.trim().slice(0, 5)}`;
+    const rawBase = stripControlChars(codeValue).trim().slice(0, 80);
+    const base = symbology === "code39" ? rawBase.toUpperCase() : rawBase;
+    const reqLen = addonMode === "2" ? 2 : addonMode === "5" ? 5 : 0;
+    const cleanAddon = addonDigits.replace(/\D/g, "");
+    if (symMeta.supportsAddon && reqLen > 0 && cleanAddon.length === reqLen) {
+      return `${base} ${cleanAddon}`;
     }
     return base;
-  }, [codeValue, symMeta.supportsAddon, addonMode, addonDigits]);
+  }, [codeValue, symbology, symMeta.supportsAddon, addonMode, addonDigits]);
 
   // Render live barcode using Turbopack-safe dynamic import of bwip-js/browser
   useEffect(() => {
     let cancelled = false;
     async function renderBarcode() {
       const canvas = canvasRef.current;
-      if (!canvas || !effectiveText) return;
+      if (!canvas) return;
+      if (!effectiveText) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.width = 0;
+        canvas.height = 0;
+        setSvgOutput("");
+        setRenderError(null);
+        return;
+      }
       try {
         const bwipMod = await import("bwip-js/browser");
         const bwipjs = bwipMod.default ?? bwipMod;
         if (cancelled) return;
 
-        const padPx = Math.max(4, Math.round(quietMm * 2.835));
+        // EAN/UPC/ISBN symbologies use native GS1/ISO guard-bar split-digit placement
+        // and elevated +2/+5 add-on text. Forcing textxalign:"center" on them causes
+        // digits to collide with center guard bars and supplemental add-on bars.
+        const isEanUpcFamily =
+          symbology === "ean13" ||
+          symbology === "ean8" ||
+          symbology === "upca" ||
+          symbology === "upce" ||
+          symbology === "isbn";
+
+        const padPx = Math.max(6, Math.round(quietMm * 2.835));
         const opts: Record<string, unknown> = {
           bcid: symbology,
           text: effectiveText,
           scale: 3,
           height: Math.max(8, Math.round(heightMm * 0.65)),
           includetext: includeText,
-          textxalign: "center",
           rotate: rotation,
           paddingwidth: padPx,
-          paddingheight: Math.max(4, Math.round(padPx * 0.6)),
+          paddingheight: Math.max(6, Math.round(padPx * 0.65)),
           barcolor: safeHex6(fgColor, "000000"),
           backgroundcolor: safeHex6(bgColor, "FFFFFF"),
+          ...(isEanUpcFamily
+            ? {
+                guardwhitespace:
+                  symbology === "ean13" || symbology === "ean8" || symbology === "isbn",
+              }
+            : {
+                textxalign: "center",
+                textyoffset: 4,
+              }),
         };
 
         bwipjs.toCanvas(canvas, opts as unknown as Parameters<typeof bwipjs.toCanvas>[1]);
@@ -530,43 +625,71 @@ export default function AmazonBarcodeGeneratorClient({
         const vbW = parts[2] || 200;
         const vbH = parts[3] || 100;
 
-        // Add FBA title/condition footer cleanly inside physical-mm SVG when enabled
-        const extraMm = showFbaMeta && symbology === "code128" ? 9 : 0;
-        const totalHeightMm = Number((heightMm + extraMm).toFixed(2));
+        // Add custom 2-line Header (Above) or Footer (Below) cleanly inside physical-mm SVG
+        const cleanTitleRaw = stripControlChars(productTitle).trim().slice(0, 64);
+        const cleanSubRaw = stripControlChars(itemCondition).trim().slice(0, 56);
+        const hasLabelText = labelPosition !== "none" && (cleanTitleRaw.length > 0 || cleanSubRaw.length > 0);
+        const safeHeightMm = clampFinite(heightMm, 10, 150, 25);
+        const safeWidthMm = clampFinite(widthMm, 15, 250, 50);
+        const lineCount = (cleanTitleRaw ? 1 : 0) + (cleanSubRaw ? 1 : 0);
+        const extraMm = hasLabelText ? (lineCount === 2 ? 9.5 : 5.5) : 0;
+        const totalHeightMm = Number((safeHeightMm + extraMm).toFixed(2));
         const innerBody = rawSvg
           .replace(/^[\s\S]*?<svg[^>]*>/i, "")
           .replace(/<\/svg>\s*$/i, "");
 
-        const extraUnits = extraMm > 0 ? Math.round((extraMm / heightMm) * vbH) : 0;
+        const extraUnits = extraMm > 0 ? Math.round((extraMm / safeHeightMm) * vbH) : 0;
         const finalVbH = vbH + extraUnits;
-        const safeTitle = escapeXml(productTitle.trim().slice(0, 64));
-        const safeCond = escapeXml(itemCondition.trim().slice(0, 24));
+        const safeTitle = escapeXml(cleanTitleRaw);
+        const safeSub = escapeXml(cleanSubRaw);
+        const fgHex = safeHex6(fgColor, "000000");
 
-        const fbaSvgFooter =
-          extraUnits > 0
-            ? `<text x="${(vbW / 2).toFixed(1)}" y="${(vbH + extraUnits * 0.42).toFixed(
-                1
-              )}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${Math.max(
-                7,
-                Math.round(extraUnits * 0.34)
-              )}" fill="#${safeHex6(fgColor, "000000")}">${safeTitle}</text>` +
-              `<text x="${(vbW / 2).toFixed(1)}" y="${(vbH + extraUnits * 0.82).toFixed(
-                1
-              )}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="${Math.max(
-                7,
-                Math.round(extraUnits * 0.32)
-              )}" fill="#${safeHex6(fgColor, "000000")}">${safeCond}</text>`
-            : "";
+        // Auto-fit font size so long product titles never overflow viewBox width
+        const maxTextW = vbW * 0.9;
+        const baseTitleSize = Math.max(7, Math.round(extraUnits * (lineCount === 2 ? 0.36 : 0.56)));
+        const titleSize = cleanTitleRaw
+          ? Math.max(5.5, Math.min(baseTitleSize, Number(((maxTextW / (cleanTitleRaw.length * 0.58))).toFixed(1))))
+          : baseTitleSize;
+        const baseSubSize = Math.max(6.5, Math.round(extraUnits * (lineCount === 2 ? 0.32 : 0.5)));
+        const subSize = cleanSubRaw
+          ? Math.max(5.5, Math.min(baseSubSize, Number(((maxTextW / (cleanSubRaw.length * 0.54))).toFixed(1))))
+          : baseSubSize;
+
+        let labelSvgMarkup = "";
+        let barcodeGroup = innerBody;
+        if (hasLabelText && extraUnits > 0) {
+          const isAbove = labelPosition === "above";
+          const yStart = isAbove ? 0 : vbH;
+          if (isAbove) {
+            barcodeGroup = `<g transform="translate(0, ${extraUnits})">${innerBody}</g>`;
+          }
+          const y1 = lineCount === 2 ? yStart + extraUnits * 0.42 : yStart + extraUnits * 0.64;
+          const y2 = lineCount === 2 ? yStart + extraUnits * 0.84 : yStart + extraUnits * 0.64;
+          if (safeTitle) {
+            labelSvgMarkup += `<text x="${(vbW / 2).toFixed(1)}" y="${y1.toFixed(
+              1
+            )}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="${
+              isAbove ? "700" : "600"
+            }" font-size="${titleSize}" fill="#${fgHex}">${safeTitle}</text>`;
+          }
+          if (safeSub) {
+            labelSvgMarkup += `<text x="${(vbW / 2).toFixed(1)}" y="${(safeTitle ? y2 : y1).toFixed(
+              1
+            )}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="${
+              isAbove ? "400" : "700"
+            }" font-size="${subSize}" fill="#${fgHex}">${safeSub}</text>`;
+          }
+        }
 
         const physicalSvg =
           `<?xml version="1.0" encoding="UTF-8"?>\n` +
-          `<svg xmlns="http://www.w3.org/2000/svg" width="${widthMm.toFixed(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${safeWidthMm.toFixed(
             2
           )}mm" height="${totalHeightMm.toFixed(
             2
           )}mm" viewBox="0 0 ${vbW} ${finalVbH}">\n` +
           `<rect width="100%" height="100%" fill="#${safeHex6(bgColor, "FFFFFF")}" />\n` +
-          `${innerBody}\n${fbaSvgFooter}\n</svg>`;
+          `${barcodeGroup}\n${labelSvgMarkup}\n</svg>`;
 
         if (!cancelled) {
           setSvgOutput(physicalSvg);
@@ -574,6 +697,11 @@ export default function AmazonBarcodeGeneratorClient({
         }
       } catch (err) {
         if (!cancelled) {
+          const ctx = canvas.getContext("2d");
+          if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.width = 0;
+          canvas.height = 0;
+          setSvgOutput("");
           const msg = err instanceof Error ? err.message : String(err);
           setRenderError(msg.replace(/^bwipp\.[^:]+:\s*/i, ""));
         }
@@ -593,7 +721,7 @@ export default function AmazonBarcodeGeneratorClient({
     rotation,
     fgColor,
     bgColor,
-    showFbaMeta,
+    labelPosition,
     productTitle,
     itemCondition,
   ]);
@@ -622,27 +750,63 @@ export default function AmazonBarcodeGeneratorClient({
     }
   };
 
-  // Download 300 DPI PNG
+  // Download 300 DPI PNG (with Header Above or Footer Below, auto-fit text, and 4096px safety cap)
   const downloadPng = () => {
     const src = canvasRef.current;
     if (!src || src.width === 0 || src.height === 0) return;
+    const cleanLine1 = stripControlChars(productTitle).trim().slice(0, 64);
+    const cleanLine2 = stripControlChars(itemCondition).trim().slice(0, 56);
+    const hasMeta = labelPosition !== "none" && (cleanLine1.length > 0 || cleanLine2.length > 0);
+    const lineCount = (cleanLine1 ? 1 : 0) + (cleanLine2 ? 1 : 0);
+    const extraPx = hasMeta ? (lineCount === 2 ? 84 : 48) : 0;
+
+    // Enforce 4096px max canvas dimension to prevent mobile/Safari OOM crashes
+    const rawW = Math.max(src.width, hasMeta ? 420 : src.width);
+    const rawH = src.height + extraPx;
+    const clampScale = Math.min(1, 4096 / rawW, 4096 / rawH);
+
     const out = document.createElement("canvas");
-    const extraPx = showFbaMeta && symbology === "code128" ? 76 : 0;
-    out.width = src.width;
-    out.height = src.height + extraPx;
+    out.width = Math.max(1, Math.round(rawW * clampScale));
+    out.height = Math.max(1, Math.round(rawH * clampScale));
     const ctx = out.getContext("2d");
     if (!ctx) return;
+
+    ctx.scale(clampScale, clampScale);
     ctx.fillStyle = `#${safeHex6(bgColor, "FFFFFF")}`;
-    ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(src, 0, 0);
-    if (extraPx > 0) {
-      ctx.fillStyle = `#${safeHex6(fgColor, "000000")}`;
+    ctx.fillRect(0, 0, rawW, rawH);
+
+    const isAbove = labelPosition === "above";
+    const drawX = Math.round((rawW - src.width) / 2);
+    const drawY = hasMeta && isAbove ? extraPx : 0;
+    ctx.drawImage(src, drawX, drawY);
+
+    if (hasMeta && extraPx > 0) {
+      const fgHex = `#${safeHex6(fgColor, "000000")}`;
+      ctx.fillStyle = fgHex;
       ctx.textAlign = "center";
-      ctx.font = "600 18px Arial, sans-serif";
-      ctx.fillText(productTitle.trim().slice(0, 56), out.width / 2, src.height + 28);
-      ctx.font = "700 17px Arial, sans-serif";
-      ctx.fillText(itemCondition.trim().slice(0, 24), out.width / 2, src.height + 56);
+      const maxTextW = rawW - 28;
+
+      const drawAutoFitLine = (text: string, weight: string, startPx: number, yPos: number) => {
+        let size = startPx;
+        ctx.font = `${weight} ${size}px Arial, Helvetica, sans-serif`;
+        while (size > 10 && ctx.measureText(text).width > maxTextW) {
+          size -= 1;
+          ctx.font = `${weight} ${size}px Arial, Helvetica, sans-serif`;
+        }
+        ctx.fillText(text, rawW / 2, yPos);
+      };
+
+      const baseTop = isAbove ? 0 : src.height;
+      const y1 = lineCount === 2 ? baseTop + 32 : baseTop + 30;
+      const y2 = lineCount === 2 ? baseTop + 62 : baseTop + 30;
+      if (cleanLine1) {
+        drawAutoFitLine(cleanLine1, isAbove ? "700" : "600", 20, y1);
+      }
+      if (cleanLine2) {
+        drawAutoFitLine(cleanLine2, isAbove ? "400" : "700", 18, cleanLine1 ? y2 : y1);
+      }
     }
+
     out.toBlob((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
@@ -687,9 +851,25 @@ export default function AmazonBarcodeGeneratorClient({
       const labelW = isLetter ? 189 : 180.5; // Avery 5160: 2.625"
       const labelH = isLetter ? 72 : 96; // Avery 5160: 1.0"
 
-      const safeTitle = toWinAnsiSafe(productTitle).slice(0, 44);
-      const safeCond = toWinAnsiSafe(itemCondition).slice(0, 20);
-      const includeMeta = showFbaMeta && symbology === "code128";
+      const safeTitle = toWinAnsiSafe(stripControlChars(productTitle)).trim().slice(0, 64);
+      const safeSub = toWinAnsiSafe(stripControlChars(itemCondition)).trim().slice(0, 56);
+      const includeMeta = labelPosition !== "none" && (safeTitle.length > 0 || safeSub.length > 0);
+      const isAbove = labelPosition === "above";
+      const maxTextW = labelW - 14;
+
+      const fitPdfSize = (txt: string, f: typeof font, startPt: number) => {
+        let sz = startPt;
+        while (sz > 5.0 && f.widthOfTextAtSize(txt, sz) > maxTextW) {
+          sz -= 0.3;
+        }
+        return Number(sz.toFixed(1));
+      };
+
+      const titleFont = isAbove ? boldFont : font;
+      const subFont = isAbove ? font : boldFont;
+      const titlePt = safeTitle ? fitPdfSize(safeTitle, titleFont, isAbove ? 7.8 : 6.8) : 7;
+      const subPt = safeSub ? fitPdfSize(safeSub, subFont, isAbove ? 6.8 : 7.0) : 6.8;
+      const textBlockH = includeMeta ? (safeTitle && safeSub ? 22 : 12) : 0;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -697,32 +877,65 @@ export default function AmazonBarcodeGeneratorClient({
           const yTop = pageH - marginTop - r * labelH;
           const padX = 10;
           const availW = labelW - padX * 2;
-          const availH = includeMeta ? labelH - 26 : labelH - 12;
+          const availH = includeMeta ? labelH - textBlockH - 10 : labelH - 10;
           const scale = Math.min(availW / pngImage.width, availH / pngImage.height);
           const drawW = pngImage.width * scale;
           const drawH = pngImage.height * scale;
           const drawX = x + (labelW - drawW) / 2;
-          const drawY = yTop - 6 - drawH;
 
-          page.drawImage(pngImage, { x: drawX, y: drawY, width: drawW, height: drawH });
-
-          if (includeMeta) {
-            const titleW = font.widthOfTextAtSize(safeTitle, 6.5);
-            page.drawText(safeTitle, {
-              x: x + Math.max(4, (labelW - titleW) / 2),
-              y: yTop - labelH + 14,
-              size: 6.5,
-              font,
-              color: rgb(0, 0, 0),
-            });
-            const condW = boldFont.widthOfTextAtSize(safeCond, 7);
-            page.drawText(safeCond, {
-              x: x + Math.max(4, (labelW - condW) / 2),
-              y: yTop - labelH + 5,
-              size: 7,
-              font: boldFont,
-              color: rgb(0, 0, 0),
-            });
+          if (includeMeta && isAbove) {
+            // Walmart / Retail Sticker Style: 2-line Header ABOVE the barcode
+            let cursorY = yTop - 10;
+            if (safeTitle) {
+              const tw = titleFont.widthOfTextAtSize(safeTitle, titlePt);
+              page.drawText(safeTitle, {
+                x: x + Math.max(7, (labelW - tw) / 2),
+                y: cursorY,
+                size: titlePt,
+                font: titleFont,
+                color: rgb(0, 0, 0),
+              });
+              cursorY -= 9.5;
+            }
+            if (safeSub) {
+              const sw = subFont.widthOfTextAtSize(safeSub, subPt);
+              page.drawText(safeSub, {
+                x: x + Math.max(7, (labelW - sw) / 2),
+                y: cursorY,
+                size: subPt,
+                font: subFont,
+                color: rgb(0, 0, 0),
+              });
+            }
+            const barcodeTop = yTop - textBlockH - 3;
+            const drawY = barcodeTop - drawH;
+            page.drawImage(pngImage, { x: drawX, y: drawY, width: drawW, height: drawH });
+          } else {
+            // Standard or Amazon FBA Footer Style: Barcode on top, optional Title + Condition below
+            const drawY = yTop - 5 - drawH;
+            page.drawImage(pngImage, { x: drawX, y: drawY, width: drawW, height: drawH });
+            if (includeMeta) {
+              if (safeTitle) {
+                const tw = titleFont.widthOfTextAtSize(safeTitle, titlePt);
+                page.drawText(safeTitle, {
+                  x: x + Math.max(7, (labelW - tw) / 2),
+                  y: yTop - labelH + (safeSub ? 14 : 8),
+                  size: titlePt,
+                  font: titleFont,
+                  color: rgb(0, 0, 0),
+                });
+              }
+              if (safeSub) {
+                const sw = subFont.widthOfTextAtSize(safeSub, subPt);
+                page.drawText(safeSub, {
+                  x: x + Math.max(7, (labelW - sw) / 2),
+                  y: yTop - labelH + 5,
+                  size: subPt,
+                  font: subFont,
+                  color: rgb(0, 0, 0),
+                });
+              }
+            }
           }
         }
       }
@@ -750,25 +963,20 @@ export default function AmazonBarcodeGeneratorClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0B13] text-white flex flex-col w-full min-w-0">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 border-b border-white/5 bg-[#0B0B13]/90 backdrop-blur-md w-full">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#0A0A14] text-white font-sans flex flex-col overflow-x-hidden w-full">
+      {/* Standard PursTech Navbar */}
+      <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
           <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <div className="flex items-center gap-4 sm:gap-6">
-            <Link href="/tools" className="text-sm text-gray-400 hover:text-white transition-colors font-medium">
-              All Tools
-            </Link>
-            <Link href="/categories/print" className="hidden sm:inline text-sm text-[#A78BFA] hover:text-white transition-colors font-medium">
-              Print &amp; Packaging
-            </Link>
-            <Link href="/blog" className="hidden sm:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">
-              Blog
-            </Link>
-            <Link href="/blog/amazon-fnsku-barcode-requirements" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
-              FBA Guide 📖
+            <Link href="/tools" className="text-sm text-gray-400 hover:text-white transition-colors font-medium">All Tools</Link>
+            <Link href="/blog" className="hidden sm:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Blog</Link>
+            <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">About</Link>
+            <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Contact</Link>
+            <Link href="/blog" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+              Guides 📖
             </Link>
           </div>
         </div>
@@ -842,7 +1050,7 @@ export default function AmazonBarcodeGeneratorClient({
                 type="text"
                 maxLength={80}
                 value={codeValue}
-                onChange={(e) => setCodeValue(e.target.value)}
+                onChange={(e) => setCodeValue(stripControlChars(e.target.value))}
                 placeholder={symMeta.placeholder}
                 className="w-full px-4 py-3 rounded-xl bg-[#0A0A14] border border-white/10 text-white font-mono text-base tracking-wide focus:outline-none focus:border-[#6C3AFF]"
               />
@@ -860,7 +1068,11 @@ export default function AmazonBarcodeGeneratorClient({
                       <button
                         key={m}
                         type="button"
-                        onClick={() => setAddonMode(m)}
+                        onClick={() => {
+                          setAddonMode(m);
+                          if (m === "2" && addonDigits.length !== 2) setAddonDigits("05");
+                          if (m === "5" && addonDigits.length !== 5) setAddonDigits("51999");
+                        }}
                         className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
                           addonMode === m
                             ? "bg-[#6C3AFF] text-white"
@@ -885,42 +1097,77 @@ export default function AmazonBarcodeGeneratorClient({
               </div>
             )}
 
-            {/* Amazon FBA Label Metadata */}
-            {symbology === "code128" && (
-              <div className="p-3.5 rounded-xl bg-[#0A0A14] border border-white/5 space-y-3">
-                <label className="flex items-center justify-between cursor-pointer">
-                  <span className="text-xs font-semibold text-gray-300">
-                    Include Amazon FBA Title &amp; Condition
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={showFbaMeta}
-                    onChange={(e) => setShowFbaMeta(e.target.checked)}
-                    className="accent-[#6C3AFF] w-4 h-4"
-                  />
-                </label>
-                {showFbaMeta && (
-                  <>
+            {/* 3. Universal Custom Label Text Studio (Works on ALL 11 Symbologies: Above or Below) */}
+            <div className="p-3.5 rounded-xl bg-[#0A0A14] border border-white/5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                  3. Custom Label Text (Header / Footer)
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Label text placement">
+                {(
+                  [
+                    { id: "none", label: "None" },
+                    { id: "above", label: "↑ Above" },
+                    { id: "below", label: "↓ Below" },
+                  ] as { id: LabelPosition; label: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setLabelPosition(opt.id)}
+                    className={`py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      labelPosition === opt.id
+                        ? "bg-[#6C3AFF] text-white shadow-sm"
+                        : "bg-white/5 text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-gray-500">
+                {labelPosition === "above"
+                  ? "Walmart / Retail sticker style: bold product title & variant printed cleanly above the barcode."
+                  : labelPosition === "below"
+                  ? "Amazon FBA style: product title & condition printed below the barcode."
+                  : "Clean barcode only — ideal for embedding into packaging dielines."}
+              </p>
+              {labelPosition !== "none" && (
+                <div className="space-y-2.5 pt-1">
+                  <div>
+                    <div className="flex justify-between text-[11px] text-gray-500 mb-1">
+                      <label htmlFor="label-line1">Line 1 (Bold Title)</label>
+                      <span>{productTitle.length}/64</span>
+                    </div>
                     <input
+                      id="label-line1"
                       type="text"
                       maxLength={64}
                       value={productTitle}
                       onChange={(e) => setProductTitle(e.target.value)}
-                      placeholder="Short Product Title (max 64 chars)"
+                      placeholder="e.g., Made Easy Kit DVD Media Storage Bag"
                       className="w-full px-3 py-2 rounded-lg bg-[#12121F] border border-white/10 text-white text-xs focus:outline-none focus:border-[#6C3AFF]"
                     />
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-[11px] text-gray-500 mb-1">
+                      <label htmlFor="label-line2">Line 2 (Variant / Pack / Condition)</label>
+                      <span>{itemCondition.length}/56</span>
+                    </div>
                     <input
+                      id="label-line2"
                       type="text"
-                      maxLength={24}
+                      maxLength={56}
                       value={itemCondition}
                       onChange={(e) => setItemCondition(e.target.value)}
-                      placeholder="Condition (e.g., New)"
+                      placeholder="e.g., Black - 6-Pack (WMT)(New)"
                       className="w-full px-3 py-2 rounded-lg bg-[#12121F] border border-white/10 text-white text-xs focus:outline-none focus:border-[#6C3AFF]"
                     />
-                  </>
-                )}
-              </div>
-            )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Collapsible Pro Prepress Drawer (Progressive Disclosure) */}
             <div className="border-t border-white/10 pt-3">
@@ -944,7 +1191,7 @@ export default function AmazonBarcodeGeneratorClient({
                         max={220}
                         step={0.5}
                         value={widthMm}
-                        onChange={(e) => setWidthMm(Math.min(250, Math.max(15, Number(e.target.value) || 37)))}
+                        onChange={(e) => setWidthMm(clampFinite(Number(e.target.value), 15, 250, 37.29))}
                         className="w-full px-2.5 py-2 rounded-lg bg-[#0A0A14] border border-white/10 text-white text-xs font-mono"
                       />
                     </div>
@@ -956,7 +1203,7 @@ export default function AmazonBarcodeGeneratorClient({
                         max={120}
                         step={0.5}
                         value={heightMm}
-                        onChange={(e) => setHeightMm(Math.min(150, Math.max(10, Number(e.target.value) || 25)))}
+                        onChange={(e) => setHeightMm(clampFinite(Number(e.target.value), 10, 150, 25.4))}
                         className="w-full px-2.5 py-2 rounded-lg bg-[#0A0A14] border border-white/10 text-white text-xs font-mono"
                       />
                     </div>
@@ -968,7 +1215,7 @@ export default function AmazonBarcodeGeneratorClient({
                         max={25}
                         step={0.25}
                         value={quietMm}
-                        onChange={(e) => setQuietMm(Math.min(30, Math.max(0, Number(e.target.value) || 0)))}
+                        onChange={(e) => setQuietMm(clampFinite(Number(e.target.value), 0, 30, 4.0))}
                         className="w-full px-2.5 py-2 rounded-lg bg-[#0A0A14] border border-white/10 text-white text-xs font-mono"
                       />
                     </div>
@@ -1053,27 +1300,84 @@ export default function AmazonBarcodeGeneratorClient({
                   <p className="text-xs opacity-90 mt-0.5">
                     {renderError ?? compliance.notes[0]}
                   </p>
+                  {compliance.suggestedFix && (
+                    <button
+                      type="button"
+                      onClick={() => setCodeValue(compliance.suggestedFix!)}
+                      className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-[11px] font-bold text-rose-100 cursor-pointer transition-colors"
+                    >
+                      Auto-Fix Check Digit → {compliance.suggestedFix}
+                    </button>
+                  )}
                 </div>
                 <span className="text-[11px] font-mono bg-black/30 px-2.5 py-1 rounded-lg flex-shrink-0">
                   {widthMm.toFixed(1)} × {heightMm.toFixed(1)} mm
                 </span>
               </div>
 
-              {/* Fixed-Height Print Proof Stage (CLS < 0.02) */}
-              <div className="min-h-[290px] rounded-xl bg-white p-6 flex flex-col items-center justify-center border border-white/10 overflow-x-auto">
-                <canvas
-                  ref={canvasRef}
-                  aria-label={`Live ${symMeta.label} barcode preview`}
-                  className="max-w-full h-auto"
-                />
-                {showFbaMeta && symbology === "code128" && !renderError && (
-                  <div className="mt-2 text-center text-black leading-tight">
-                    <div className="text-xs font-semibold max-w-[340px] truncate">
-                      {productTitle || "Product Title"}
+              {/* Fixed-Height WYSIWYG Print & Sticker Proof Stage (CLS < 0.02) */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-gray-400 px-1">
+                  <span>Live Print Proof ({labelPosition === "above" ? "Header Above" : labelPosition === "below" ? "Footer Below" : "Barcode Only"})</span>
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer hover:text-white transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={showDieCutGuide}
+                      onChange={(e) => setShowDieCutGuide(e.target.checked)}
+                      className="accent-[#6C3AFF] w-3.5 h-3.5"
+                    />
+                    <span>Show Die-Cut Safe Guide</span>
+                  </label>
+                </div>
+                <div className="min-h-[290px] rounded-2xl bg-[#EAECEF] p-4 sm:p-6 flex items-center justify-center border border-white/10 overflow-x-auto">
+                  <div
+                    className={`w-full max-w-[460px] rounded-xl bg-white shadow-md px-5 py-4 flex flex-col items-center justify-center transition-all ${
+                      showDieCutGuide ? "ring-1 ring-gray-300" : ""
+                    }`}
+                  >
+                    <div
+                      className={`w-full flex flex-col items-center justify-center px-3 py-2.5 rounded-lg ${
+                        showDieCutGuide ? "border border-dashed border-rose-400/70" : ""
+                      }`}
+                    >
+                      {labelPosition === "above" && !renderError && (productTitle.trim() || itemCondition.trim()) && (
+                        <div className="mb-1.5 text-center text-black leading-snug w-full px-1">
+                          {productTitle.trim() && (
+                            <div className="text-sm font-bold tracking-tight break-words">
+                              {productTitle.trim()}
+                            </div>
+                          )}
+                          {itemCondition.trim() && (
+                            <div className="text-xs font-normal text-gray-900 mt-0.5 break-words">
+                              {itemCondition.trim()}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <canvas
+                        ref={canvasRef}
+                        aria-label={`Live ${symMeta.label} barcode preview`}
+                        className="max-w-full h-auto"
+                      />
+
+                      {labelPosition === "below" && !renderError && (productTitle.trim() || itemCondition.trim()) && (
+                        <div className="mt-1.5 text-center text-black leading-snug w-full px-1">
+                          {productTitle.trim() && (
+                            <div className="text-xs font-semibold break-words">
+                              {productTitle.trim()}
+                            </div>
+                          )}
+                          {itemCondition.trim() && (
+                            <div className="text-xs font-bold mt-0.5 break-words">
+                              {itemCondition.trim()}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
-                    <div className="text-xs font-bold mt-0.5">{itemCondition || "New"}</div>
                   </div>
-                )}
+                </div>
               </div>
             </div>
 
@@ -1083,7 +1387,7 @@ export default function AmazonBarcodeGeneratorClient({
                 <button
                   type="button"
                   onClick={downloadSvg}
-                  disabled={!!renderError || !svgOutput}
+                  disabled={!!renderError || compliance.level === "fail" || !svgOutput}
                   className="py-3.5 px-4 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2EE0] disabled:opacity-40 text-white font-bold text-sm transition-all cursor-pointer shadow-lg shadow-[#6C3AFF]/20"
                 >
                   Download Vector SVG ({widthMm.toFixed(1)} mm)
@@ -1091,7 +1395,7 @@ export default function AmazonBarcodeGeneratorClient({
                 <button
                   type="button"
                   onClick={() => downloadSheetPdf("avery5160")}
-                  disabled={!!renderError || pdfBusy}
+                  disabled={!!renderError || compliance.level === "fail" || pdfBusy}
                   className="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold text-sm transition-all cursor-pointer"
                 >
                   {pdfBusy ? "Building PDF..." : "Download Avery 5160 (30-Up PDF)"}
@@ -1102,7 +1406,7 @@ export default function AmazonBarcodeGeneratorClient({
                 <button
                   type="button"
                   onClick={downloadPng}
-                  disabled={!!renderError}
+                  disabled={!!renderError || compliance.level === "fail"}
                   className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-40 text-gray-200 text-xs font-semibold border border-white/10 cursor-pointer"
                 >
                   300 DPI PNG
@@ -1110,7 +1414,7 @@ export default function AmazonBarcodeGeneratorClient({
                 <button
                   type="button"
                   onClick={() => downloadSheetPdf("a4_24up")}
-                  disabled={!!renderError || pdfBusy}
+                  disabled={!!renderError || compliance.level === "fail" || pdfBusy}
                   className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-40 text-gray-200 text-xs font-semibold border border-white/10 cursor-pointer"
                 >
                   A4 24-Up PDF
@@ -1118,7 +1422,7 @@ export default function AmazonBarcodeGeneratorClient({
                 <button
                   type="button"
                   onClick={copySvg}
-                  disabled={!!renderError || !svgOutput}
+                  disabled={!!renderError || compliance.level === "fail" || !svgOutput}
                   className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-40 text-gray-200 text-xs font-semibold border border-white/10 cursor-pointer"
                 >
                   {copiedSvg ? "✓ Copied SVG" : "Copy SVG Code"}
@@ -1136,144 +1440,287 @@ export default function AmazonBarcodeGeneratorClient({
         {/* Phase 2B AdSense Slot (>= 40px buffer via my-10) */}
         <AdSlot slot="1704266115" variant="display" className="my-10" />
 
-        {/* AEO / AIO / GEO Direct Answer Box */}
-        <section className="bg-[#12121F] border border-[#6C3AFF]/25 rounded-2xl p-6 mb-10">
-          <h2 className="text-xl font-bold text-white mb-2">
-            What Makes an Amazon FBA or GS1 Retail Barcode Print-Ready?
-          </h2>
-          <p className="text-sm text-gray-300 leading-relaxed">
-            A print-ready retail or Amazon FBA barcode requires three technical specs: the
-            correct symbology (<strong>Code 128</strong> for FNSKUs, <strong>UPC-A/EAN-13</strong>{" "}
-            for retail POS, or <strong>ITF-14</strong> for master cartons), pure black bars
-            on a matte white background (21:1 contrast), and unobstructed{" "}
-            <strong>quiet zones</strong> (at least 6.35 mm left/right for FBA) exported in
-            exact physical millimeters so printers never rescale bar widths.
-          </p>
-        </section>
+        {/* ── AIO / SEO / GEO Deep-Dive Editorial Content ── */}
+        <article className="space-y-10 text-gray-300 leading-relaxed">
+          {/* Direct-Answer Section 1: FNSKU vs UPC/EAN */}
+          <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-2xl font-extrabold text-white mb-3">
+              What Is the Difference Between an Amazon FNSKU, UPC-A, EAN-13, and ITF-14 Barcode?
+            </h2>
+            <p className="text-sm text-gray-300 leading-relaxed mb-4">
+              An <strong className="text-white">Amazon FNSKU</strong> (Fulfillment Network Stock Keeping Unit) is a
+              Code 128 barcode starting with <code className="text-[#00D4FF]">X00</code> or{" "}
+              <code className="text-[#00D4FF]">B00</code> that links a physical unit directly to your specific Seller
+              Central account so Amazon fulfillment centers never commingle your inventory. In contrast,{" "}
+              <strong className="text-white">UPC-A</strong> (12 digits, North America) and{" "}
+              <strong className="text-white">EAN-13</strong> (13 digits, global retail) identify the product GTIN across
+              all retailers, while <strong className="text-white">ITF-14</strong> encodes 14-digit case quantities on
+              corrugated outer master cartons.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+              <div className="rounded-xl bg-[#0A0A14] border border-white/5 p-4">
+                <h3 className="text-sm font-bold text-white mb-1.5">When Amazon FBA Requires an FNSKU Sticker</h3>
+                <p className="text-xs text-gray-400 leading-relaxed">
+                  Private-label products, expiration-dated consumables, topical skincare, and any SKU where you want
+                  strict inventory attribution require an FNSKU label covering any existing manufacturer UPC/EAN
+                  barcode on the retail box.
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#0A0A14] border border-white/5 p-4">
+                <h3 className="text-sm font-bold text-white mb-1.5">When GS1 UPC-A / EAN-13 Goes Directly on Packaging</h3>
+                <p className="text-xs text-gray-400 leading-relaxed">
+                  When printing retail folding cartons, pouches, or books sold across multiple channels (brick-and-mortar
+                  stores, wholesale distributors, and Brand Registry), embed your licensed GS1 UPC-A, EAN-13, or ISBN +5
+                  vector SVG directly into the dieline artwork.
+                </p>
+              </div>
+            </div>
+          </section>
 
-        {/* 4-Column Specification & Comparison Table (AIO / GEO Extractable) */}
-        <section className="mb-10">
-          <h2 className="text-2xl font-bold text-white mb-4">
-            Amazon FNSKU vs. UPC-A vs. EAN-13 vs. ITF-14 Comparison
-          </h2>
-          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#12121F]">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-white/10 bg-white/5 text-gray-200">
-                  <th className="p-3.5 font-bold">Barcode Standard</th>
-                  <th className="p-3.5 font-bold">Primary Use Case</th>
-                  <th className="p-3.5 font-bold">Nominal Size (mm)</th>
-                  <th className="p-3.5 font-bold">Min Quiet Zone</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5 text-gray-300">
-                <tr>
-                  <td className="p-3.5 font-semibold text-white">Amazon FNSKU (Code 128)</td>
-                  <td className="p-3.5">Seller-specific FBA unit labels (X00 / B00)</td>
-                  <td className="p-3.5 font-mono">50.8 × 25.4 mm (2×1 in)</td>
-                  <td className="p-3.5">6.35 mm H / 3.18 mm V</td>
-                </tr>
-                <tr>
-                  <td className="p-3.5 font-semibold text-white">UPC-A (12-digit)</td>
-                  <td className="p-3.5">US &amp; Canada retail checkout POS</td>
-                  <td className="p-3.5 font-mono">37.29 × 25.93 mm</td>
-                  <td className="p-3.5">2.97 mm (9X modules)</td>
-                </tr>
-                <tr>
-                  <td className="p-3.5 font-semibold text-white">EAN-13 (13-digit)</td>
-                  <td className="p-3.5">Global retail POS &amp; ISBN books (+5 add-on)</td>
-                  <td className="p-3.5 font-mono">37.29 × 25.93 mm</td>
-                  <td className="p-3.5">3.63 mm L / 2.31 mm R</td>
-                </tr>
-                <tr>
-                  <td className="p-3.5 font-semibold text-white">ITF-14 (14-digit)</td>
-                  <td className="p-3.5">Corrugated master shipping cartons</td>
-                  <td className="p-3.5 font-mono">152.4 × 41.4 mm</td>
-                  <td className="p-3.5">10.16 mm + bearer bars</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p className="text-xs text-gray-500 mt-3">
-            Need healthcare/pharma codes (Laetus Pharmacode, PZN, HIBC) or GS1 Sunrise 2027
-            2D Digital Link codes? Dedicated studios are rolling out in PursTech&apos;s{" "}
-            <Link href="/categories/print" className="text-[#A78BFA] hover:underline">
-              Print &amp; Packaging Hub
-            </Link>
-            . Proprietary folder-gluer optical marks (Bobst, SICK, Klebrand) should always
-            be verified with your press vendor.
-          </p>
-        </section>
+          {/* Technical Reference Table: GS1 & Amazon FBA Specifications */}
+          <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-2xl font-extrabold text-white mb-2">
+              Official Amazon FBA &amp; GS1 Retail Barcode Dimension Specifications
+            </h2>
+            <p className="text-sm text-gray-400 mb-5">
+              Every retail POS laser scanner and Amazon fulfillment center conveyor camera relies on strict bar-width
+              ratios (X-dimension) and blank white quiet zones. Use the verified physical dimensions below before
+              releasing packaging dielines to print:
+            </p>
+            <div className="overflow-x-auto rounded-xl border border-white/10">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-[#0A0A14] text-gray-300 uppercase tracking-wider">
+                  <tr>
+                    <th className="px-4 py-3 border-b border-white/10">Symbology</th>
+                    <th className="px-4 py-3 border-b border-white/10">Format / Length</th>
+                    <th className="px-4 py-3 border-b border-white/10">Nominal Size (mm)</th>
+                    <th className="px-4 py-3 border-b border-white/10">Min Quiet Zone</th>
+                    <th className="px-4 py-3 border-b border-white/10">Primary Use Case</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 text-gray-300">
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">Code 128 (FNSKU)</td>
+                    <td className="px-4 py-3 font-mono text-[#00D4FF]">10-char X00/B00</td>
+                    <td className="px-4 py-3">50.0 × 25.0 mm (1″×2.625″)</td>
+                    <td className="px-4 py-3">6.35 mm L/R · 3.18 mm T/B</td>
+                    <td className="px-4 py-3">Amazon FBA unit labels (Avery 5160 / thermal)</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">UPC-A</td>
+                    <td className="px-4 py-3 font-mono text-[#00D4FF]">12 numeric digits</td>
+                    <td className="px-4 py-3">37.29 × 25.93 mm (100%)</td>
+                    <td className="px-4 py-3">2.97 mm L/R (9× X-dim)</td>
+                    <td className="px-4 py-3">US &amp; Canada retail POS checkout</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">EAN-13 / ISBN-13</td>
+                    <td className="px-4 py-3 font-mono text-[#00D4FF]">13 digits (+2/+5)</td>
+                    <td className="px-4 py-3">37.29 × 25.93 mm (100%)</td>
+                    <td className="px-4 py-3">3.63 mm Left · 2.31 mm Right</td>
+                    <td className="px-4 py-3">Global retail packaging, books &amp; magazines</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">UPC-E / EAN-8</td>
+                    <td className="px-4 py-3 font-mono text-[#00D4FF]">8 numeric digits</td>
+                    <td className="px-4 py-3">22.11 / 26.73 × 21.31 mm</td>
+                    <td className="px-4 py-3">2.31 mm L/R</td>
+                    <td className="px-4 py-3">Cosmetics, lip balms &amp; compact packaging</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">ITF-14 (SCC-14)</td>
+                    <td className="px-4 py-3 font-mono text-[#00D4FF]">14 numeric digits</td>
+                    <td className="px-4 py-3">152.4 × 41.4 mm (100%)</td>
+                    <td className="px-4 py-3">10.16 mm L/R + bearer bar</td>
+                    <td className="px-4 py-3">Corrugated shipping cartons &amp; pallet cases</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">GS1-128</td>
+                    <td className="px-4 py-3 font-mono text-[#00D4FF]">AI (01)(17)(10)</td>
+                    <td className="px-4 py-3">70.0 × 32.0 mm+</td>
+                    <td className="px-4 py-3">5.0 mm+ L/R</td>
+                    <td className="px-4 py-3">Logistics SSCC, batch/lot &amp; expiry tracking</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-        {/* How-To Workflow */}
-        <section className="mb-10 bg-[#12121F] border border-white/10 rounded-2xl p-6">
-          <h2 className="text-2xl font-bold text-white mb-4">
-            How to Avoid Amazon FBA Label Rejections in 4 Steps
-          </h2>
-          <ol className="space-y-3 text-sm text-gray-300 list-decimal list-inside">
-            <li>
-              <strong className="text-white">Pick the exact symbology:</strong> Use Code 128
-              for Amazon FNSKU stickers, UPC-A/EAN-13 for retail boxes, and ITF-14 for outer
-              master cartons.
-            </li>
-            <li>
-              <strong className="text-white">Keep the traffic-light badge Green:</strong>{" "}
-              Never place bars on glossy metallic foil or colored backgrounds—use pure{" "}
-              <code className="text-[#A78BFA]">#000000</code> bars on matte white.
-            </li>
-            <li>
-              <strong className="text-white">Export Vector SVG for packaging dielines:</strong>{" "}
-              Our SVG exports carry explicit <code className="text-[#A78BFA]">mm</code>{" "}
-              dimensions so Adobe Illustrator imports your barcode at exact 1:1 physical scale.
-            </li>
-            <li>
-              <strong className="text-white">Print Avery 5160 sheets at 100% scale:</strong>{" "}
-              Disable &ldquo;Fit to Printable Area&rdquo; in Chrome or Acrobat, then test-scan
-              one label with a handheld laser scanner or phone app before printing the full batch.
-            </li>
-          </ol>
-        </section>
+          {/* Prepress Troubleshooting Matrix */}
+          <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-2xl font-extrabold text-white mb-2">
+              Why Do Printed Barcodes Fail Amazon FBA &amp; Retail Scans? (Prepress Fixes)
+            </h2>
+            <p className="text-sm text-gray-400 mb-5">
+              Most barcode rejections happen during prepress layout or home/office printing rather than code generation.
+              Check these five failure points before committing to a print run:
+            </p>
+            <div className="overflow-x-auto rounded-xl border border-white/10">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-[#0A0A14] text-gray-300 uppercase tracking-wider">
+                  <tr>
+                    <th className="px-4 py-3 border-b border-white/10">Scan Failure Cause</th>
+                    <th className="px-4 py-3 border-b border-white/10">What Happens on Press / Scanner</th>
+                    <th className="px-4 py-3 border-b border-white/10">Verified Prepress Fix</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 text-gray-300">
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">Clipped Quiet Zone</td>
+                    <td className="px-4 py-3">Dark artwork or die-cut borders touch the outer bars, preventing scanner start/stop sync.</td>
+                    <td className="px-4 py-3">Keep a solid white box with ≥4.0 mm (6.35 mm for FBA) clear margin around all bars.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">4-Color Rich Black Bars</td>
+                    <td className="px-4 py-3">CMYK plate misregistration of ±0.10 mm creates colored halos that shrink white spaces.</td>
+                    <td className="px-4 py-3">Assign vector bars to <code className="text-[#00D4FF]">0C 0M 0Y 100K</code> (100% K-only black) and overprint off.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">Fit-to-Page PDF Scaling</td>
+                    <td className="px-4 py-3">Printer driver shrinks Avery 5160 sheets by 3–5%, causing rows 6–10 to drift off stickers.</td>
+                    <td className="px-4 py-3">Select <strong className="text-white">Actual Size (100%)</strong> in Adobe Acrobat or browser print dialog.</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">Low-Contrast / Metallic Stock</td>
+                    <td className="px-4 py-3">Red laser scanners cannot read red/orange bars or glossy foil reflections.</td>
+                    <td className="px-4 py-3">Knock out a matte white ink flood beneath pure black bars (≥12:1 contrast ratio).</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-3 font-semibold text-white">Curved or Seam Placement</td>
+                    <td className="px-4 py-3">Bars wrapped around bottle curves or box fold creases distort bar-width ratios.</td>
+                    <td className="px-4 py-3">Rotate 90° (&ldquo;ladder&rdquo; orientation) on cylinders and stay ≥12 mm clear of box corners.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-        {/* FAQ Section (<details>/<summary>) */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-white mb-4">Frequently Asked Questions</h2>
-          <div className="space-y-3">
-            {FAQ.map((item) => (
-              <details
-                key={item.q}
-                className="group bg-[#12121F] border border-white/10 rounded-xl p-4"
-              >
-                <summary className="font-semibold text-sm text-white cursor-pointer list-none flex items-center justify-between gap-4">
-                  <span>{item.q}</span>
-                  <span className="text-[#6C3AFF] group-open:rotate-45 transition-transform text-lg leading-none">
-                    +
-                  </span>
-                </summary>
-                <p className="text-sm text-gray-400 mt-3 leading-relaxed">{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+          {/* 4-Step Workflow */}
+          <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-2xl font-extrabold text-white mb-4">
+              How to Prepare &amp; Print Zero-Rejection Barcodes in 4 Steps
+            </h2>
+            <ol className="space-y-3 text-sm text-gray-300 list-decimal list-inside">
+              <li>
+                <strong className="text-white">Select the exact symbology preset:</strong> Choose{" "}
+                <em>Amazon FBA FNSKU</em> (Code 128) for fulfillment stickers, <em>UPC-A / EAN-13</em> for retail
+                packaging, or <em>ITF-14</em> for corrugated shipping cartons.
+              </li>
+              <li>
+                <strong className="text-white">Confirm the Green Print &amp; Scan Ready badge:</strong> Our live
+                validator checks check-digit math, GS1 quiet-zone minimums, and WCAG/ANSI contrast ratio in real time.
+              </li>
+              <li>
+                <strong className="text-white">Place the physical-mm SVG in Adobe Illustrator or InDesign:</strong>{" "}
+                Because the SVG declares explicit <code className="text-[#00D4FF]">width</code> and{" "}
+                <code className="text-[#00D4FF]">height</code> in millimeters, it imports at true 1:1 scale—simply
+                convert the black fill to 100% K before exporting your PDF/X-4 press file.
+              </li>
+              <li>
+                <strong className="text-white">Print Avery 5160 or A4 24-up sheets at 100% scale:</strong> Disable
+                &ldquo;Fit to Printable Area&rdquo;, test-scan one printed label with a handheld scanner or smartphone
+                barcode reader, and verify that the decoded digits match your Seller Central FNSKU exactly.
+              </li>
+            </ol>
+          </section>
 
-        {/* Related Tools */}
-        <section>
-          <h2 className="text-lg font-bold text-white mb-4">Related Print &amp; Utility Tools</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-            {RELATED_TOOLS.map((t) => (
+          {/* FAQ Section (<details>/<summary>) */}
+          <section>
+            <h2 className="text-2xl font-extrabold text-white mb-4">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+              {FAQ.map((item) => (
+                <details
+                  key={item.q}
+                  className="group bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/30 rounded-2xl p-5 transition-all"
+                >
+                  <summary className="font-semibold text-sm text-white cursor-pointer list-none flex items-center justify-between gap-4">
+                    <span>{item.q}</span>
+                    <span className="text-[#6C3AFF] group-open:rotate-45 transition-transform text-lg leading-none flex-shrink-0">
+                      +
+                    </span>
+                  </summary>
+                  <p className="text-sm text-gray-400 mt-3 leading-relaxed">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          {/* Related Tools */}
+          <section>
+            <h2 className="text-lg font-extrabold text-white mb-4">Related Print &amp; Packaging Tools</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              {RELATED_TOOLS.map((t) => (
+                <Link
+                  key={t.slug}
+                  href={`/tools/${t.slug}`}
+                  className="p-4 rounded-2xl bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 transition-all text-center group"
+                >
+                  <div className="text-2xl mb-1.5">{t.icon}</div>
+                  <div className="text-xs font-bold text-gray-200 group-hover:text-white">{t.name}</div>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Related PursTech Blog Guides */}
+          <section className="min-w-0 w-full">
+            <h2 className="text-lg font-extrabold text-white mb-4">📖 Related Guides &amp; Tutorials</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0 w-full">
               <Link
-                key={t.slug}
-                href={`/tools/${t.slug}`}
-                className="p-3.5 rounded-xl bg-[#12121F] border border-white/10 hover:border-[#6C3AFF]/50 transition-all text-center"
+                href="/blog/amazon-fnsku-barcode-requirements"
+                className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
               >
-                <div className="text-2xl mb-1">{t.icon}</div>
-                <div className="text-xs font-semibold text-gray-200">{t.name}</div>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
+                  <div className="text-sm font-bold text-white group-hover:text-[#00D4FF] transition-colors truncate">
+                    Amazon FBA FNSKU Barcode Requirements: Sizes, Quiet Zones &amp; Avery 5160
+                  </div>
+                </div>
+                <span className="text-gray-600 group-hover:text-[#6C3AFF] transition-colors flex-shrink-0">→</span>
               </Link>
-            ))}
+              <Link
+                href="/blog/prepress-tac-ink-limits-guide"
+                className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
+              >
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
+                  <div className="text-sm font-bold text-white group-hover:text-[#00D4FF] transition-colors truncate">
+                    Prepress TAC Ink Limits Explained: 240% Flexo vs 280% Uncoated vs 300% Coated
+                  </div>
+                </div>
+                <span className="text-gray-600 group-hover:text-[#6C3AFF] transition-colors flex-shrink-0">→</span>
+              </Link>
+            </div>
+          </section>
+
+          {/* Editorial E-E-A-T & Verification Attribution */}
+          <div className="bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">
+                MI
+              </span>
+              <div>
+                <span className="text-white font-semibold">
+                  Engineered &amp; Verified by{" "}
+                  <Link href="/about" className="text-[#00D4FF] hover:underline">
+                    Mahad Ikram
+                  </Link>
+                </span>
+                <span className="block text-[11px] text-gray-500">
+                  Founder &amp; Prepress Packaging Specialist at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
+              <Link href="/about" className="hover:text-white transition-colors">Editorial Standards</Link>
+              <span>·</span>
+              <Link href="/privacy" className="hover:text-white transition-colors">Privacy Architecture</Link>
+            </div>
           </div>
-        </section>
+        </article>
       </main>
 
-      {/* Footer */}
+      {/* Standard PursTech Footer */}
       <footer className="border-t border-white/5 mt-20 py-10 text-center bg-[#0A0A14] w-full min-w-0">
         <div className="max-w-7xl mx-auto px-4">
           <Link href="/" className="text-xl font-black tracking-tight">
@@ -1284,8 +1731,9 @@ export default function AmazonBarcodeGeneratorClient({
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
-            <Link href="/categories/print" className="hover:text-white transition-colors">Print &amp; Packaging</Link>
             <Link href="/blog" className="hover:text-white transition-colors">Blog &amp; Guides</Link>
+            <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
+            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
             <Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link>

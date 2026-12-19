@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
+import { safeJsonLd } from "@/lib/blog-registry.server";
 import AmazonBarcodeGeneratorClient from "./client";
-
-const safeJsonLd = (obj: unknown) =>
-  JSON.stringify(obj).replace(/</g, "\\u003c");
 
 export const metadata: Metadata = {
   title: "Free Amazon FBA & Retail Barcode Generator (SVG, PDF)",
@@ -82,7 +80,7 @@ const APP_SCHEMA = {
   },
   featureList: [
     "Amazon FBA FNSKU (Code 128) preset with product title and item condition",
-    "12 retail and logistics symbologies including UPC-A, UPC-E, EAN-13, EAN-8, and ITF-14",
+    "11 retail and logistics symbologies including UPC-A, UPC-E, EAN-13, EAN-8, and ITF-14",
     "Supplemental +2 and +5 add-on digits for ISBN books and ISSN magazines",
     "Live traffic-light compliance validator for quiet zones, check digits, and contrast",
     "Print-ready vector SVG export with explicit physical millimeter dimensions",
@@ -97,21 +95,10 @@ const BREADCRUMB_SCHEMA = {
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: "https://www.purstech.com" },
     { "@type": "ListItem", position: 2, name: "Tools", item: "https://www.purstech.com/tools" },
-    {
-      "@type": "ListItem",
-      position: 3,
-      name: "Print & Packaging",
-      item: "https://www.purstech.com/categories/print",
-    },
-    {
-      "@type": "ListItem",
-      position: 4,
-      name: "Amazon FBA & Retail Barcode Studio",
-      item: "https://www.purstech.com/tools/amazon-barcode-generator",
-    },
+    { "@type": "ListItem", position: 3, name: "Print & Packaging", item: "https://www.purstech.com/categories/print" },
+    { "@type": "ListItem", position: 4, name: "Amazon FBA & Retail Barcode Studio", item: "https://www.purstech.com/tools/amazon-barcode-generator" },
   ],
 };
-
 
 const FAQ_SCHEMA = {
   "@context": "https://schema.org",
@@ -122,65 +109,83 @@ const FAQ_SCHEMA = {
       name: "What barcode format does Amazon FBA require for FNSKU labels?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Amazon FBA requires Code 128A (or Code 128 auto) for FNSKU labels, printed in pure black ink on a non-reflective white background with at least 6.35 mm (0.25 in) horizontal quiet zones and 3.175 mm (0.125 in) vertical quiet zones, plus the FNSKU string, product title, and condition.",
+        text: "Amazon FBA requires Code 128A (standard Code 128) for all Fulfillment Network Stock Keeping Unit (FNSKU) labels starting with X00 or B00. Labels must sit on a non-reflective matte white background with at least 6.35 mm (0.25 in) left/right quiet zones, 3.175 mm (0.125 in) top/bottom margins, the human-readable FNSKU string, the product title, and the item condition such as New.",
       },
     },
     {
       "@type": "Question",
-      name: "What is the difference between FNSKU, UPC-A, EAN-13, and ITF-14?",
+      name: "What is the exact physical size of a GS1 UPC-A or EAN-13 retail barcode?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "FNSKU (Code 128) tracks seller-specific units inside Amazon fulfillment centers. UPC-A (12 digits) and EAN-13 (13 digits) are GS1 retail point-of-sale barcodes printed on consumer packaging. ITF-14 (14 digits with bearer bars) is used on corrugated master shipping cartons.",
+        text: "At 100% nominal magnification (X-dimension 0.33 mm), a standard GS1 UPC-A or EAN-13 barcode measures 37.29 mm wide by 25.93 mm tall including quiet zones. GS1 permits scaling between 80% minimum (29.83 × 20.74 mm) and 200% maximum (74.58 × 51.86 mm); shrinking below 80% risks retail POS checkout scanner failures.",
       },
     },
     {
       "@type": "Question",
-      name: "Why do printed barcodes fail to scan at warehouses or retail POS?",
+      name: "How do I print Avery 5160 30-up FNSKU sheets without alignment drift?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "The top causes of barcode scan failures are cramped quiet zones (margins around the bars), low contrast (colored bars or glossy/metallic backgrounds), scaling raster PNGs below 300 DPI, or printing PDFs with Fit-to-Page enabled instead of 100% scale.",
+        text: "Download the Avery 5160 (30-Up US Letter) PDF from this studio, open it in Adobe Acrobat or Chrome, and set Scale to 100% (Actual Size). Never enable Fit to Page or Shrink Oversized Pages, which shifts the 3 × 10 grid off the die-cut sticker edges. Print one test sheet on plain paper and hold it behind a label sheet against a light before mass printing.",
       },
     },
     {
       "@type": "Question",
-      name: "Can I print Avery 5160 30-up FNSKU sheets directly from this tool?",
+      name: "Can I import the exported SVG directly into Adobe Illustrator or InDesign at 1:1 scale?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Yes. Click Download 30-Up PDF (Avery 5160 US Letter) or 24-Up A4 PDF to generate an exact PostScript-point print sheet directly in your browser. Always set your printer dialog to Actual Size / 100% Scale.",
+        text: "Yes. Every vector SVG exported by PursTech embeds explicit width and height attributes in millimeters (mm) alongside a clean viewBox. When you File → Place the SVG into Adobe Illustrator, InDesign, or Affinity Designer, it lands at exact physical print dimensions with crisp vector paths.",
       },
     },
     {
       "@type": "Question",
-      name: "Are my SKUs or FNSKU codes uploaded to a server?",
+      name: "Why should I use 100% K-only black instead of 4-color rich black for printed barcodes?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "No. Every barcode SVG, PNG, and multi-up PDF sheet is generated 100% locally inside your web browser. Your product identifiers and label text never leave your device.",
+        text: "In CMYK offset and flexographic printing, 4-color rich black (for example C60 M40 Y40 K100) prints across four separate plates. Even a ±0.10 mm plate registration shift blurs bar edges and narrows white spaces, failing ANSI/ISO barcode verification grades. Always convert barcode vector fills to 100% K (C0 M0 Y0 K100) in your prepress file.",
       },
     },
     {
       "@type": "Question",
-      name: "How do supplemental +2 and +5 digits work on EAN-13 and UPC-A?",
+      name: "When do I need +2 or +5 supplemental add-on digits on UPC-A or EAN-13?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Supplemental add-ons append a small 2-digit (periodical issue number for ISSN magazines) or 5-digit (suggested retail price such as 51999 for $19.99 on ISBN books) barcode immediately to the right of an EAN-13 or UPC-A symbol.",
+        text: "Book publishers use EAN-13 (ISBN-13) with a 5-digit supplemental add-on (Bookland EAN) where the first digit indicates currency (5 for USD) and the next four encode the retail price (for example 51999 = $19.99). Magazine and periodical publishers use a 2-digit add-on to encode the issue number (01–99).",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Does PursTech upload my FNSKU codes, SKU lists, or product titles to a server?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "No. Barcode encoding (bwip-js), SVG assembly, 300 DPI PNG rendering, and multi-up PDF sheet creation (pdf-lib) execute 100% locally in your browser memory. Your proprietary SKUs, unreleased product titles, and FNSKUs never leave your device.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Do I still need to register official GTINs with GS1 before selling in retail stores?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. This tool generates print-ready barcode artwork from numbers you already own. For commercial retail distribution (Amazon brand registry, Walmart, Target, global supermarkets), you must license your unique company prefix and GTIN/UPC/EAN numbers directly from GS1.",
       },
     },
   ],
 };
 
 const BADGES = [
-  "Amazon FBA FNSKU Ready",
-  "12 Retail & Carton Symbologies",
-  "Exact Millimeter Vector SVG",
-  "Avery 5160 30-Up & A4 PDF",
-  "100% Local & Private",
+  "100% Free",
+  "No Login",
+  "11 Retail & FBA Symbologies",
+  "Physical-mm Vector SVG",
+  "Avery 5160 30-Up PDF",
 ];
 
 const FEATURES = [
-  "Live traffic-light compliance validator for quiet zones, check digits & contrast",
-  "One-click presets for Amazon FNSKU, UPC-A, EAN-13, ITF-14 & ISBN +5 books",
-  "Explicit physical millimeter (mm) SVG dimensions for Illustrator & InDesign",
-  "Ready-to-print Avery 5160 (30-up Letter) and A4 (24-up) PDF label sheets",
+  "Amazon FBA FNSKU (Code 128) with product title & condition footer",
+  "UPC-A, UPC-E, EAN-13, EAN-8, ISBN/ISSN +2/+5 add-ons & ITF-14 cartons",
+  "Live traffic-light validator for quiet zones, check digits & contrast",
+  "Print-ready vector SVG with explicit millimeter dimensions for Illustrator",
+  "One-click Avery 5160 (30-up Letter) & A4 (24-up) printable PDF sheets",
+  "100% client-side browser execution — zero server uploads or watermarks",
 ];
 
 export default function AmazonBarcodeGeneratorPage() {
@@ -198,21 +203,20 @@ export default function AmazonBarcodeGeneratorPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA) }}
       />
+
       <AmazonBarcodeGeneratorClient>
         <div className="mb-8">
           <div className="flex items-start gap-3 mb-3">
-            <span className="text-4xl mt-1 flex-shrink-0" aria-hidden="true">
-              🏷️
-            </span>
+            <span className="text-4xl mt-1 flex-shrink-0">📦</span>
             <div>
               <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight">
-                Amazon FBA &amp; Retail Barcode Studio (SVG &amp; 30-Up PDF)
+                Amazon FBA &amp; Retail Barcode Generator — Vector SVG &amp; Avery 5160 PDF
               </h1>
-              <p className="text-gray-400 mt-2 max-w-2xl leading-relaxed">
-                Generate print-ready Amazon FBA FNSKU (Code 128), GS1 UPC-A, EAN-13,
-                ITF-14 carton codes, and ISBN +5 book barcodes in exact physical
-                millimeters. Validate quiet zones live and export vector SVG, 300 DPI
-                PNG, or Avery 5160 30-up PDF label sheets—100% locally in your browser.
+              <p className="text-gray-400 mt-2 max-w-3xl leading-relaxed">
+                Generate print-ready Amazon FBA FNSKU (Code 128), GS1 UPC-A, EAN-13, ITF-14
+                master carton, and ISBN/ISSN +2/+5 barcodes sized in exact millimeters. Verify
+                quiet zones and contrast live, then export crisp vector SVG for Adobe Illustrator
+                or 30-up Avery 5160 PDF label sheets — 100% locally in your browser.
               </p>
             </div>
           </div>
@@ -220,16 +224,16 @@ export default function AmazonBarcodeGeneratorPage() {
             {BADGES.map((b) => (
               <span
                 key={b}
-                className="text-xs bg-[#6C3AFF]/10 text-[#A78BFA] border border-[#6C3AFF]/25 px-3 py-1 rounded-full font-medium"
+                className="text-xs bg-[#6C3AFF]/10 text-[#A78BFA] border border-[#6C3AFF]/20 px-3 py-1 rounded-full font-medium"
               >
                 ✓ {b}
               </span>
             ))}
           </div>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs text-gray-400">
             {FEATURES.map((f) => (
-              <li key={f} className="flex items-start gap-2 text-sm text-gray-400">
-                <span className="text-[#6C3AFF] flex-shrink-0 mt-0.5 font-bold">✓</span>
+              <li key={f} className="flex items-start gap-2">
+                <span className="text-emerald-400 mt-0.5 flex-shrink-0">●</span>
                 <span>{f}</span>
               </li>
             ))}

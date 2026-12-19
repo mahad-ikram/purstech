@@ -236,7 +236,7 @@ function createSamplePackagingCanvas(): HTMLCanvasElement {
   return c;
 }
 
-export default function PrepressQcClient() {
+export default function PrepressQcClient({ children }: { children?: React.ReactNode }) {
   useTrackTool("prepress-qc-inspector", "print");
 
   const [mode, setMode] = useState<QcMode>("tac");
@@ -322,8 +322,12 @@ export default function PrepressQcClient() {
       setErrorMsg("SVG files are blocked for security. Please upload a raster PNG, JPEG, or WebP print proof.");
       return;
     }
-    if (!ALLOWED_MIME.has(file.type)) {
+    if (file.type && !ALLOWED_MIME.has(file.type)) {
       setErrorMsg("Unsupported format. Please upload a PNG, JPEG, or WebP image.");
+      return;
+    }
+    if (file.size === 0) {
+      setErrorMsg("File is empty (0 bytes). Please upload a valid PNG, JPEG, or WebP print proof.");
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
@@ -371,7 +375,8 @@ export default function PrepressQcClient() {
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
         sourceCanvasRef.current = off;
-        setSourceName(`${file.name} (${img.naturalWidth}×${img.naturalHeight})`);
+        const safeName = file.name.replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069\\/]/g, "").slice(0, 60) || "artwork";
+        setSourceName(`${safeName} (${img.naturalWidth}×${img.naturalHeight})`);
         setImageVersion((v) => v + 1);
       }
 
@@ -726,7 +731,39 @@ export default function PrepressQcClient() {
       : "border-rose-500/40 bg-rose-500/10 text-rose-300";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0A0A14] text-white font-sans flex flex-col overflow-x-hidden w-full">
+      {/* Standard PursTech Navbar */}
+      <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+            Purs<span className="text-[#6C3AFF]">Tech</span>
+          </Link>
+          <div className="flex items-center gap-4 sm:gap-6">
+            <Link href="/tools" className="text-sm text-gray-400 hover:text-white transition-colors font-medium">All Tools</Link>
+            <Link href="/blog" className="hidden sm:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Blog</Link>
+            <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">About</Link>
+            <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Contact</Link>
+            <Link href="/blog" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+              Guides 📖
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      <main className="max-w-6xl mx-auto px-4 py-10 flex-grow w-full min-w-0">
+        {/* Standard PursTech Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="text-xs text-gray-500 mb-6 flex items-center gap-2 flex-wrap">
+          <Link href="/" className="hover:text-gray-300 transition-colors">Home</Link>
+          <span aria-hidden="true">›</span>
+          <Link href="/tools" className="hover:text-gray-300 transition-colors">Tools</Link>
+          <span aria-hidden="true">›</span>
+          <Link href="/categories/print" className="hover:text-gray-300 transition-colors">Print &amp; Packaging</Link>
+          <span aria-hidden="true">›</span>
+          <span className="text-gray-300">Prepress QC Inspector</span>
+        </nav>
+
+        {/* Server-rendered Hero */}
+        {children}
       {/* Mode Selector Bar */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 mb-6">
         {[
@@ -1206,138 +1243,312 @@ export default function PrepressQcClient() {
       {/* Monetization Slot with 40px vertical buffer */}
       <AdSlot slot="1704266115" variant="display" className="my-10" />
 
-      {/* AEO Direct Answer Box */}
-      <section className="rounded-2xl border border-amber-500/25 bg-amber-950/10 p-6 mb-10">
-        <h2 className="text-lg font-bold text-white mb-2">
-          Quick Prepress Reference: What Is a Safe TAC Ink Limit?
-        </h2>
-        <p className="text-sm text-slate-300 leading-relaxed">
-          Total Area Coverage (TAC) is the sum of Cyan, Magenta, Yellow, and Black ink density at any single point on a press sheet. Standard safe maximums are <strong className="text-amber-300">240% for flexographic and corrugated packaging</strong>, <strong className="text-amber-300">280% for uncoated offset (ISO 12647-2)</strong>, <strong className="text-amber-300">300% for coated offset (FOGRA39 / GRACoL)</strong>, and <strong className="text-amber-300">320% for sheetfed coated presses</strong>. Exceeding these thresholds causes ink set-off, slow drying, cracking on folds, and rejected press runs.
-        </p>
-      </section>
+      {/* ── AIO / SEO / GEO Deep-Dive Editorial Content ── */}
+      <article className="space-y-10 text-gray-300 leading-relaxed">
+        {/* Calibrated Preflight Scope & Accuracy Notice */}
+        <section className="rounded-2xl border border-amber-500/25 bg-amber-950/15 p-6">
+          <h2 className="text-base font-bold text-amber-300 mb-2">
+            Important Prepress Engineering Note (Browser sRGB vs. Press RIP CMYK)
+          </h2>
+          <p className="text-xs text-gray-300 leading-relaxed">
+            HTML5 Canvas decodes uploaded PNG, JPEG, and WebP proofs in sRGB and estimates CMYK channels using a
+            calibrated Gray Component Replacement (GCR) ink model for rapid visual preflight. Actual ink percentages on
+            press depend on your specific ICC output profile (such as <strong className="text-white">ISO Coated v2 / FOGRA39</strong>{" "}
+            or <strong className="text-white">GRACoL 2013</strong>) and RIP screening tables. Always verify final
+            plate separations in <strong className="text-white">Adobe Acrobat Output Preview</strong> or your press
+            RIP before burning plates.
+          </p>
+        </section>
 
-      {/* 4-Column Print Process Comparison Table */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-bold text-white mb-4">
-          Print Process TAC Limits, Dot Gain (TVI) &amp; Registration Tolerances
-        </h2>
-        <div className="overflow-x-auto rounded-2xl border border-slate-800">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-900 text-xs uppercase text-slate-400">
-              <tr>
-                <th className="px-4 py-3">Print Process</th>
-                <th className="px-4 py-3">Max TAC Limit</th>
-                <th className="px-4 py-3">Typical TVI (50%)</th>
-                <th className="px-4 py-3">Registration Tolerance</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800 bg-slate-950/50 text-slate-300">
-              <tr>
-                <td className="px-4 py-3 font-semibold text-white">Flexographic / Corrugated</td>
-                <td className="px-4 py-3 font-mono text-amber-300">240%</td>
-                <td className="px-4 py-3">18% – 26%</td>
-                <td className="px-4 py-3">±0.15 mm – ±0.25 mm</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-semibold text-white">Uncoated Offset (ISO 12647-2)</td>
-                <td className="px-4 py-3 font-mono text-amber-300">280%</td>
-                <td className="px-4 py-3">18% – 22%</td>
-                <td className="px-4 py-3">±0.10 mm – ±0.15 mm</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-semibold text-white">Coated Offset (FOGRA39 / GRACoL)</td>
-                <td className="px-4 py-3 font-mono text-amber-300">300%</td>
-                <td className="px-4 py-3">13% – 16%</td>
-                <td className="px-4 py-3">±0.08 mm – ±0.12 mm</td>
-              </tr>
-              <tr>
-                <td className="px-4 py-3 font-semibold text-white">Sheetfed Gloss Packaging</td>
-                <td className="px-4 py-3 font-mono text-amber-300">320%</td>
-                <td className="px-4 py-3">12% – 15%</td>
-                <td className="px-4 py-3">±0.05 mm – ±0.10 mm</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* FAQs */}
-      <section className="mb-12">
-        <h2 className="text-2xl font-bold text-white mb-5">Frequently Asked Questions</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {[
-            {
-              q: "What is Total Area Coverage (TAC) in prepress printing?",
-              a: "TAC (Total Ink Limit) is the combined C+M+Y+K ink percentage at any single pixel. Keeping TAC within your substrate's absorption limit prevents smudging, set-off on stacked sheets, and cracked score lines.",
-            },
-            {
-              q: "Why should fine black text never be 4-color rich black?",
-              a: "4-color rich black prints across all four plates. Even a tiny ±0.15 mm registration shift causes visible cyan/magenta halos around small text. Set body copy under 12pt to 100% K-only black.",
-            },
-            {
-              q: "What causes 1%–4% highlight breakout in flexo printing?",
-              a: "Photopolymer flexo plates cannot hold microscopic dots below 1%–3%. Gradients fading to 0% abruptly snap from the minimum printable dot to bare substrate, creating a harsh visible band.",
-            },
-            {
-              q: "How does TVI dot gain affect my printed artwork?",
-              a: "As liquid ink hits paper fibers, halftone dots physically expand—especially on uncoated and kraft stocks. Midtones print darker than on a backlit screen, so soft-proofing at 16%–24% TVI helps prevent muddy shadows.",
-            },
-            {
-              q: "Are my client packaging files uploaded anywhere?",
-              a: "Never. All image decoding, GCR ink modeling, plate shifting, and PNG report generation run strictly inside your browser's local memory.",
-            },
-            {
-              q: "Should I still check Adobe Acrobat Output Preview before press?",
-              a: "Yes. Browser canvases work in sRGB and estimate CMYK via GCR math. Use this tool for fast visual preflighting and client QA, then verify exact ICC-profiled plate values in Acrobat or your press RIP.",
-            },
-          ].map((faq, idx) => (
-            <div key={idx} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
-              <h3 className="text-sm font-bold text-white">{faq.q}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">{faq.a}</p>
+        {/* Direct-Answer Section 1: What Is TAC & Why Does It Cause Press Rejections? */}
+        <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 md:p-8">
+          <h2 className="text-2xl font-extrabold text-white mb-3">
+            What Is Total Area Coverage (TAC) in Prepress Printing and Why Does Exceeding It Ruin Runs?
+          </h2>
+          <p className="text-sm text-gray-300 leading-relaxed mb-4">
+            <strong className="text-white">Total Area Coverage (TAC)</strong>—also called Total Ink Limit (TIL)—is the
+            sum of Cyan, Magenta, Yellow, and Black ink percentages printed on top of each other at a single spot, up to
+            a theoretical maximum of 400%. When artwork exceeds a substrate&rsquo;s absorption ceiling (such as 240% on
+            flexographic corrugated board or 300% on coated offset stock), wet ink fails to dry in the delivery pile,
+            causing back-trapping, smudged sheets, ink set-off, and cracked fold creases.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/5 p-4">
+              <h3 className="text-sm font-bold text-white mb-1.5">Safe Rich Black Formula for Large Solids</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                For deep packaging backgrounds over 18pt, avoid Photoshop&rsquo;s default 320%–340% RGB-to-CMYK black.
+                Use a balanced cool rich black such as <code className="text-[#00D4FF]">C40 M30 Y30 K100</code> (200%
+                TAC) for flexo or <code className="text-[#00D4FF]">C60 M40 Y40 K100</code> (240% TAC) for offset.
+              </p>
             </div>
-          ))}
-        </div>
-      </section>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/5 p-4">
+              <h3 className="text-sm font-bold text-white mb-1.5">100% K-Only Black for Body Copy &amp; Barcodes</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                Never set fine typography under 12pt, ingredient panels, or retail UPC/EAN/FNSKU barcodes in 4-color
+                black. Always assign <code className="text-[#00D4FF]">0C 0M 0Y 100K</code> with overprint enabled on
+                fine text so ±0.12 mm plate shifts never create colored halos.
+              </p>
+            </div>
+          </div>
+        </section>
 
-      {/* Companion Prepress Guide CTA (Bidirectional Topic Cluster) */}
-      <section className="mb-10 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-950/30 via-slate-900/70 to-slate-900/70 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">Deep-Dive Print Guide</span>
-          <h2 className="mt-1 text-lg font-bold text-white">Prepress TAC Ink Limits Explained: 240% Flexo vs 280% Uncoated vs 300% Coated</h2>
-          <p className="mt-1 text-xs text-slate-300">Learn safe rich-black CMYK formulas, ISO 12647-2 ink ceilings, and how to eliminate 1–4% flexo breakout bands.</p>
-        </div>
-        <Link
-          href="/blog/prepress-tac-ink-limits-guide"
-          className="shrink-0 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition text-center"
-        >
-          Read Full Guide →
-        </Link>
-      </section>
+        {/* ISO 12647-2 & Flexo Prepress Reference Table */}
+        <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 md:p-8">
+          <h2 className="text-2xl font-extrabold text-white mb-2">
+            ISO 12647-2 &amp; Flexo Prepress Ink Limit, TVI Dot Gain, and Registration Reference
+          </h2>
+          <p className="text-sm text-gray-400 mb-5">
+            Select the matching preset in the inspector above based on your print process and paperboard substrate:
+          </p>
+          <div className="overflow-x-auto rounded-xl border border-white/10">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-[#0A0A14] text-gray-300 uppercase tracking-wider">
+                <tr>
+                  <th className="px-4 py-3 border-b border-white/10">Print Process / Stock</th>
+                  <th className="px-4 py-3 border-b border-white/10">Max TAC Limit</th>
+                  <th className="px-4 py-3 border-b border-white/10">Safe Rich Black</th>
+                  <th className="px-4 py-3 border-b border-white/10">Typical TVI (50%)</th>
+                  <th className="px-4 py-3 border-b border-white/10">Registration Tolerance</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-gray-300">
+                <tr>
+                  <td className="px-4 py-3 font-semibold text-white">Flexo / Corrugated (FIRST)</td>
+                  <td className="px-4 py-3 font-mono text-amber-300">240%</td>
+                  <td className="px-4 py-3 font-mono">C30 M20 Y20 K100</td>
+                  <td className="px-4 py-3">22% – 28%</td>
+                  <td className="px-4 py-3">±0.20 mm – ±0.35 mm</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-semibold text-white">Uncoated Offset (ISO 12647-2)</td>
+                  <td className="px-4 py-3 font-mono text-amber-300">280%</td>
+                  <td className="px-4 py-3 font-mono">C40 M30 Y30 K100</td>
+                  <td className="px-4 py-3">18% – 22%</td>
+                  <td className="px-4 py-3">±0.10 mm – ±0.15 mm</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-semibold text-white">Coated Offset (FOGRA39 / GRACoL)</td>
+                  <td className="px-4 py-3 font-mono text-amber-300">300%</td>
+                  <td className="px-4 py-3 font-mono">C60 M40 Y40 K100</td>
+                  <td className="px-4 py-3">13% – 16%</td>
+                  <td className="px-4 py-3">±0.08 mm – ±0.12 mm</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-semibold text-white">Sheetfed Gloss Packaging</td>
+                  <td className="px-4 py-3 font-mono text-amber-300">320%</td>
+                  <td className="px-4 py-3 font-mono">C60 M50 Y40 K100</td>
+                  <td className="px-4 py-3">12% – 15%</td>
+                  <td className="px-4 py-3">±0.05 mm – ±0.10 mm</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      {/* Related Print & Packaging Tools */}
-      <section className="border-t border-slate-800 pt-8">
-        <h2 className="text-lg font-bold text-white mb-4">Related Print &amp; Packaging Tools</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { name: "Amazon FBA Barcode Studio", slug: "amazon-barcode-generator", icon: "📦", desc: "Generate FNSKU, UPC-A, EAN-13 & Avery 5160 PDF sheets." },
-            { name: "Color Code Converter", slug: "color-code-converter", icon: "🎨", desc: "Convert HEX, RGB, HSL & CMYK with WCAG contrast." },
-            { name: "Image Resizer", slug: "image-resizer", icon: "📐", desc: "Resize large proofs cleanly under 16 MP before preflight." },
-            { name: "PDF Compressor", slug: "pdf-compressor", icon: "🗜️", desc: "Optimize print-ready PDF proofs locally in browser." },
-          ].map((tool) => (
+        {/* Press-Room Defect Diagnostic Matrix */}
+        <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 md:p-8">
+          <h2 className="text-2xl font-extrabold text-white mb-2">
+            How to Fix Common Prepress Defects Found by the QC Inspector
+          </h2>
+          <p className="text-sm text-gray-400 mb-5">
+            When any of the four inspection modes flags red or amber hotspots, apply the corresponding prepress fix in
+            Adobe Illustrator, Photoshop, or InDesign before exporting your final PDF/X-4:
+          </p>
+          <div className="overflow-x-auto rounded-xl border border-white/10">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-[#0A0A14] text-gray-300 uppercase tracking-wider">
+                <tr>
+                  <th className="px-4 py-3 border-b border-white/10">Inspector Alert</th>
+                  <th className="px-4 py-3 border-b border-white/10">Press-Room Defect</th>
+                  <th className="px-4 py-3 border-b border-white/10">Exact Prepress Remedy</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-gray-300">
+                <tr>
+                  <td className="px-4 py-3 font-semibold text-white">TAC Red Zones (&gt;Limit)</td>
+                  <td className="px-4 py-3">Ink set-off, slow drying, sheet sticking, cracked box scores</td>
+                  <td className="px-4 py-3">Convert raster imagery to a 300% or 240% GCR ICC profile; replace 4-color blacks.</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-semibold text-white">CMYK Shift Halos</td>
+                  <td className="px-4 py-3">Blurry knock-out text, ghosted edges, un-scannable barcodes</td>
+                  <td className="px-4 py-3">Add 0.15–0.25 mm choke/spread trapping; keep fine type ≥7pt and 100% K-only.</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-semibold text-white">1%–4% Breakout Highlight</td>
+                  <td className="px-4 py-3">Harsh visible step where gradients drop to 0% on flexo plates</td>
+                  <td className="px-4 py-3">Clamp minimum gradient stops to 3%–5% or fade cleanly to 0% inside a clipped shape.</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-semibold text-white">Out-of-Gamut Neon Pixels</td>
+                  <td className="px-4 py-3">Vibrant RGB blues/greens shift dull &amp; muddy in CMYK</td>
+                  <td className="px-4 py-3">Specify a dedicated Pantone spot ink plate or soft-proof early with client sign-off.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* FAQ Section (<details>/<summary> matching PursTech Rule 8) */}
+        <section>
+          <h2 className="text-2xl font-extrabold text-white mb-4">Frequently Asked Questions</h2>
+          <div className="space-y-3">
+            {[
+              {
+                q: "What is Total Area Coverage (TAC) in prepress printing?",
+                a: "Total Area Coverage (TAC), also called Total Ink Limit (TIL), is the sum of Cyan, Magenta, Yellow, and Black ink percentages at any single point on a printed sheet (maximum 400%). Exceeding the press TAC limit causes ink set-off, smudging, slow drying, and cracked score lines.",
+              },
+              {
+                q: "What are the standard TAC ink limits for Flexo, Uncoated, and Coated Offset?",
+                a: "Standard industry TAC ceilings are 240% for flexographic and corrugated packaging (FIRST), 280% for uncoated offset (ISO 12647-2 uncoated), 300% for coated offset (FOGRA39 / GRACoL 2013 / SWOP), and up to 320% for high-end sheetfed gloss packaging presses.",
+              },
+              {
+                q: "Why should small black text never be set in 4-color rich black?",
+                a: "4-color rich black prints across all four CMYK plates. Even a normal ±0.10 mm to ±0.15 mm press registration shift creates visible cyan or magenta halos around fine typography and blurs barcode edges. Keep all body copy under 12pt and barcodes at 100% K-only black (0C 0M 0Y 100K).",
+              },
+              {
+                q: "Why do 1% to 4% highlight dots break out on flexographic presses?",
+                a: "Flexographic photopolymer plates have a physical minimum printable dot (typically 1%–3%). Below that threshold, microscopic dots fail to hold on the plate or bridge with ink, creating an abrupt visible edge (breakout or hard vignette step) instead of a smooth fade to paper white.",
+              },
+              {
+                q: "How does TVI dot gain change printed artwork compared to a backlit screen?",
+                a: "Tone Value Increase (TVI), or dot gain, occurs when liquid ink spreads into paper fibers under press impression. Uncoated and kraft stocks exhibit 18%–28% dot gain at the 50% midtone, making shadows print noticeably darker and flatter than on an RGB monitor.",
+              },
+              {
+                q: "Are my client packaging proofs uploaded to a server?",
+                a: "No. Every pixel calculation, TAC heatmap, plate shift simulation, and PNG/JSON QC report export runs 100% locally in your browser via HTML5 Canvas. Your unreleased packaging artwork never leaves your device.",
+              },
+              {
+                q: "Is a browser sRGB TAC estimate identical to an Adobe Acrobat or RIP CMYK separation?",
+                a: "No. Browser canvases read RGB pixels and estimate CMYK via a calibrated GCR conversion model for rapid visual preflight. Because exact plate percentages depend on your ICC output profile (such as ISO Coated v2 or GRACoL 2013) and RIP separation tables, always confirm final plate values in Adobe Acrobat Output Preview before platemaking.",
+              },
+            ].map((faq) => (
+              <details
+                key={faq.q}
+                className="group bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/30 rounded-2xl p-5 transition-all"
+              >
+                <summary className="font-semibold text-sm text-white cursor-pointer list-none flex items-center justify-between gap-4">
+                  <span>{faq.q}</span>
+                  <span className="text-[#6C3AFF] group-open:rotate-45 transition-transform text-lg leading-none flex-shrink-0">
+                    +
+                  </span>
+                </summary>
+                <p className="text-sm text-gray-400 mt-3 leading-relaxed">{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* Related Print & Packaging Tools */}
+        <section>
+          <h2 className="text-lg font-extrabold text-white mb-4">Related Print &amp; Packaging Tools</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { name: "Amazon FBA Barcode Studio", slug: "amazon-barcode-generator", icon: "📦", desc: "Generate FNSKU, UPC-A, EAN-13 & Avery 5160 PDF sheets." },
+              { name: "Color Code Converter", slug: "color-code-converter", icon: "🎨", desc: "Convert HEX, RGB, HSL & CMYK with WCAG contrast." },
+              { name: "Image Resizer", slug: "image-resizer", icon: "📐", desc: "Resize large proofs cleanly under 16 MP before preflight." },
+              { name: "PDF Compressor", slug: "pdf-compressor", icon: "🗜️", desc: "Optimize print-ready PDF proofs locally in browser." },
+            ].map((tool) => (
+              <Link
+                key={tool.slug}
+                href={`/tools/${tool.slug}`}
+                className="rounded-2xl border border-white/5 bg-[#13131F] p-4 hover:border-[#6C3AFF]/40 transition group"
+              >
+                <div className="flex items-center gap-2 font-bold text-sm text-white group-hover:text-[#00D4FF] transition-colors">
+                  <span>{tool.icon}</span>
+                  <span>{tool.name}</span>
+                </div>
+                <p className="mt-1.5 text-xs text-gray-400">{tool.desc}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Related PursTech Blog Guides */}
+        <section className="min-w-0 w-full">
+          <h2 className="text-lg font-extrabold text-white mb-4">📖 Related Guides &amp; Tutorials</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0 w-full">
             <Link
-              key={tool.slug}
-              href={`/tools/${tool.slug}`}
-              className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 hover:border-amber-400/50 transition"
+              href="/blog/prepress-tac-ink-limits-guide"
+              className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
             >
-              <div className="flex items-center gap-2 font-semibold text-sm text-white">
-                <span>{tool.icon}</span>
-                <span>{tool.name}</span>
+              <div className="min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
+                <div className="text-sm font-bold text-white group-hover:text-[#00D4FF] transition-colors truncate">
+                  Prepress TAC Ink Limits Explained: 240% Flexo vs 280% Uncoated vs 300% Coated
+                </div>
               </div>
-              <p className="mt-1.5 text-xs text-slate-400">{tool.desc}</p>
+              <span className="text-gray-600 group-hover:text-[#6C3AFF] transition-colors flex-shrink-0">→</span>
             </Link>
-          ))}
+            <Link
+              href="/blog/amazon-fnsku-barcode-requirements"
+              className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
+            >
+              <div className="min-w-0">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
+                <div className="text-sm font-bold text-white group-hover:text-[#00D4FF] transition-colors truncate">
+                  Amazon FBA FNSKU Barcode Requirements: Sizes, Quiet Zones &amp; Avery 5160
+                </div>
+              </div>
+              <span className="text-gray-600 group-hover:text-[#6C3AFF] transition-colors flex-shrink-0">→</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* Editorial E-E-A-T & Verification Attribution */}
+        <div className="bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
+          <div className="flex items-center gap-3">
+            <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">
+              MI
+            </span>
+            <div>
+              <span className="text-white font-semibold">
+                Engineered &amp; Verified by{" "}
+                <Link href="/about" className="text-[#00D4FF] hover:underline">
+                  Mahad Ikram
+                </Link>
+              </span>
+              <span className="block text-[11px] text-gray-500">
+                Founder &amp; Prepress Packaging Specialist at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
+            <Link href="/about" className="hover:text-white transition-colors">Editorial Standards</Link>
+            <span>·</span>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Architecture</Link>
+          </div>
         </div>
-      </section>
+      </article>
+      </main>
+
+      {/* Standard PursTech Footer */}
+      <footer className="border-t border-white/5 mt-20 py-10 text-center bg-[#0A0A14] w-full min-w-0">
+        <div className="max-w-7xl mx-auto px-4">
+          <Link href="/" className="text-xl font-black tracking-tight">
+            Purs<span className="text-[#6C3AFF]">Tech</span>
+          </Link>
+          <p className="text-xs text-gray-500 mt-1.5">
+            76+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+          </p>
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
+            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors">Blog &amp; Guides</Link>
+            <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
+            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+            <Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link>
+          </div>
+          <p className="text-gray-600 text-xs mt-4">
+            © 2026 PursTech · Engineered by{" "}
+            <Link href="/about" className="text-gray-500 hover:text-gray-300">
+              Mahad Ikram
+            </Link>
+            . All rights reserved.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
