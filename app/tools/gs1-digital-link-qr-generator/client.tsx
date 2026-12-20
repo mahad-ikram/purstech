@@ -1118,7 +1118,7 @@ export default function Gs1DigitalLinkQrClient({ children }: { children?: React.
         <AdSlot slot="1704266115" variant="display" className="my-10" />
 
         {/* Editorial AIO/SEO/GEO Guide */}
-        <article className="space-y-10 w-full">
+        <article className="mt-10 sm:mt-12 space-y-10 w-full">
           <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 sm:p-8 space-y-4">
             <h2 className="text-xl font-extrabold text-white">
               GS1 Digital Link Sunrise 2027 Print &amp; URI Specifications

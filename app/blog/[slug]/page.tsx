@@ -76,11 +76,54 @@ function splitBlogContentForAd(html: string): {
   return { part1: html, part2: null, wordCount };
 }
 
+function slugifyHeading(rawHtml: string): string {
+  const plain = rawHtml
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "and")
+    .replace(/&[a-z0-9#]+;/gi, " ")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return plain || "section";
+}
+
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ");
+}
+
+function ensureHeadingIds(html: string): string {
+  const used = new Set<string>();
+  return html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (full, attrs: string, inner: string) => {
+    const existing = attrs.match(/\bid="([^"]+)"/i);
+    if (existing) {
+      used.add(existing[1]);
+      return full;
+    }
+    const base = slugifyHeading(inner);
+    let id = base;
+    let n = 2;
+    while (used.has(id)) {
+      id = `${base}-${n++}`;
+    }
+    used.add(id);
+    return `<h2 id="${id}"${attrs}>${inner}</h2>`;
+  });
+}
+
 function extractTOC(html: string): { id: string; text: string }[] {
-  return [...html.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>/g)].map((m) => ({
-    id: m[1],
-    text: m[2],
-  }));
+  return [...html.matchAll(/<h2[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/gi)]
+    .map((m) => ({
+      id: m[1],
+      text: decodeHtmlEntities(m[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()),
+    }))
+    .filter((item) => item.id && item.text);
 }
 
 function FAQSection({ faqs }: { faqs: { q: string; a: string }[] }) {
@@ -188,8 +231,9 @@ export default async function BlogPostPage({
 
   const allPosts = getAllBlogPosts();
   const postMap = new Map(allPosts.map((p) => [p.slug, p]));
-  const toc = extractTOC(post.content);
-  const { part1: contentPart1, part2: contentPart2, wordCount } = splitBlogContentForAd(post.content);
+  const normalizedContent = ensureHeadingIds(post.content);
+  const toc = extractTOC(normalizedContent);
+  const { part1: contentPart1, part2: contentPart2, wordCount } = splitBlogContentForAd(normalizedContent);
   const nextPosts = allPosts.filter((p) => p.slug !== slug).slice(0, 3);
 
   const shareUrl = `https://www.purstech.com/blog/${post.slug}`;
