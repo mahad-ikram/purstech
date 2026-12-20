@@ -7,7 +7,7 @@ const CANONICAL = "https://www.purstech.com/tools/packaging-dieline-generator";
 export const metadata: Metadata = {
   title: "Free Packaging Dieline Generator (SVG & 1:1 PDF) | PursTech",
   description:
-    "Generate press-ready FEFCO 0427 mailer, RTE, STE, Auto-Lock & Stand-Up Pouch dielines in exact mm. Export Vector SVG, 300 DPI PNG & 1:1 Print PDF.",
+    "Build 7 ECMA & FEFCO packaging dielines with 3D fold preview, Bobst creasing math & 1:1 Vector SVG, ArtiosCAD DXF R12, CF2 & Print PDF export.",
   alternates: { canonical: CANONICAL },
   keywords: [
     "packaging dieline generator",
@@ -56,11 +56,11 @@ const softwareSchema = {
   publisher: { "@type": "Organization", name: "PursTech", url: "https://www.purstech.com" },
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   featureList: [
-    "5 parametric packaging styles: Reverse Tuck End, Straight Tuck End, Auto-Lock Bottom, FEFCO 0427 Mailer, Stand-Up Pouch",
+    "7 parametric ECMA & FEFCO packaging styles: RTE, STE, Auto-Lock Bottom, FEFCO 0427 Mailer, ECMA Sleeve, FEFCO 0201 RSC & Stand-Up Pouch",
     "Exact millimeter and inch inputs with board/flute caliper compensation",
     "Color-coded Cut, Crease/Fold, Bleed, and Safety Zone layers",
     "Substrate & line recolor preview studio",
-    "1:1 physical-mm Vector SVG, 300 DPI PNG, and true-scale Print PDF export",
+    "1:1 physical-mm Vector SVG, ArtiosCAD DXF R12, Die-Maker CFF2 (.cf2), 300 DPI PNG, Print PDF & interactive 3D fold preview",
   ],
 };
 
@@ -149,7 +149,7 @@ export default function PackagingDielinePage() {
             </li>
             <li className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" aria-hidden="true" />
-              100% browser-private · Exact mm SVG, 300 DPI PNG &amp; 1:1 Print PDF
+              7 ECMA/FEFCO styles · Interactive 3D fold preview · 1:1 SVG, ArtiosCAD DXF R12, CF2 &amp; Print PDF
             </li>
           </ul>
         </section>

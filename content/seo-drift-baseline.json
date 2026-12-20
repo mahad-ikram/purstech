@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T09:17:16.416675+00:00",
+  "generated_at": "2026-12-20T09:51:10.426459+00:00",
   "tools_count": 80,
   "fingerprints": {
     "/tools/adsense-checker": "2c223fee97bf5f4f",
@@ -51,7 +51,7 @@
     "/tools/nutrition-label-generator": "e3f84591ba83b0f0",
     "/tools/open-graph-generator": "4db1d47b2e03de19",
     "/tools/organize-pdf": "4d1f4b20d830293b",
-    "/tools/packaging-dieline-generator": "3cdaa1aa04728370",
+    "/tools/packaging-dieline-generator": "d30f9a31b811f0b1",
     "/tools/passport-photo-maker": "46a935341b523fba",
     "/tools/password-generator": "affc222c73983030",
     "/tools/pdf-compressor": "b7a50dbcaa03c452",

@@ -745,20 +745,79 @@ export default function CmykPantoneClient({ children }: { children?: React.React
 
         {/* Editorial AIO/SEO/GEO Guide */}
         <article className="mt-10 sm:mt-12 space-y-10 w-full">
-          <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 sm:p-8 space-y-4">
+          {/* Section 1: Human-Written Press-Floor Guide */}
+          <section className="bg-[#13131F] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-5">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+              Why Screen HEX Colors Shift on Press — And How ΔE2000 Prevents Reprints
+            </h2>
+            <p className="text-sm text-gray-300 leading-relaxed">
+              Every packaging designer has been burned by the same surprise: a vibrant royal blue or coral orange looks razor-sharp on a backlit OLED laptop screen, then comes off the offset press looking flat, muddy, or two shades darker on uncoated kraft board. That gap happens because monitors emit light (additive RGB), whereas printing inks absorb light reflected off paper fibers (subtractive CMYK and spot pigments).
+            </p>
+            <p className="text-sm text-gray-300 leading-relaxed">
+              Instead of guessing with basic RGB distance math, this studio converts your input through <strong>Bradford D65-to-D50 chromatic adaptation</strong> into the exact graphic-arts <strong>CIE L*a*b* (D50)</strong> viewing standard used in Adobe Illustrator, Esko ArtPro+, and press-side spectrophotometers. It then ranks all <strong>5,145 Pantone PMS colors</strong> across Solid Coated V4, Solid Uncoated V4, Metallics, and Pastels &amp; Neons by true <strong>CIEDE2000 (ΔE2000)</strong> perceptual distance — so you know in seconds whether standard 4-color CMYK will hold your brand tone or whether you need a dedicated 5th Pantone spot ink plate.
+            </p>
+
+            {/* 4-Step Brand Color Spec Workflow */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2">
+              {[
+                { step: "Step 1", title: "Paste HEX or Dial CMYK", desc: "Enter your digital brand HEX (#0033A0 or 3-digit shorthand) or slide C, M, Y, K ink percentages live." },
+                { step: "Step 2", title: "Pick Your Swatch Book", desc: "Switch between Solid Coated V4 (2,140), Uncoated V4 (2,140), Metallics (655), or Pastels & Neons (210)." },
+                { step: "Step 3", title: "Check TAC & Substrate", desc: "Verify Total Area Coverage stays under your paper limit (300% Coated, 250% Uncoated, 220% Kraft)." },
+                { step: "Step 4", title: "Export Swatch Card", desc: "Download a 1:1 Vector SVG or Print PDF brand swatch card to attach directly to your printer's job ticket." },
+              ].map((item) => (
+                <div key={item.step} className="bg-[#0A0A14] border border-white/10 rounded-xl p-4 space-y-1.5">
+                  <div className="text-[11px] font-mono font-bold text-[#00D4FF]">{item.step}</div>
+                  <h3 className="text-sm font-bold text-white">{item.title}</h3>
+                  <p className="text-xs text-gray-400 leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Section 2: 4 Press-Room Color Mistakes */}
+          <section className="bg-[#13131F] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-5">
+            <h2 className="text-xl font-extrabold text-white">
+              4 Color-Press Mistakes That Ruin Packaging Runs
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                {
+                  title: "1. Printing Registration Black (400% TAC) on Large Panels",
+                  body: "Setting C100 M100 Y100 K100 dumps 400% wet ink onto the sheet. It refuses to dry, tracks onto the back of the next sheet in the delivery pile (set-off), and smudges during die-cutting. Use Rich Black (C60 M40 Y40 K100 = 240% TAC) for solids and pure K100 for body copy.",
+                },
+                {
+                  title: "2. Sending Coated PMS Numbers for Uncoated Kraft Boxes",
+                  body: "Uncoated paperboard and natural kraft drink ink into the fibers, dropping saturation and shifting cool tones warmer. Always inspect your match inside the Solid Uncoated V4 book and preview the Uncoated/Kraft substrate simulator before approving proofs.",
+                },
+                {
+                  title: "3. Expecting CMYK to Reproduce Neon Orange or Reflex Blue",
+                  body: "Vibrant oranges (PMS 021 C), electric greens, and deep violet-blues sit outside the 4-color CMYK gamut (ΔE2000 > 5.0). When a brand logo depends on one of these hues, spec a dedicated 5th Pantone spot plate instead of fighting a muddy CMYK breakdown.",
+                },
+                {
+                  title: "4. Ignoring Small-Text Knockouts on Rich Black Backgrounds",
+                  body: "If 6 pt white ingredient text sits over a 4-color Rich Black background, even a 0.10 mm plate registration shift creates colored halos that blur the copy. Keep small dark text as 100% K overprint and trap knockouts in prepress.",
+                },
+              ].map((m) => (
+                <div key={m.title} className="bg-[#0A0A14] border border-white/10 rounded-xl p-4 space-y-1.5">
+                  <h3 className="text-sm font-bold text-white">{m.title}</h3>
+                  <p className="text-xs text-gray-300 leading-relaxed">{m.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Section 3: ISO 12647 ΔE2000 & TAC Reference Table */}
+          <section className="bg-[#13131F] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-4">
             <h2 className="text-xl font-extrabold text-white">
               ISO 12647 ΔE2000 Print Tolerance &amp; CMYK Ink Limit Reference
             </h2>
             <p className="text-sm text-gray-300 leading-relaxed">
-              Converting digital brand colors (HEX/RGB) into physical offset or flexographic print requires measuring
-              perceptual distance in CIELAB space (ΔE2000) rather than naive RGB Euclidean math. Pair your Pantone
-              spot match with the right Total Area Coverage (TAC) limit for your paper substrate to avoid ink set-off,
-              muddied shadows, and costly press rejections.
+              Use these press-floor ΔE2000 thresholds to decide when a CMYK process breakdown is acceptable versus when a dedicated Pantone spot plate is worth the setup fee:
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 text-gray-400">
+                  <tr className="border-b border-white/10 text-gray-300">
                     <th className="py-2.5 pr-4">ΔE2000 Range</th>
                     <th className="py-2.5 pr-4">Visual Perception</th>
                     <th className="py-2.5">Commercial Print Recommendation</th>
@@ -777,56 +836,95 @@ export default function CmykPantoneClient({ children }: { children?: React.React
                   </tr>
                   <tr>
                     <td className="py-2.5 pr-4 font-bold text-amber-300">2.0 – 3.5</td>
-                    <td className="py-2.5 pr-4">Slight visible shift</td>
-                    <td className="py-2.5">Acceptable for flyers/mailers; verify proof for hero brand colors</td>
+                    <td className="py-2.5 pr-4">Slight visible shift under D50 booth light</td>
+                    <td className="py-2.5">Acceptable for secondary graphics; request a press proof for hero logos</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 pr-4 font-bold text-rose-300">&gt; 3.5</td>
-                    <td className="py-2.5 pr-4">Distinct hue or saturation shift</td>
-                    <td className="py-2.5">Out-of-gamut in CMYK — print with a dedicated Pantone spot plate</td>
+                    <td className="py-2.5 pr-4">Clearly distinct color (out-of-gamut CMYK)</td>
+                    <td className="py-2.5">Run a dedicated Pantone spot ink plate instead of 4-color CMYK</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </section>
 
-          {/* FAQs */}
-          <section className="space-y-3">
+          {/* Section 4: Frequently Asked Questions */}
+          <section className="space-y-4">
             <h2 className="text-xl font-extrabold text-white">Frequently Asked Questions</h2>
-            {FAQS.map((f, i) => (
-              <details key={i} className="group bg-[#13131F] border border-white/5 rounded-2xl overflow-hidden hover:border-[#6C3AFF]/30 transition-all">
-                <summary className="px-6 py-4 cursor-pointer flex items-center justify-between gap-4 text-white font-semibold text-sm list-none">
-                  <span>{f.q}</span>
-                  <span className="text-[#A78BFA] text-xl flex-shrink-0 transition-transform group-open:rotate-45">+</span>
-                </summary>
-                <div className="px-6 pb-5 text-gray-400 text-sm leading-relaxed">{f.a}</div>
-              </details>
-            ))}
+            <div className="space-y-3">
+              {FAQS.map((item) => (
+                <details key={item.q} className="group bg-[#13131F] border border-white/10 rounded-2xl p-5">
+                  <summary className="cursor-pointer list-none flex items-center justify-between gap-4 text-sm font-bold text-white">
+                    <span>{item.q}</span>
+                    <span className="text-[#A78BFA] text-lg transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed mt-3 pt-3 border-t border-white/5">
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
           </section>
 
-          {/* Related Print & Packaging Suite */}
-          <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 space-y-4">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#00D4FF]">
-              Complete Print &amp; Packaging Workflow
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {/* Section 5: Related Print & Packaging Tools */}
+          <section className="space-y-4">
+            <h2 className="text-xl font-extrabold text-white">Complete Print &amp; Packaging Workflow</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { href: "/tools/packaging-dieline-generator", icon: "📦", name: "Packaging Dieline Generator", desc: "FEFCO 0427, Tuck-End, Auto-Lock & Pouch templates" },
-                { href: "/tools/prepress-qc-inspector", icon: "🖨️", name: "Prepress QC Inspector", desc: "Inspect full artwork TAC %, bleed & 300 DPI" },
-                { href: "/tools/nutrition-label-generator", icon: "🥗", name: "Nutrition & Supplement Studio", desc: "FDA 21 CFR 101.9 & 101.36 vector panels" },
-                { href: "/tools/amazon-barcode-generator", icon: "🏷️", name: "Amazon FNSKU & UPC Studio", desc: "GS1-compliant 1D retail & FBA barcodes" },
-                { href: "/tools/gs1-digital-link-qr-generator", icon: "📱", name: "GS1 Digital Link QR Studio", desc: "Sunrise 2027 2D retail POS QR codes" },
-                { href: "/blog/pantone-to-cmyk-conversion-delta-e-print-guide", icon: "📖", name: "Pantone & CMYK Print Guide", desc: "ΔE2000 tolerance, out-of-gamut & Coated vs Uncoated" },
-              ].map((item) => (
+                { href: "/tools/packaging-dieline-generator", icon: "📦", name: "Packaging Dieline Studio", desc: "7 ECMA/FEFCO box styles with 3D fold preview, SVG, DXF R12 & CF2." },
+                { href: "/tools/prepress-qc-inspector", icon: "🖨️", name: "Prepress QC Inspector", desc: "Inspect TAC ink heatmaps, plate registration & dot gain." },
+                { href: "/tools/nutrition-label-generator", icon: "🥗", name: "Nutrition Label Studio", desc: "FDA 2020/2026 Nutrition & Supplement Facts vector SVGs." },
+                { href: "/tools/gs1-digital-link-qr-generator", icon: "📲", name: "GS1 Digital Link QR", desc: "Sunrise 2027 retail POS QR codes with GTIN Modulo-10 check." },
+              ].map((t) => (
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  className="bg-[#0A0A14] border border-white/5 hover:border-[#6C3AFF]/40 rounded-xl p-4 transition-all group"
+                  key={t.href}
+                  href={t.href}
+                  className="bg-[#13131F] border border-white/10 hover:border-[#6C3AFF]/50 rounded-2xl p-4 transition-all block"
                 >
-                  <div className="text-sm font-bold text-white group-hover:text-[#00D4FF] transition-colors">
-                    {item.icon} {item.name}
+                  <div className="text-2xl mb-2">{t.icon}</div>
+                  <div className="text-sm font-bold text-white">{t.name}</div>
+                  <p className="text-xs text-gray-400 mt-1">{t.desc}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Section 6: Related Guides & Tutorials (Structural Parity with Wave 2) */}
+          <section className="space-y-4">
+            <h2 className="text-xl font-extrabold text-white">📖 Related Guides &amp; Tutorials</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[
+                {
+                  href: "/blog/pantone-to-cmyk-conversion-delta-e-print-guide",
+                  tag: "Color Management",
+                  title: "Pantone to CMYK Conversion & Delta E 2000 Print Guide",
+                  desc: "Deep dive into CIELAB D50 tolerances, Rich Black CMYK recipes, and Coated vs Uncoated substrate shift.",
+                },
+                {
+                  href: "/blog/packaging-dieline-design-guide-fefco-bleed-caliper",
+                  tag: "Dieline Engineering",
+                  title: "Packaging Dieline Design Guide: FEFCO 0427, Bleed & Board Caliper",
+                  desc: "Build press-ready folding cartons and corrugated mailers with exact mm bleed, safe zones, and CAD layers.",
+                },
+                {
+                  href: "/blog/prepress-tac-ink-limits-guide",
+                  tag: "Prepress QC",
+                  title: "Prepress TAC Ink Limits Explained (240% Flexo vs 300% Offset)",
+                  desc: "How to spot ink overload, registration mis-traps, and flexo highlight breakout before sending plates to press.",
+                },
+              ].map((g) => (
+                <Link
+                  key={g.href}
+                  href={g.href}
+                  className="bg-[#13131F] border border-white/10 hover:border-[#00D4FF]/50 rounded-2xl p-5 transition-all flex flex-col justify-between gap-2"
+                >
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#00D4FF]">{g.tag}</span>
+                    <h3 className="text-sm font-bold text-white mt-1 leading-snug">{g.title}</h3>
+                    <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">{g.desc}</p>
                   </div>
-                  <div className="text-xs text-gray-400 mt-1">{item.desc}</div>
+                  <span className="text-xs font-semibold text-[#C4B5FD] mt-2">Read guide →</span>
                 </Link>
               ))}
             </div>
