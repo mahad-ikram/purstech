@@ -2784,13 +2784,16 @@ export const BLOG_POSTS: Record<string, {
 
   "fda-nutrition-supplement-facts-label-guide": {
     title: "FDA Nutrition & Supplement Facts Label Guide: 21 CFR Rules, Rounding & Vector Prepress",
+    seoTitle: "FDA Nutrition & Supplement Facts Label Guide",
+    seoDescription: "Exact FDA 21 CFR 101.9 & 101.36 label rules: Vertical, Tabular & Linear sizing, 2020+ % Daily Values, FASTER Act 9 allergens & 100% K vector SVG.",
+    slug: "fda-nutrition-supplement-facts-label-guide",
     excerpt: "Exact FDA 21 CFR 101.9 Nutrition Facts and 21 CFR 101.36 Supplement Facts formatting rules: Vertical vs Tabular vs Linear sizing, 2020+ % Daily Values, FASTER Act 9 allergens, and 100% K-only vector SVG prepress.",
     category: "Print & Packaging",
     readTime: "7 min read",
-    date: "Dec 20, 2026",
-    dateISO: "2026-12-20",
-    author: "Mahad Ikram",
-    icon: "🥗",
+    publishedAt: "December 20, 2026",
+    updatedAt: "December 20, 2026",
+    publishedISO: "2026-12-20",
+    updatedISO: "2026-12-20",
     relatedPosts: ["gs1-digital-link-sunrise-2027-qr-guide", "prepress-tac-ink-limits-guide"],
     keywords: [
       "fda nutrition facts label requirements",
@@ -2895,13 +2898,16 @@ export const BLOG_POSTS: Record<string, {
 
   "gs1-digital-link-sunrise-2027-qr-guide": {
     title: "GS1 Digital Link Sunrise 2027 QR Guide: URI Syntax, GTIN Check Digits & POS Print Specs",
+    seoTitle: "GS1 Digital Link Sunrise 2027 QR Print Guide",
+    seoDescription: "Engineering guide to GS1 Sunrise 2027 2D retail QR codes: /01/GTIN URI syntax, Modulo-10 check digits, 0.396 mm X-dimension & vector SVG export.",
+    slug: "gs1-digital-link-sunrise-2027-qr-guide",
     excerpt: "Complete engineering guide to GS1 Sunrise 2027 2D retail QR codes: canonical /01/GTIN/10/LOT/21/SERIAL?17=EXP syntax, Modulo-10 GTIN check digits, 0.396 mm X-dimension POS minimums, and vector SVG export.",
     category: "Print & Packaging",
     readTime: "7 min read",
-    date: "Dec 20, 2026",
-    dateISO: "2026-12-20",
-    author: "Mahad Ikram",
-    icon: "📱",
+    publishedAt: "December 20, 2026",
+    updatedAt: "December 20, 2026",
+    publishedISO: "2026-12-20",
+    updatedISO: "2026-12-20",
     relatedPosts: ["amazon-fnsku-barcode-requirements", "fda-nutrition-supplement-facts-label-guide"],
     keywords: [
       "gs1 digital link sunrise 2027",
