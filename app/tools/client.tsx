@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTrackTool } from "@/hooks/useTrackTool"; // ✅ Rule 3
 
-// ─── All 76+ live tools ────────────────────────────────────────────────────────
+// ─── All 78+ live tools ────────────────────────────────────────────────────────
 // batch field drives "Newest" sort: higher = more recent
 const ALL_TOOLS = [
   // Text Tools (5)
@@ -90,9 +90,11 @@ const ALL_TOOLS = [
   // AI Tools (2)
   { name:"Grammar Checker",           slug:"grammar-checker",            category:"ai",       icon:"✓",  desc:"Check grammar, spelling and style with LanguageTool's 6,000+ rules, error breakdown chart and passive voice detector.", badge:"🆕 New",  batch:9 },
   { name:"Readability Checker",       slug:"readability-checker",        category:"ai",       icon:"📊", desc:"Analyse readability with 7 formulas, target audience mode, sentence difficulty map and famous text benchmarks.",        badge:"🆕 New",  batch:9 },
-  // Print & Packaging Tools (2)
+  // Print & Packaging Tools (4)
   { name:"Amazon FBA Barcode Studio", slug:"amazon-barcode-generator",   category:"print",    icon:"📦", desc:"Generate Amazon FNSKU, UPC-A, EAN-13, ISBN-13, ITF-14 vectors and Avery 5160 30-up / A4 24-up PDF label sheets locally.", badge:"🆕 New",  batch:14 },
   { name:"Prepress QC Inspector",     slug:"prepress-qc-inspector",      category:"print",    icon:"🔬", desc:"Run Total Area Coverage (TAC 240%–320%) ink heatmaps, ±0.50mm CMYK plate shift simulations, and 1–4% breakout dot checks.", badge:"🆕 New",  batch:14 },
+  { name:"Nutrition Label Studio",    slug:"nutrition-label-generator",  category:"print",    icon:"🥗", desc:"Create FDA 2020/2026 Nutrition Facts (Vertical, Tabular, Linear) & Supplement Facts (21 CFR 101.36) in exact-mm vector SVG, PNG & PDF.", badge:"🆕 New",  batch:15 },
+  { name:"GS1 Digital Link QR",       slug:"gs1-digital-link-qr-generator", category:"print", icon:"📱", desc:"Generate Sunrise 2027 GS1 Digital Link QR codes (/01/GTIN/10/LOT/21/SERIAL?17=EXP) with Modulo-10 auto-fix & POS X-dimension checks.", badge:"🆕 New",  batch:15 },
 ];
 
 // ✅ Categories now include desc for SEO and rich content per section
@@ -471,7 +473,7 @@ export default function AllToolsClient({ children }: { children?: React.ReactNod
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            76+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            78+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

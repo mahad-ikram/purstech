@@ -2781,4 +2781,248 @@ export const BLOG_POSTS: Record<string, {
 `,
   },
 
+
+  "fda-nutrition-supplement-facts-label-guide": {
+    title: "FDA Nutrition & Supplement Facts Label Guide: 21 CFR Rules, Rounding & Vector Prepress",
+    excerpt: "Exact FDA 21 CFR 101.9 Nutrition Facts and 21 CFR 101.36 Supplement Facts formatting rules: Vertical vs Tabular vs Linear sizing, 2020+ % Daily Values, FASTER Act 9 allergens, and 100% K-only vector SVG prepress.",
+    category: "Print & Packaging",
+    readTime: "7 min read",
+    date: "Dec 20, 2026",
+    dateISO: "2026-12-20",
+    author: "Mahad Ikram",
+    icon: "🥗",
+    relatedPosts: ["gs1-digital-link-sunrise-2027-qr-guide", "prepress-tac-ink-limits-guide"],
+    keywords: [
+      "fda nutrition facts label requirements",
+      "21 cfr 101.9 rounding rules",
+      "supplement facts 21 cfr 101.36",
+      "tabular vs linear nutrition facts",
+      "faster act 9 major allergens sesame",
+      "nutrition label vector svg illustrator",
+      "fda daily value 2020 table"
+    ],
+    relatedTools: [
+      { name: "Nutrition Label Studio", slug: "nutrition-label-generator", icon: "🥗" },
+      { name: "GS1 Digital Link QR", slug: "gs1-digital-link-qr-generator", icon: "📱" },
+      { name: "Prepress QC Inspector", slug: "prepress-qc-inspector", icon: "🔬" }
+    ],
+    faqs: [
+      { q: "What are the mandatory micronutrients on the current FDA Nutrition Facts label?", a: "Under FDA 21 CFR 101.9 (2020+ update), every standard Nutrition Facts label must declare Vitamin D (mcg), Calcium (mg), Iron (mg), and Potassium (mg) along with their % Daily Values. Vitamin A and Vitamin C are no longer mandatory unless voluntarily claimed." },
+      { q: "When can a food brand use the Tabular or Linear Nutrition Facts layout?", a: "The horizontal Tabular format is allowed on packages with 40 square inches or less of total surface area available to bear labeling when vertical space cannot fit the standard column. The compact Linear string format is permitted on small packages with 12 square inches or less of available labeling area." },
+      { q: "How does FDA rounding work for Calories, Total Fat, and Sodium?", a: "Calories under 5 round to 0, 5 to 50 round to the nearest 5, and above 50 round to the nearest 10. Total Fat under 0.5 g rounds to 0, 0.5 to 5 g rounds to the nearest 0.5 g, and above 5 g rounds to the nearest 1 g. Sodium under 5 mg rounds to 0, 5 to 140 mg rounds to the nearest 5 mg, and above 140 mg rounds to the nearest 10 mg." },
+      { q: "What is the legal difference between Nutrition Facts and Supplement Facts?", a: "Conventional foods and beverages must use Nutrition Facts (21 CFR 101.9), while dietary supplements such as vitamins, minerals, botanicals, amino acids, and probiotics must use Supplement Facts (21 CFR 101.36), which allows custom ingredient rows, units like mcg/IU/CFU, and the dagger (†) Daily Value not established footnote." },
+      { q: "Is Sesame now a mandatory major food allergen on US labels?", a: "Yes. Under the federal FASTER Act (effective January 1, 2023), Sesame became the ninth major US food allergen alongside Milk, Eggs, Fish, Crustacean Shellfish, Tree Nuts, Peanuts, Wheat, and Soybeans." },
+      { q: "Why should nutrition labels be exported as physical-mm Vector SVG instead of raster PNG?", a: "Nutrition and Supplement Facts panels contain dense 6 pt to 8 pt typography and razor-thin 0.5 pt–1 pt hairline rules. Exporting a physical-millimeter vector SVG lets you File → Place the panel at exact 1:1 scale in Adobe Illustrator and convert fills to single-plate 100% K black so flexo and offset presses never blur the type." }
+    ],
+    content: `
+<p><strong>Direct Answer:</strong> Every US packaged food requires an <strong>FDA 21 CFR 101.9 Nutrition Facts</strong> panel featuring enlarged bold <strong>Calories</strong> and <strong>Serving Size</strong>, an indented <strong>Added Sugars</strong> line with % Daily Value, mandatory <strong>Vitamin D, Calcium, Iron, and Potassium</strong>, and plain-language declaration of all <strong>9 FASTER Act allergens</strong> (including Sesame). Dietary supplements follow <strong>21 CFR 101.36 Supplement Facts</strong> with custom ingredient rows and <code>† Daily Value not established</code> footnotes.</p>
+
+<p>For CPG founders, co-packers, and packaging prepress specialists, a single formatting slip—like using pre-2020 Daily Reference Values, violating FDA rounding increments, or printing 6 pt ingredient copy in 4-color rich black—can force an expensive label reprint or trigger a retail distributor rejection. This guide walks through the exact regulatory layout rules and prepress specifications you need before sending pouches, cartons, or supplement jars to press.</p>
+
+<h2>Choosing the Right FDA Format: Vertical vs. Tabular vs. Linear vs. Supplement</h2>
+
+<p>FDA does not let brands pick a horizontal or linear panel purely for aesthetics; format eligibility depends strictly on the package's total surface area available to bear labeling (excluding seams, flanges, and necks).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Panel Format</th>
+      <th>CFR Citation</th>
+      <th>Package Surface Eligibility</th>
+      <th>Recommended Print Width</th>
+      <th>Typical Packaging</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Standard Vertical</strong></td>
+      <td>21 CFR 101.9(d)</td>
+      <td>&gt; 40 sq in available area</td>
+      <td>52 – 65 mm</td>
+      <td>Stand-up pouches, cereal cartons, tubs</td>
+    </tr>
+    <tr>
+      <td><strong>Tabular (Horizontal)</strong></td>
+      <td>21 CFR 101.9(d)(11)</td>
+      <td>≤ 40 sq in available area</td>
+      <td>95 – 120 mm</td>
+      <td>Beverage cans, flat protein bars, trays</td>
+    </tr>
+    <tr>
+      <td><strong>Linear (String)</strong></td>
+      <td>21 CFR 101.9(j)(13)</td>
+      <td>≤ 12 sq in available area</td>
+      <td>70 – 90 mm</td>
+      <td>Mini candy packs, single-serve sachets</td>
+    </tr>
+    <tr>
+      <td><strong>Supplement Facts</strong></td>
+      <td>21 CFR 101.36</td>
+      <td>All dietary supplements</td>
+      <td>54 – 68 mm</td>
+      <td>Glass vitamin bottles, capsule jars, sticks</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>FDA 2020+ % Daily Value Reference Table &amp; Rounding Rules</h2>
+
+<p>Many outdated spreadsheet templates still divide sodium by 2,400 mg or total carbohydrates by 300 g. Current FDA 21 CFR 101.9(c)(8)(iv) Daily Reference Values (based on a 2,000-calorie diet) are: <strong>Total Fat 78 g</strong>, <strong>Saturated Fat 20 g</strong>, <strong>Cholesterol 300 mg</strong>, <strong>Sodium 2,300 mg</strong>, <strong>Total Carbohydrate 275 g</strong>, <strong>Dietary Fiber 28 g</strong>, <strong>Added Sugars 50 g</strong>, <strong>Protein 50 g</strong>, <strong>Vitamin D 20 mcg</strong>, <strong>Calcium 1,300 mg</strong>, <strong>Iron 18 mg</strong>, and <strong>Potassium 4,700 mg</strong>.</p>
+
+<ul>
+  <li><strong>Calories Rounding:</strong> Values under 5 kcal round to 0; 5 to 50 kcal round to the nearest 5 kcal; above 50 kcal round to the nearest 10 kcal.</li>
+  <li><strong>Fat Rounding:</strong> Under 0.5 g rounds to 0 g; 0.5 g to 5 g rounds to the nearest 0.5 g; above 5 g rounds to the nearest 1 g.</li>
+  <li><strong>Sodium &amp; Cholesterol Rounding:</strong> Under 5 mg rounds to 0 mg; 5 mg to 140 mg rounds to the nearest 5 mg; above 140 mg rounds to the nearest 10 mg.</li>
+  <li><strong>4-4-9 Macro Sanity Check:</strong> Before approving lab data, confirm that <code>(Fat × 9) + (Carbs × 4) + (Protein × 4)</code> roughly aligns with declared Calories (accounting for insoluble fiber or sugar alcohol deductions).</li>
+</ul>
+
+<p>You can enter your lab assay—or pre-fill values from an existing UPC/EAN barcode via OpenFoodFacts—inside our free <a href="/tools/nutrition-label-generator">Nutrition &amp; Supplement Facts Label Studio</a>, which applies FDA rounding, calculates % Daily Values automatically, and flags macro-to-calorie discrepancies in real time.</p>
+
+<h2>FASTER Act Major 9 Allergens &amp; Supplement Facts (21 CFR 101.36)</h2>
+
+<p>Beneath the bordered panel, packaged foods must list ingredients in descending order of predominance by weight followed by a bold <strong>CONTAINS:</strong> statement (or parenthetical ingredient disclosure) covering the nine major US allergens: <strong>Milk, Eggs, Fish, Crustacean Shellfish, Tree Nuts, Peanuts, Wheat, Soybeans, and Sesame</strong>. For dietary supplements, active botanicals, adaptogens, and probiotics without an FDA-established Daily Value must display a dagger (<code>†</code>) in the % Daily Value column tied to the footer <code>† Daily Value (DV) not established</code>.</p>
+
+<h2>Prepress Ink, Contrast &amp; Illustrator Placement Checklist</h2>
+
+<ol>
+  <li><strong>Export Physical-mm Vector SVG:</strong> Never rasterize a 72 DPI screenshot into your packaging dieline. Export an explicit-millimeter vector SVG so every hairline rule and 6 pt footnote remains crisp vector geometry.</li>
+  <li><strong>Convert to 100% K-Only Black:</strong> In Adobe Illustrator, select the placed panel and assign pure <code>C0 M0 Y0 K100</code> ink (never 4-color rich black) to prevent registration fringing on flexo pouches.</li>
+  <li><strong>Verify Substrate Contrast:</strong> FDA 21 CFR 101.9(d) recommends dark single-color type on a white or neutral contrasting background (aim for ≥ 7:1 contrast). If printing white ink on dark matte film, confirm double-hit opaque white trapping with your converter.</li>
+  <li><strong>Run Final Prepress QC:</strong> Inspect total ink limits and simulated plate shift in our <a href="/tools/prepress-qc-inspector">Prepress QC Inspector</a>, and always have a qualified food regulatory consultant verify final lab values and net-weight placement before commercial press runs.</li>
+</ol>
+`,
+  },
+
+  "gs1-digital-link-sunrise-2027-qr-guide": {
+    title: "GS1 Digital Link Sunrise 2027 QR Guide: URI Syntax, GTIN Check Digits & POS Print Specs",
+    excerpt: "Complete engineering guide to GS1 Sunrise 2027 2D retail QR codes: canonical /01/GTIN/10/LOT/21/SERIAL?17=EXP syntax, Modulo-10 GTIN check digits, 0.396 mm X-dimension POS minimums, and vector SVG export.",
+    category: "Print & Packaging",
+    readTime: "7 min read",
+    date: "Dec 20, 2026",
+    dateISO: "2026-12-20",
+    author: "Mahad Ikram",
+    icon: "📱",
+    relatedPosts: ["amazon-fnsku-barcode-requirements", "fda-nutrition-supplement-facts-label-guide"],
+    keywords: [
+      "gs1 digital link sunrise 2027",
+      "gs1 digital link uri syntax",
+      "gtin modulo 10 check digit",
+      "gs1 qr code x-dimension mm",
+      "retail pos 2d barcode specifications",
+      "gs1 qr quiet zone 4 modules",
+      "gs1 digital link linktype"
+    ],
+    relatedTools: [
+      { name: "GS1 Digital Link QR", slug: "gs1-digital-link-qr-generator", icon: "📱" },
+      { name: "Amazon FBA Barcode Studio", slug: "amazon-barcode-generator", icon: "📦" },
+      { name: "Nutrition Label Studio", slug: "nutrition-label-generator", icon: "🥗" }
+    ],
+    faqs: [
+      { q: "What happens at GS1 Sunrise 2027 for retail packaging?", a: "GS1 Sunrise 2027 is the global retail milestone by which point-of-sale (POS) checkout scanners are expected to read 2D barcodes carrying GS1 Digital Link URIs alongside traditional 1D UPC-A and EAN-13 barcodes. During the transition period, brands print a dual-marked pack (1D barcode plus GS1 QR code) until all retail partners complete optical 2D upgrades." },
+      { q: "What is the exact path order for a GS1 Digital Link URI?", a: "GS1 Digital Link 1.2+ requires an HTTPS domain followed by primary key /01/{GTIN}, then optional key qualifiers in strict hierarchical order: /22/{CPV} (Consumer Product Variant), /10/{Lot} (Batch/Lot), and /21/{Serial}. Data attributes such as Expiration Date (?17=YYMMDD) and Best Before (?15=YYMMDD) belong in the query string." },
+      { q: "Why should 12-digit UPC and 13-digit EAN numbers be zero-padded to 14 digits in /01/?", a: "Normalizing /01/ to a canonical 14-digit GTIN (for example, 12-digit UPC 012345678905 becomes 00012345678905) guarantees consistent lookup across global GS1 resolvers, ERP databases, and retail POS parsers without leading-zero ambiguity." },
+      { q: "What is the minimum X-dimension for a GS1 QR code scanned at retail POS?", a: "GS1 General Specifications define a minimum X-dimension (width of a single square module) of 0.396 mm (nominal 0.495 mm) for general retail POS 2D symbols, surrounded by a clean 4-module blank quiet zone on all four sides." },
+      { q: "Which QR Error Correction Level should I use for Sunrise 2027 packaging?", a: "Use Error Correction Level M (15% recovery capacity) as the GS1 baseline. Higher levels (Q 25% or H 30%) increase module count and force a larger physical print footprint to maintain the 0.396 mm minimum X-dimension." },
+      { q: "Can I print a white-on-black inverted GS1 QR code on dark retail boxes?", a: "Avoid inverted light-on-dark QR codes for retail POS checkout. While modern smartphone cameras decode inverted matrices easily, many high-speed retail optical scanners and ISO/IEC 15415 verifiers reject inverted reflectance polarity. Use 100% K-only dark modules on matte white or high-contrast light stock." }
+    ],
+    content: `
+<p><strong>Direct Answer:</strong> A <strong>GS1 Sunrise 2027 Digital Link QR code</strong> encodes a standardized HTTPS web URI in the exact structure <code>https://domain/01/{14-digit-GTIN}/10/{LOT}/21/{SERIAL}?17={YYMMDD}</code>. For reliable retail POS checkout scanning, print it in <strong>100% K-only black</strong> on matte white stock with Error Correction <strong>Level M (15%)</strong>, a minimum <strong>0.396 mm X-dimension</strong>, and a full <strong>4-module quiet zone</strong> on all four sides.</p>
+
+<p>For over fifty years, the linear 1D UPC-A and EAN-13 barcode could only hold a static product identifier. Under <strong>GS1 Sunrise 2027</strong>, a single 2D QR code replaces multiple disconnected stickers: checkout lanes instantly capture GTIN, batch/lot, and expiration date (preventing expired or recalled items from being sold), while consumers scanning the exact same symbol with their phone camera land on live allergen sheets, recipes, or sustainability certifications.</p>
+
+<h2>GS1 Digital Link 1.2+ URI Anatomy &amp; Application Identifiers</h2>
+
+<p>Unlike marketing URL shorteners, a GS1 Digital Link URI follows a strict machine-readable grammar so offline POS scanners can parse the Application Identifiers (AIs) locally in milliseconds without even touching the internet.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>AI Code</th>
+      <th>Position</th>
+      <th>Meaning</th>
+      <th>Format Example</th>
+      <th>Retail &amp; Consumer Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>01</code></td>
+      <td>Primary Path</td>
+      <td>GTIN (Global Trade Item Number)</td>
+      <td><code>/01/09506000134352</code></td>
+      <td>POS price lookup &amp; canonical product ID</td>
+    </tr>
+    <tr>
+      <td><code>22</code></td>
+      <td>Key Qualifier</td>
+      <td>Consumer Product Variant (CPV)</td>
+      <td><code>/22/BLK-XL</code></td>
+      <td>Distinguishes color, size, or packaging rev</td>
+    </tr>
+    <tr>
+      <td><code>10</code></td>
+      <td>Key Qualifier</td>
+      <td>Batch / Lot Number</td>
+      <td><code>/10/LOT26A</code></td>
+      <td>Targeted recall blocking &amp; QC traceability</td>
+    </tr>
+    <tr>
+      <td><code>21</code></td>
+      <td>Key Qualifier</td>
+      <td>Serial Number</td>
+      <td><code>/21/SN88412</code></td>
+      <td>Unit-level authentication &amp; anti-counterfeit</td>
+    </tr>
+    <tr>
+      <td><code>17</code></td>
+      <td>Query Param</td>
+      <td>Expiration Date (YYMMDD)</td>
+      <td><code>?17=271231</code></td>
+      <td>Automatic POS stop-sale on expired stock</td>
+    </tr>
+    <tr>
+      <td><code>linkType</code></td>
+      <td>Query Param</td>
+      <td>GS1 Resolver Target</td>
+      <td><code>&amp;linkType=gs1:pip</code></td>
+      <td>Routes scans to allergens, certs, or recipes</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Validating the GTIN Modulo-10 Check Digit Before Press</h2>
+
+<p>Every valid GTIN-8, UPC-12, EAN-13, and GTIN-14 ends with a mathematical <strong>Modulo-10 check digit</strong> computed by multiplying digits from right to left by alternating <code>3×</code> and <code>1×</code> weights, summing the products, and finding the distance to the next multiple of 10. A single typo in the check digit causes POS checkout terminals to silently ignore the 2D symbol.</p>
+
+<p>You can assemble canonical Sunrise 2027 URIs, validate and auto-fix GTIN Modulo-10 check digits, and audit live X-dimension math inside our free <a href="/tools/gs1-digital-link-qr-generator">GS1 Digital Link QR Generator</a>.</p>
+
+<h2>Keeping Retail QR Symbols Compact: Domain Length &amp; X-Dimension Math</h2>
+
+<ul>
+  <li><strong>Short Brand Domains Win:</strong> Every extra character pushes the QR code into a denser Version (more modules per side). Using <code>https://go.brand.com</code> instead of a 45-character subdomain can drop the symbol from QR Version 5 (37×37) down to Version 3 (29×29), saving 4–6 mm of precious packaging real estate while staying above the <strong>0.396 mm</strong> POS X-dimension floor.</li>
+  <li><strong>Never Trim the 4-Module Quiet Zone:</strong> Placing colored borders, dieline text, or foil graphics closer than 4× the module width to the three corner finder patterns breaks ISO/IEC 15415 grading.</li>
+  <li><strong>Dual-Marking Through 2027:</strong> Until 100% of your retail distributors confirm 2D POS readiness, keep a compliant 1D UPC-A or EAN-13 (generated in our <a href="/tools/amazon-barcode-generator">Amazon FBA &amp; Retail Barcode Studio</a>) positioned near the GS1 Digital Link QR code.</li>
+</ul>
+
+<h2>4 Common Sunrise 2027 Scan Failures &amp; How to Prevent Them</h2>
+
+<ul>
+  <li><strong>Missing HTTPS or Query-String Corruption:</strong> Omitting <code>https://</code> or pasting a URL that already contains a <code>?</code> query parameter pushes <code>/01/GTIN</code> out of the canonical path, causing POS parsers to treat the code as a plain marketing link instead of a scannable trade item.</li>
+  <li><strong>Unverified Check Digits &amp; Unpadded GTIN-12s:</strong> A single mistyped Modulo-10 check digit causes silent checkout rejection. Always zero-pad 12-digit UPC and 13-digit EAN codes to 14 digits under <code>/01/</code>.</li>
+  <li><strong>Over-Dense URIs Below 0.396 mm X-Dimension:</strong> Adding long UTM campaign strings forces the QR code into Version 6+ (41×41 modules), shrinking individual squares below 0.35 mm on small cartons where flexo ink spread bridges adjacent modules.</li>
+  <li><strong>Low-DPI Raster Screenshots &amp; Inverted Polarity:</strong> Placing a blurry 72 DPI PNG or printing white modules on a glossy black box degrades ISO/IEC 15415 Modulation and Symbol Contrast grades.</li>
+</ul>
+
+<h2>5-Step Sunrise 2027 Prepress &amp; Verification Workflow</h2>
+
+<ol>
+  <li><strong>Normalize GTIN to 14 Digits:</strong> Pad UPC-12 or EAN-13 values with leading zeros under <code>/01/</code> and confirm the Modulo-10 check digit passes.</li>
+  <li><strong>Lock Error Correction to Level M (15%):</strong> Keep the matrix clean and avoid unnecessary URL tracking parameters like <code>utm_source</code> inside retail POS QR codes.</li>
+  <li><strong>Verify X-Dimension ≥ 0.396 mm:</strong> Check that <code>Print Size (mm) ÷ (Matrix Modules + 8 Quiet Modules) ≥ 0.396 mm</code> (typically 22–28 mm square for GTIN + Lot + Expiry).</li>
+  <li><strong>Export Single-Path Vector SVG:</strong> Place the exact-millimeter SVG directly into Adobe Illustrator and assign single-plate <code>C0 M0 Y0 K100</code> ink on matte white stock.</li>
+  <li><strong>Physical Press Verification:</strong> Scan a printed press proof with both a consumer smartphone and an ISO/IEC 15415 barcode verifier (targeting Grade 2.5/B or higher) before authorizing full production.</li>
+</ol>
+`,
+  },
+
 };

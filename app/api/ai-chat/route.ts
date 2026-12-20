@@ -77,7 +77,7 @@ function handleConversationalIntent(query: string, historyLength: number) {
       answer:
         "I'm **PursTech Assistant**, built for **PursTech.com** (founded by Mahad Ikram). Every one of our **50+ online tools** is 100% free, requires zero login, and runs directly inside your browser so your files never leave your device.",
       recommendedTools: [
-        { name: 'Browse All 76+ Tools', slug: '/tools', reason: 'Explore Image, PDF, Dev, SEO, Finance, and AI tools' }
+        { name: 'Browse All 78+ Tools', slug: '/tools', reason: 'Explore Image, PDF, Dev, SEO, Finance, and AI tools' }
       ],
       recommendedBlogs: []
     };
@@ -404,9 +404,9 @@ Available PursTech Tools: ${toolList}`;
     return NextResponse.json({
       badge: '',
       confidence: 0.5,
-      answer: `I couldn't reach the AI engine for **"${query}"** right now. Try again in a few seconds, or browse our 76+ free browser tools below.`,
+      answer: `I couldn't reach the AI engine for **"${query}"** right now. Try again in a few seconds, or browse our 78+ free browser tools below.`,
       recommendedTools: [
-        { name: 'Browse All 76+ Tools', slug: '/tools', reason: 'Explore all 9 categories of free browser utilities' }
+        { name: 'Browse All 78+ Tools', slug: '/tools', reason: 'Explore all 9 categories of free browser utilities' }
       ],
       recommendedBlogs: [],
       learnedNewLesson: false

@@ -6,8 +6,8 @@ import AllToolsClient from "./client";
 // ─── Metadata ─────────────────────────────────────────────────────────────────
 
 export const metadata: Metadata = {
-  title: "All 76+ Free Online Tools — Browse by Category",
-  description: "Browse all 76+ free online tools on PursTech — no login, no limits. PDF compressor, image compressor, grammar checker, JSON formatter, meta tag generator.",
+  title: "All 78+ Free Online Tools — Browse by Category",
+  description: "Browse all 78+ free online tools on PursTech — no login, no limits. PDF compressor, image compressor, grammar checker, JSON formatter, meta tag generator.",
   alternates: { canonical: "/tools" },
   keywords: [
     "free online tools","all free tools","pdf tools free","image tools online",
@@ -19,13 +19,13 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://www.purstech.com/tools",
     siteName: "PursTech",
-    title: "All 76+ Free Online Tools — Browse by Category",
-    description: "76+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security. No login, no uploads, 100% client-side privacy.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "All 76+ Free Online Tools — PursTech" }],
+    title: "All 78+ Free Online Tools — Browse by Category",
+    description: "78+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security. No login, no uploads, 100% client-side privacy.",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "All 78+ Free Online Tools — PursTech" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "All 76+ Free Online Tools — PursTech",
+    title: "All 78+ Free Online Tools — PursTech",
     description: "PDF, image, SEO, dev, AI tools — all free, no login.",
     images: ["/og-image.png"],
     creator: "@purstech",
@@ -40,7 +40,7 @@ const COLLECTION_SCHEMA = {
   "@context": "https://schema.org", "@type": "CollectionPage",
   "@id": "https://www.purstech.com/tools/#collectionpage",
   name: "All Free Online Tools — PursTech",
-  description: "76+ free online tools across 9 categories — PDF, image, developer, SEO, AI, finance, security, text, and print & packaging. No login required.",
+  description: "78+ free online tools across 9 categories — PDF, image, developer, SEO, AI, finance, security, text, and print & packaging. No login required.",
   url: "https://www.purstech.com/tools",
   mainEntity: { "@id": "https://www.purstech.com/#toollist" },
   inLanguage: "en-US",
@@ -61,7 +61,7 @@ const WEBSITE_SCHEMA = {
   "@context": "https://schema.org", "@type": "WebSite",
   "@id": "https://www.purstech.com/#website",
   url: "https://www.purstech.com", name: "PursTech",
-  description: "76+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security.",
+  description: "78+ free browser-based tools — PDF, image, SEO, developer, AI, finance and security.",
   publisher: { "@id": "https://www.purstech.com/#organization" },
   potentialAction: {
     "@type": "SearchAction",
@@ -146,6 +146,8 @@ const CATEGORY_TOOLS: Record<string, { name: string; slug: string }[]> = {
   print: [
     { name:"Amazon FBA & Retail Barcode Studio", slug:"amazon-barcode-generator" },
     { name:"Prepress QC Inspector",              slug:"prepress-qc-inspector"    },
+    { name:"Nutrition & Supplement Label Studio", slug:"nutrition-label-generator" },
+    { name:"GS1 Digital Link QR Generator",      slug:"gs1-digital-link-qr-generator" },
   ],
 };
 
@@ -205,7 +207,7 @@ const TOOL_INDEX: { label: string; items: { name: string; slug: string }[] }[] =
   { label: "Finance", items: [{ name: "Age Calculator", slug: "age-calculator" }, { name: "BMI Calculator", slug: "bmi-calculator" }, { name: "Percentage Calculator", slug: "percentage-calculator" }, { name: "Unit Converter", slug: "unit-converter" }, { name: "Currency Converter", slug: "currency-converter" }, { name: "Loan Calculator", slug: "loan-calculator" }, { name: "Compound Interest Calc", slug: "compound-interest-calculator" }, { name: "Tip Calculator", slug: "tip-calculator" }, { name: "Time Zone Converter", slug: "time-zone-converter" }, { name: "Mortgage Calculator", slug: "mortgage-calculator" }] },
   { label: "Security", items: [{ name: "Password Generator", slug: "password-generator" }, { name: "SSL Certificate Checker", slug: "ssl-checker" }, { name: "IP Address Lookup", slug: "ip-lookup" }] },
   { label: "Text", items: [{ name: "Word Counter", slug: "word-counter" }, { name: "Case Converter", slug: "case-converter" }, { name: "Lorem Ipsum Generator", slug: "lorem-ipsum" }, { name: "Diff Checker", slug: "diff-checker" }, { name: "Text to Speech", slug: "text-to-speech" }] },
-  { label: "Print & Packaging", items: [{ name: "Amazon FBA & Retail Barcode Studio", slug: "amazon-barcode-generator" }, { name: "Prepress QC Inspector", slug: "prepress-qc-inspector" }] },
+  { label: "Print & Packaging", items: [{ name: "Amazon FBA & Retail Barcode Studio", slug: "amazon-barcode-generator" }, { name: "Prepress QC Inspector", slug: "prepress-qc-inspector" }, { name: "Nutrition & Supplement Label Studio", slug: "nutrition-label-generator" }, { name: "GS1 Digital Link QR Generator", slug: "gs1-digital-link-qr-generator" }] },
 ];
 
 const HERO = (
@@ -217,7 +219,7 @@ const HERO = (
               </span>
             </h1>
             <p className="text-gray-500 text-lg max-w-2xl mx-auto mb-5">
-              <strong className="text-white">76+ tools</strong> across 9 categories —
+              <strong className="text-white">78+ tools</strong> across 9 categories —
               PDF, image, developer, SEO, AI, finance, security, text, and print & packaging.
               No login. No limits. All free.
             </p>

@@ -1690,9 +1690,9 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { name: "Amazon FBA Barcode Studio", slug: "amazon-barcode-generator", icon: "📦", desc: "Generate FNSKU, UPC-A, EAN-13 & Avery 5160 PDF sheets." },
+              { name: "Nutrition Label Studio", slug: "nutrition-label-generator", icon: "🥗", desc: "FDA Nutrition & Supplement Facts vector SVG/PDF labels." },
+              { name: "GS1 Digital Link QR", slug: "gs1-digital-link-qr-generator", icon: "📱", desc: "Sunrise 2027 2D retail QR codes with GTIN auto-fix." },
               { name: "Color Code Converter", slug: "color-code-converter", icon: "🎨", desc: "Convert HEX, RGB, HSL & CMYK with WCAG contrast." },
-              { name: "Image Resizer", slug: "image-resizer", icon: "📐", desc: "Resize large proofs cleanly under 16 MP before preflight." },
-              { name: "PDF Compressor", slug: "pdf-compressor", icon: "🗜️", desc: "Optimize print-ready PDF proofs locally in browser." },
             ].map((tool) => (
               <Link
                 key={tool.slug}
@@ -1774,7 +1774,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            76+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            78+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

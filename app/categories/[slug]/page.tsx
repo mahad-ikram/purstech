@@ -90,9 +90,11 @@ const ALL_TOOLS = [
   // ── AI (2) ────────────────────────────────────────────────────────────────
   { icon:"✓",  name:"Grammar Checker",            slug:"grammar-checker",            category:"ai",       badge:"🆕 New",  desc:"Check grammar, spelling, style and passive voice using LanguageTool."            },
   { icon:"📊", name:"Readability Checker",        slug:"readability-checker",        category:"ai",       badge:"🆕 New",  desc:"Analyze text readability with 7 formulas and audience targeting."                },
-  // ── Print & Packaging (2) ─────────────────────────────────────────────────
+  // ── Print & Packaging (4) ─────────────────────────────────────────────────
   { icon:"📦", name:"Amazon FBA Barcode Studio",  slug:"amazon-barcode-generator",   category:"print",    badge:"🆕 New",  desc:"Generate Amazon FNSKU, UPC-A, EAN-13, ITF-14 & Avery 5160 30-up PDF label sheets locally." },
   { icon:"🔬", name:"Prepress QC Inspector",      slug:"prepress-qc-inspector",      category:"print",    badge:"🆕 New",  desc:"Inspect TAC ink limits (240%–320%), ±0.50mm CMYK registration shift & 1–4% breakout dots." },
+  { icon:"🥗", name:"Nutrition & Supplement Label Studio", slug:"nutrition-label-generator", category:"print", badge:"🆕 New", desc:"Create FDA Nutrition Facts (Vertical, Tabular, Linear) & Supplement Facts (21 CFR 101.36) vector SVG/PDF labels." },
+  { icon:"📱", name:"GS1 Digital Link QR Studio", slug:"gs1-digital-link-qr-generator", category:"print", badge:"🆕 New", desc:"Build Sunrise 2027 GS1 Digital Link QR codes with Modulo-10 GTIN check-digit auto-fix & exact-mm SVG/PDF." },
 ];
 
 // ─── Category metadata ────────────────────────────────────────────────────────

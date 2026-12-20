@@ -201,10 +201,10 @@ function hexToRgbUnit(hex: string, fallback = "000000"): [number, number, number
 
 const RELATED_TOOLS = [
   { icon: "🔬", name: "Prepress QC Inspector", slug: "prepress-qc-inspector" },
+  { icon: "📱", name: "GS1 Digital Link QR", slug: "gs1-digital-link-qr-generator" },
+  { icon: "🥗", name: "Nutrition Label Studio", slug: "nutrition-label-generator" },
   { icon: "🔲", name: "QR Code Generator", slug: "qr-code-generator" },
-  { icon: "📐", name: "Image Resizer", slug: "image-resizer" },
   { icon: "📄", name: "PDF Merger", slug: "pdf-merger" },
-  { icon: "🎨", name: "Color Code Converter", slug: "color-code-converter" },
 ];
 
 const FAQ = [
@@ -1946,7 +1946,7 @@ export default function AmazonBarcodeGeneratorClient({
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            76+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            78+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

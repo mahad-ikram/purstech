@@ -14,7 +14,7 @@ export default function NotFound() {
           This page doesn&apos;t exist
         </h1>
         <p className="text-sm sm:text-base text-gray-400 leading-relaxed mb-8">
-          The URL may have moved or been mistyped. Explore all 76+ free,
+          The URL may have moved or been mistyped. Explore all 78+ free,
           browser-based tools or read our technical guides below.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">

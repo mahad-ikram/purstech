@@ -25,6 +25,20 @@ export const PURSTECH_TOOL_CATALOG: ToolCatalogItem[] = [
     "description": "Inspect Total Area Coverage (TAC 240%–320%) ink-limit heatmaps, ±0.50mm CMYK plate shifts, 1–4% flexo breakout dots, and print soft-proofs locally."
   },
   {
+    "icon": "🥗",
+    "name": "Nutrition & Supplement Facts Label Studio",
+    "slug": "nutrition-label-generator",
+    "category": "print",
+    "description": "Build FDA 2020/2026 Nutrition Facts (Vertical, Tabular, Linear) and Supplement Facts (21 CFR 101.36) panels with auto %DV, 9 allergens, and exact-mm vector SVG/PDF export."
+  },
+  {
+    "icon": "📱",
+    "name": "GS1 Digital Link QR Generator",
+    "slug": "gs1-digital-link-qr-generator",
+    "category": "print",
+    "description": "Generate Sunrise 2027 GS1 Digital Link QR codes (/01/GTIN/10/LOT/21/SERIAL?17=EXP) with Modulo-10 check-digit auto-fix, POS X-dimension checks, and vector SVG/PDF export."
+  },
+  {
     "icon": "⌨️",
     "name": "Typing Speed & Code Test",
     "slug": "typing-speed-test",

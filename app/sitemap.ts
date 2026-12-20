@@ -73,6 +73,8 @@ const BATCH10_SLUGS = [
   "invoice-generator",
   "amazon-barcode-generator",
   "prepress-qc-inspector",
+  "nutrition-label-generator",
+  "gs1-digital-link-qr-generator",
 ];
 
 // ── Category pages (exist at /categories/[slug]) ──────────────────────────────
@@ -124,6 +126,8 @@ const BLOG_SLUGS = [
   "best-free-ai-photo-colorizers",
   "amazon-fnsku-barcode-requirements",
   "prepress-tac-ink-limits-guide",
+  "fda-nutrition-supplement-facts-label-guide",
+  "gs1-digital-link-sunrise-2027-qr-guide",
 ];
 
 // ── Recently published blog slugs — get higher priority + weekly frequency ────
@@ -152,6 +156,8 @@ const NEW_BLOG_SLUGS = new Set([
   "webp-vs-jpeg-vs-png-2026",
   "amazon-fnsku-barcode-requirements",
   "prepress-tac-ink-limits-guide",
+  "fda-nutrition-supplement-facts-label-guide",
+  "gs1-digital-link-sunrise-2027-qr-guide",
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
