@@ -195,7 +195,7 @@ function Navbar() {
           <div className="flex items-center gap-3">
             <Link href="/blog" className="hidden md:block px-4 py-2 rounded-lg bg-[#6C3AFF] hover:bg-[#FF3A6C] text-white text-sm font-bold transition-all duration-300 shadow-lg shadow-violet-900/30 flex-shrink-0">Guides 📖</Link>
 
-            <button onClick={() => setMobileOpen(p => !p)}
+            <button type="button" onClick={() => setMobileOpen(p => !p)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen}
               className="md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl bg-[#13131F] border border-white/10 gap-1.5 transition-all hover:border-[#6C3AFF]/40 flex-shrink-0">
               <span className={`block w-5 h-0.5 bg-white rounded-full transition-all duration-300 ${mobileOpen ? "rotate-45 translate-y-2" : ""}`} />
@@ -453,7 +453,7 @@ function FeaturedTools() {
         </div>
         <div className="flex overflow-x-auto sm:flex-wrap gap-2 pb-2 sm:pb-0 scrollbar-hide min-w-0 w-full sm:w-auto">
           {cats.map(c => (
-            <button key={c} onClick={() => setFilter(c)}
+            <button type="button" key={c} onClick={() => setFilter(c)}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold capitalize transition-all border flex-shrink-0 ${filter === c ? "bg-[#6C3AFF] text-white border-transparent" : "bg-[#13131F] border-white/5 text-gray-400 hover:text-white"}`}>
               {c === "all" ? "All" : c}
             </button>
@@ -615,7 +615,7 @@ function SEOSection() {
             return (
               <div key={id} className="min-w-0 w-full">
                 <Link
-                  href={`/categories/${id === "print" ? "print-packaging" : id}`}
+                  href={`/categories/${id}`}
                   className="inline-flex items-center min-h-[28px] text-xs font-bold text-[#A78BFA] hover:text-[#00D4FF] uppercase tracking-wider mb-1.5 truncate pr-2 transition-colors"
                 >
                   {label} ({catTools.length})

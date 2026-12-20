@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import { PDFDocument } from "pdf-lib";
 import AdSlot from "@/components/AdSlot";
@@ -89,7 +89,51 @@ const FAQS = [
   },
 ];
 
-// Pure zero-dependency 3D isometric folding preview (reverse-engineered from pde & pacxio fold-math)
+// Helper: compute relative luminance of a hex color (0..1)
+function hexLuminance(hex: string): number {
+  const c = safeHex(hex, "#FFFFFF").slice(1);
+  const r = parseInt(c.slice(0, 2), 16) / 255;
+  const g = parseInt(c.slice(2, 4), 16) / 255;
+  const b = parseInt(c.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// Helper: shade a hex color by factor (e.g. 0.72..1.18) for realistic 3D face lighting
+function shadeHex(hex: string, factor: number): string {
+  const c = safeHex(hex, "#FFFFFF").slice(1);
+  const r = parseInt(c.slice(0, 2), 16);
+  const g = parseInt(c.slice(2, 4), 16);
+  const b = parseInt(c.slice(4, 6), 16);
+  const lum = hexLuminance(hex);
+  const adj = (ch: number) => {
+    if (lum < 0.14) {
+      // Lift dark substrates (e.g. Dyed Black Card) with subtle studio specular highlight
+      const lift = Math.max(0, (factor - 0.72) * 95);
+      return Math.max(12, Math.min(255, Math.round(ch * (0.85 + factor * 0.25) + lift)));
+    }
+    return Math.max(0, Math.min(255, Math.round(ch * factor)));
+  };
+  return (
+    "#" +
+    [adj(r), adj(g), adj(b)]
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
+type Vec3 = [number, number, number];
+
+interface Face3D {
+  id: string;
+  pts: Vec3[];
+  creaseEdge?: [Vec3, Vec3];
+  accentLine?: Vec3[];
+  isInterior?: boolean;
+  dashedOutline?: boolean;
+  tintBoost?: number;
+}
+
+// Pure zero-dependency 3D structural folding preview for all 7 ECMA / FEFCO / Pouch styles
 function FoldPreview3D({
   style,
   L,
@@ -97,6 +141,8 @@ function FoldPreview3D({
   H,
   foldPct,
   yawDeg,
+  pitchDeg,
+  onOrbitChange,
   bgColor,
   cutColor,
   creaseColor,
@@ -107,157 +153,791 @@ function FoldPreview3D({
   H: number;
   foldPct: number;
   yawDeg: number;
+  pitchDeg: number;
+  onOrbitChange: (nextYaw: number, nextPitch: number) => void;
   bgColor: string;
   cutColor: string;
   creaseColor: string;
 }) {
+  const dragRef = useRef<{ x: number; y: number; yaw: number; pitch: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+
   const f = Math.max(0, Math.min(1, foldPct / 100));
   const maxDim = Math.max(L, W, H, 1);
-  const s = 150 / maxDim;
-  const l = L * s;
-  const w = W * s;
-  const h = H * s;
+  const s = 148 / maxDim;
+  const l = Math.max(24, L * s);
+  const w = Math.max(18, W * s);
+  const h = Math.max(24, H * s);
 
   const yaw = (yawDeg * Math.PI) / 180;
-  const pitch = (26 * Math.PI) / 180;
+  const pitch = (pitchDeg * Math.PI) / 180;
   const cy = Math.cos(yaw);
   const sy = Math.sin(yaw);
   const cp = Math.cos(pitch);
   const sp = Math.sin(pitch);
 
-  const proj = (x: number, y: number, z: number): [number, number] => {
+  const rotate = ([x, y, z]: Vec3): Vec3 => {
     const xr = x * cy - z * sy;
     const zr = x * sy + z * cy;
     const yr = y * cp - zr * sp;
-    return [240 + xr, 195 - yr];
+    const zr2 = y * sp + zr * cp;
+    return [xr, yr, zr2];
   };
 
-  const toPoints = (pts: Array<[number, number, number]>) =>
-    pts.map(([x, y, z]) => proj(x, y, z).map((v) => v.toFixed(1)).join(",")).join(" ");
+  const proj = (pt: Vec3): [number, number] => {
+    const [xr, yr, zr] = rotate(pt);
+    // Subtle perspective foreshortening for crisp 3D depth
+    const persp = 520 / Math.max(120, 520 - zr * 0.65);
+    return [240 + xr * persp, 182 - yr * persp];
+  };
+
+  const toPoints = (pts: Vec3[]) =>
+    pts.map((pt) => proj(pt).map((v) => v.toFixed(1)).join(",")).join(" ");
 
   const safeBg = safeHex(bgColor, "#FFFFFF");
   const safeCut = safeHex(cutColor, "#E11D48");
   const safeCrease = safeHex(creaseColor, "#0284C7");
+  const isDarkStock = hexLuminance(safeBg) < 0.22;
 
-  // Fold angle theta: 0 -> flat sheet, PI/2 -> 90° vertical walls
-  const theta = f * (Math.PI / 2);
-  const lidTheta = Math.max(0, (f - 0.35) / 0.65) * (Math.PI / 2);
-
-  // Center the base panel on XZ plane (y = -h/2)
   const hx = l / 2;
   const hz = w / 2;
   const y0 = -h / 2;
 
-  // Base / Back / Front / Left / Right panels hinging smoothly from flat to 3D box
-  const basePts: Array<[number, number, number]> = [
-    [-hx, y0, -hz],
-    [hx, y0, -hz],
-    [hx, y0, hz],
-    [-hx, y0, hz],
-  ];
+  // Progressive fold angles: walls fold 0->90°, flaps fold 0->90° smoothly after walls rise
+  const wallT = Math.min(1, f / 0.72);
+  const wallA = wallT * (Math.PI / 2);
+  const flapT = Math.max(0, Math.min(1, (f - 0.35) / 0.65));
+  const flapA = flapT * (Math.PI / 2);
+  const tuckT = Math.max(0, Math.min(1, (f - 0.62) / 0.38));
+  const tuckA = tuckT * (Math.PI / 2);
 
-  // Front wall hinges around z = +hz
-  const fy = y0 + h * Math.sin(theta);
-  const fz = hz + h * Math.cos(theta);
-  const frontPts: Array<[number, number, number]> = [
-    [-hx, y0, hz],
-    [hx, y0, hz],
-    [hx, fy, fz],
-    [-hx, fy, fz],
-  ];
+  const faces: Face3D[] = [];
 
-  // Back wall hinges around z = -hz
-  const by = y0 + h * Math.sin(theta);
-  const bz = -hz - h * Math.cos(theta);
-  const backPts: Array<[number, number, number]> = [
-    [-hx, y0, -hz],
-    [hx, y0, -hz],
-    [hx, by, bz],
-    [-hx, by, bz],
-  ];
+  if (style === "pouch") {
+    // ── Stand-Up Doypack Pouch (Non-Box Tapered Film + Bottom W-Gusset + Zipper + Tear Notches) ──
+    const gussetOpen = Math.max(0.08, f) * (w * 0.52);
+    const topPinch = 2.5;
+    const sealBand = Math.min(22, h * 0.14);
+    const zipY = y0 + h - sealBand;
+    const topY = y0 + h;
+    const midY = y0 + h * 0.42;
+    const midZ = gussetOpen * 0.68;
 
-  // Right wall hinges around x = +hx
-  const rx = hx + h * Math.cos(theta);
-  const ry = y0 + h * Math.sin(theta);
-  const rightPts: Array<[number, number, number]> = [
-    [hx, y0, -hz],
-    [hx, y0, hz],
-    [rx, ry, hz],
-    [rx, ry, -hz],
-  ];
+    // Back film panel (lower + upper)
+    faces.push({
+      id: "pouch-back-low",
+      pts: [
+        [-hx, y0, -gussetOpen],
+        [hx, y0, -gussetOpen],
+        [hx * 0.99, midY, -midZ],
+        [-hx * 0.99, midY, -midZ],
+      ],
+    });
+    faces.push({
+      id: "pouch-back-high",
+      pts: [
+        [-hx * 0.99, midY, -midZ],
+        [hx * 0.99, midY, -midZ],
+        [hx * 0.96, topY, -topPinch],
+        [-hx * 0.96, topY, -topPinch],
+      ],
+    });
 
-  // Left wall hinges around x = -hx
-  const lx = -hx - h * Math.cos(theta);
-  const ly = y0 + h * Math.sin(theta);
-  const leftPts: Array<[number, number, number]> = [
-    [-hx, y0, -hz],
-    [-hx, y0, hz],
-    [lx, ly, hz],
-    [lx, ly, -hz],
-  ];
+    // Bottom folded W-Gusset (2 angled interior base panels)
+    const gussetApexY = y0 + Math.min(16, gussetOpen * 0.55);
+    faces.push({
+      id: "pouch-gusset-back",
+      pts: [
+        [-hx, y0, -gussetOpen],
+        [hx, y0, -gussetOpen],
+        [hx * 0.94, gussetApexY, 0],
+        [-hx * 0.94, gussetApexY, 0],
+      ],
+      creaseEdge: [
+        [-hx * 0.94, gussetApexY, 0],
+        [hx * 0.94, gussetApexY, 0],
+      ],
+      isInterior: true,
+    });
+    faces.push({
+      id: "pouch-gusset-front",
+      pts: [
+        [-hx, y0, gussetOpen],
+        [hx, y0, gussetOpen],
+        [hx * 0.94, gussetApexY, 0],
+        [-hx * 0.94, gussetApexY, 0],
+      ],
+      isInterior: true,
+    });
 
-  // Top lid hinges from top edge of Back wall
-  const lidDirY = Math.cos(theta + lidTheta);
-  const lidDirZ = Math.sin(theta + lidTheta);
-  const lidPts: Array<[number, number, number]> = [
-    [-hx, by, bz],
-    [hx, by, bz],
-    [hx, by + w * lidDirY, bz + w * lidDirZ],
-    [-hx, by + w * lidDirY, bz + w * lidDirZ],
-  ];
+    // Side heat-seal fins (left & right tapered gusset edges)
+    faces.push({
+      id: "pouch-side-left",
+      pts: [
+        [-hx, y0, -gussetOpen],
+        [-hx, y0, gussetOpen],
+        [-hx * 0.99, midY, midZ],
+        [-hx * 0.96, topY, topPinch],
+        [-hx * 0.96, topY, -topPinch],
+        [-hx * 0.99, midY, -midZ],
+      ],
+    });
+    faces.push({
+      id: "pouch-side-right",
+      pts: [
+        [hx, y0, -gussetOpen],
+        [hx, y0, gussetOpen],
+        [hx * 0.99, midY, midZ],
+        [hx * 0.96, topY, topPinch],
+        [hx * 0.96, topY, -topPinch],
+        [hx * 0.99, midY, -midZ],
+      ],
+    });
 
-  const panels: Array<{ name: string; pts: Array<[number, number, number]>; shade: number }> = [
-    { name: "BASE", pts: basePts, shade: 0.78 },
-    { name: "BACK", pts: backPts, shade: 0.84 },
-    { name: "LEFT", pts: leftPts, shade: 0.88 },
-    { name: "RIGHT", pts: rightPts, shade: 0.92 },
-    { name: "FRONT", pts: frontPts, shade: 1.0 },
-  ];
-  if (style !== "sleeve") {
-    panels.push({ name: "LID", pts: lidPts, shade: 0.96 });
+    // Front film panel (lower + upper with zipper & tear notch indicator)
+    faces.push({
+      id: "pouch-front-low",
+      pts: [
+        [-hx, y0, gussetOpen],
+        [hx, y0, gussetOpen],
+        [hx * 0.99, midY, midZ],
+        [-hx * 0.99, midY, midZ],
+      ],
+    });
+    faces.push({
+      id: "pouch-front-high",
+      pts: [
+        [-hx * 0.99, midY, midZ],
+        [hx * 0.99, midY, midZ],
+        [hx * 0.96, topY, topPinch],
+        [-hx * 0.96, topY, topPinch],
+      ],
+      creaseEdge: [
+        [-hx * 0.97, zipY, topPinch + (midZ - topPinch) * 0.18],
+        [hx * 0.97, zipY, topPinch + (midZ - topPinch) * 0.18],
+      ],
+      accentLine: [
+        [-hx * 0.97, zipY + 4, topPinch + (midZ - topPinch) * 0.12],
+        [hx * 0.97, zipY + 4, topPinch + (midZ - topPinch) * 0.12],
+      ],
+      tintBoost: 1.04,
+    });
+  } else if (style === "sleeve") {
+    // ── Open-Ended Belly Band / Carton Sleeve (ECMA A01.55.00.01) — Open Front & Back Tunnel ──
+    const sA = f * (Math.PI / 2);
+    // Base panel
+    faces.push({
+      id: "sleeve-bottom",
+      pts: [
+        [-hx, y0, -hz],
+        [hx, y0, -hz],
+        [hx, y0, hz],
+        [-hx, y0, hz],
+      ],
+    });
+    // Left wall hinges around x = -hx
+    const lx = -hx - h * Math.cos(sA);
+    const ly = y0 + h * Math.sin(sA);
+    faces.push({
+      id: "sleeve-left",
+      pts: [
+        [-hx, y0, -hz],
+        [-hx, y0, hz],
+        [lx, ly, hz],
+        [lx, ly, -hz],
+      ],
+      creaseEdge: [
+        [-hx, y0, -hz],
+        [-hx, y0, hz],
+      ],
+    });
+    // Right wall hinges around x = +hx
+    const rx = hx + h * Math.cos(sA);
+    const ry = y0 + h * Math.sin(sA);
+    faces.push({
+      id: "sleeve-right",
+      pts: [
+        [hx, y0, -hz],
+        [hx, y0, hz],
+        [rx, ry, hz],
+        [rx, ry, -hz],
+      ],
+      creaseEdge: [
+        [hx, y0, -hz],
+        [hx, y0, hz],
+      ],
+    });
+    // Top panel hinges from top edge of right wall over to meet left wall
+    const topA = Math.max(0, (f - 0.25) / 0.75) * (Math.PI / 2);
+    const tx = rx + l * Math.cos(sA + topA);
+    const ty = ry + l * Math.sin(sA + topA);
+    faces.push({
+      id: "sleeve-top",
+      pts: [
+        [rx, ry, -hz],
+        [rx, ry, hz],
+        [tx, ty, hz],
+        [tx, ty, -hz],
+      ],
+      creaseEdge: [
+        [rx, ry, -hz],
+        [rx, ry, hz],
+      ],
+      tintBoost: 1.05,
+    });
+  } else if (style === "mailer") {
+    // ── FEFCO 0427 Roll-End Tuck Mailer (Low-profile tray + side roll walls + hinged lid + dust wings + front tuck) ──
+    const fy = y0 + h * Math.sin(wallA);
+    const fz = hz + h * Math.cos(wallA);
+    const by = y0 + h * Math.sin(wallA);
+    const bz = -hz - h * Math.cos(wallA);
+    const rx = hx + h * Math.cos(wallA);
+    const ry = y0 + h * Math.sin(wallA);
+    const lx = -hx - h * Math.cos(wallA);
+    const ly = y0 + h * Math.sin(wallA);
+
+    // Base tray
+    faces.push({
+      id: "mailer-base",
+      pts: [
+        [-hx, y0, -hz],
+        [hx, y0, -hz],
+        [hx, y0, hz],
+        [-hx, y0, hz],
+      ],
+    });
+    // Front wall with tuck-in slot notch visual
+    faces.push({
+      id: "mailer-front",
+      pts: [
+        [-hx, y0, hz],
+        [hx, y0, hz],
+        [hx, fy, fz],
+        [-hx, fy, fz],
+      ],
+      creaseEdge: [
+        [-hx, y0, hz],
+        [hx, y0, hz],
+      ],
+    });
+    // Back spine wall
+    faces.push({
+      id: "mailer-back",
+      pts: [
+        [-hx, y0, -hz],
+        [hx, y0, -hz],
+        [hx, by, bz],
+        [-hx, by, bz],
+      ],
+      creaseEdge: [
+        [-hx, y0, -hz],
+        [hx, y0, -hz],
+      ],
+    });
+    // Left & Right double roll-over walls
+    faces.push({
+      id: "mailer-left",
+      pts: [
+        [-hx, y0, -hz],
+        [-hx, y0, hz],
+        [lx, ly, hz],
+        [lx, ly, -hz],
+      ],
+      creaseEdge: [
+        [-hx, y0, -hz],
+        [-hx, y0, hz],
+      ],
+    });
+    faces.push({
+      id: "mailer-right",
+      pts: [
+        [hx, y0, -hz],
+        [hx, y0, hz],
+        [rx, ry, hz],
+        [rx, ry, -hz],
+      ],
+      creaseEdge: [
+        [hx, y0, -hz],
+        [hx, y0, hz],
+      ],
+    });
+    // Hinged Top Lid (leaves slightly cracked open at 92% so user sees the mailer lip!)
+    const lidOpenA = flapA * 0.94;
+    const lidDirY = Math.cos(wallA + lidOpenA);
+    const lidDirZ = Math.sin(wallA + lidOpenA);
+    const lidFrontY = by + w * lidDirY;
+    const lidFrontZ = bz + w * lidDirZ;
+    faces.push({
+      id: "mailer-lid",
+      pts: [
+        [-hx, by, bz],
+        [hx, by, bz],
+        [hx, lidFrontY, lidFrontZ],
+        [-hx, lidFrontY, lidFrontZ],
+      ],
+      creaseEdge: [
+        [-hx, by, bz],
+        [hx, by, bz],
+      ],
+      tintBoost: 1.06,
+    });
+    // Front tuck-in flap on the mailer lid
+    const tuckLen = Math.min(h * 0.78, 28);
+    const tuckDirY = Math.cos(wallA + lidOpenA + tuckA * 0.95);
+    const tuckDirZ = Math.sin(wallA + lidOpenA + tuckA * 0.95);
+    faces.push({
+      id: "mailer-tuck-flap",
+      pts: [
+        [-hx * 0.92, lidFrontY, lidFrontZ],
+        [hx * 0.92, lidFrontY, lidFrontZ],
+        [hx * 0.84, lidFrontY + tuckLen * tuckDirY, lidFrontZ + tuckLen * tuckDirZ],
+        [-hx * 0.84, lidFrontY + tuckLen * tuckDirY, lidFrontZ + tuckLen * tuckDirZ],
+      ],
+      creaseEdge: [
+        [-hx * 0.92, lidFrontY, lidFrontZ],
+        [hx * 0.92, lidFrontY, lidFrontZ],
+      ],
+    });
+    // Left & Right Mailer Lid Dust Wings (signature FEFCO 0427 feature!)
+    const wingH = Math.min(h * 0.72, 24);
+    const wingDropY = -wingH * Math.sin(tuckA * 0.92);
+    const wingOut = wingH * Math.cos(tuckA * 0.92);
+    faces.push({
+      id: "mailer-wing-left",
+      pts: [
+        [-hx, by, bz],
+        [-hx, lidFrontY, lidFrontZ],
+        [-hx - wingOut, lidFrontY + wingDropY, lidFrontZ - w * 0.08],
+        [-hx - wingOut, by + wingDropY, bz + w * 0.08],
+      ],
+      creaseEdge: [
+        [-hx, by, bz],
+        [-hx, lidFrontY, lidFrontZ],
+      ],
+    });
+    faces.push({
+      id: "mailer-wing-right",
+      pts: [
+        [hx, by, bz],
+        [hx, lidFrontY, lidFrontZ],
+        [hx + wingOut, lidFrontY + wingDropY, lidFrontZ - w * 0.08],
+        [hx + wingOut, by + wingDropY, bz + w * 0.08],
+      ],
+      creaseEdge: [
+        [hx, by, bz],
+        [hx, lidFrontY, lidFrontZ],
+      ],
+    });
+  } else if (style === "rsc") {
+    // ── FEFCO 0201 Regular Slotted Carton (4 walls + 4 split meeting top flaps + 4 bottom flaps) ──
+    const fy = y0 + h * Math.sin(wallA);
+    const fz = hz + h * Math.cos(wallA);
+    const by = y0 + h * Math.sin(wallA);
+    const bz = -hz - h * Math.cos(wallA);
+    const rx = hx + h * Math.cos(wallA);
+    const ry = y0 + h * Math.sin(wallA);
+    const lx = -hx - h * Math.cos(wallA);
+    const ly = y0 + h * Math.sin(wallA);
+
+    faces.push({
+      id: "rsc-base",
+      pts: [
+        [-hx, y0, -hz],
+        [hx, y0, -hz],
+        [hx, y0, hz],
+        [-hx, y0, hz],
+      ],
+    });
+    faces.push({
+      id: "rsc-front",
+      pts: [
+        [-hx, y0, hz],
+        [hx, y0, hz],
+        [hx, fy, fz],
+        [-hx, fy, fz],
+      ],
+      creaseEdge: [[-hx, y0, hz], [hx, y0, hz]],
+    });
+    faces.push({
+      id: "rsc-back",
+      pts: [
+        [-hx, y0, -hz],
+        [hx, y0, -hz],
+        [hx, by, bz],
+        [-hx, by, bz],
+      ],
+      creaseEdge: [[-hx, y0, -hz], [hx, y0, -hz]],
+    });
+    faces.push({
+      id: "rsc-left",
+      pts: [
+        [-hx, y0, -hz],
+        [-hx, y0, hz],
+        [lx, ly, hz],
+        [lx, ly, -hz],
+      ],
+      creaseEdge: [[-hx, y0, -hz], [-hx, y0, hz]],
+    });
+    faces.push({
+      id: "rsc-right",
+      pts: [
+        [hx, y0, -hz],
+        [hx, y0, hz],
+        [rx, ry, hz],
+        [rx, ry, -hz],
+      ],
+      creaseEdge: [[hx, y0, -hz], [hx, y0, hz]],
+    });
+
+    // 2 Inner Minor Top Flaps (from Left & Right walls, fold in first)
+    const minorLen = Math.min(w * 0.45, l * 0.38);
+    const minorA = Math.min(1, flapT * 1.15) * (Math.PI / 2);
+    faces.push({
+      id: "rsc-top-minor-l",
+      pts: [
+        [lx, ly, -hz * 0.96],
+        [lx, ly, hz * 0.96],
+        [lx + minorLen * Math.sin(minorA), ly + minorLen * Math.cos(minorA), hz * 0.96],
+        [lx + minorLen * Math.sin(minorA), ly + minorLen * Math.cos(minorA), -hz * 0.96],
+      ],
+      creaseEdge: [[lx, ly, -hz * 0.96], [lx, ly, hz * 0.96]],
+    });
+    faces.push({
+      id: "rsc-top-minor-r",
+      pts: [
+        [rx, ry, -hz * 0.96],
+        [rx, ry, hz * 0.96],
+        [rx - minorLen * Math.sin(minorA), ry + minorLen * Math.cos(minorA), hz * 0.96],
+        [rx - minorLen * Math.sin(minorA), ry + minorLen * Math.cos(minorA), -hz * 0.96],
+      ],
+      creaseEdge: [[rx, ry, -hz * 0.96], [rx, ry, hz * 0.96]],
+    });
+
+    // 2 Outer Major Top Flaps (from Front & Back walls, meet at center seam!)
+    const majorLen = w * 0.49;
+    const majorA = flapA * 0.96;
+    const backDirY = Math.cos(wallA + majorA);
+    const backDirZ = Math.sin(wallA + majorA);
+    faces.push({
+      id: "rsc-top-major-back",
+      pts: [
+        [-hx, by, bz],
+        [hx, by, bz],
+        [hx, by + majorLen * backDirY, bz + majorLen * backDirZ],
+        [-hx, by + majorLen * backDirY, bz + majorLen * backDirZ],
+      ],
+      creaseEdge: [[-hx, by, bz], [hx, by, bz]],
+      tintBoost: 1.05,
+    });
+    const frontDirY = Math.cos(wallA + majorA);
+    const frontDirZ = -Math.sin(wallA + majorA);
+    faces.push({
+      id: "rsc-top-major-front",
+      pts: [
+        [-hx, fy, fz],
+        [hx, fy, fz],
+        [hx, fy + majorLen * frontDirY, fz + majorLen * frontDirZ],
+        [-hx, fy + majorLen * frontDirY, fz + majorLen * frontDirZ],
+      ],
+      creaseEdge: [[-hx, fy, fz], [hx, fy, fz]],
+      tintBoost: 1.07,
+    });
+  } else {
+    // ── Folding Cartons: RTE (Reverse Tuck), STE (Straight Tuck), Auto-Lock (ECMA A60 Crash-Bottom) ──
+    // Four walls around vertical axis (hinging cleanly from flat wrap to upright rectangular tube)
+    const fy = y0 + h * Math.sin(wallA);
+    const fz = hz + h * Math.cos(wallA);
+    const by = y0 + h * Math.sin(wallA);
+    const bz = -hz - h * Math.cos(wallA);
+    const rx = hx + h * Math.cos(wallA);
+    const ry = y0 + h * Math.sin(wallA);
+    const lx = -hx - h * Math.cos(wallA);
+    const ly = y0 + h * Math.sin(wallA);
+
+    if (style === "autolock") {
+      // Distinctive diagonal interlocking 4-panel crash-lock bottom!
+      const lockLift = (1 - f) * 14;
+      faces.push({
+        id: "al-bottom-back",
+        pts: [
+          [-hx, y0, -hz],
+          [hx, y0, -hz],
+          [hx * 0.25, y0 - lockLift, 0],
+          [-hx * 0.75, y0 - lockLift, 0],
+        ],
+        creaseEdge: [[-hx, y0, -hz], [hx, y0, -hz]],
+      });
+      faces.push({
+        id: "al-bottom-front",
+        pts: [
+          [-hx, y0, hz],
+          [hx, y0, hz],
+          [hx * 0.75, y0 - lockLift, 0],
+          [-hx * 0.25, y0 - lockLift, 0],
+        ],
+        creaseEdge: [[-hx, y0, hz], [hx, y0, hz]],
+      });
+      faces.push({
+        id: "al-bottom-left",
+        pts: [
+          [-hx, y0, -hz],
+          [-hx, y0, hz],
+          [-hx * 0.15, y0 - lockLift * 1.15, hz * 0.35],
+          [-hx * 0.15, y0 - lockLift * 1.15, -hz * 0.35],
+        ],
+        creaseEdge: [[-hx, y0, -hz], [-hx, y0, hz]],
+        tintBoost: 0.92,
+      });
+      faces.push({
+        id: "al-bottom-right",
+        pts: [
+          [hx, y0, -hz],
+          [hx, y0, hz],
+          [hx * 0.15, y0 - lockLift * 1.15, hz * 0.35],
+          [hx * 0.15, y0 - lockLift * 1.15, -hz * 0.35],
+        ],
+        creaseEdge: [[hx, y0, -hz], [hx, y0, hz]],
+        tintBoost: 0.94,
+      });
+    } else {
+      // Base panel for RTE / STE with subtle tuck direction indicator
+      faces.push({
+        id: `${style}-bottom`,
+        pts: [
+          [-hx, y0, -hz],
+          [hx, y0, -hz],
+          [hx, y0, hz],
+          [-hx, y0, hz],
+        ],
+        // RTE bottom hinges on FRONT (+hz), STE bottom hinges on BACK (-hz)
+        creaseEdge:
+          style === "rte"
+            ? [[-hx, y0, hz], [hx, y0, hz]]
+            : [[-hx, y0, -hz], [hx, y0, -hz]],
+      });
+    }
+
+    // 4 Vertical Carton Walls
+    faces.push({
+      id: `${style}-back`,
+      pts: [
+        [-hx, y0, -hz],
+        [hx, y0, -hz],
+        [hx, by, bz],
+        [-hx, by, bz],
+      ],
+      creaseEdge: [[-hx, y0, -hz], [hx, y0, -hz]],
+    });
+    faces.push({
+      id: `${style}-left`,
+      pts: [
+        [-hx, y0, -hz],
+        [-hx, y0, hz],
+        [lx, ly, hz],
+        [lx, ly, -hz],
+      ],
+      creaseEdge: [[-hx, y0, -hz], [-hx, y0, hz]],
+    });
+    faces.push({
+      id: `${style}-right`,
+      pts: [
+        [hx, y0, -hz],
+        [hx, y0, hz],
+        [rx, ry, hz],
+        [rx, ry, -hz],
+      ],
+      creaseEdge: [[hx, y0, -hz], [hx, y0, hz]],
+    });
+    faces.push({
+      id: `${style}-front`,
+      pts: [
+        [-hx, y0, hz],
+        [hx, y0, hz],
+        [hx, fy, fz],
+        [-hx, fy, fz],
+      ],
+      creaseEdge: [[-hx, y0, hz], [hx, y0, hz]],
+    });
+
+    // Top Dust Ears (Left & Right) — fold inward before top tuck lid closes!
+    const dustLen = Math.min(w * 0.42, l * 0.36);
+    const dustA = Math.min(1, flapT * 1.2) * (Math.PI / 2);
+    faces.push({
+      id: `${style}-dust-l`,
+      pts: [
+        [lx, ly, -hz * 0.92],
+        [lx, ly, hz * 0.92],
+        [lx + dustLen * Math.sin(dustA), ly + dustLen * Math.cos(dustA), hz * 0.68],
+        [lx + dustLen * Math.sin(dustA), ly + dustLen * Math.cos(dustA), -hz * 0.68],
+      ],
+      creaseEdge: [[lx, ly, -hz * 0.92], [lx, ly, hz * 0.92]],
+    });
+    faces.push({
+      id: `${style}-dust-r`,
+      pts: [
+        [rx, ry, -hz * 0.92],
+        [rx, ry, hz * 0.92],
+        [rx - dustLen * Math.sin(dustA), ry + dustLen * Math.cos(dustA), hz * 0.68],
+        [rx - dustLen * Math.sin(dustA), ry + dustLen * Math.cos(dustA), -hz * 0.68],
+      ],
+      creaseEdge: [[rx, ry, -hz * 0.92], [rx, ry, hz * 0.92]],
+    });
+
+    // Top Tuck Lid (hinges from Back wall) + Curved Tuck Tongue
+    const lidDirY = Math.cos(wallA + flapA * 0.96);
+    const lidDirZ = Math.sin(wallA + flapA * 0.96);
+    const lidEndY = by + w * lidDirY;
+    const lidEndZ = bz + w * lidDirZ;
+    faces.push({
+      id: `${style}-top-lid`,
+      pts: [
+        [-hx, by, bz],
+        [hx, by, bz],
+        [hx, lidEndY, lidEndZ],
+        [-hx, lidEndY, lidEndZ],
+      ],
+      creaseEdge: [[-hx, by, bz], [hx, by, bz]],
+      tintBoost: 1.06,
+    });
+    const tongueLen = Math.min(18, h * 0.16);
+    const tDirY = Math.cos(wallA + flapA * 0.96 + tuckA * 0.95);
+    const tDirZ = Math.sin(wallA + flapA * 0.96 + tuckA * 0.95);
+    faces.push({
+      id: `${style}-top-tongue`,
+      pts: [
+        [-hx * 0.94, lidEndY, lidEndZ],
+        [hx * 0.94, lidEndY, lidEndZ],
+        [hx * 0.82, lidEndY + tongueLen * tDirY, lidEndZ + tongueLen * tDirZ],
+        [-hx * 0.82, lidEndY + tongueLen * tDirY, lidEndZ + tongueLen * tDirZ],
+      ],
+      creaseEdge: [[-hx * 0.94, lidEndY, lidEndZ], [hx * 0.94, lidEndY, lidEndZ]],
+    });
   }
 
-  // Painter's algorithm depth sort by average rotated Z
-  const sorted = panels
-    .map((p) => {
-      const avgZ =
-        p.pts.reduce((acc, [x, , z]) => acc + (x * sy + z * cy), 0) / p.pts.length;
-      return { ...p, avgZ };
+  // Compute directional Lambertian shading + painter's depth sort
+  const lightDir: Vec3 = [0.42, 0.78, 0.46];
+  const sorted = faces
+    .map((face) => {
+      const rpts = face.pts.map(rotate);
+      const avgZ = rpts.reduce((acc, p) => acc + p[2], 0) / rpts.length;
+      // Surface normal from first 3 rotated points
+      const [p0, p1, p2] = rpts;
+      const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
+      const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      const dot = Math.abs((nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2]) / nLen);
+      const baseShade = (face.isInterior ? 0.68 : 0.78 + dot * 0.28) * (face.tintBoost ?? 1);
+      return { ...face, avgZ, fillHex: shadeHex(safeBg, baseShade) };
     })
     .sort((a, b) => a.avgZ - b.avgZ);
+
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { x: e.clientX, y: e.clientY, yaw: yawDeg, pitch: pitchDeg };
+    setDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!dragRef.current) return;
+    const dx = e.clientX - dragRef.current.x;
+    const dy = e.clientY - dragRef.current.y;
+    let nextYaw = Math.round(dragRef.current.yaw + dx * 0.7);
+    while (nextYaw > 180) nextYaw -= 360;
+    while (nextYaw < -180) nextYaw += 360;
+    const nextPitch = Math.max(-25, Math.min(65, Math.round(dragRef.current.pitch + dy * 0.45)));
+    onOrbitChange(nextYaw, nextPitch);
+  };
+
+  const handlePointerUp = () => {
+    dragRef.current = null;
+    setDragging(false);
+  };
+
+  const styleLabels: Record<BoxStyle, string> = {
+    rte: "ECMA A20.20.03.01 (Reverse Tuck)",
+    ste: "ECMA A20.20.01.01 (Straight Tuck)",
+    autolock: "ECMA A60 (Crash-Lock Bottom)",
+    mailer: "FEFCO 0427 (Roll-End Mailer)",
+    sleeve: "ECMA A01.55 (Open-End Sleeve)",
+    rsc: "FEFCO 0201 (Slotted Shipper)",
+    pouch: "Doypack Stand-Up Gusset Pouch",
+  };
 
   return (
     <svg
       viewBox="0 0 480 340"
-      className="w-full h-auto max-h-[420px] select-none"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); onOrbitChange(yawDeg <= -170 ? 180 : yawDeg - 10, pitchDeg); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); onOrbitChange(yawDeg >= 170 ? -180 : yawDeg + 10, pitchDeg); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); onOrbitChange(yawDeg, Math.min(65, pitchDeg + 8)); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); onOrbitChange(yawDeg, Math.max(-25, pitchDeg - 8)); }
+      }}
+      className={`w-full h-auto max-h-[420px] select-none touch-none focus:outline-none focus:ring-2 focus:ring-[#6C3AFF]/60 rounded-xl ${
+        dragging ? "cursor-grabbing" : "cursor-grab"
+      }`}
       role="img"
-      aria-label={`3D folding preview of ${style} packaging at ${foldPct}% fold`}
+      aria-label={`Interactive 3D folding preview of ${styleLabels[style]} at ${foldPct}% fold`}
     >
       <defs>
-        <radialGradient id="stageGlow" cx="50%" cy="55%" r="55%">
-          <stop offset="0%" stopColor="#6C3AFF" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#0A0A14" stopOpacity="0" />
+        <radialGradient id="stageGlow" cx="50%" cy="48%" r="60%">
+          <stop offset="0%" stopColor={isDarkStock ? "#475569" : "#6C3AFF"} stopOpacity={isDarkStock ? "0.42" : "0.22"} />
+          <stop offset="100%" stopColor={isDarkStock ? "#111827" : "#0A0A14"} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#000000" stopOpacity={isDarkStock ? "0.5" : "0.42"} />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="480" height="340" fill="#0B0B16" rx="12" />
+      {/* Contrast-aware studio stage backdrop so dark substrates stay crisp */}
+      <rect width="480" height="340" fill={isDarkStock ? "#182032" : "#0B0B16"} rx="12" />
       <rect width="480" height="340" fill="url(#stageGlow)" rx="12" />
+      {/* Subtle studio floor shadow */}
+      <ellipse cx="240" cy="272" rx={Math.max(45, l * 0.72)} ry="22" fill="url(#floorShadow)" />
+
+      {/* Top-left style badge & top-right orbit hint */}
+      <text x="16" y="24" fontSize="10.5" fontWeight="700" fontFamily="ui-sans-serif, system-ui, sans-serif" fill={isDarkStock ? "#E2E8F0" : "#CBD5E1"}>
+        {styleLabels[style]}
+      </text>
+      <text x="464" y="24" textAnchor="end" fontSize="10" fontFamily="ui-sans-serif, system-ui, sans-serif" fill="#94A3B8">
+        Drag to orbit 3D
+      </text>
+
       {sorted.map((panel) => (
-        <g key={panel.name}>
+        <g key={panel.id}>
           <polygon
             points={toPoints(panel.pts)}
-            fill={safeBg}
-            fillOpacity={panel.shade * 0.92}
+            fill={panel.fillHex}
+            fillOpacity={0.95}
             stroke={safeCut}
-            strokeWidth="1.4"
+            strokeWidth={isDarkStock ? "1.6" : "1.35"}
             strokeLinejoin="round"
           />
-          <polyline
-            points={toPoints([panel.pts[0], panel.pts[1]])}
-            fill="none"
-            stroke={safeCrease}
-            strokeWidth="1.3"
-            strokeDasharray="4 3"
-          />
+          {panel.creaseEdge && (
+            <polyline
+              points={toPoints(panel.creaseEdge)}
+              fill="none"
+              stroke={safeCrease}
+              strokeWidth="1.4"
+              strokeDasharray="4 3"
+            />
+          )}
+          {panel.accentLine && (
+            <polyline
+              points={toPoints(panel.accentLine)}
+              fill="none"
+              stroke={safeCrease}
+              strokeWidth="1.1"
+              strokeOpacity="0.85"
+            />
+          )}
         </g>
       ))}
       <text
@@ -266,9 +946,9 @@ function FoldPreview3D({
         textAnchor="middle"
         fontSize="11"
         fontFamily="ui-monospace, SFMono-Regular, monospace"
-        fill="#94A3B8"
+        fill={isDarkStock ? "#CBD5E1" : "#94A3B8"}
       >
-        3D Fold: {foldPct}% · Yaw: {yawDeg}° · {L}×{W}×{H} mm
+        3D Fold: {foldPct}% · Yaw: {yawDeg}° · Pitch: {pitchDeg}° · {L}×{W}×{H} mm
       </text>
     </svg>
   );
@@ -278,8 +958,26 @@ export default function PackagingDielineClient({ children }: { children?: React.
   const [style, setStyle] = useState<BoxStyle>("rte");
   const [unit, setUnit] = useState<Unit>("mm");
   const [viewMode, setViewMode] = useState<ViewMode>("2d");
-  const [foldPct, setFoldPct] = useState<number>(85);
-  const [yawDeg, setYawDeg] = useState<number>(34);
+  const [foldPct, setFoldPct] = useState<number>(88);
+  const [yawDeg, setYawDeg] = useState<number>(32);
+  const [pitchDeg, setPitchDeg] = useState<number>(24);
+  const [autoFold, setAutoFold] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!autoFold || viewMode !== "3d") return;
+    let raf = 0;
+    let start: number | null = null;
+    const step = (ts: number) => {
+      if (start === null) start = ts;
+      const elapsed = (ts - start) / 1000;
+      // Smooth sine-wave fold cycle from 12% to 100% every 4.2s
+      const wave = 0.5 - 0.5 * Math.cos(elapsed * 1.5);
+      setFoldPct(Math.round(12 + wave * 88));
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [autoFold, viewMode]);
 
   const [lengthMm, setLengthMm] = useState<number>(60);
   const [widthMm, setWidthMm] = useState<number>(45);
@@ -338,6 +1036,27 @@ export default function PackagingDielineClient({ children }: { children?: React.
     setHgtStr(formatDim(p.h, unit));
     setCaliperMm(p.cal);
     setBleedMm(p.bleed);
+  };
+
+  const selectStyle = (nextStyle: BoxStyle) => {
+    setAutoFold(false);
+    setStyle(nextStyle);
+    const matchingPreset = QUICK_PRESETS.find((p) => p.style === nextStyle);
+    if (!matchingPreset) return;
+    // Automatically pair appropriate board stock & non-colliding proportions when switching structural families
+    const isRigidCarton = (st: BoxStyle) => st === "rte" || st === "ste" || st === "autolock";
+    if (!(isRigidCarton(style) && isRigidCarton(nextStyle))) {
+      setLengthMm(matchingPreset.l);
+      setWidthMm(matchingPreset.w);
+      setHeightMm(matchingPreset.h);
+      setLenStr(formatDim(matchingPreset.l, unit));
+      setWidStr(formatDim(matchingPreset.w, unit));
+      setHgtStr(formatDim(matchingPreset.h, unit));
+      setCaliperMm(matchingPreset.cal);
+      setBleedMm(matchingPreset.bleed);
+    } else if (nextStyle === "autolock" && caliperMm < 0.48) {
+      setCaliperMm(0.58);
+    }
   };
 
   const parseDim = (raw: string, fallback: number, min: number, max: number) => {
@@ -455,6 +1174,8 @@ export default function PackagingDielineClient({ children }: { children?: React.
     ctx.fillRect(0, 0, cw, ch);
     ctx.drawImage(img, 0, 0, cw, ch);
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+    canvas.width = 0;
+    canvas.height = 0;
     if (!blob) throw new Error("PNG encode failed");
     return new Uint8Array(await blob.arrayBuffer());
   };
@@ -502,7 +1223,7 @@ export default function PackagingDielineClient({ children }: { children?: React.
           </Link>
           <div className="flex items-center gap-4 sm:gap-6 text-sm">
             <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">All Tools</Link>
-            <Link href="/categories/print-packaging" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
+            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
             <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">Blog</Link>
             <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
               80+ Free Tools ⚡
@@ -518,7 +1239,7 @@ export default function PackagingDielineClient({ children }: { children?: React.
           <span aria-hidden="true">›</span>
           <Link href="/tools" className="hover:text-white transition-colors">Tools</Link>
           <span aria-hidden="true">›</span>
-          <Link href="/categories/print-packaging" className="hover:text-white transition-colors">Print &amp; Packaging</Link>
+          <Link href="/categories/print" className="hover:text-white transition-colors">Print &amp; Packaging</Link>
           <span aria-hidden="true">›</span>
           <span className="text-gray-300">Packaging Dieline Generator</span>
         </nav>
@@ -540,7 +1261,7 @@ export default function PackagingDielineClient({ children }: { children?: React.
                 key={st.id}
                 type="button"
                 aria-pressed={style === st.id}
-                onClick={() => setStyle(st.id)}
+                onClick={() => selectStyle(st.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                   style === st.id
                     ? "bg-[#6C3AFF]/20 border-[#6C3AFF] text-white"
@@ -676,7 +1397,7 @@ export default function PackagingDielineClient({ children }: { children?: React.
             {/* 2. Board Stock, Caliper & CAD Layers */}
             <div className="bg-[#13131F] border border-white/10 rounded-2xl p-5 space-y-4">
               <h2 className="text-sm font-extrabold text-white">2. Board Caliper, Bleed &amp; CAD Layers</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-3.5">
                 <div>
                   <label htmlFor="dieline-stock" className="block text-[11px] text-gray-400 font-semibold mb-1">
                     Board / Flute Stock
@@ -697,7 +1418,7 @@ export default function PackagingDielineClient({ children }: { children?: React.
                 </div>
                 <div>
                   <label htmlFor="dieline-bleed" className="block text-[11px] text-gray-400 font-semibold mb-1">
-                    Bleed Margin: <strong className="text-[#00D4FF]">{bleedMm} mm</strong>
+                    Bleed Margin: <strong className="text-[#00D4FF]">{unit === "mm" ? `${bleedMm} mm` : `${(bleedMm / 25.4).toFixed(2)} in (${bleedMm} mm)`}</strong>
                   </label>
                   <input
                     id="dieline-bleed"
@@ -722,7 +1443,7 @@ export default function PackagingDielineClient({ children }: { children?: React.
                 </label>
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={showSafeZone} onChange={(e) => setShowSafeZone(e.target.checked)} className="accent-[#6C3AFF]" />
-                  Safe Zone (-3 mm)
+                  Safe Zone ({unit === "mm" ? "-3 mm" : "-0.12 in"})
                 </label>
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} className="accent-[#6C3AFF]" />
@@ -769,7 +1490,7 @@ export default function PackagingDielineClient({ children }: { children?: React.
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-3 gap-2 pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                 <label className="flex items-center justify-between bg-[#0A0A14] border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-gray-300">
                   <span>Cut</span>
                   <input type="color" aria-label="Cut line color" value={cutColor} onChange={(e) => setCutColor(e.target.value)} className="w-6 h-5 bg-transparent cursor-pointer" />
@@ -777,6 +1498,10 @@ export default function PackagingDielineClient({ children }: { children?: React.
                 <label className="flex items-center justify-between bg-[#0A0A14] border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-gray-300">
                   <span>Crease</span>
                   <input type="color" aria-label="Crease line color" value={creaseColor} onChange={(e) => setCreaseColor(e.target.value)} className="w-6 h-5 bg-transparent cursor-pointer" />
+                </label>
+                <label className="flex items-center justify-between bg-[#0A0A14] border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-gray-300">
+                  <span>Safe</span>
+                  <input type="color" aria-label="Safe zone line color" value={safeColor} onChange={(e) => setSafeColor(e.target.value)} className="w-6 h-5 bg-transparent cursor-pointer" />
                 </label>
                 <label className="flex items-center justify-between bg-[#0A0A14] border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-gray-300">
                   <span>Bleed</span>
@@ -819,18 +1544,22 @@ export default function PackagingDielineClient({ children }: { children?: React.
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-3 h-0.5 inline-block border-t border-dashed" style={{ borderColor: creaseColor }} /> Crease
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-3 h-0.5 inline-block border-t border-dotted" style={{ borderColor: safeColor }} /> Safe
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-3 h-0.5 inline-block border-t border-dotted" style={{ borderColor: bleedColor }} /> Bleed
-                  </span>
+                  {viewMode === "2d" && (
+                    <>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-3 h-0.5 inline-block border-t border-dotted" style={{ borderColor: safeColor }} /> Safe
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-3 h-0.5 inline-block border-t border-dotted" style={{ borderColor: bleedColor }} /> Bleed
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
 
               {/* Preview Stage */}
               {viewMode === "2d" ? (
-                <div className="rounded-xl border border-white/10 bg-[#0A0A14] p-3 overflow-hidden flex items-center justify-center min-h-[340px]">
+                <div className={`rounded-xl border p-3 overflow-hidden flex items-center justify-center min-h-[340px] transition-colors ${hexLuminance(bgColor) < 0.22 ? "bg-[#1C2436] border-white/20" : "bg-[#0A0A14] border-white/10"}`}>
                   <img
                     src={svgDataUrl}
                     alt={`${activeStyleMeta.label} (${activeStyleMeta.code}) parametric packaging dieline preview`}
@@ -847,10 +1576,63 @@ export default function PackagingDielineClient({ children }: { children?: React.
                       H={heightMm}
                       foldPct={foldPct}
                       yawDeg={yawDeg}
+                      pitchDeg={pitchDeg}
+                      onOrbitChange={(nextYaw, nextPitch) => {
+                        setYawDeg(nextYaw);
+                        setPitchDeg(nextPitch);
+                      }}
                       bgColor={bgColor}
                       cutColor={cutColor}
                       creaseColor={creaseColor}
                     />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setAutoFold((prev) => !prev)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                          autoFold
+                            ? "bg-rose-500/20 border border-rose-500/40 text-rose-200"
+                            : "bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white"
+                        }`}
+                      >
+                        {autoFold ? "⏸ Pause Fold" : "▶ Auto-Fold"}
+                      </button>
+                      {[
+                        { label: "Flat 0%", pct: 0 },
+                        { label: "Half 55%", pct: 55 },
+                        { label: "Assembled 100%", pct: 100 },
+                      ].map((q) => (
+                        <button
+                          key={q.label}
+                          type="button"
+                          onClick={() => {
+                            setAutoFold(false);
+                            setFoldPct(q.pct);
+                          }}
+                          className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                            foldPct === q.pct && !autoFold
+                              ? "bg-[#6C3AFF]/20 border-[#6C3AFF] text-white"
+                              : "bg-white/5 border-white/10 text-gray-300 hover:text-white"
+                          }`}
+                        >
+                          {q.label}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAutoFold(false);
+                        setYawDeg(32);
+                        setPitchDeg(24);
+                        setFoldPct(88);
+                      }}
+                      className="text-[11px] font-semibold text-gray-400 hover:text-white transition-colors"
+                    >
+                      ↺ Reset 3D View
+                    </button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#0A0A14] border border-white/10 rounded-xl p-3">
                     <div>
@@ -864,7 +1646,11 @@ export default function PackagingDielineClient({ children }: { children?: React.
                         min={0}
                         max={100}
                         value={foldPct}
-                        onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) setFoldPct(Math.max(0, Math.min(100, Math.round(v)))); }}
+                        onChange={(e) => {
+                          setAutoFold(false);
+                          const v = Number(e.target.value);
+                          if (Number.isFinite(v)) setFoldPct(Math.max(0, Math.min(100, Math.round(v))));
+                        }}
                         className="w-full accent-[#6C3AFF]"
                       />
                     </div>
@@ -879,7 +1665,10 @@ export default function PackagingDielineClient({ children }: { children?: React.
                         min={-180}
                         max={180}
                         value={yawDeg}
-                        onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) setYawDeg(Math.max(-180, Math.min(180, Math.round(v)))); }}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          if (Number.isFinite(v)) setYawDeg(Math.max(-180, Math.min(180, Math.round(v))));
+                        }}
                         className="w-full accent-[#00D4FF]"
                       />
                     </div>
@@ -911,25 +1700,39 @@ export default function PackagingDielineClient({ children }: { children?: React.
                 <div className="bg-[#0A0A14] border border-white/10 rounded-xl p-3">
                   <div className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Flat Blank Size</div>
                   <div className="text-xs font-mono font-bold text-white mt-0.5">
-                    {built.blankWidthMm} × {built.blankHeightMm} mm
+                    {unit === "mm" ? `${built.blankWidthMm} × ${built.blankHeightMm} mm` : `${(built.blankWidthMm / 25.4).toFixed(2)} × ${(built.blankHeightMm / 25.4).toFixed(2)} in`}
                   </div>
                 </div>
                 <div className="bg-[#0A0A14] border border-white/10 rounded-xl p-3">
-                  <div className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Outer Box Size</div>
+                  <div className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">
+                    {style === "pouch" ? "Pouch Footprint" : "Outer Box Size"}
+                  </div>
                   <div className="text-xs font-mono font-bold text-[#00D4FF] mt-0.5">
-                    {built.outerL} × {built.outerW} × {built.outerH}
+                    {style === "pouch"
+                      ? unit === "mm"
+                        ? `${lengthMm} × ${heightMm} mm`
+                        : `${(lengthMm / 25.4).toFixed(2)} × ${(heightMm / 25.4).toFixed(2)} in`
+                      : unit === "mm"
+                        ? `${built.outerL} × ${built.outerW} × ${built.outerH} mm`
+                        : `${(built.outerL / 25.4).toFixed(2)} × ${(built.outerW / 25.4).toFixed(2)} × ${(built.outerH / 25.4).toFixed(2)} in`}
                   </div>
                 </div>
                 <div className="bg-[#0A0A14] border border-white/10 rounded-xl p-3">
-                  <div className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Bobst Crease Matrix</div>
+                  <div className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">
+                    {style === "pouch" ? "Heat-Seal & Zipper" : "Bobst Crease Matrix"}
+                  </div>
                   <div className="text-xs font-mono font-bold text-[#A78BFA] mt-0.5">
-                    {built.creasingChannelMm} mm × {built.creasingDepthMm} mm
+                    {style === "pouch"
+                      ? `10 mm Seal · 25 mm Zip`
+                      : `${built.creasingChannelMm} × ${built.creasingDepthMm} mm`}
                   </div>
                 </div>
                 <div className="bg-[#0A0A14] border border-white/10 rounded-xl p-3">
                   <div className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Est. Sheet Yield</div>
-                  <div className="text-xs font-mono font-bold text-emerald-300 mt-0.5">
-                    B1: {built.b1Ups}-up · SRA3: {built.sra3Ups}-up
+                  <div className="text-xs font-mono font-bold text-emerald-300 mt-0.5 flex flex-wrap gap-x-1.5">
+                    <span className="whitespace-nowrap">B1: {built.b1Ups > 0 ? `${built.b1Ups}-up` : "Oversize"}</span>
+                    <span className="text-gray-500">·</span>
+                    <span className="whitespace-nowrap">SRA3: {built.sra3Ups > 0 ? `${built.sra3Ups}-up` : "Oversize"}</span>
                   </div>
                 </div>
               </div>

@@ -607,24 +607,33 @@ export function buildDieline(input: DielineInput): DielineOutput {
 
   const labelSvg = input.showLabels
     ? labels
-        .map(
-          (lb) =>
-            `<text x="${fmt(lb.x)}" y="${fmt(lb.y)}" text-anchor="middle" dominant-baseline="middle" font-family="Helvetica, Arial, sans-serif" font-size="${fmt(Math.max(4.5, Math.min(10, Math.min(L, H) * 0.14)))}" font-weight="700" fill="${txtCol}" opacity="0.6">${escapeXml(lb.text)}</text>`
-        )
+        .map((lb) => {
+          const isGlue = lb.text === "GLUE";
+          const maxBoxW = isGlue ? Math.max(12, H * 0.55) : Math.max(24, Math.min(L, W > 0 ? Math.max(L, W) : L) * 0.78);
+          const fitSize = maxBoxW / Math.max(lb.text.length * 0.62, 1);
+          const fs = Math.max(3.2, Math.min(isGlue ? 5.5 : 9.5, Math.min(L, H) * 0.13, fitSize));
+          const rot = isGlue ? ` transform="rotate(-90 ${fmt(lb.x)} ${fmt(lb.y)})"` : "";
+          return `<text x="${fmt(lb.x)}" y="${fmt(lb.y)}"${rot} text-anchor="middle" dominant-baseline="middle" font-family="Helvetica, Arial, sans-serif" font-size="${fmt(fs)}" font-weight="700" fill="${txtCol}" opacity="0.62">${escapeXml(lb.text)}</text>`;
+        })
         .join("")
     : "";
 
-  const grainSvg = input.showGrain
-    ? `<g id="GRAIN_DIRECTION" opacity="0.72">
+  const grainSvg =
+    input.showGrain && input.style !== "pouch"
+      ? `<g id="GRAIN_DIRECTION" opacity="0.72">
         <line x1="${fmt(blankW + margin * 0.45)}" y1="${fmt(blankH * 0.25)}" x2="${fmt(blankW + margin * 0.45)}" y2="${fmt(blankH * 0.75)}" stroke="${txtCol}" stroke-width="${fmt(strokeW * 0.9)}" />
         <path d="M ${fmt(blankW + margin * 0.45 - 2.5)},${fmt(blankH * 0.25 + 4)} L ${fmt(blankW + margin * 0.45)},${fmt(blankH * 0.25)} L ${fmt(blankW + margin * 0.45 + 2.5)},${fmt(blankH * 0.25 + 4)}" fill="none" stroke="${txtCol}" stroke-width="${fmt(strokeW * 0.9)}" />
         <text x="${fmt(blankW + margin * 0.45)}" y="${fmt(blankH * 0.75 + 6)}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${fmt(Math.max(3.5, strokeW * 5))}" font-weight="700" fill="${txtCol}">MD</text>
       </g>`
-    : "";
+      : "";
+
+  const footerText = `${styleMeta.code} · ${styleMeta.shortLabel} · ${fmt(L)}×${fmt(W)}×${fmt(H)} mm · Cal ${fmt(cal)} mm · Bleed ${fmt(bleed)} mm · Blank ${fmt(blankW)}×${fmt(blankH)} mm`;
+  const footerMaxFs = (canvasWidthMm * 0.9) / Math.max(footerText.length * 0.56, 1);
+  const footerFs = Math.max(2.6, Math.min(Math.max(4.2, strokeW * 5.6), footerMaxFs));
 
   const dimSvg = input.showDimensions
     ? `<g id="DIMENSIONS">
-        <text x="${fmt(blankW / 2)}" y="${fmt(blankH + margin * 0.75)}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${fmt(Math.max(4.2, strokeW * 5.8))}" font-weight="600" fill="${txtCol}" opacity="0.88">${escapeXml(styleMeta.code)} · ${escapeXml(styleMeta.label)} · Internal ${fmt(L)}×${fmt(W)}×${fmt(H)} mm · Caliper ${fmt(cal)} mm · Bleed ${fmt(bleed)} mm · Blank ${fmt(blankW)}×${fmt(blankH)} mm</text>
+        <text x="${fmt(blankW / 2)}" y="${fmt(blankH + margin * 0.75)}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="${fmt(footerFs)}" font-weight="600" fill="${txtCol}" opacity="0.88">${escapeXml(footerText)}</text>
       </g>`
     : "";
 

@@ -70,7 +70,7 @@ const breadcrumbSchema = {
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: "https://www.purstech.com/" },
     { "@type": "ListItem", position: 2, name: "Tools", item: "https://www.purstech.com/tools" },
-    { "@type": "ListItem", position: 3, name: "Print & Packaging", item: "https://www.purstech.com/categories/print-packaging" },
+    { "@type": "ListItem", position: 3, name: "Print & Packaging", item: "https://www.purstech.com/categories/print" },
     { "@type": "ListItem", position: 4, name: "Pantone & CMYK Converter", item: CANONICAL },
   ],
 };
@@ -137,7 +137,7 @@ export default function CmykPantonePage() {
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-300 max-w-3xl">
             <li className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" aria-hidden="true" />
-              True CIEDE2000 (ΔE2000) matching against 60+ Pantone Coated references
+              True CIEDE2000 (ΔE2000 D50) matching across 5,145 Pantone colors (4 books)
             </li>
             <li className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" aria-hidden="true" />

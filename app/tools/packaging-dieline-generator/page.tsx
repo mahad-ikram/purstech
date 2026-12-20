@@ -70,7 +70,7 @@ const breadcrumbSchema = {
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: "https://www.purstech.com/" },
     { "@type": "ListItem", position: 2, name: "Tools", item: "https://www.purstech.com/tools" },
-    { "@type": "ListItem", position: 3, name: "Print & Packaging", item: "https://www.purstech.com/categories/print-packaging" },
+    { "@type": "ListItem", position: 3, name: "Print & Packaging", item: "https://www.purstech.com/categories/print" },
     { "@type": "ListItem", position: 4, name: "Packaging Dieline Generator", item: CANONICAL },
   ],
 };
@@ -129,15 +129,15 @@ export default function PackagingDielinePage() {
             Packaging Dieline &amp; Box Template Generator
           </h1>
           <p className="text-gray-400 text-sm sm:text-base max-w-3xl leading-relaxed mb-4">
-            Build exact-millimeter structural dielines for Reverse Tuck End, Straight Tuck End, Auto-Lock Bottom,
-            FEFCO 0427 Mailer Boxes, and Stand-Up Pouches. Customize internal dimensions, board caliper, bleed,
-            and substrate colors — then export press-ready Vector SVG, 300 DPI PNG, or true-scale 1:1 Print PDF
+            Build exact-millimeter structural dielines for 7 industry ECMA &amp; FEFCO styles (RTE, STE, Auto-Lock,
+            FEFCO 0427 Mailer, Carton Sleeve, FEFCO 0201 Shipper &amp; Stand-Up Pouch). Inspect in interactive 3D,
+            customize caliper &amp; bleed, and export 1:1 Vector SVG, ArtiosCAD DXF R12, Die-Maker CF2, 300 DPI PNG, or Print PDF
             privately in your browser.
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-300 max-w-3xl">
             <li className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" aria-hidden="true" />
-              5 parametric structural styles (RTE, STE, Auto-Lock, FEFCO 0427, Pouch)
+              7 parametric ECMA/FEFCO styles (RTE, STE, Auto-Lock, 0427, Sleeve, 0201, Pouch)
             </li>
             <li className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" aria-hidden="true" />

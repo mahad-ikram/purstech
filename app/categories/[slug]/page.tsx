@@ -1,6 +1,6 @@
 import { safeJsonLd } from "@/lib/blog-registry.server";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 
 // ─── All 50+ live tools ────────────────────────────────────────────────────────
@@ -90,7 +90,7 @@ const ALL_TOOLS = [
   // ── AI (2) ────────────────────────────────────────────────────────────────
   { icon:"✓",  name:"Grammar Checker",            slug:"grammar-checker",            category:"ai",       badge:"🆕 New",  desc:"Check grammar, spelling, style and passive voice using LanguageTool."            },
   { icon:"📊", name:"Readability Checker",        slug:"readability-checker",        category:"ai",       badge:"🆕 New",  desc:"Analyze text readability with 7 formulas and audience targeting."                },
-  // ── Print & Packaging (4) ─────────────────────────────────────────────────
+  // ── Print & Packaging (6) ─────────────────────────────────────────────────
   { icon:"📦", name:"Amazon FBA Barcode Studio",  slug:"amazon-barcode-generator",   category:"print",    badge:"🆕 New",  desc:"Generate Amazon FNSKU, UPC-A, EAN-13, ITF-14 & Avery 5160 30-up PDF label sheets locally." },
   { icon:"🔬", name:"Prepress QC Inspector",      slug:"prepress-qc-inspector",      category:"print",    badge:"🆕 New",  desc:"Inspect TAC ink limits (240%–320%), ±0.50mm CMYK registration shift & 1–4% breakout dots." },
   { icon:"🥗", name:"Nutrition & Supplement Label Studio", slug:"nutrition-label-generator", category:"print", badge:"🆕 New", desc:"Create FDA Nutrition Facts (Vertical, Tabular, Linear) & Supplement Facts (21 CFR 101.36) vector SVG/PDF labels." },
@@ -147,8 +147,8 @@ const CATEGORY_META: Record<string, {
   },
   print: {
     name:"Print & Packaging", icon:"📦", color:"from-amber-600 to-orange-400",
-    description:"Amazon FBA barcodes, GS1/UPC labels, TAC ink heatmaps & prepress QC.",
-    longDesc:"Professional print, packaging, and e-commerce prepress utilities running 100% locally in your browser. Generate FNSKU, UPC-A, EAN-13, and Avery 5160 PDF sheets, inspect Total Area Coverage (TAC) ink limits, and simulate CMYK plate registration shifts with zero file uploads.",
+    description:"Parametric dielines, 5,145 Pantone matches, FDA labels, FBA barcodes & prepress QC.",
+    longDesc:"Professional print, packaging, and e-commerce prepress utilities running 100% locally in your browser. Generate 7 ECMA/FEFCO parametric box dielines (SVG, DXF R12, CF2, 3D fold), match 5,145 Pantone PMS colors with ΔE2000, create FDA nutrition labels, GS1 Digital Link QRs, and Amazon FBA barcodes, and inspect TAC ink limits with zero file uploads.",
   },
 };
 
@@ -170,7 +170,7 @@ const CATEGORY_EDITORIAL: Record<string, {
     faqs: [
       { q: "Are the texts I paste into PursTech Text Tools stored or uploaded?", a: "No. Every text tool on PursTech executes locally in your browser using client-side JavaScript. Your drafts, code snippets, and documents are never sent to a server, logged, or stored." },
       { q: "How does PursTech calculate reading time and speaking time?", a: "Reading time is computed using the researched adult silent-reading average of 238 words per minute (Brysbaert, 2019), while speaking time uses the standard presentation pace of 130 words per minute." },
-      { q: "Can I use these text utilities on mobile devices or offline once loaded?", a: "Yes. All 5 text tools are responsive on smartphones and tablets, and because their logic runs in the browser, they continue working without server round-trips once the page is open." }
+      { q: "Can I use these text utilities on mobile devices or offline once loaded?", a: "Yes. All 6 text tools are responsive on smartphones and tablets, and because their logic runs in the browser, they continue working without server round-trips once the page is open." }
     ],
     blogs: [
       { title: "How to Check Word Count on Every Platform", slug: "how-to-check-word-count", readTime: "6 min read" },
@@ -200,7 +200,7 @@ const CATEGORY_EDITORIAL: Record<string, {
   dev: {
     heading: "Zero-Telemetry Developer Utilities for Everyday Engineering Workflows",
     paragraphs: [
-      "Software engineers routinely need to inspect API payloads, debug regular expressions, decode Base64 tokens, compute cryptographic digests, and minify production assets. Pasting proprietary JSON payloads, JWT claims, internal URLs, or database schemas into ad-cluttered web utilities that log requests server-side poses a serious security and compliance risk. All 14 PursTech Developer Tools are architected to execute 100% locally in your browser using native ECMAScript APIs and the W3C Web Crypto API.",
+      "Software engineers routinely need to inspect API payloads, debug regular expressions, decode Base64 tokens, compute cryptographic digests, and minify production assets. Pasting proprietary JSON payloads, JWT claims, internal URLs, or database schemas into ad-cluttered web utilities that log requests server-side poses a serious security and compliance risk. All 20 PursTech Developer Tools are architected to execute 100% locally in your browser using native ECMAScript APIs and the W3C Web Crypto API.",
       "Our JSON Formatter validates syntax in real time, pinpoints exact line and column errors, and formats or minifies nested payloads cleanly. The Regex Tester evaluates patterns with live match highlighting, capture-group extraction, and a library of 20 production-ready patterns. For encoding and cryptography, our Base64 Encoder and URL Encoder handle UTF-8 byte sequences accurately (preventing Latin-1 btoa corruption), our UUID Generator uses crypto.randomUUID() for RFC 4122 v4 identifiers, and our Hash Generator computes MD5, SHA-1, SHA-256, and SHA-512 digests instantaneously.",
       "Front-end and documentation workflows are covered by our multi-pass CSS, HTML, and JS Minifiers (complete with estimated gzip savings), our HTML-to-Markdown converter and split-pane Markdown Editor, our Color Code Converter with WCAG contrast validation, and our interactive SVG Editor featuring live canvas manipulation and one-click React JSX component export."
     ],
@@ -220,7 +220,7 @@ const CATEGORY_EDITORIAL: Record<string, {
     heading: "Technical SEO & AI Search Readiness (AEO) Without Expensive Subscriptions",
     paragraphs: [
       "Search visibility today requires optimizing for both traditional search engine crawlers (Googlebot, Bingbot) and modern AI answer engines (ChatGPT Search, Claude, Perplexity, and Google AI Overviews). While enterprise SEO suites charge hundreds of dollars per month, the core technical artifacts every website needs—clean HTML meta tags, Open Graph social cards, valid robots.txt directives, XML sitemaps, balanced on-page keyword usage, and spec-compliant llms.txt files—follow open web standards that anyone can generate accurately for free.",
-      "PursTech's 6 SEO Tools give webmasters, content marketers, and indie founders instant, standards-compliant generators with live visual previews. Our Meta Tag Generator grades your title and description length against Google's desktop and mobile pixel truncation thresholds while rendering a real-time SERP preview. The Open Graph Generator previews how your links appear on X/Twitter, LinkedIn, Facebook, and Discord before you publish.",
+      "PursTech's 9 SEO Tools give webmasters, content marketers, and indie founders instant, standards-compliant generators with live visual previews. Our Meta Tag Generator grades your title and description length against Google's desktop and mobile pixel truncation thresholds while rendering a real-time SERP preview. The Open Graph Generator previews how your links appear on X/Twitter, LinkedIn, Facebook, and Discord before you publish.",
       "On the technical crawling side, our Robots.txt Generator includes pre-configured rules for both classic search bots and AI crawlers (such as GPTBot, OAI-SearchBot, ClaudeBot, and PerplexityBot), our Sitemap Generator builds valid XML sitemaps with automatic priority weighting, and our new llms.txt Generator creates Markdown-formatted root files following the llmstxt.org specification so AI assistants can discover and cite your most authoritative pages."
     ],
     faqs: [
@@ -252,7 +252,7 @@ const CATEGORY_EDITORIAL: Record<string, {
   finance: {
     heading: "Transparent Financial, Health & Everyday Calculators Built on Standard Formulas",
     paragraphs: [
-      "Financial and quantitative decisions—whether comparing a 15-year versus 30-year mortgage, modeling extra monthly principal payments on a loan, projecting compound investment growth, or splitting a restaurant bill—depend on transparent, verifiable math. Many finance portals bury simple calculators behind lead-generation forms that harvest your email address or phone number for lenders. PursTech's 10 Finance & Everyday Calculators give you instant, interactive schedules and breakdowns with zero contact forms or tracking walls.",
+      "Financial and quantitative decisions—whether comparing a 15-year versus 30-year mortgage, modeling extra monthly principal payments on a loan, projecting compound investment growth, or splitting a restaurant bill—depend on transparent, verifiable math. Many finance portals bury simple calculators behind lead-generation forms that harvest your email address or phone number for lenders. PursTech's 11 Finance & Everyday Calculators give you instant, interactive schedules and breakdowns with zero contact forms or tracking walls.",
       "Our Loan Calculator and Mortgage Calculator compute exact monthly principal and interest using standard fixed-rate amortization equations, factoring in property taxes, homeowner's insurance, HOA dues, PMI thresholds, and extra payment scenarios with full year-by-year and month-by-month amortization tables. The Compound Interest Calculator models regular contributions across multiple compounding frequencies (daily, monthly, quarterly, annually) and adjusts for inflation to reveal real purchasing power.",
       "Alongside core finance utilities, this category includes everyday quantitative tools: a 30+ currency converter with an all-currencies comparison table, a multi-mode Percentage Calculator, a Restaurant Tip & Bill Split Calculator, a 65+ city DST-aware Time Zone Converter, a multi-category Unit Converter, an exact Chronological Age Calculator, and a WHO-standard BMI Calculator."
     ],
@@ -284,11 +284,11 @@ const CATEGORY_EDITORIAL: Record<string, {
     heading: "100% Client-Side PDF Processing: Compress, Merge, Split & Convert Without Uploads",
     paragraphs: [
       "PDF documents frequently contain your most sensitive personal and business information: signed contracts, tax returns, bank statements, medical records, academic transcripts, and invoices. Almost every popular 'free online PDF tool' uploads your files to a remote cloud server for processing—exposing confidential documents to third-party storage, bandwidth bottlenecks, daily task limits, and paywalls.",
-      "PursTech's 5 PDF Tools are engineered around a strict zero-upload architecture using pdf-lib and Mozilla PDF.js directly inside your browser. When you compress a large PDF in our PDF Compressor, combine multiple files with custom page ranges in our PDF Merger, extract specific pages in our PDF Splitter, extract editable text in PDF to Word, or typeset documents in Word to PDF, the entire binary manipulation occurs in your device's local RAM.",
+      "PursTech's 7 PDF Tools are engineered around a strict zero-upload architecture using pdf-lib and Mozilla PDF.js directly inside your browser. When you compress a large PDF in our PDF Compressor, combine multiple files with custom page ranges in our PDF Merger, extract specific pages in our PDF Splitter, extract editable text in PDF to Word, or typeset documents in Word to PDF, the entire binary manipulation occurs in your device's local RAM.",
       "Because no file is ever uploaded or downloaded from a remote processing server, operations on multi-megabyte PDFs complete in seconds—even on slow connections—and you can batch-process, merge, or split as many documents as you need with zero watermarks and zero daily caps."
     ],
     faqs: [
-      { q: "Do my PDF files ever get uploaded to PursTech's servers?", a: "No. All 5 PDF utilities process your files locally inside your browser using JavaScript (pdf-lib and PDF.js). Your documents never leave your computer or phone." },
+      { q: "Do my PDF files ever get uploaded to PursTech's servers?", a: "No. All 7 PDF utilities process your files locally inside your browser using JavaScript (pdf-lib and PDF.js). Your documents never leave your computer or phone." },
       { q: "How do I compress a PDF without making text blurry?", a: "Use the Medium (150 DPI) compression preset for email and web sharing, which strips redundant metadata and optimizes embedded streams while keeping vector text razor-sharp." },
       { q: "Can I merge or split multiple PDFs for free without a watermark?", a: "Yes. PursTech never adds watermarks, page limits, or daily file caps to any PDF tool." }
     ],
@@ -305,11 +305,13 @@ const CATEGORY_EDITORIAL: Record<string, {
       "Every pixel analysis and vector barcode export executes 100% locally in browser RAM. Confidential client packaging proofs, unreleased SKU labels, and proprietary dielines never touch a remote server. Generate exact-millimeter SVG vectors, 300 DPI PNGs, and Avery 5160 (30-up Letter) or A4 (24-up) printable PDF sheets for FNSKU, UPC-A, EAN-13, ISBN-13, and ITF-14—or run real-time TAC ink-limit heatmaps (240% Flexo to 320% Sheetfed) and 1–4% highlight breakout checks before sending files to your print house."
     ],
     faqs: [
-      { q: "Are my packaging proofs or FNSKU lists uploaded to a server?", a: "No. Both the Amazon FBA Barcode Studio and Prepress QC Inspector execute 100% locally in your browser using client-side JavaScript, HTML5 Canvas, and pdf-lib." },
+      { q: "Are my packaging proofs or FNSKU lists uploaded to a server?", a: "No. All 6 Print & Packaging tools — including Packaging Dieline Studio, Pantone & CMYK Studio, FDA Nutrition Label Studio, GS1 Digital Link QR Studio, Amazon FBA Barcode Studio, and Prepress QC Inspector — execute 100% locally in your browser using client-side JavaScript, HTML5 Canvas, and pdf-lib." },
       { q: "Do exported Avery 5160 PDF sheets align with real thermal and laser label stock?", a: "Yes. Sheets are calculated in exact PostScript points (72 pt = 1 inch) matching US Letter 30-up (2.625 × 1.0 in) and A4 24-up templates. Always print at 100% Actual Size with Fit-to-Page disabled." },
       { q: "What TAC ink limit should I select for my packaging job?", a: "Use 240% for flexographic and corrugated packaging, 280% for uncoated offset (ISO 12647-2), 300% for coated offset (FOGRA39/GRACoL), and up to 320% for high-end sheetfed gloss presses." }
     ],
     blogs: [
+      { title: "Packaging Dieline Design Guide: FEFCO 0427, Bleed & Board Caliper", slug: "packaging-dieline-design-guide-fefco-bleed-caliper", readTime: "8 min read" },
+      { title: "Pantone to CMYK Conversion & Delta E 2000 Print Guide", slug: "pantone-to-cmyk-conversion-delta-e-print-guide", readTime: "8 min read" },
       { title: "Amazon FNSKU & Retail Barcode Requirements: Exact Dimensions, Quiet Zones & Print Checklist", slug: "amazon-fnsku-barcode-requirements", readTime: "7 min read" },
       { title: "Prepress TAC Ink Limits Explained: 240% Flexo vs 280% Uncoated vs 300% Coated Offset", slug: "prepress-tac-ink-limits-guide", readTime: "8 min read" }
     ]
@@ -327,8 +329,9 @@ const CATEGORY_EDITORIAL: Record<string, {
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
-  const { slug }  = await params;
-  const meta      = CATEGORY_META[slug];
+  const { slug: rawSlug } = await params;
+  const slug = rawSlug === "print-packaging" ? "print" : rawSlug;
+  const meta = CATEGORY_META[slug];
   if (!meta) return { title: "Category Not Found" };
 
   const toolCount = ALL_TOOLS.filter(t => t.category === slug).length;
@@ -379,6 +382,7 @@ export default async function CategoryPage(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
+  if (slug === "print-packaging") permanentRedirect("/categories/print");
   const meta     = CATEGORY_META[slug];
   if (!meta) notFound();
 
@@ -618,7 +622,7 @@ export default async function CategoryPage(
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            80+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

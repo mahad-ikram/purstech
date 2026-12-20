@@ -235,12 +235,14 @@ export default function CmykPantoneClient({ children }: { children?: React.React
   const simHex = useMemo(() => rgbToHex(simRgb[0], simRgb[1], simRgb[2]), [simRgb]);
 
   const lum = relativeLuminance(rgb[0], rgb[1], rgb[2]);
+  const simLum = relativeLuminance(simRgb[0], simRgb[1], simRgb[2]);
+  const simContrastWhite = 1.05 / (simLum + 0.05);
   const contrastWhite = (1.05 / (lum + 0.05)).toFixed(2);
   const contrastBlack = ((lum + 0.05) / 0.05).toFixed(2);
 
   const setFromHex = (val: string) => {
     const trimmed = val.trim();
-    setHexInput(trimmed.slice(0, 7));
+    setHexInput(trimmed.toUpperCase().slice(0, 7));
     const stripped = trimmed.replace(/^#/, "");
     let full = "";
     if (/^[0-9a-fA-F]{6}$/.test(stripped)) {
@@ -265,7 +267,8 @@ export default function CmykPantoneClient({ children }: { children?: React.React
 
   const activeBookSwatches = useMemo(() => getPantoneBook(bookId), [bookId]);
 
-  const applyPantone = (p: PantoneSwatch) => {
+  const applyPantone = (p: PantoneSwatch, targetBook?: PantoneBookId) => {
+    if (targetBook && targetBook !== bookId) setBookId(targetBook);
     setHex(p.hex);
     setHexInput(p.hex);
     setCmyk([...p.cmyk]);
@@ -274,21 +277,38 @@ export default function CmykPantoneClient({ children }: { children?: React.React
 
   const allScored = useMemo(() => {
     return activeBookSwatches
-      .map((p) => ({ ...p, dE: deltaE2000(lab, p.lab) }))
+      .map((p) => ({ ...p, dE: deltaE2000(lab, p.lab), sourceBook: bookId as PantoneBookId }))
       .sort((a, b) => a.dE - b.dE);
-  }, [lab, activeBookSwatches]);
+  }, [lab, activeBookSwatches, bookId]);
 
   const matches = useMemo(() => {
     const q = searchPms.trim().toLowerCase();
-    if (q) {
-      return allScored
-        .filter((p) => p.code.toLowerCase().includes(q) || p.hex.toLowerCase().includes(q))
-        .slice(0, 10);
+    if (!q) return allScored.slice(0, 6);
+    const localHits = allScored
+      .filter((p) => p.code.toLowerCase().includes(q) || p.hex.toLowerCase().includes(q))
+      .slice(0, 10);
+    if (localHits.length >= 6) return localHits;
+    // Also search the other 3 Pantone books so all 5,145 colors are always findable
+    const seen = new Set(localHits.map((h) => `${h.sourceBook}:${h.code}`));
+    const extra: typeof localHits = [];
+    for (const meta of PANTONE_BOOK_META) {
+      if (meta.id === bookId) continue;
+      for (const sw of getPantoneBook(meta.id)) {
+        if (sw.code.toLowerCase().includes(q) || sw.hex.toLowerCase().includes(q)) {
+          const key = `${meta.id}:${sw.code}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            extra.push({ ...sw, dE: deltaE2000(lab, sw.lab), sourceBook: meta.id });
+            if (localHits.length + extra.length >= 10) break;
+          }
+        }
+      }
+      if (localHits.length + extra.length >= 10) break;
     }
-    return allScored.slice(0, 6);
-  }, [allScored, searchPms]);
+    return [...localHits, ...extra];
+  }, [allScored, searchPms, bookId, lab]);
 
-  const topMatch = allScored[0];
+  const topMatch = allScored[0] ?? { code: "PMS 286 C", hex: "#0033A0", lab: [25, 24, -64] as [number, number, number], cmyk: [100, 75, 0, 0] as [number, number, number, number], dE: 0, sourceBook: "coated" as PantoneBookId };
 
   const gamutStatus = useMemo(() => {
     const maxCh = Math.max(rgb[0], rgb[1], rgb[2]);
@@ -304,20 +324,22 @@ export default function CmykPantoneClient({ children }: { children?: React.React
     if (isNeon || ("dE" in topMatch && topMatch.dE > 6)) {
       return {
         level: "warn" as const,
-        text: `Out-of-Gamut Alert: Vivid RGB tone shifts in 4-color CMYK. Use a Pantone Spot plate (${topMatch.code}) for exact fidelity.`,
+        text:
+          bookId === "metallics"
+            ? `Large Shift in Metallics Book (ΔE2000 ${topMatch.dE.toFixed(2)}): ${topMatch.code} is the closest metallic ink. Switch to Solid Coated V4 for non-metallic spot colors.`
+            : `Out-of-Gamut Alert: Vivid RGB tone shifts in 4-color CMYK. Use a Pantone Spot plate (${topMatch.code}) for exact fidelity.`,
       };
     }
     return {
       level: "ok" as const,
       text: `Press-Ready · TAC ${tac}% (within ${activeSub.tacLimit}% limit) · Closest Spot: ${topMatch.code} (ΔE2000 ${"dE" in topMatch ? topMatch.dE.toFixed(2) : "0.00"})`,
     };
-  }, [rgb, tac, activeSub, topMatch]);
+  }, [rgb, tac, activeSub, topMatch, bookId]);
 
   // Build press-ready Vector SVG Swatch Card (100 × 140 mm)
   const swatchSvg = useMemo(() => {
     const safeMain = safeHex(hex, "#0033A0");
     const safeSim = safeHex(simHex, "#0033A0");
-    const safePaper = safeHex(activeSub.paperHex, "#FFFFFF");
     const safeTitle = escapeXml(brandLabel.trim() || "Brand Color Swatch");
     const topCode = escapeXml(topMatch.code);
     const topDe = "dE" in topMatch ? topMatch.dE.toFixed(2) : "0.00";
@@ -326,19 +348,19 @@ export default function CmykPantoneClient({ children }: { children?: React.React
       `<rect x="0" y="0" width="300" height="420" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" />`,
       `<rect x="16" y="16" width="268" height="190" rx="10" fill="${safeMain}" />`,
       `<rect x="200" y="148" width="72" height="46" rx="6" fill="${safeSim}" stroke="#FFFFFF" stroke-width="2" />`,
-      `<text x="236" y="175" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="${Number(contrastWhite) >= 4.5 ? "#FFFFFF" : "#111827"}">${escapeXml(activeSub.id.toUpperCase())}</text>`,
+      `<text x="236" y="175" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="${simContrastWhite >= 4.5 ? "#FFFFFF" : "#111827"}">${escapeXml(activeSub.id.toUpperCase())}</text>`,
       `<text x="20" y="236" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="900" fill="#0F172A">${safeTitle.slice(0, 28)}</text>`,
       `<text x="20" y="256" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#4F46E5">Closest Spot: ${topCode} (ΔE2000 ${topDe})</text>`,
       `<line x1="20" y1="270" x2="280" y2="270" stroke="#E2E8F0" stroke-width="1" />`,
       `<text x="20" y="292" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">HEX: ${safeMain}   ·   RGB: ${rgb[0]}, ${rgb[1]}, ${rgb[2]}</text>`,
       `<text x="20" y="314" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">CMYK: C${cmyk[0]} M${cmyk[1]} Y${cmyk[2]} K${cmyk[3]}   ·   TAC: ${tac}%</text>`,
-      `<text x="20" y="336" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#475569">CIELAB (D65): L* ${lab[0].toFixed(1)}  a* ${lab[1].toFixed(1)}  b* ${lab[2].toFixed(1)}</text>`,
+      `<text x="20" y="336" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#475569">CIELAB (D50): L* ${lab[0].toFixed(1)}  a* ${lab[1].toFixed(1)}  b* ${lab[2].toFixed(1)}</text>`,
       `<text x="20" y="358" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#475569">Substrate: ${escapeXml(activeSub.label)} (Simulated ${safeSim})</text>`,
-      `<rect x="20" y="374" width="260" height="28" rx="6" fill="${safePaper}" stroke="#CBD5E1" stroke-width="1" />`,
-      `<text x="150" y="392" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#334155">WCAG Contrast: White ${contrastWhite}:1 · Black ${contrastBlack}:1</text>`,
+      `<rect x="20" y="374" width="260" height="28" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />`,
+      `<text x="150" y="392" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#334155">Base WCAG: White ${contrastWhite}:1 · Black ${contrastBlack}:1</text>`,
       `</svg>`,
     ].join("\n");
-  }, [hex, simHex, activeSub, brandLabel, topMatch, rgb, cmyk, tac, lab, contrastWhite, contrastBlack]);
+  }, [hex, simHex, activeSub, brandLabel, topMatch, rgb, cmyk, tac, lab, contrastWhite, contrastBlack, simContrastWhite]);
 
   const svgDataUrl = useMemo(
     () => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(swatchSvg)}`,
@@ -351,7 +373,7 @@ export default function CmykPantoneClient({ children }: { children?: React.React
       `HEX: ${hex}`,
       `RGB: rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`,
       `CMYK: C${cmyk[0]} M${cmyk[1]} Y${cmyk[2]} K${cmyk[3]} (TAC ${tac}%)`,
-      `CIELAB (D65): L* ${lab[0].toFixed(1)}, a* ${lab[1].toFixed(1)}, b* ${lab[2].toFixed(1)}`,
+      `CIELAB (D50): L* ${lab[0].toFixed(1)}, a* ${lab[1].toFixed(1)}, b* ${lab[2].toFixed(1)}`,
       `Closest Pantone: ${topMatch.code} (ΔE2000 ${"dE" in topMatch ? topMatch.dE.toFixed(2) : "0.00"})`,
     ].join("\n");
     try {
@@ -392,6 +414,8 @@ export default function CmykPantoneClient({ children }: { children?: React.React
     ctx.fillRect(0, 0, cw, ch);
     ctx.drawImage(img, 0, 0, cw, ch);
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+    canvas.width = 0;
+    canvas.height = 0;
     if (!blob) throw new Error("PNG encode failed");
     return new Uint8Array(await blob.arrayBuffer());
   };
@@ -458,7 +482,7 @@ export default function CmykPantoneClient({ children }: { children?: React.React
           </Link>
           <div className="flex items-center gap-4 sm:gap-6 text-sm">
             <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">All Tools</Link>
-            <Link href="/categories/print-packaging" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
+            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
             <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">Blog</Link>
             <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
               80+ Free Tools ⚡
@@ -474,7 +498,7 @@ export default function CmykPantoneClient({ children }: { children?: React.React
           <span aria-hidden="true">›</span>
           <Link href="/tools" className="hover:text-white transition-colors">Tools</Link>
           <span aria-hidden="true">›</span>
-          <Link href="/categories/print-packaging" className="hover:text-white transition-colors">Print &amp; Packaging</Link>
+          <Link href="/categories/print" className="hover:text-white transition-colors">Print &amp; Packaging</Link>
           <span aria-hidden="true">›</span>
           <span className="text-gray-300">Pantone &amp; CMYK Converter</span>
         </nav>
@@ -530,6 +554,7 @@ export default function CmykPantoneClient({ children }: { children?: React.React
                     type="text"
                     value={hexInput}
                     onChange={(e) => setFromHex(e.target.value.slice(0, 12))}
+                    onBlur={() => setHexInput(hex)}
                     className="w-full bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#6C3AFF]"
                   />
                 </div>
@@ -550,9 +575,25 @@ export default function CmykPantoneClient({ children }: { children?: React.React
                   { idx: 3, label: "Black / Key (K)", accent: "#94A3B8" },
                 ] as const).map((ch) => (
                   <div key={ch.label} className="bg-[#0A0A14] border border-white/5 rounded-xl p-3">
-                    <div className="flex items-center justify-between text-xs mb-1.5">
+                    <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
                       <span className="font-semibold text-gray-300">{ch.label}</span>
-                      <span className="font-mono font-bold text-white">{cmyk[ch.idx]}%</span>
+                      <div className="inline-flex items-center gap-1">
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          aria-label={`${ch.label} percentage`}
+                          min={0}
+                          max={100}
+                          value={cmyk[ch.idx]}
+                          onChange={(e) => {
+                            const next: [number, number, number, number] = [...cmyk];
+                            next[ch.idx] = Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0)));
+                            setFromCmyk(next);
+                          }}
+                          className="w-12 bg-[#13131F] border border-white/10 rounded-md px-1.5 py-0.5 text-right font-mono font-bold text-white text-xs focus:outline-none focus:border-[#6C3AFF]"
+                        />
+                        <span className="font-mono text-gray-400 text-[11px]">%</span>
+                      </div>
                     </div>
                     <input
                       type="range"
@@ -580,8 +621,9 @@ export default function CmykPantoneClient({ children }: { children?: React.React
                 <input
                   type="search"
                   aria-label="Search Pantone library"
+                  maxLength={64}
                   value={searchPms}
-                  onChange={(e) => setSearchPms(e.target.value)}
+                  onChange={(e) => setSearchPms(e.target.value.slice(0, 64))}
                   placeholder="Search 5,145+ PMS codes..."
                   className="bg-[#0A0A14] border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-[#6C3AFF] sm:w-52"
                 />
@@ -617,12 +659,20 @@ export default function CmykPantoneClient({ children }: { children?: React.React
                 )}
                 {matches.map((p) => {
                   const badge = badgeForDeltaE(p.dE);
+                  const isActive = p.code === brandLabel || p.dE < 0.05;
+                  const crossBook = p.sourceBook !== bookId
+                    ? PANTONE_BOOK_META.find((b) => b.id === p.sourceBook)?.shortLabel
+                    : null;
                   return (
                     <button
-                      key={p.code}
+                      key={`${p.sourceBook}:${p.code}`}
                       type="button"
-                      onClick={() => applyPantone(p)}
-                      className="w-full text-left bg-[#0A0A14] hover:bg-[#1A1A2E] border border-white/5 hover:border-[#6C3AFF]/40 rounded-xl p-3 flex items-center justify-between gap-3 transition-all"
+                      onClick={() => applyPantone(p, p.sourceBook)}
+                      className={`w-full text-left rounded-xl p-3 flex items-center justify-between gap-3 transition-all border ${
+                        isActive
+                          ? "bg-[#6C3AFF]/15 border-[#6C3AFF]"
+                          : "bg-[#0A0A14] hover:bg-[#1A1A2E] border-white/5 hover:border-[#6C3AFF]/40"
+                      }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
@@ -630,8 +680,14 @@ export default function CmykPantoneClient({ children }: { children?: React.React
                           style={{ backgroundColor: p.hex }}
                         />
                         <div className="min-w-0">
-                          <div className="text-xs font-extrabold text-white truncate">
-                            {p.code} <span className="text-gray-400 font-medium">· L*{p.lab[0].toFixed(0)} a*{p.lab[1]} b*{p.lab[2]}</span>
+                          <div className="text-xs font-extrabold text-white truncate flex items-center gap-1.5">
+                            <span>{p.code}</span>
+                            {crossBook && (
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/10 text-gray-300">
+                                {crossBook}
+                              </span>
+                            )}
+                            <span className="text-gray-400 font-medium">· L*{p.lab[0].toFixed(0)} a*{p.lab[1]} b*{p.lab[2]}</span>
                           </div>
                           <div className="text-[11px] font-mono text-gray-400 mt-0.5">
                             {p.hex} · C{p.cmyk[0]} M{p.cmyk[1]} Y{p.cmyk[2]} K{p.cmyk[3]}
@@ -933,14 +989,15 @@ export default function CmykPantoneClient({ children }: { children?: React.React
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/5 mt-16 py-10 text-center bg-[#0A0A14] w-full">
-        <div className="max-w-7xl mx-auto px-4">
-          <Link href="/" className="text-xl font-black tracking-tight">
-            Purs<span className="text-[#A78BFA]">Tech</span>
-          </Link>
-          <p className="text-xs text-gray-400 mt-1.5">
-            80+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
-          </p>
+      <footer className="border-t border-white/5 py-8 mt-14">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+          <span>PursTech — 80+ Free Browser-Based Online Tools · 100% Private, Zero Uploads</span>
+          <div className="flex items-center gap-4">
+            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
+          </div>
         </div>
       </footer>
     </div>
