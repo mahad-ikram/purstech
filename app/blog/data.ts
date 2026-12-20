@@ -3071,4 +3071,107 @@ export const BLOG_POSTS: Record<string, {
 `,
   },
 
+  "packaging-dieline-design-guide-fefco-bleed-caliper": {
+    title: "Packaging Dieline Design Guide: FEFCO Codes, Bleed, Flute Caliper & Illustrator Prepress",
+    seoTitle: "Packaging Dieline Guide: FEFCO, Bleed & Caliper",
+    seoDescription: "Master packaging dieline prepress: Reverse Tuck End vs Straight Tuck End, FEFCO 0427 mailers, board caliper math, 3-5mm bleed, and Illustrator export.",
+    slug: "packaging-dieline-design-guide-fefco-bleed-caliper",
+    excerpt: "Exact structural dieline standards for folding cartons, FEFCO 0427 corrugated mailers, and stand-up pouches — including cut/crease spot layers, flute caliper allowances, and 1:1 Illustrator SVG/PDF prepress.",
+    category: "Print & Packaging",
+    readTime: "7 min read",
+    publishedAt: "December 20, 2026",
+    updatedAt: "December 20, 2026",
+    publishedISO: "2026-12-20T08:30:00Z",
+    updatedISO: "2026-12-20T09:00:00Z",
+    heroImage: "/blog/packaging-dieline-design-guide-fefco-bleed-caliper.webp",
+    heroAlt: "Packaging Dieline Design Guide: FEFCO Codes, Bleed, Flute Caliper & Illustrator Prepress",
+    content: `
+<h2 id="why-structural-dielines-fail-on-press">Why Structural Packaging Dielines Fail on Press</h2>
+<p>Commercial packaging jobs rarely fail because of typography or photography — they fail in the bindery and die-cutting department. A 1.5 mm caliper error on an E-Flute mailer causes locking tabs to tear during assembly, while missing 3 mm bleed leaves razor-thin white paper slivers along every folded edge. Generating an exact-millimeter parametric template with our free <a href="/tools/packaging-dieline-generator">Packaging Dieline Generator</a> eliminates manual drafting math before you place a single brand asset in Adobe Illustrator.</p>
+
+<h2 id="choosing-box-style-fefco-ecma">Choosing the Right Structural Style (RTE, STE, Auto-Lock, FEFCO 0427 &amp; Pouch)</h2>
+<p>Every packaging structure balances shelf presentation, load-bearing strength, and press-sheet nesting economy:</p>
+<ul>
+<li><strong>Reverse Tuck End (RTE / ECMA A20):</strong> Top and bottom tuck flaps hinge from opposite panels, letting die-makers nest cartons tightly head-to-toe to cut paperboard waste by up to 15%. Ideal for cosmetics, serums, and lightweight retail boxes.</li>
+<li><strong>Straight Tuck End (STE / ECMA A21):</strong> Both tuck flaps fold from the back panel to the front, keeping raw cut edges hidden from the display face — preferred for premium retail and die-cut window cartons.</li>
+<li><strong>Auto-Lock Bottom (Crash-Lock):</strong> Pre-glued interlocking bottom flaps snap rigid in one motion and support heavy glass jars, supplement bottles, and candles without sagging.</li>
+<li><strong>FEFCO 0427 Roll-End Mailer:</strong> The global standard for Shopify and D2C subscription boxes. Double-thickness side roll walls survive parcel couriers without external tape.</li>
+<li><strong>Stand-Up Pouch (Doypack):</strong> Flexible barrier film with a folded bottom gusset, 8 mm perimeter heat-seal safe zone, tear notches, and top zipper clearance.</li>
+</ul>
+
+<h2 id="caliper-bleed-and-overprint-rules">Board Caliper, Bleed &amp; Overprint Stroke Rules</h2>
+<p>Internal dimensions define the product cavity, not the flat sheet. Moving from 16pt SBS (0.4 mm) to E-Flute (1.5 mm) or B-Flute (3.0 mm) corrugated board requires wider fold radii, deeper dust-flap clearances, and thicker glue tabs. Always extend background artwork <strong>3 mm past cut lines</strong> on folding cartons and <strong>5 mm</strong> on corrugated mailers, keep critical text and <a href="/tools/amazon-barcode-generator">retail barcodes</a> at least <strong>3–5 mm inside crease lines</strong>, and assign your Cut and Crease strokes to dedicated non-printing spot swatches set to <strong>Overprint Stroke</strong>.</p>
+
+<h2 id="prepress-checklist-before-die-cutting">Final Prepress Checklist Before Sending to Your Converter</h2>
+<p>Before releasing a press-ready PDF/X-4 file, verify four items: (1) confirm flat blank dimensions fit your printer's press sheet (SRA3, B2, or 28×40 in), (2) lock the dieline layer on top with Overprint Stroke enabled so it never knocks out CMYK ink underneath, (3) run your artwork through the <a href="/tools/prepress-qc-inspector">Prepress QC Inspector</a> to verify 300 DPI raster resolution and TAC ≤ 300%, and (4) print a 1:1 paper mock-up on an office printer to test physical product fit before paying for steel cutting dies.</p>
+`,
+    faqs: [
+      { q: "What color should Cut, Crease, and Bleed lines be on a dieline?", a: "Most converters expect solid magenta or red for Cut lines, dashed cyan or green for Crease (fold) lines, and dotted violet for outer Bleed guides — each assigned to a named spot color set to Overprint Stroke." },
+      { q: "How much bleed is required for folding cartons vs. corrugated mailers?", a: "Standard folding cartons (16pt–24pt SBS) require 3 mm (0.125 in) of bleed beyond every cut edge. Corrugated FEFCO 0427 mailers require 5 mm (0.2 in) of bleed to absorb thicker die-cutting shift." },
+      { q: "What is the difference between internal and external box dimensions?", a: "Internal dimensions (L × W × H) measure the usable space inside the box where your product sits. External dimensions add two board thicknesses (caliper) on each axis and are used for master carton shipping math." },
+      { q: "Can I use a Reverse Tuck End box for heavy glass dropper bottles?", a: "For bottles over 150–200 g, switch from Reverse Tuck End to an Auto-Lock Bottom (Crash-Lock) carton so the bottom flap cannot pop open during retail handling or shipping." },
+      { q: "Why must dieline strokes be set to Overprint Stroke in Illustrator?", a: "Without Overprint Stroke, your RIP treats the dieline as a live color and knocks out a white gap in your CMYK artwork underneath — leaving visible white lines if the die shifts by even 0.3 mm." },
+      { q: "Are dielines exported from PursTech exact 1:1 physical scale?", a: "Yes. Both the Vector SVG (mm) and Print PDF embed true physical millimeter dimensions so Adobe Illustrator, Esko ArtPro+, and CAD plotters open them at exact 1:1 scale." },
+    ],
+    keywords: ["packaging dieline generator", "fefco 0427 mailer box", "reverse tuck end dieline", "box caliper bleed prepress"],
+    relatedTools: [
+      { name: "Packaging Dieline Generator", slug: "packaging-dieline-generator", icon: "📦" },
+      { name: "Pantone & CMYK Converter", slug: "cmyk-pantone-converter", icon: "🎨" },
+      { name: "Prepress QC Inspector", slug: "prepress-qc-inspector", icon: "🔬" },
+      { name: "Amazon FBA & Retail Barcode Studio", slug: "amazon-barcode-generator", icon: "🏷️" },
+    ],
+    relatedPosts: ["pantone-to-cmyk-conversion-delta-e-print-guide", "prepress-tac-ink-limits-guide", "amazon-fnsku-barcode-requirements"],
+  },
+
+  "pantone-to-cmyk-conversion-delta-e-print-guide": {
+    title: "Pantone to CMYK Conversion Guide: ΔE2000 Tolerance, Out-of-Gamut Colors & Coated vs Uncoated",
+    seoTitle: "Pantone to CMYK Guide: ΔE2000 & Ink Limits",
+    seoDescription: "Convert HEX, RGB & Pantone PMS to CMYK accurately: ISO 12647 ΔE2000 tolerances, out-of-gamut spot alerts, Coated vs Uncoated shift, and Rich Black formulas.",
+    slug: "pantone-to-cmyk-conversion-delta-e-print-guide",
+    excerpt: "Stop guessing Pantone-to-CMYK conversions: understand CIELAB ΔE2000 perceptual tolerances, why neon RGB colors fail in 4-color offset, Coated vs. Uncoated substrate shift, and safe Rich Black TAC builds.",
+    category: "Print & Packaging",
+    readTime: "7 min read",
+    publishedAt: "December 20, 2026",
+    updatedAt: "December 20, 2026",
+    publishedISO: "2026-12-20T08:45:00Z",
+    updatedISO: "2026-12-20T09:00:00Z",
+    heroImage: "/blog/pantone-to-cmyk-conversion-delta-e-print-guide.webp",
+    heroAlt: "Pantone to CMYK Conversion Guide: ΔE2000 Tolerance, Out-of-Gamut Colors & Coated vs Uncoated",
+    content: `
+<h2 id="why-rgb-and-pantone-shift-in-cmyk">Why Digital HEX and Pantone Colors Shift in 4-Color CMYK</h2>
+<p>Every brand designer eventually hits the same print shock: a vibrant electric blue or coral HEX code that glows on a calibrated OLED monitor prints flat and muddy in 4-color CMYK. Monitors emit additive RGB light across a far wider gamut than translucent Cyan, Magenta, Yellow, and Black inks can reflect off paper. Before sending packaging files to press, test your brand palette in our free <a href="/tools/cmyk-pantone-converter">Pantone &amp; CMYK Print Color Studio</a> to see exact perceptual ΔE2000 distance and out-of-gamut warnings instantly.</p>
+
+<h2 id="understanding-delta-e-2000-tolerances">Understanding ISO 12647 ΔE2000 Color Tolerances</h2>
+<p>Simple RGB subtraction fails because human eyes are far more sensitive to shifts in neutral grays and skin tones than in saturated greens. Modern pressrooms measure color accuracy using <strong>CIEDE2000 (ΔE2000)</strong> in perceptual CIELAB space:</p>
+<ul>
+<li><strong>ΔE2000 &lt; 1.0 (Imperceptible):</strong> Indistinguishable even side-by-side under D50 viewing booths. Required for luxury cosmetics and strict global CPG brands.</li>
+<li><strong>ΔE2000 1.0 – 2.0 (Commercial Press Match):</strong> The ISO 12647 gold standard for commercial offset cartons and labels.</li>
+<li><strong>ΔE2000 2.0 – 3.5 (Close Match):</strong> Acceptable for flyers, inserts, and shipping mailers, though trained eyes spot a slight tint shift.</li>
+<li><strong>ΔE2000 &gt; 3.5 (Out-of-Gamut Shift):</strong> Noticeable color departure — specify a dedicated 5th Pantone spot ink unit instead of 4-color process simulation.</li>
+</ul>
+
+<h2 id="coated-uncoated-and-kraft-substrate-shift">Coated vs. Uncoated vs. Natural Kraft Paper Shift</h2>
+<p>The exact same CMYK build looks dramatically different across substrates. Gloss Coated stock holds ink on a smooth clay surface for crisp highlights and supports up to <strong>300% Total Area Coverage (TAC)</strong>. Uncoated offset paper absorbs ink into raw cellulose fibers, reducing contrast and requiring a lower <strong>250% TAC cap</strong>. Natural Kraft board acts like a warm tan filter (multiplying every ink channel), turning bright cyan toward muted teal and requiring a <strong>220% TAC cap</strong> or an opaque white underbase.</p>
+
+<h2 id="rich-black-and-k-only-prepress-rules">Rich Black vs. 100% K-Only Prepress Rules</h2>
+<p>Never use Photoshop's default 4-color registration black (C75 M68 Y67 K90 = 300% TAC) for small text, <a href="/tools/nutrition-label-generator">FDA Nutrition Facts panels</a>, or <a href="/tools/gs1-digital-link-qr-generator">GS1 QR codes</a> — even a 0.1 mm plate misregistration blurs micro typography. Use <strong>100% K-only (C0 M0 Y0 K100)</strong> for all text under 12 pt and barcodes, and reserve <strong>Neutral Rich Black (C40 M30 Y30 K100 · 200% TAC)</strong> or <strong>Deep Cool Black (C60 M40 Y40 K100 · 240% TAC)</strong> strictly for large solid backgrounds.</p>
+`,
+    faqs: [
+      { q: "What is the best ΔE2000 score for commercial offset printing?", a: "Under ISO 12647, a ΔE2000 of 2.0 or lower is considered a tight commercial press match, while under 1.0 is virtually invisible to the human eye." },
+      { q: "When should I pay extra for a dedicated Pantone spot ink plate?", a: "Use a spot Pantone plate when your hero brand color is an out-of-gamut orange, reflex blue, neon green, metallic, or pastel where CMYK conversion exceeds ΔE2000 > 3.5 — or when exact batch-to-batch consistency across multiple print vendors is mandatory." },
+      { q: "Why does Pantone Coated (C) look different from Pantone Uncoated (U)?", a: "Coated paper keeps ink on top of a sealed surface for high saturation, whereas uncoated paper wicks ink into its fibers, muting brightness and shifting neutral grays warmer." },
+      { q: "What is the safest Rich Black CMYK formula for packaging?", a: "C40 M30 Y30 K100 (200% TAC) produces a deep, neutral rich black that dries quickly on both coated and uncoated stock without risking ink set-off." },
+      { q: "Can I print bright white or pastel colors on Natural Kraft boxes?", a: "Standard CMYK inks are translucent and darken on brown kraft board. To print bright colors or crisp white typography on kraft, your printer must lay down an opaque white ink underbase first." },
+      { q: "Does the PursTech Pantone & CMYK Studio upload my brand colors to a server?", a: "No. All CIELAB ΔE2000 calculations, substrate simulations, and Vector SVG / Print PDF swatch exports run 100% locally in your browser with zero server uploads." },
+    ],
+    keywords: ["pantone to cmyk converter", "delta e 2000 print tolerance", "rich black cmyk formula", "coated vs uncoated color shift"],
+    relatedTools: [
+      { name: "Pantone & CMYK Converter", slug: "cmyk-pantone-converter", icon: "🎨" },
+      { name: "Packaging Dieline Generator", slug: "packaging-dieline-generator", icon: "📦" },
+      { name: "Prepress QC Inspector", slug: "prepress-qc-inspector", icon: "🔬" },
+      { name: "Nutrition & Supplement Label Studio", slug: "nutrition-label-generator", icon: "🥗" },
+    ],
+    relatedPosts: ["packaging-dieline-design-guide-fefco-bleed-caliper", "prepress-tac-ink-limits-guide", "fda-nutrition-supplement-facts-label-guide"],
+  },
+
 };

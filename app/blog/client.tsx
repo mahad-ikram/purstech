@@ -104,7 +104,7 @@ export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
             <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">About</Link>
             <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Contact</Link>
             <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
-              78+ Free Tools ⚡
+              80+ Free Tools ⚡
             </Link>
           </div>
         </div>
@@ -364,7 +364,7 @@ export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            78+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            80+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

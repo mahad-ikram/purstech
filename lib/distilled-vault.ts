@@ -39,6 +39,20 @@ export const PURSTECH_TOOL_CATALOG: ToolCatalogItem[] = [
     "description": "Generate Sunrise 2027 GS1 Digital Link QR codes (/01/GTIN/10/LOT/21/SERIAL?17=EXP) with Modulo-10 check-digit auto-fix, POS X-dimension checks, and vector SVG/PDF export."
   },
   {
+    "icon": "📦",
+    "name": "Packaging Dieline Generator",
+    "slug": "packaging-dieline-generator",
+    "category": "print",
+    "description": "Generate parametric FEFCO 0427 Mailer, Reverse/Straight Tuck End, Auto-Lock Bottom & Stand-Up Pouch dielines with Cut/Crease/Bleed layers in exact-mm Vector SVG, 300 DPI PNG & 1:1 Print PDF."
+  },
+  {
+    "icon": "🎨",
+    "name": "Pantone & CMYK Converter",
+    "slug": "cmyk-pantone-converter",
+    "category": "print",
+    "description": "Convert HEX, RGB & CMYK to closest Pantone PMS spot matches using CIELAB ΔE2000, audit CMYK TAC ink limits, simulate Coated/Uncoated/Kraft shift, and export Vector SVG & Print PDF swatch cards."
+  },
+  {
     "icon": "⌨️",
     "name": "Typing Speed & Code Test",
     "slug": "typing-speed-test",

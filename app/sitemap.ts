@@ -75,6 +75,8 @@ const BATCH10_SLUGS = [
   "prepress-qc-inspector",
   "nutrition-label-generator",
   "gs1-digital-link-qr-generator",
+  "packaging-dieline-generator",
+  "cmyk-pantone-converter",
 ];
 
 // ── Category pages (exist at /categories/[slug]) ──────────────────────────────
@@ -128,6 +130,8 @@ const BLOG_SLUGS = [
   "prepress-tac-ink-limits-guide",
   "fda-nutrition-supplement-facts-label-guide",
   "gs1-digital-link-sunrise-2027-qr-guide",
+  "packaging-dieline-design-guide-fefco-bleed-caliper",
+  "pantone-to-cmyk-conversion-delta-e-print-guide",
 ];
 
 // ── Recently published blog slugs — get higher priority + weekly frequency ────
@@ -158,13 +162,15 @@ const NEW_BLOG_SLUGS = new Set([
   "prepress-tac-ink-limits-guide",
   "fda-nutrition-supplement-facts-label-guide",
   "gs1-digital-link-sunrise-2027-qr-guide",
+  "packaging-dieline-design-guide-fefco-bleed-caliper",
+  "pantone-to-cmyk-conversion-delta-e-print-guide",
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Stable per-content dates so lastModified stops changing every request
   // (dynamic dates train Googlebot to ignore lastModified & waste crawl budget).
   // Bump these ONLY when the underlying pages actually change.
-  const TOOLS_REV      = new Date("2026-12-17");  // last tool-content revision (SEO batches)
+  const TOOLS_REV      = new Date("2026-12-20");  // last tool-content revision (SEO batches)
   const DEC13_TOOL_REV = new Date("2026-12-13");  // Phase 1 (4 FAQ schemas) + Phase 2 (5 Technical Spec sections)
   const DEC13_UPDATED_TOOL_SLUGS = new Set([
     "hex-text-converter",
@@ -177,9 +183,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "image-colorizer",
     "adsense-checker",
   ]);
-  const CATEGORIES_REV = new Date("2026-12-17");  // category pages last touched
+  const CATEGORIES_REV = new Date("2026-12-20");  // category pages last touched
   const STATIC_REV     = new Date("2026-06-15");  // about/privacy/terms rarely change
-  const BLOG_REV       = new Date("2026-12-17");  // newest blog batch (GIMP/Canva, TinyPNG)
+  const BLOG_REV       = new Date("2026-12-20");  // newest blog batch (GIMP/Canva, TinyPNG)
 
   // ── Core pages (8) ──────────────────────────────────────────────────────────
   const corePages: MetadataRoute.Sitemap = [
@@ -245,7 +251,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  // Grand total: 8 core + 76 tools + 9 categories + 41 live blogs (38 data.ts + 3 editorial drafts) = 134 canonical URLs
+  // Grand total: 8 core + 80 tools + 9 categories + 45 live blogs (42 data.ts + 3 editorial drafts) = 142 canonical URLs
   return [
     ...corePages,
     ...newToolPages,

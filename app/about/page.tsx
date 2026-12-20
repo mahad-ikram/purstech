@@ -33,7 +33,7 @@ const ABOUT_SCHEMA = {
   "@id":      "https://www.purstech.com/about",
   url:        "https://www.purstech.com/about",
   name:       "About PursTech",
-  description:"PursTech is a free online tool platform offering 78+ browser-based tools across 9 categories. No login required. All tools are free.",
+  description:"PursTech is a free online tool platform offering 80+ browser-based tools across 9 categories. No login required. All tools are free.",
   inLanguage: "en-US",
   isPartOf: { "@id": "https://www.purstech.com/#website" },
   about:    { "@id": "https://www.purstech.com/#organization" },
@@ -43,7 +43,7 @@ const FAQ_SCHEMA = {
   "@context": "https://schema.org", "@type": "FAQPage",
   mainEntity: [
     { "@type": "Question", name: "What is PursTech?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech is a free online tool platform providing 78+ browser-based tools across 9 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser for maximum privacy." } },
+      acceptedAnswer: { "@type": "Answer", text: "PursTech is a free online tool platform providing 80+ browser-based tools across 9 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser for maximum privacy." } },
     { "@type": "Question", name: "Who created PursTech?",
       acceptedAnswer: { "@type": "Answer", text: "PursTech was founded and is run by Mahad Ikram, a designer and builder who was frustrated with the cluttered, ad-heavy tool websites available online. He built PursTech as a single, clean destination for the most-used tools on the internet — designed from scratch to be fast, private and genuinely free." } },
     { "@type": "Question", name: "How does PursTech make money if tools are free?",
@@ -51,7 +51,7 @@ const FAQ_SCHEMA = {
     { "@type": "Question", name: "Is PursTech safe to use with sensitive data?",
       acceptedAnswer: { "@type": "Answer", text: "Yes. All PursTech tools process data locally in your browser using client-side JavaScript. No files, text or data you enter into any tool is ever uploaded to our servers. We do not store, log or access your content. Your files and information remain entirely on your device." } },
     { "@type": "Question", name: "How many tools does PursTech have?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech currently has 78+ free tools across 9 categories: text tools (word counter, case converter, lorem ipsum), developer tools (JSON formatter, regex tester, SVG editor), image tools (compressor, background remover, OCR), SEO tools (meta tag generator, sitemap generator), PDF tools (compress, merge, split), finance tools (loan, mortgage, currency), security tools (password generator, SSL checker, IP lookup), and AI tools (grammar checker, readability checker)." } },
+      acceptedAnswer: { "@type": "Answer", text: "PursTech currently has 80+ free tools across 9 categories: text tools (word counter, case converter, lorem ipsum), developer tools (JSON formatter, regex tester, SVG editor), image tools (compressor, background remover, OCR), SEO tools (meta tag generator, sitemap generator), PDF tools (compress, merge, split), finance tools (loan, mortgage, currency), security tools (password generator, SSL checker, IP lookup), and AI tools (grammar checker, readability checker)." } },
   ],
 };
 
@@ -119,7 +119,7 @@ const POPULAR_TOOLS = [
 
 const FAQ_ITEMS = [
   { q: "What is PursTech?",
-    a: "PursTech is a free online tool platform providing 78+ browser-based tools across 9 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser." },
+    a: "PursTech is a free online tool platform providing 80+ browser-based tools across 9 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser." },
   { q: "Who created PursTech?",
     a: "PursTech was founded and is run by Mahad Ikram, a designer and builder who got tired of cluttered, ad-heavy tool sites. He built one clean, fast platform with everything in one place — designed from scratch to be free, private and genuinely useful." },
   { q: "How does PursTech make money if tools are free?",
@@ -127,7 +127,7 @@ const FAQ_ITEMS = [
   { q: "Is PursTech safe to use with sensitive data?",
     a: "Yes. All PursTech tools process data locally in your browser. No files, text or data you enter into any tool is ever uploaded to our servers. We do not store, log or access your content. Your information remains entirely on your device." },
   { q: "How many tools does PursTech have?",
-    a: "PursTech currently has 78+ free tools across 9 categories: text tools, developer tools, image tools, SEO tools, PDF tools, finance tools, security tools AI tools, and print & packaging tools. We add new tools regularly and plan to expand significantly." },
+    a: "PursTech currently has 80+ free tools across 9 categories: text tools, developer tools, image tools, SEO tools, PDF tools, finance tools, security tools AI tools, and print & packaging tools. We add new tools regularly and plan to expand significantly." },
 ];
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -212,7 +212,7 @@ export default function AboutPage() {
               We started with the most-searched tools on the internet — from word counters and
               JSON formatters to QR code generators and password tools. Every single one was designed
               from scratch with three non-negotiable principles: it must be fast, it must be private,
-              and it must actually work. Today PursTech offers 78+ free tools across 9 categories.
+              and it must actually work. Today PursTech offers 80+ free tools across 9 categories.
             </p>
             {/* ✅ "190 countries" sentence REMOVED, replaced with honest growth statement */}
             <p>
@@ -286,7 +286,7 @@ export default function AboutPage() {
 
         <div className="mb-16">
           <h2 className="text-2xl font-extrabold text-white text-center mb-4">Try Our Most Popular Tools</h2>
-          <p className="text-gray-500 text-sm text-center mb-8">No login needed. Results in seconds. 78+ tools across 9 categories.</p>
+          <p className="text-gray-500 text-sm text-center mb-8">No login needed. Results in seconds. 80+ tools across 9 categories.</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {POPULAR_TOOLS.map((tool) => (
               <Link key={tool.slug} href={`/tools/${tool.slug}`}

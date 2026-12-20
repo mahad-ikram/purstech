@@ -95,6 +95,8 @@ const ALL_TOOLS = [
   { icon:"🔬", name:"Prepress QC Inspector",      slug:"prepress-qc-inspector",      category:"print",    badge:"🆕 New",  desc:"Inspect TAC ink limits (240%–320%), ±0.50mm CMYK registration shift & 1–4% breakout dots." },
   { icon:"🥗", name:"Nutrition & Supplement Label Studio", slug:"nutrition-label-generator", category:"print", badge:"🆕 New", desc:"Create FDA Nutrition Facts (Vertical, Tabular, Linear) & Supplement Facts (21 CFR 101.36) vector SVG/PDF labels." },
   { icon:"📱", name:"GS1 Digital Link QR Studio", slug:"gs1-digital-link-qr-generator", category:"print", badge:"🆕 New", desc:"Build Sunrise 2027 GS1 Digital Link QR codes with Modulo-10 GTIN check-digit auto-fix & exact-mm SVG/PDF." },
+  { icon:"📦", name:"Packaging Dieline Studio", slug:"packaging-dieline-generator", category:"print", badge:"🆕 New", desc:"Generate parametric FEFCO 0427, Tuck-End, Auto-Lock & Stand-Up Pouch dielines in exact-mm SVG, PNG & 1:1 PDF." },
+  { icon:"🎨", name:"Pantone & CMYK Studio", slug:"cmyk-pantone-converter", category:"print", badge:"🆕 New", desc:"Match HEX, RGB & CMYK to Pantone PMS with CIELAB ΔE2000, TAC ink checks & printable SVG/PDF swatch cards." },
 ];
 
 // ─── Category metadata ────────────────────────────────────────────────────────
