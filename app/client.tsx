@@ -179,15 +179,15 @@ function Navbar() {
       }`}>
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2" onClick={() => setMobileOpen(false)}>
-            <span className="text-2xl font-black text-white tracking-tight">Purs<span className="text-[#6C3AFF]">Tech</span></span>
-            <span className="text-[10px] bg-[#6C3AFF]/20 text-[#6C3AFF] px-2 py-0.5 rounded-full font-bold border border-[#6C3AFF]/30 flex-shrink-0">78+ Tools</span>
+            <span className="text-2xl font-black text-white tracking-tight">Purs<span className="text-[#A78BFA]">Tech</span></span>
+            <span className="text-[11px] bg-[#6C3AFF]/20 text-[#C4B5FD] px-2.5 py-0.5 rounded-full font-bold border border-[#6C3AFF]/40 flex-shrink-0">78+ Tools</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-5 text-sm text-gray-400 font-medium">
             {NAV_LINKS.filter(l => !l.highlight).map(l => (
-              <Link key={l.href} href={l.href} className="hover:text-white transition-colors">{l.label}</Link>
+              <Link key={l.href} href={l.href} className="py-1.5 inline-flex items-center hover:text-white transition-colors">{l.label}</Link>
             ))}
-            <Link href="/tools" className="text-[#6C3AFF] hover:text-white transition-colors font-bold flex-shrink-0">All 78+ Tools</Link>
+            <Link href="/tools" className="py-1.5 inline-flex items-center text-[#A78BFA] hover:text-white transition-colors font-bold flex-shrink-0">All 78+ Tools</Link>
           </div>
 
           <div className="flex items-center gap-3">
@@ -205,7 +205,7 @@ function Navbar() {
 
         <div className={`md:hidden transition-all duration-300 overflow-hidden ${mobileOpen ? "max-h-screen opacity-100" : "max-h-0 opacity-0"}`}>
           <div className="bg-[#0A0A14]/98 border-t border-white/5 px-4 pt-4 pb-6 min-w-0 w-full">
-            <div className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-3">Browse by category</div>
+            <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Browse by category</div>
             <div className="grid grid-cols-2 gap-2 mb-5 min-w-0 w-full">
               {CATEGORIES.map(c => (
                 <Link key={c.slug} href={`/categories/${c.slug}`} onClick={() => setMobileOpen(false)}
@@ -213,7 +213,7 @@ function Navbar() {
                   <span className="text-lg flex-shrink-0">{c.icon}</span>
                   <div className="min-w-0 w-full">
                     <div className="text-white text-xs font-bold group-hover:text-[#00D4FF] transition-colors truncate">{c.name}</div>
-                    <div className="text-gray-600 text-xs truncate">{c.count} tools</div>
+                    <div className="text-gray-400 text-xs truncate">{c.count} tools</div>
                   </div>
                 </Link>
               ))}
@@ -228,7 +228,7 @@ function Navbar() {
               ].map(l => (
                 <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)}
                   className={`flex items-center w-full px-4 py-3 rounded-xl text-sm font-semibold transition-all min-w-0 ${
-                    l.special ? "bg-[#6C3AFF]/10 border border-[#6C3AFF]/30 text-[#6C3AFF] hover:bg-[#6C3AFF]/20" : "text-gray-400 hover:text-white hover:bg-white/5"
+                    l.special ? "bg-[#6C3AFF]/15 border border-[#6C3AFF]/40 text-[#C4B5FD] hover:bg-[#6C3AFF]/25" : "text-gray-400 hover:text-white hover:bg-white/5"
                   }`}><span className="truncate">{l.label}</span></Link>
               ))}
             </div>
@@ -280,9 +280,9 @@ function HeroSection() {
           <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse flex-shrink-0" />
           <span className="text-white font-bold">78+ free tools</span>
         </span>
-        <span className="text-gray-600" aria-hidden="true">·</span>
+        <span className="text-gray-400" aria-hidden="true">·</span>
         <span className="text-gray-400">9 categories</span>
-        <span className="text-gray-600" aria-hidden="true">·</span>
+        <span className="text-gray-400" aria-hidden="true">·</span>
         <span className="text-gray-400">100% browser-based</span>
       </div>
 
@@ -298,15 +298,15 @@ function HeroSection() {
 
       <div className="mt-10 w-full max-w-xl relative px-4 sm:px-0 min-w-0">
         <div className="flex items-center gap-3 bg-[#13131F] border border-[#6C3AFF]/30 rounded-2xl px-5 py-4 focus-within:border-[#00D4FF]/60 transition-all min-w-0 w-full">
-          <svg className="w-5 h-5 text-gray-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input value={query} onChange={e => handleSearch(e.target.value)}
             onBlur={() => setTimeout(() => setShowResults(false), 150)}
             placeholder="Search 78+ tools — grammar checker, pdf compressor…"
-            className="flex-1 min-w-0 bg-transparent text-white placeholder-gray-600 focus:outline-none text-sm truncate" />
+            className="flex-1 min-w-0 bg-transparent text-white placeholder-gray-400 focus:outline-none text-sm truncate" />
           {query && (
-            <button onClick={() => { setQuery(""); setShowResults(false); }} className="text-gray-600 hover:text-white flex-shrink-0">✕</button>
+            <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); setShowResults(false); }} className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-white/10 flex-shrink-0 transition-colors">✕</button>
           )}
         </div>
         {showResults && results.length > 0 && (
@@ -317,9 +317,9 @@ function HeroSection() {
                 <span className="text-xl flex-shrink-0">{t.icon}</span>
                 <div className="min-w-0 w-full">
                   <div className="text-white text-sm font-semibold truncate pr-2">{t.name}</div>
-                  <div className="text-gray-500 text-xs capitalize truncate">{t.category} tools</div>
+                  <div className="text-gray-400 text-xs capitalize truncate">{t.category} tools</div>
                 </div>
-                {t.badge && <span className="ml-auto text-xs text-[#6C3AFF] font-bold flex-shrink-0">{t.badge}</span>}
+                {t.badge && <span className="ml-auto text-xs text-[#A78BFA] font-bold flex-shrink-0">{t.badge}</span>}
               </Link>
             ))}
           </div>
@@ -331,7 +331,7 @@ function HeroSection() {
         {CATEGORIES.map(c => (
           <Link key={c.slug} href={`/categories/${c.slug}`}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 text-gray-400 hover:text-white text-xs font-semibold transition-all flex-shrink-0 snap-center">
-            <span className="flex-shrink-0">{c.icon}</span><span className="truncate">{c.name.split(" ")[0]}</span><span className="text-gray-700 flex-shrink-0">{c.count}</span>
+            <span className="flex-shrink-0">{c.icon}</span><span className="truncate">{c.name.split(" ")[0]}</span><span className="text-gray-400 flex-shrink-0">{c.count}</span>
           </Link>
         ))}
       </div>
@@ -344,8 +344,8 @@ function HeroSection() {
         ].map(s => (
           <div key={s.label} className="min-w-0">
             <div className="text-3xl md:text-4xl font-black text-white truncate">{s.value}</div>
-            <div className="text-sm font-bold text-[#6C3AFF] mt-1 truncate">{s.label}</div>
-            <div className="text-xs text-gray-600 mt-0.5 truncate">{s.sub}</div>
+            <div className="text-sm font-bold text-[#A78BFA] mt-1 truncate">{s.label}</div>
+            <div className="text-xs text-gray-400 mt-0.5 truncate">{s.sub}</div>
           </div>
         ))}
       </div>
@@ -388,7 +388,7 @@ function TrendingBar() {
             <div className="flex gap-6 sm:gap-8 pr-6 sm:pr-8 flex-shrink-0">
               {ALL_TOOLS.map(t => (
                 <Link key={t.slug} href={`/tools/${t.slug}`}
-                  className="text-[11px] sm:text-xs text-gray-500 hover:text-[#00D4FF] transition-colors flex-shrink-0">
+                  className="text-xs text-gray-400 hover:text-[#00D4FF] transition-colors flex-shrink-0 py-1.5 inline-flex items-center min-h-[28px]">
                   {t.icon} {t.name}
                 </Link>
               ))}
@@ -398,7 +398,7 @@ function TrendingBar() {
             <div className="flex gap-6 sm:gap-8 pr-6 sm:pr-8 flex-shrink-0" aria-hidden="true">
               {ALL_TOOLS.map(t => (
                 <span key={`loop-${t.slug}`}
-                  className="text-[11px] sm:text-xs text-gray-500 cursor-default flex-shrink-0">
+                  className="text-xs text-gray-400 cursor-default flex-shrink-0 py-1.5 inline-flex items-center min-h-[28px]">
                   {t.icon} {t.name}
                 </span>
               ))}
@@ -417,7 +417,7 @@ function CategoryGrid() {
     <section className="max-w-7xl mx-auto px-4 py-16 min-w-0 w-full">
       <div className="text-center mb-10 min-w-0 w-full">
         <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-3">9 Categories. 78+ Tools. All Free.</h2>
-        <p className="text-gray-500 max-w-xl mx-auto leading-relaxed px-4">Every tool is completely free — no account, no daily limits, no watermarks.</p>
+        <p className="text-gray-400 max-w-xl mx-auto leading-relaxed px-4">Every tool is completely free — no account, no daily limits, no watermarks.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 min-w-0 w-full">
         {CATEGORIES.map(c => (
@@ -426,7 +426,7 @@ function CategoryGrid() {
             <div className={`absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity bg-gradient-to-br ${c.color}`} />
             <div className="text-3xl mb-3 flex-shrink-0">{c.icon}</div>
             <div className="font-extrabold text-white text-sm mb-1 truncate pr-1">{c.name}</div>
-            <div className="text-xs text-gray-500 mb-3 leading-relaxed w-full whitespace-normal">{c.desc}</div>
+            <div className="text-xs text-gray-400 mb-3 leading-relaxed w-full whitespace-normal">{c.desc}</div>
             <div className={`inline-flex items-center gap-1 text-xs font-bold bg-gradient-to-r ${c.color} bg-clip-text text-transparent flex-shrink-0`}>{c.count} tools →</div>
           </Link>
         ))}
@@ -447,7 +447,7 @@ function FeaturedTools() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 min-w-0 w-full">
         <div className="min-w-0">
           <h2 className="text-2xl md:text-3xl font-extrabold text-white truncate">Most Used Tools</h2>
-          <p className="text-gray-500 text-sm mt-1 truncate">Handpicked from 78+ tools across all categories</p>
+          <p className="text-gray-400 text-sm mt-1 truncate">Handpicked from 78+ tools across all categories</p>
         </div>
         <div className="flex overflow-x-auto sm:flex-wrap gap-2 pb-2 sm:pb-0 scrollbar-hide min-w-0 w-full sm:w-auto">
           {cats.map(c => (
@@ -473,7 +473,7 @@ function FeaturedTools() {
               )}
             </div>
             <div className="font-bold text-white text-sm mb-1 group-hover:text-[#00D4FF] transition-colors leading-snug truncate w-full pr-1">{t.name}</div>
-            <div className="text-xs text-gray-600 capitalize truncate w-full">{t.category} tools</div>
+            <div className="text-xs text-gray-400 capitalize truncate w-full">{t.category} tools</div>
           </Link>
         ))}
       </div>
@@ -497,9 +497,9 @@ function NewToolsSection() {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 min-w-0 w-full">
           <div className="min-w-0 w-full">
-            <div className="inline-flex items-center gap-2 bg-[#6C3AFF]/20 border border-[#6C3AFF]/30 rounded-full px-3 py-1 text-xs text-[#6C3AFF] font-bold mb-2 flex-shrink-0">🆕 Just Launched</div>
+            <div className="inline-flex items-center gap-2 bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 rounded-full px-3 py-1 text-xs text-[#C4B5FD] font-bold mb-2 flex-shrink-0">🆕 Just Launched</div>
             <h2 className="text-2xl md:text-3xl font-extrabold text-white truncate pr-2 w-full">New Tools This Month</h2>
-            <p className="text-gray-500 text-sm mt-1 truncate w-full">PDF suite, SSL checker, IP lookup, grammar checker, SVG editor and more</p>
+            <p className="text-gray-400 text-sm mt-1 truncate w-full">PDF suite, SSL checker, IP lookup, grammar checker, SVG editor and more</p>
           </div>
           <Link href="/tools" className="text-sm text-[#00D4FF] hover:text-white transition-colors font-semibold flex-shrink-0 whitespace-nowrap">See all new tools →</Link>
         </div>
@@ -511,7 +511,7 @@ function NewToolsSection() {
               <span className="text-xl flex-shrink-0">{t.icon}</span>
               <div className="min-w-0 w-full">
                 <div className="text-white text-xs font-bold group-hover:text-[#00D4FF] transition-colors leading-snug truncate w-full pr-1">{t.name}</div>
-                <div className="text-gray-600 text-xs capitalize truncate w-full">{t.category}</div>
+                <div className="text-gray-400 text-xs capitalize truncate w-full">{t.category}</div>
               </div>
             </Link>
           ))}
@@ -545,14 +545,14 @@ function WhySection() {
     <section className="max-w-7xl mx-auto px-4 py-14 min-w-0 w-full">
       <div className="text-center mb-10 min-w-0 w-full px-4">
         <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-3 leading-snug">Why developers, writers and SEO pros choose PursTech</h2>
-        <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">Built differently from typical "free tool" sites — no upsell tricks, no email walls, no daily caps.</p>
+        <p className="text-gray-400 max-w-2xl mx-auto leading-relaxed">Built differently from typical "free tool" sites — no upsell tricks, no email walls, no daily caps.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 min-w-0 w-full">
         {points.map(p => (
           <div key={p.title} className="bg-[#13131F] border border-white/5 rounded-2xl p-6 min-w-0 w-full">
             <div className="text-3xl mb-4 flex-shrink-0">{p.icon}</div>
             <div className="font-extrabold text-white text-base mb-2 truncate pr-1">{p.title}</div>
-            <div className="text-gray-500 text-sm leading-relaxed whitespace-normal break-words">{p.desc}</div>
+            <div className="text-gray-400 text-sm leading-relaxed whitespace-normal break-words">{p.desc}</div>
           </div>
         ))}
       </div>
@@ -568,14 +568,14 @@ function BuiltForSection() {
     <section className="max-w-7xl mx-auto px-4 py-14 min-w-0 w-full">
       <div className="text-center mb-10 min-w-0 w-full px-4">
         <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-3">Built for Real Work</h2>
-        <p className="text-gray-500 max-w-2xl mx-auto leading-relaxed">PursTech tools are designed for the day-to-day workflows of four specific audiences. Pick your role to see what we built for you.</p>
+        <p className="text-gray-400 max-w-2xl mx-auto leading-relaxed">PursTech tools are designed for the day-to-day workflows of four specific audiences. Pick your role to see what we built for you.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-w-0 w-full">
         {AUDIENCES.map(a => (
           <div key={a.title} className="bg-[#13131F] border border-white/5 rounded-2xl p-6 hover:border-[#6C3AFF]/40 transition-all min-w-0 w-full">
             <div className="text-3xl mb-3 flex-shrink-0">{a.icon}</div>
             <div className="font-extrabold text-white text-base mb-2 truncate pr-1">{a.title}</div>
-            <div className="text-gray-500 text-sm leading-relaxed whitespace-normal break-words">{a.desc}</div>
+            <div className="text-gray-400 text-sm leading-relaxed whitespace-normal break-words">{a.desc}</div>
           </div>
         ))}
       </div>
@@ -597,7 +597,7 @@ function SEOSection() {
         </p>
 
         {/* Auto-generated from ALL_TOOLS array — every new tool automatically appears here as a clickable SEO link */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 min-w-0 w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-w-0 w-full">
           {[
             { id:"pdf",      label:"📄 PDF Tools"        },
             { id:"image",    label:"🖼️ Image Tools"      },
@@ -605,25 +605,26 @@ function SEOSection() {
             { id:"seo",      label:"📊 SEO Tools"        },
             { id:"ai",       label:"🤖 AI Writing Tools" },
             { id:"security", label:"🔒 Security Tools"   },
-            { id:"finance",  label:"💰 Finance Tools"    },
-            { id:"text",     label:"📝 Text Tools"       },
+            { id:"finance",         label:"💰 Finance Tools"     },
+            { id:"text",            label:"📝 Text Tools"        },
+            { id:"print-packaging", label:"📦 Print & Packaging" },
           ].map(({ id, label }) => {
             const catTools = ALL_TOOLS.filter((t) => t.category === id);
             return (
               <div key={id} className="min-w-0 w-full">
                 <Link
                   href={`/categories/${id}`}
-                  className="block text-xs font-bold text-[#6C3AFF] hover:text-[#00D4FF] uppercase tracking-wider mb-2 truncate pr-2 transition-colors"
+                  className="inline-flex items-center min-h-[28px] text-xs font-bold text-[#A78BFA] hover:text-[#00D4FF] uppercase tracking-wider mb-1.5 truncate pr-2 transition-colors"
                 >
                   {label} ({catTools.length})
                 </Link>
-                <ul className="space-y-1 min-w-0 w-full">
+                <ul className="space-y-0.5 min-w-0 w-full">
                   {catTools.map((t) => (
-                    <li key={t.slug} className="text-xs text-gray-500 flex items-center gap-1.5 min-w-0 w-full">
-                      <span className="w-1 h-1 rounded-full bg-gray-700 flex-shrink-0" />
+                    <li key={t.slug} className="text-xs text-gray-400 flex items-center gap-1.5 min-w-0 w-full">
+                      <span className="w-1 h-1 rounded-full bg-gray-500 flex-shrink-0" aria-hidden="true" />
                       <Link
                         href={`/tools/${t.slug}`}
-                        className="truncate hover:text-white transition-colors"
+                        className="truncate py-1 min-h-[28px] inline-flex items-center hover:text-white transition-colors"
                       >
                         {t.name}
                       </Link>
@@ -635,7 +636,7 @@ function SEOSection() {
           })}
         </div>
 
-        <div className="mt-8 pt-6 border-t border-white/5 grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm text-gray-500 min-w-0 w-full">
+        <div className="mt-8 pt-6 border-t border-white/5 grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm text-gray-400 min-w-0 w-full">
           <div className="leading-relaxed"><span className="text-white font-bold">Free forever</span> — every tool on PursTech is and will remain free. No freemium bait-and-switch.</div>
           <div className="leading-relaxed"><span className="text-white font-bold">Private by design</span> — PDF compression, image editing and OCR all run in your browser. Zero server uploads.</div>
           <div className="leading-relaxed"><span className="text-white font-bold">No account required</span> — open any tool and start working immediately. No sign-up, no email verification, no paywall.</div>
@@ -651,7 +652,7 @@ function FollowUsSection() {
   return (
     <section className="max-w-3xl mx-auto px-4 py-14 text-center min-w-0 w-full">
       <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-3">Stay Connected</h2>
-      <p className="text-gray-500 text-lg mb-8 max-w-xl mx-auto leading-relaxed px-2">
+      <p className="text-gray-400 text-lg mb-8 max-w-xl mx-auto leading-relaxed px-2">
         Follow PursTech for new tool launches, behind-the-scenes builds and free dev tips. Pick your favourite platform.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 min-w-0 w-full">
@@ -663,8 +664,8 @@ function FollowUsSection() {
           </a>
         ))}
       </div>
-      <p className="text-gray-700 text-xs mt-8 px-4">
-        Or read our <Link href="/blog" className="text-[#6C3AFF] hover:text-white transition-colors">blog</Link> for deep-dives and how-to guides.
+      <p className="text-gray-400 text-xs mt-8 px-4">
+        Or read our <Link href="/blog" className="text-[#A78BFA] underline underline-offset-4 decoration-[#A78BFA]/70 hover:text-white hover:decoration-white py-1 inline-block transition-colors">blog</Link> for deep-dives and how-to guides.
       </p>
     </section>
   );
@@ -726,7 +727,7 @@ function Footer() {
         <div className="flex flex-wrap justify-center gap-3 mb-12 min-w-0 w-full">
           {SOCIAL_LINKS.map(s => (
             <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}
-              className={`w-10 h-10 flex items-center justify-center rounded-xl bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 text-gray-500 transition-all flex-shrink-0 ${s.brand}`}>
+              className={`w-10 h-10 flex items-center justify-center rounded-xl bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 text-gray-400 transition-all flex-shrink-0 ${s.brand}`}>
               <s.Icon />
             </a>
           ))}
@@ -736,10 +737,10 @@ function Footer() {
           {Object.entries(cols).map(([section, links]) => (
             <div key={section} className="min-w-0 w-full">
               <h3 className="text-white font-bold text-sm mb-4 truncate pr-2">{section}</h3>
-              <ul className="space-y-2 min-w-0 w-full">
+              <ul className="space-y-0.5 min-w-0 w-full">
                 {links.map(l => (
                   <li key={l.href} className="min-w-0 w-full">
-                    <Link href={l.href} className="text-gray-600 hover:text-gray-400 text-xs transition-colors truncate block pr-2 w-full">{l.name}</Link>
+                    <Link href={l.href} className="text-gray-400 hover:text-white text-xs transition-colors truncate py-1 min-h-[28px] inline-flex items-center pr-2 max-w-full">{l.name}</Link>
                   </li>
                 ))}
               </ul>
@@ -749,17 +750,17 @@ function Footer() {
 
         <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 min-w-0 w-full">
           <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto justify-center sm:justify-start">
-            <span className="text-xl font-black text-white flex-shrink-0">Purs<span className="text-[#6C3AFF]">Tech</span></span>
-            <span className="text-gray-600 text-xs truncate">— Stop Searching. Start Doing.</span>
+            <span className="text-xl font-black text-white flex-shrink-0">Purs<span className="text-[#A78BFA]">Tech</span></span>
+            <span className="text-gray-400 text-xs truncate">— Stop Searching. Start Doing.</span>
           </div>
-          <div className="text-xs text-gray-600 text-center truncate pr-2">78+ free tools · 9 categories · 0 sign-ups required</div>
-          <div className="flex gap-5 text-xs text-gray-600 min-w-0 flex-shrink-0 justify-center">
-            <Link href="/privacy"     className="hover:text-gray-400 transition-colors">Privacy</Link>
-            <Link href="/terms"       className="hover:text-gray-400 transition-colors">Terms</Link>
-            <Link href="/disclaimer"  className="hover:text-gray-400 transition-colors">Disclaimer</Link>
-            <Link href="/sitemap.xml" className="hover:text-gray-400 transition-colors">Sitemap</Link>
+          <div className="text-xs text-gray-400 text-center truncate pr-2">78+ free tools · 9 categories · 0 sign-ups required</div>
+          <div className="flex flex-wrap gap-3 text-xs text-gray-400 min-w-0 flex-shrink-0 justify-center">
+            <Link href="/privacy"     className="py-1.5 px-1.5 min-h-[28px] inline-flex items-center hover:text-white transition-colors">Privacy</Link>
+            <Link href="/terms"       className="py-1.5 px-1.5 min-h-[28px] inline-flex items-center hover:text-white transition-colors">Terms</Link>
+            <Link href="/disclaimer"  className="py-1.5 px-1.5 min-h-[28px] inline-flex items-center hover:text-white transition-colors">Disclaimer</Link>
+            <Link href="/sitemap.xml" className="py-1.5 px-1.5 min-h-[28px] inline-flex items-center hover:text-white transition-colors">Sitemap</Link>
           </div>
-          <p className="text-gray-700 text-xs flex-shrink-0 text-center">© 2026 PursTech. All rights reserved.</p>
+          <p className="text-gray-400 text-xs flex-shrink-0 text-center">© 2026 PursTech. All rights reserved.</p>
         </div>
       </div>
     </footer>
@@ -805,14 +806,14 @@ export default function HomeClient() {
       <section className="max-w-3xl mx-auto px-4 py-14 min-w-0 w-full">
         <div className="text-center mb-12 min-w-0 w-full px-2">
           <h2 className="text-3xl font-extrabold text-white mb-4 leading-tight">Frequently Asked Questions</h2>
-          <p className="text-gray-500 text-lg">Everything you need to know about PursTech</p>
+          <p className="text-gray-400 text-lg">Everything you need to know about PursTech</p>
         </div>
         <div className="space-y-4 min-w-0 w-full">
           {FAQ_ITEMS.map((item, i) => (
             <details key={i} className="group bg-[#13131F] border border-white/5 rounded-2xl overflow-hidden hover:border-[#6C3AFF]/30 transition-all min-w-0 w-full">
               <summary className="px-6 py-5 cursor-pointer flex items-center justify-between gap-4 text-white font-semibold text-sm list-none min-w-0 w-full">
                 <span className="min-w-0 pr-4">{item.q}</span>
-                <span className="text-[#6C3AFF] text-xl font-bold flex-shrink-0 transition-transform group-open:rotate-45">+</span>
+                <span className="text-[#A78BFA] text-xl font-bold flex-shrink-0 transition-transform group-open:rotate-45">+</span>
               </summary>
               <div className="px-6 pb-5 text-gray-400 text-sm leading-relaxed">{item.a}</div>
             </details>
