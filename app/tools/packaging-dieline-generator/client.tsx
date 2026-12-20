@@ -131,6 +131,7 @@ interface Face3D {
   isInterior?: boolean;
   dashedOutline?: boolean;
   tintBoost?: number;
+  zBias?: number;
 }
 
 // Pure zero-dependency 3D structural folding preview for all 7 ECMA / FEFCO / Pouch styles
@@ -480,6 +481,7 @@ function FoldPreview3D({
         [hx, by, bz],
       ],
       tintBoost: 1.06,
+      zBias: 14,
     });
     // Front tuck-in flap on the mailer lid (folds downward into front slot)
     const tuckLen = Math.min(h * 0.78, 28);
@@ -516,6 +518,7 @@ function FoldPreview3D({
         [-hx, by, bz],
         [-hx, lidFrontY, lidFrontZ],
       ],
+      zBias: -10,
     });
     faces.push({
       id: "mailer-wing-right",
@@ -529,6 +532,7 @@ function FoldPreview3D({
         [hx, by, bz],
         [hx, lidFrontY, lidFrontZ],
       ],
+      zBias: -10,
     });
   } else if (style === "rsc") {
     // ── FEFCO 0201 Regular Slotted Carton (4 walls + 4 split meeting top flaps + 4 bottom flaps) ──
@@ -605,6 +609,7 @@ function FoldPreview3D({
         [lx - minorDX, ly + minorDY, -hz * 0.96],
       ],
       creaseEdge: [[lx, ly, -hz * 0.96], [lx, ly, hz * 0.96]],
+      zBias: -14,
     });
     faces.push({
       id: "rsc-top-minor-r",
@@ -615,6 +620,7 @@ function FoldPreview3D({
         [rx + minorDX, ry + minorDY, -hz * 0.96],
       ],
       creaseEdge: [[rx, ry, -hz * 0.96], [rx, ry, hz * 0.96]],
+      zBias: -14,
     });
 
     // 2 Outer Major Top Flaps (from Front & Back walls, meet at center seam!)
@@ -632,6 +638,7 @@ function FoldPreview3D({
       ],
       creaseEdge: [[-hx, by, bz], [hx, by, bz]],
       tintBoost: 1.05,
+      zBias: 14,
     });
     const frontDirY = Math.sin(wallA + majorA);
     const frontDirZ = Math.cos(wallA + majorA);
@@ -645,6 +652,7 @@ function FoldPreview3D({
       ],
       creaseEdge: [[-hx, fy, fz], [hx, fy, fz]],
       tintBoost: 1.07,
+      zBias: 14,
     });
   } else {
     // ── Folding Cartons: RTE (Reverse Tuck), STE (Straight Tuck), Auto-Lock (ECMA A60 Crash-Bottom) ──
@@ -777,6 +785,7 @@ function FoldPreview3D({
         [lx - dustDX, ly + dustDY, -hz * 0.68],
       ],
       creaseEdge: [[lx, ly, -hz * 0.92], [lx, ly, hz * 0.92]],
+      zBias: -14,
     });
     faces.push({
       id: `${style}-dust-r`,
@@ -787,6 +796,7 @@ function FoldPreview3D({
         [rx + dustDX, ry + dustDY, -hz * 0.68],
       ],
       creaseEdge: [[rx, ry, -hz * 0.92], [rx, ry, hz * 0.92]],
+      zBias: -14,
     });
 
     // Top Tuck Lid (hinges UP and OVER from Back wall) + Curved Tuck Tongue
@@ -804,6 +814,7 @@ function FoldPreview3D({
       ],
       creaseEdge: [[-hx, by, bz], [hx, by, bz]],
       tintBoost: 1.06,
+      zBias: 14,
     });
     const tongueLen = Math.min(18, h * 0.16);
     const tDirY = Math.sin(wallA + flapA * 0.96 + tuckA * 0.95);
@@ -836,9 +847,9 @@ function FoldPreview3D({
       const nLen = Math.hypot(nx, ny, nz) || 1;
       const dot = Math.abs((nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2]) / nLen);
       const baseShade = (face.isInterior ? 0.68 : 0.78 + dot * 0.28) * (face.tintBoost ?? 1);
-      return { ...face, avgZ, fillHex: shadeHex(safeBg, baseShade) };
+      return { ...face, sortZ: avgZ + (face.zBias ?? 0), fillHex: shadeHex(safeBg, baseShade) };
     })
-    .sort((a, b) => a.avgZ - b.avgZ);
+    .sort((a, b) => a.sortZ - b.sortZ);
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
