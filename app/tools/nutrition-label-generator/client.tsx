@@ -335,7 +335,7 @@ function buildLabelSvg(p: SvgBuildParams): { svg: string; widthMm: number; heigh
 
     // Header
     y += 28;
-    els.push(`<text x="${pad}" y="${y}" font-family="${font}" font-size="31" font-weight="900" fill="${ink}" letter-spacing="-0.5">Supplement Facts</text>`);
+    els.push(`<text x="${pad}" y="${y}" font-family="${font}" font-size="27" font-weight="900" fill="${ink}" letter-spacing="-0.4">Supplement Facts</text>`);
     y += 15;
     els.push(`<text x="${pad}" y="${y}" font-family="${font}" font-size="12.5" font-weight="600" fill="${ink}">Serving Size ${escapeXml(p.suppServingSize || "2 Capsules")}</text>`);
     y += 16;
@@ -578,7 +578,7 @@ function buildLabelSvg(p: SvgBuildParams): { svg: string; widthMm: number; heigh
 
   // Title
   y += 30;
-  els.push(`<text x="${pad}" y="${y}" font-family="${font}" font-size="35" font-weight="900" fill="${ink}" letter-spacing="-0.8">Nutrition Facts</text>`);
+  els.push(`<text x="${pad}" y="${y}" font-family="${font}" font-size="33" font-weight="900" fill="${ink}" letter-spacing="-0.7">Nutrition Facts</text>`);
   y += 7;
   addRect(pad, y, innerW, 1.2);
   y += 16;
@@ -1178,7 +1178,7 @@ export default function NutritionLabelGeneratorClient({ children }: { children?:
         {children}
 
         {/* Mode Switcher + Presets Bar */}
-        <div className="bg-[#13131F] border border-white/10 rounded-2xl p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="bg-[#13131F] border border-white/10 rounded-2xl p-4 mb-6 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -1225,7 +1225,7 @@ export default function NutritionLabelGeneratorClient({ children }: { children?:
                   <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#00D4FF]">
                     Optional · OpenFoodFacts Barcode Pre-Fill
                   </h2>
-                  <span className="text-[10px] text-gray-500">Client-side · No API Key</span>
+                  <span className="text-[11px] text-gray-400">Free Instant Lookup · Private</span>
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -1421,54 +1421,63 @@ export default function NutritionLabelGeneratorClient({ children }: { children?:
                 </div>
                 <div className="space-y-2.5">
                   {suppRows.map((row) => (
-                    <div key={row.id} className="grid grid-cols-12 gap-2 bg-[#0A0A14] p-2.5 rounded-xl border border-white/5">
-                      <input
-                        type="text"
-                        placeholder="Ingredient Name"
-                        value={row.name}
-                        onChange={(e) => updateSupplementRow(row.id, "name", e.target.value.slice(0, 42))}
-                        className="col-span-5 sm:col-span-4 bg-[#13131F] border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Form / Source (opt.)"
-                        value={row.source}
-                        onChange={(e) => updateSupplementRow(row.id, "source", e.target.value.slice(0, 42))}
-                        className="col-span-7 sm:col-span-3 bg-[#13131F] border border-white/10 rounded-lg px-2 py-1.5 text-xs text-gray-300"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Amt"
-                        value={row.amount}
-                        onChange={(e) => updateSupplementRow(row.id, "amount", e.target.value.slice(0, 10))}
-                        className="col-span-4 sm:col-span-2 bg-[#13131F] border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white"
-                      />
-                      <select
-                        value={row.unit}
-                        onChange={(e) => updateSupplementRow(row.id, "unit", e.target.value)}
-                        className="col-span-4 sm:col-span-1 bg-[#13131F] border border-white/10 rounded-lg px-1 py-1.5 text-xs text-white"
-                      >
-                        <option value="mg">mg</option>
-                        <option value="mcg">mcg</option>
-                        <option value="g">g</option>
-                        <option value="IU">IU</option>
-                        <option value="CFU">CFU</option>
-                      </select>
-                      <input
-                        type="text"
-                        placeholder="%DV / †"
-                        value={row.dv}
-                        onChange={(e) => updateSupplementRow(row.id, "dv", e.target.value.slice(0, 6))}
-                        className="col-span-3 sm:col-span-1 bg-[#13131F] border border-white/10 rounded-lg px-1.5 py-1.5 text-xs text-white"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeSupplementRow(row.id)}
-                        aria-label="Remove ingredient"
-                        className="col-span-1 text-rose-400 hover:text-rose-300 text-sm font-bold flex items-center justify-center"
-                      >
-                        ×
-                      </button>
+                    <div key={row.id} className="bg-[#0A0A14] p-3 rounded-xl border border-white/5 space-y-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          aria-label="Ingredient name"
+                          placeholder="Ingredient Name"
+                          value={row.name}
+                          onChange={(e) => updateSupplementRow(row.id, "name", e.target.value.slice(0, 42))}
+                          className="w-full bg-[#13131F] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#6C3AFF]"
+                        />
+                        <input
+                          type="text"
+                          aria-label="Ingredient form or source"
+                          placeholder="Form / Source (opt.)"
+                          value={row.source}
+                          onChange={(e) => updateSupplementRow(row.id, "source", e.target.value.slice(0, 42))}
+                          className="w-full bg-[#13131F] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-gray-300 focus:outline-none focus:border-[#6C3AFF]"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          aria-label="Ingredient amount"
+                          placeholder="Amount"
+                          value={row.amount}
+                          onChange={(e) => updateSupplementRow(row.id, "amount", e.target.value.slice(0, 10))}
+                          className="flex-1 min-w-0 bg-[#13131F] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#6C3AFF]"
+                        />
+                        <select
+                          aria-label="Ingredient unit"
+                          value={row.unit}
+                          onChange={(e) => updateSupplementRow(row.id, "unit", e.target.value)}
+                          className="w-[74px] flex-shrink-0 bg-[#13131F] border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-[#6C3AFF]"
+                        >
+                          <option value="mg">mg</option>
+                          <option value="mcg">mcg</option>
+                          <option value="g">g</option>
+                          <option value="IU">IU</option>
+                          <option value="CFU">CFU</option>
+                        </select>
+                        <input
+                          type="text"
+                          aria-label="Percent Daily Value"
+                          placeholder="%DV / †"
+                          value={row.dv}
+                          onChange={(e) => updateSupplementRow(row.id, "dv", e.target.value.slice(0, 6))}
+                          className="w-[82px] flex-shrink-0 bg-[#13131F] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#6C3AFF]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeSupplementRow(row.id)}
+                          aria-label="Remove ingredient"
+                          className="w-8 h-8 flex-shrink-0 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 text-sm font-bold flex items-center justify-center transition-colors"
+                        >
+                          ×
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1736,7 +1745,7 @@ export default function NutritionLabelGeneratorClient({ children }: { children?:
         <AdSlot slot="1704266115" variant="display" className="my-10" />
 
         {/* Editorial AIO/SEO/GEO Guide */}
-        <article className="space-y-10 max-w-5xl mx-auto">
+        <article className="space-y-10 w-full">
           <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 sm:p-8 space-y-4">
             <h2 className="text-xl font-extrabold text-white">
               FDA 2020/2026 Nutrition Facts &amp; Supplement Facts Prepress Specifications

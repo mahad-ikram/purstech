@@ -1,41 +1,98 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
-import GooglePreferredBadge from "@/components/GooglePreferredBadge";
 import type { BlogSummaryCard } from "@/lib/blog-registry.server";
 
 // Schemas have been moved to page.tsx (server component) so crawlers see them
 // without JavaScript. This file handles only interactive UI logic.
 
 export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
-  const [search,   setSearch]   = useState("");
+  const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
-  const allPosts  = posts;
-  const featured  = allPosts[0] ?? null;
+  const allPosts = posts;
+  const featured = allPosts[0] ?? null;
   const restPosts = allPosts.slice(1);
 
-  const categories = useMemo(() => {
-    const cats = new Set(allPosts.map(p => p.category));
-    return ["All", ...Array.from(cats)];
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    counts.set("All", allPosts.length);
+    for (const post of allPosts) {
+      counts.set(post.category, (counts.get(post.category) ?? 0) + 1);
+    }
+    return counts;
   }, [allPosts]);
 
+  const categories = useMemo(() => Array.from(categoryCounts.keys()), [categoryCounts]);
+
+  const isFiltering = Boolean(search.trim()) || category !== "All";
+
   const filteredPosts = useMemo(() => {
-    return restPosts.filter(post => {
-      const matchesSearch = !search.trim() ||
-        post.title.toLowerCase().includes(search.toLowerCase()) ||
-        post.excerpt.toLowerCase().includes(search.toLowerCase()) ||
-        post.keywords.some(k => k.toLowerCase().includes(search.toLowerCase()));
+    const pool = isFiltering ? allPosts : restPosts;
+    const q = search.trim().toLowerCase();
+    return pool.filter((post) => {
+      const matchesSearch =
+        !q ||
+        post.title.toLowerCase().includes(q) ||
+        post.excerpt.toLowerCase().includes(q) ||
+        post.category.toLowerCase().includes(q) ||
+        post.keywords.some((k) => k.toLowerCase().includes(q));
       const matchesCategory = category === "All" || post.category === category;
       return matchesSearch && matchesCategory;
     });
-  }, [restPosts, search, category]);
+  }, [allPosts, restPosts, isFiltering, search, category]);
+
+  const updateScrollState = useCallback(() => {
+    const el = railRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = railRef.current;
+    if (!el) return;
+    updateScrollState();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => updateScrollState()) : null;
+    ro?.observe(el);
+
+    const onNativeWheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+
+    el.addEventListener("wheel", onNativeWheel, { passive: false });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      ro?.disconnect();
+      el.removeEventListener("wheel", onNativeWheel);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [updateScrollState, categories.length]);
+
+  const scrollRail = (direction: -1 | 1) => {
+    const el = railRef.current;
+    if (!el) return;
+    const step = Math.max(220, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
+
+  const handleSelectCategory = (cat: string, buttonEl: HTMLButtonElement) => {
+    setCategory(cat);
+    buttonEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  };
 
   return (
     <div className="min-h-screen bg-[#0A0A14] text-white font-sans">
 
-      {/* ── Navbar — fixed: added /contact and /pro ── */}
+      {/* ── Navbar ── */}
       <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
           <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
@@ -47,7 +104,7 @@ export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
             <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">About</Link>
             <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Contact</Link>
             <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
-              70+ Free Tools ⚡
+              78+ Free Tools ⚡
             </Link>
           </div>
         </div>
@@ -79,9 +136,11 @@ export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
         </div>
 
         {/* Featured post */}
-        {featured && (
-          <Link href={`/blog/${featured.slug}`}
-            className="block group mb-12 relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#6C3AFF]/20 via-[#13131F] to-[#00D4FF]/10 border border-[#6C3AFF]/20 hover:border-[#6C3AFF]/50 transition-all hover:shadow-2xl hover:shadow-violet-900/30">
+        {featured && !isFiltering && (
+          <Link
+            href={`/blog/${featured.slug}`}
+            className="block group mb-10 relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#6C3AFF]/20 via-[#13131F] to-[#00D4FF]/10 border border-[#6C3AFF]/20 hover:border-[#6C3AFF]/50 transition-all hover:shadow-2xl hover:shadow-violet-900/30"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 md:p-12">
               <div className="flex flex-col justify-center">
                 <div className="flex items-center gap-3 mb-4 flex-wrap">
@@ -124,42 +183,127 @@ export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
           </Link>
         )}
 
-        {/* Search + Category filter */}
-        <div className="bg-[#13131F] border border-white/5 rounded-2xl p-5 mb-8">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm">🔍</span>
-              <input
-                type="search"
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search articles..."
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#0A0A14] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#6C3AFF]/50 transition-all text-sm"
-              />
-            </div>
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {categories.map(cat => (
-                <button
-                  key={cat}
-                  onClick={() => setCategory(cat)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                    category === cat
-                      ? "bg-[#6C3AFF] text-white shadow-lg"
-                      : "bg-[#0A0A14] border border-white/5 text-gray-400 hover:text-white hover:border-white/10"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+        {/* Search + Sleek Responsive Category Pill Rail */}
+        <section
+          aria-label="Filter articles"
+          className="bg-[#13131F] border border-white/10 rounded-2xl p-4 sm:p-5 mb-8 space-y-4"
+        >
+          {/* Search input row */}
+          <div className="relative">
+            <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm pointer-events-none">
+              🔍
+            </span>
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={`Search ${allPosts.length} guides, tools, and tutorials...`}
+              aria-label="Search blog articles"
+              className="w-full pl-10 pr-10 py-3 rounded-xl bg-[#0A0A14] border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-[#6C3AFF]/60 focus:ring-2 focus:ring-[#6C3AFF]/20 transition-all text-sm"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white text-xs flex items-center justify-center transition-colors"
+              >
+                ×
+              </button>
+            )}
           </div>
-          {(search || category !== "All") && (
-            <div className="text-xs text-gray-500 mt-3">
-              Showing {filteredPosts.length} {filteredPosts.length === 1 ? "post" : "posts"}
-              {search && <span> for &quot;{search}&quot;</span>}
+
+          {/* Category Pill Rail — Zero native scrollbar, smooth touch swipe, edge fades & desktop chevron controls */}
+          <div className="relative flex items-center">
+            {/* Left fade + chevron button */}
+            {canScrollLeft && (
+              <div className="absolute left-0 top-0 bottom-0 z-10 flex items-center pr-6 bg-gradient-to-r from-[#13131F] via-[#13131F]/90 to-transparent pointer-events-none">
+                <button
+                  type="button"
+                  onClick={() => scrollRail(-1)}
+                  aria-label="Scroll categories left"
+                  className="pointer-events-auto w-8 h-8 rounded-full bg-[#1C1C2E] hover:bg-[#6C3AFF] border border-white/15 text-white shadow-lg flex items-center justify-center transition-all active:scale-95"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            )}
+
+            <div
+              ref={railRef}
+              onScroll={updateScrollState}
+              role="group"
+              aria-label="Filter articles by category"
+              className="flex items-center gap-2 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory py-1 w-full"
+            >
+              {categories.map((cat) => {
+                const isActive = category === cat;
+                const count = categoryCounts.get(cat) ?? 0;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={(e) => handleSelectCategory(cat, e.currentTarget)}
+                    className={`snap-start inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-[#6C3AFF] text-white shadow-md shadow-[#6C3AFF]/30 border border-[#8B5CF6]"
+                        : "bg-[#0A0A14] border border-white/10 text-gray-300 hover:text-white hover:border-[#6C3AFF]/50 hover:bg-[#1A1A2E]"
+                    }`}
+                  >
+                    <span>{cat}</span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                        isActive ? "bg-white/20 text-white" : "bg-white/5 text-gray-500"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right fade + chevron button */}
+            {canScrollRight && (
+              <div className="absolute right-0 top-0 bottom-0 z-10 flex items-center pl-6 bg-gradient-to-l from-[#13131F] via-[#13131F]/90 to-transparent pointer-events-none">
+                <button
+                  type="button"
+                  onClick={() => scrollRail(1)}
+                  aria-label="Scroll categories right"
+                  className="pointer-events-auto w-8 h-8 rounded-full bg-[#1C1C2E] hover:bg-[#6C3AFF] border border-white/15 text-white shadow-lg flex items-center justify-center transition-all active:scale-95"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {isFiltering && (
+            <div className="flex items-center justify-between text-xs text-gray-400 pt-1 border-t border-white/5">
+              <span>
+                Showing <strong className="text-white">{filteredPosts.length}</strong>{" "}
+                {filteredPosts.length === 1 ? "article" : "articles"}
+                {category !== "All" && <span> in <strong className="text-[#00D4FF]">{category}</strong></span>}
+                {search && <span> matching &quot;{search}&quot;</span>}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setCategory("All");
+                }}
+                className="text-[#6C3AFF] hover:text-[#00D4FF] font-semibold transition-colors"
+              >
+                Reset filters
+              </button>
             </div>
           )}
-        </div>
+        </section>
 
         {/* Posts grid */}
         {filteredPosts.length === 0 ? (
@@ -168,7 +312,11 @@ export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
             <h3 className="text-xl font-extrabold text-white mb-2">No articles found</h3>
             <p className="text-gray-500 mb-6">Try a different search or category</p>
             <button
-              onClick={() => { setSearch(""); setCategory("All"); }}
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setCategory("All");
+              }}
               className="px-6 py-3 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-sm font-bold transition-all"
             >
               Reset Filters
@@ -176,7 +324,7 @@ export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-            {filteredPosts.map(post => (
+            {filteredPosts.map((post) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
@@ -216,7 +364,7 @@ export default function BlogClient({ posts }: { posts: BlogSummaryCard[] }) {
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            78+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

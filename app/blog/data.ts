@@ -809,6 +809,8 @@ export const BLOG_POSTS: Record<string, {
       { q: "What is the best free SynthID and C2PA metadata remover in 2026?", a: "For complete browser-local privacy and multi-standard coverage, the PursTech SynthID & C2PA Remover inspects and strips C2PA JUMBF manifests (31 AI vendors), China TC260 AIGC labels (18 USCC codes), IPTC 2025.1 tags, and 4 invisible pixel watermark families (SynthID 16-32px octave, Microsoft InvisMark, and SD/FLUX DWT-DCT) without uploading your image to a server." },
       { q: "Why do basic EXIF removers fail to remove 'Made with AI' labels on Instagram, TikTok, and LinkedIn?", a: "Legacy EXIF tools only delete standard camera IFD0 tags while leaving PNG caBX JUMBF boxes, late WebP C2PA chunks, IPTC trainedAlgorithmicMedia properties, and China TC260 AIGC JSON blocks intact. Social networks scan those exact chunks to trigger automatic AI disclosure badges." },
       { q: "Can pixel-level SynthID watermarks be neutralized without blurring faces or text?", a: "Yes. Because Google SynthID concentrates its post-hoc neural energy in the 16-to-32-pixel spatial period octave and high-frequency radial Fourier rings, applying a targeted 16-32px octave phase scrambler combined with a 12th-order Butterworth filter and edge-gradient protection preserves sharp text and facial features at 40-46+ dB PSNR." },
+      { q: "Does removing EXIF or C2PA metadata reduce image quality?", a: "Lossless container stripping removes metadata chunks without re-encoding pixels, preserving 100% of your original sharpness. Re-saving as a new PNG or high-quality WebP also clears embedded C2PA manifests cleanly." },
+      { q: "Is it safe to strip AI metadata in a browser tool?", a: "Yes, when the tool runs 100% client-side in your browser. Your images never upload to external servers, protecting client work, personal photos, and unpublished assets." },
     ],
     heroImage: "/blog/best-free-synthid-and-c2pa-removers.webp",
     heroAlt: "7 Best Free SynthID & C2PA AI Metadata Removers in 2026 (Compared Honestly)",
@@ -868,6 +870,8 @@ export const BLOG_POSTS: Record<string, {
     faqs: [
       { q: "How do I fix Google AdSense 'Low value content' on a web tool or calculator site?", a: "Interactive tool sites fail AdSense review when tool URLs only render inputs and buttons in initial HTML. Pair every tool page with 500-800+ words (2,000+ characters) of server-rendered documentation, a comparison table, and 4-6 native HTML5 <details>/<summary> FAQs, and verify your score with the PursTech 26-Point AdSense Readiness Checker." },
       { q: "Why does AdSense say 'ads.txt Not found' even after I uploaded ads.txt?", a: "Ensure both your bare domain (example.com/ads.txt) and www subdomain (www.example.com/ads.txt) return HTTP 200 OK with text/plain via a 301/308 redirect, and confirm that Mediapartners-Google is allowed in robots.txt. Note that AdSense pauses background ads.txt updates while a site is in 'Needs attention' status until you click Request review." },
+      { q: "How many articles or tools do I need before reapplying to Google AdSense?", a: "Google does not enforce a strict post count, but sites with 20–30+ original, deeply helpful pages (or interactive tools paired with original guides), zero thin doorway pages, and clean navigation consistently pass review faster." },
+      { q: "How long should I wait before reapplying after an AdSense rejection?", a: "Wait until you have genuinely fixed the underlying quality gaps, re-indexed updated URLs in Google Search Console, and confirmed zero broken pages — typically 2 to 4 weeks — rather than resubmitting immediately." },
     ],
     heroImage: "/blog/how-to-fix-google-adsense-low-value-content.webp",
     heroAlt: "How to Fix Google AdSense 'Low Value Content' in 2026 (26-Point Audit Guide)",
@@ -919,6 +923,8 @@ export const BLOG_POSTS: Record<string, {
     faqs: [
       { q: "What is the best free 4× AI image upscaler without watermarks?", a: "The PursTech 4× AI Image Upscaler runs Swin2SR (SwinV2 Transformer) directly inside your browser via WebAssembly and overlapping tiles, upscaling images up to 400% (8192×8192 px) with zero watermarks, zero daily limits, and zero server uploads." },
       { q: "Does AI upscaling preserve transparent PNG backgrounds?", a: "Yes. When you upscale a transparent PNG or WebP in the PursTech 4× AI Image Upscaler, the engine reconstructs the RGB detail via Swin2SR tiles and preserves the full alpha transparency channel." },
+      { q: "What resolution do I need for 300 DPI print from an upscaled image?", a: "Multiply your target print dimensions in inches by 300. For example, an 8 × 10 inch print requires 2400 × 3000 pixels, so a 600 × 750 pixel source image needs a clean 4× AI upscale before printing." },
+      { q: "Why do some AI upscalers make faces or text look plastic?", a: "Heavy generative models hallucinate fine textures when over-sharpening compressed JPEGs. Using a balanced super-resolution model on an uncompressed source avoids waxy skin and warped typography." },
     ],
     heroImage: "/blog/best-free-ai-image-upscalers.webp",
     heroAlt: "7 Best Free 4× AI Image Upscalers in 2026 (No Watermark, Compared Honestly)",
@@ -969,6 +975,8 @@ export const BLOG_POSTS: Record<string, {
     faqs: [
       { q: "How can I colorize black and white family photos without uploading them to a cloud server?", a: "Use the PursTech AI Photo Colorizer, which runs DeOldify Artistic ONNX models directly inside your browser via WebAssembly and caches the weights in IndexedDB so your private family photographs never leave your device." },
       { q: "Why do most online photo colorizers reduce image sharpness?", a: "Standard neural colorizers output a raw 256×256 network tensor. PursTech's Luminance-Preserving Chroma Fusion pipeline extracts only the predicted color channels (chrominance) from DeOldify and composites them over your full-resolution original photograph using HTML5 Canvas 'color' blend mode, preserving 100% of original film grain and sharpness." },
+      { q: "Should I restore scratches and contrast before colorizing a black-and-white photo?", a: "Yes. Fixing faded contrast, dust spots, and low resolution first gives the colorization model clearer luminance boundaries, producing far more natural skin tones, fabrics, and foliage." },
+      { q: "Are browser-based AI photo colorizers safe for private family portraits?", a: "Client-side colorizers process your scan directly in local memory without uploading to cloud servers, making them the safest choice for irreplaceable family archives and private portraits." },
     ],
     heroImage: "/blog/best-free-ai-photo-colorizers.webp",
     heroAlt: "Best Free AI Photo Colorizers in 2026 (Restore B&W Photos Without Uploading)",
@@ -1258,6 +1266,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "tinypng-alternatives": {
     title:        "7 Best TinyPNG Alternatives in 2026 (Free & Private)",
+    seoTitle: "7 Best Free TinyPNG Alternatives in 2026 (Private)",
+    seoDescription: "Compare the 7 best free TinyPNG alternatives in 2026 with zero file limits, no server uploads, and instant WebP/AVIF browser compression.",
     slug:         "tinypng-alternatives",
     relatedPosts: ["how-to-compress-images-without-losing-quality", "webp-vs-jpeg-vs-png-2026", "how-to-remove-background-gimp-canva"],
     heroImage:    "/blog-images/tinypng-alternatives.png",
@@ -1343,6 +1353,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "how-to-remove-background-gimp-canva": {
     title:        "How to Remove a Background in GIMP & Canva (2026)",
+    seoTitle: "Remove Image Backgrounds Free in GIMP, Canva & AI",
+    seoDescription: "Step-by-step comparison of background removal in GIMP, Canva, and free browser AI — get crisp hair edges without watermarks or paid plans.",
     slug:         "how-to-remove-background-gimp-canva",
     relatedPosts: ["tinypng-alternatives", "how-to-compress-images-without-losing-quality"],
     heroImage:    "/blog-images/how-to-remove-background-gimp-canva.png",
@@ -1521,6 +1533,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "best-free-json-formatter-tools": {
     title:        "Best Free JSON Formatter Tools Online (2026 Update)",
+    seoTitle: "Best Free JSON Formatter & Validator Tools (2026)",
+    seoDescription: "Compare the fastest free online JSON formatters, validators, and beautifiers in 2026 — including 100% private browser tools for sensitive payloads.",
     slug:         "best-free-json-formatter-tools",
     relatedPosts: ["base64-encoding-explained", "url-encoding-developer-guide"],
     heroImage:    "/blog-images/best-free-json-formatter-tools.png",
@@ -1585,6 +1599,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "how-to-compress-images-without-losing-quality": {
     title:        "How to Compress Images Without Losing Quality",
+    seoTitle: "Compress Images Without Losing Quality (2026 Guide)",
+    seoDescription: "Learn exact JPEG, PNG, and WebP compression settings to shrink image sizes by 60–80% while keeping crisp visuals for fast Core Web Vitals.",
     slug:         "how-to-compress-images-without-losing-quality",
     relatedPosts: ["tinypng-alternatives", "webp-vs-jpeg-vs-png-2026", "best-free-ai-photo-colorizers"],
     heroImage:    "/blog-images/how-to-compress-images-without-losing-quality.png",
@@ -1663,6 +1679,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "strong-password-guide": {
     title:        "What Makes a Password Strong? The Complete 2026 Guide",
+    seoTitle: "What Makes a Strong Password? 2026 Security Guide",
+    seoDescription: "How password entropy, length, and passphrases stop brute-force attacks in 2026 — plus how to generate uncrackable passwords privately.",
     slug:         "strong-password-guide",
     relatedPosts: ["merge-pdf-files-without-uploading", "base64-encoding-explained"],
     heroImage:    "/blog-images/strong-password-guide.png",
@@ -1740,6 +1758,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "hex-vs-rgb-vs-hsl-color-formats": {
     title:        "HEX vs RGB vs HSL: Which Color Format Should You Use?",
+    seoTitle: "HEX vs RGB vs HSL: Which Color Format to Use?",
+    seoDescription: "Clear developer breakdown of HEX, RGB, and HSL color formats in CSS and UI design — when to pick each and how to convert accurately.",
     slug:         "hex-vs-rgb-vs-hsl-color-formats",
     relatedPosts: ["webp-vs-jpeg-vs-png-2026", "how-to-remove-background-gimp-canva"],
     heroImage:    "/blog-images/hex-vs-rgb-vs-hsl-color-formats.png",
@@ -1811,6 +1831,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "qr-codes-for-business-complete-guide": {
     title:        "QR Codes for Business: The Complete 2026 Guide",
+    seoTitle: "QR Codes for Business: Complete 2026 Print Guide",
+    seoDescription: "Create high-scanning business QR codes in 2026: static vs dynamic links, minimum print sizes, error correction levels, and branding rules.",
     slug:         "qr-codes-for-business-complete-guide",
     relatedPosts: ["free-seo-tools-that-work", "url-encoding-developer-guide"],
     heroImage:    "/blog-images/qr-codes-for-business-complete-guide.png",
@@ -1865,6 +1887,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "base64-encoding-explained": {
     title:        "Base64 Encoding Explained: A Developer's Guide",
+    seoTitle: "Base64 Encoding Explained: Practical Dev Guide",
+    seoDescription: "Understand how Base64 converts binary data to ASCII text, why payloads grow by 33%, and when to use data URIs vs standard file hosting.",
     slug:         "base64-encoding-explained",
     relatedPosts: ["url-encoding-developer-guide", "best-free-json-formatter-tools"],
     heroImage:    "/blog-images/base64-encoding-explained.png",
@@ -1922,6 +1946,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "bmi-calculator-guide-what-your-score-means": {
     title:        "BMI Calculator: What Your Score Actually Means",
+    seoTitle: "BMI Calculator Guide: What Your Score Means",
+    seoDescription: "How Body Mass Index is calculated, what each WHO category means, where BMI falls short for athletes, and better metrics to track alongside it.",
     slug:         "bmi-calculator-guide-what-your-score-means",
     relatedPosts: ["loan-calculator-with-extra-payments", "strong-password-guide"],
     heroImage:    "/blog-images/bmi-calculator-guide-what-your-score-means.png",
@@ -1976,6 +2002,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "url-encoding-developer-guide": {
     title:        "URL Encoding Explained: A Developer's Complete Guide",
+    seoTitle: "URL Encoding Explained: Complete Developer Guide",
+    seoDescription: "Master percent-encoding, reserved RFC 3986 characters, encodeURI vs encodeURIComponent in JavaScript, and how to fix broken query strings.",
     slug:         "url-encoding-developer-guide",
     relatedPosts: ["base64-encoding-explained", "best-free-json-formatter-tools"],
     heroImage:    "/blog-images/url-encoding-developer-guide.png",
@@ -2031,6 +2059,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "free-seo-tools-that-work": {
     title:        "Free SEO Tools That Actually Work in 2026",
+    seoTitle: "Free SEO Tools That Actually Work in 2026",
+    seoDescription: "Skip bloated subscriptions: the best free technical SEO, meta tag, schema, and Core Web Vitals tools that deliver real ranking wins in 2026.",
     slug:         "free-seo-tools-that-work",
     relatedPosts: ["tinypng-alternatives", "word-count-guide-every-platform", "qr-codes-for-business-complete-guide"],
     heroImage:    "/blog-images/free-seo-tools-that-work.png",
@@ -2087,6 +2117,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "word-count-guide-every-platform": {
     title:        "Word Count Guide: The Right Length for Every Platform",
+    seoTitle: "Ideal Word Count Guide for Every Platform (2026)",
+    seoDescription: "Exact optimal word and character counts for SEO blog posts, meta tags, LinkedIn, X, YouTube, and resumes based on 2026 engagement data.",
     slug:         "word-count-guide-every-platform",
     relatedPosts: ["best-free-word-counter-tools", "how-to-check-word-count", "free-seo-tools-that-work"],
     heroImage:    "/blog-images/word-count-guide-every-platform.png",
@@ -2160,6 +2192,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "compress-pdf-without-losing-quality": {
     title:        "How to Compress a PDF Without Losing Quality (2026 Guide)",
+    seoTitle: "Compress a PDF Without Losing Quality (2026 Guide)",
+    seoDescription: "Shrink oversized PDFs for email and portals while keeping text razor-sharp — exact DPI targets, font subsetting, and private browser compression.",
     slug:         "compress-pdf-without-losing-quality",
     relatedPosts: ["merge-pdf-files-without-uploading", "how-to-compress-images-without-losing-quality"],
     heroImage:    "/blog-images/compress-pdf-without-losing-quality.png",
@@ -2257,6 +2291,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "merge-pdf-files-without-uploading": {
     title:        "Merge PDF Files Without Uploading: Privacy-First",
+    seoTitle: "Merge PDF Files Privately Without Uploading (2026)",
+    seoDescription: "Combine contracts, invoices, and scans directly in your browser using client-side WebAssembly so sensitive PDFs never touch a third-party server.",
     slug:         "merge-pdf-files-without-uploading",
     relatedPosts: ["compress-pdf-without-losing-quality", "strong-password-guide"],
     heroImage:    "/blog-images/merge-pdf-files-without-uploading.png",
@@ -2345,6 +2381,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "loan-calculator-with-extra-payments": {
     title:        "Loan Calculator with Extra Payments: Real Savings Math",
+    seoTitle: "Loan Calculator With Extra Payments: Savings Math",
+    seoDescription: "See how extra monthly principal payments slash years off mortgages and auto loans — with exact amortization formulas and biweekly payoff math.",
     slug:         "loan-calculator-with-extra-payments",
     relatedPosts: ["bmi-calculator-guide-what-your-score-means", "compress-pdf-without-losing-quality"],
     heroImage:    "/blog-images/loan-calculator-with-extra-payments.png",
@@ -2456,6 +2494,8 @@ export const BLOG_POSTS: Record<string, {
   // ═════════════════════════════════════════════════════════════════════════
   "webp-vs-jpeg-vs-png-2026": {
     title:        "WebP vs JPEG vs PNG: Which Image Format to Use in 2026",
+    seoTitle: "WebP vs JPEG vs PNG: Best Image Format in 2026",
+    seoDescription: "Data-backed 2026 comparison of WebP, JPEG, PNG, and AVIF for file size, transparency, browser support, and Largest Contentful Paint speed.",
     slug:         "webp-vs-jpeg-vs-png-2026",
     relatedPosts: ["how-to-compress-images-without-losing-quality", "tinypng-alternatives", "hex-vs-rgb-vs-hsl-color-formats"],
     heroImage:    "/blog-images/webp-vs-jpeg-vs-png-2026.png",
@@ -2555,8 +2595,8 @@ export const BLOG_POSTS: Record<string, {
     readTime: "9 min read",
     publishedAt: "December 17, 2026",
     updatedAt: "December 20, 2026",
-    publishedISO: "2026-12-17",
-    updatedISO: "2026-12-20",
+    publishedISO: "2026-12-17T08:00:00Z",
+    updatedISO: "2026-12-20T05:55:00Z",
     relatedPosts: ["prepress-tac-ink-limits-guide", "qr-codes-for-business-complete-guide"],
     keywords: [
       "amazon fnsku barcode requirements",
@@ -2674,8 +2714,8 @@ export const BLOG_POSTS: Record<string, {
     readTime: "9 min read",
     publishedAt: "December 17, 2026",
     updatedAt: "December 20, 2026",
-    publishedISO: "2026-12-17",
-    updatedISO: "2026-12-20",
+    publishedISO: "2026-12-17T08:00:00Z",
+    updatedISO: "2026-12-20T05:55:00Z",
     relatedPosts: ["amazon-fnsku-barcode-requirements", "image-compression-guide"],
     keywords: [
       "total area coverage tac ink limit",
@@ -2792,8 +2832,8 @@ export const BLOG_POSTS: Record<string, {
     readTime: "7 min read",
     publishedAt: "December 20, 2026",
     updatedAt: "December 20, 2026",
-    publishedISO: "2026-12-20",
-    updatedISO: "2026-12-20",
+    publishedISO: "2026-12-20T05:00:00Z",
+    updatedISO: "2026-12-20T05:55:00Z",
     relatedPosts: ["gs1-digital-link-sunrise-2027-qr-guide", "prepress-tac-ink-limits-guide"],
     keywords: [
       "fda nutrition facts label requirements",
@@ -2906,8 +2946,8 @@ export const BLOG_POSTS: Record<string, {
     readTime: "7 min read",
     publishedAt: "December 20, 2026",
     updatedAt: "December 20, 2026",
-    publishedISO: "2026-12-20",
-    updatedISO: "2026-12-20",
+    publishedISO: "2026-12-20T05:00:00Z",
+    updatedISO: "2026-12-20T05:55:00Z",
     relatedPosts: ["amazon-fnsku-barcode-requirements", "fda-nutrition-supplement-facts-label-guide"],
     keywords: [
       "gs1 digital link sunrise 2027",

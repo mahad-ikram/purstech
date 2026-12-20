@@ -304,6 +304,21 @@ function resolveRelatedTools(slugs: string[]): { name: string; slug: string; ico
   return out;
 }
 
+function resolveLatestIso(publishedISO: string, ...candidates: (string | undefined)[]): string {
+  const pubMs = Date.parse(publishedISO);
+  let bestIso = publishedISO;
+  let bestMs = Number.isNaN(pubMs) ? 0 : pubMs;
+  for (const c of candidates) {
+    if (!c) continue;
+    const ms = Date.parse(c);
+    if (!Number.isNaN(ms) && ms > bestMs) {
+      bestMs = ms;
+      bestIso = c;
+    }
+  }
+  return bestIso;
+}
+
 function formatReadableDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "December 2026";
@@ -361,7 +376,7 @@ function loadApprovedDrafts(existingSlugs: Set<string>, mediaMap: Record<string,
         .filter((f) => f && f.q && f.a)
         .map((f) => ({ q: String(f.q), a: String(f.a) }));
 
-      const updatedISO = sidecar?.updatedISO || iso;
+      const updatedISO = resolveLatestIso(iso, sidecar?.updatedISO);
 
       results.push({
         slug,
@@ -406,11 +421,12 @@ export function getAllBlogPosts(): UnifiedBlogPost[] {
     for (const et of extraTools) {
       if (!mergedTools.some((t) => t.slug === et.slug)) mergedTools.push(et);
     }
-    const updatedISO = sidecar?.updatedISO || p.updatedISO;
+    const updatedISO = resolveLatestIso(p.publishedISO, p.updatedISO, sidecar?.updatedISO);
+    const updatedAt = updatedISO === p.updatedISO ? p.updatedAt : formatReadableDate(updatedISO);
     return {
       ...p,
       updatedISO,
-      updatedAt: sidecar?.updatedISO ? formatReadableDate(sidecar.updatedISO) : p.updatedAt,
+      updatedAt,
       heroImage: sidecar?.heroImage || p.heroImage,
       heroAlt: sidecar?.heroAlt || p.heroAlt || p.title,
       heroSource: sidecar?.heroSource || (p.heroImage?.startsWith("/blog-images/") ? "legacy" : "pixabay"),

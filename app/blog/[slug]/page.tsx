@@ -332,7 +332,7 @@ export default async function BlogPostPage({
               href="/tools"
               className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0"
             >
-              70+ Free Tools ⚡
+              78+ Free Tools ⚡
             </Link>
           </div>
         </div>
@@ -556,7 +556,7 @@ export default async function BlogPostPage({
               </div>
               <div className="bg-gradient-to-br from-[#6C3AFF]/20 to-[#00D4FF]/10 border border-[#6C3AFF]/20 rounded-2xl p-5 text-center">
                 <div className="text-2xl mb-2">⚡</div>
-                <h3 className="font-bold text-white text-sm mb-1">70+ Free Tools</h3>
+                <h3 className="font-bold text-white text-sm mb-1">78+ Free Tools</h3>
                 <p className="text-gray-500 text-xs mb-4">No login. No limits. Instant results.</p>
                 <Link
                   href="/tools"
@@ -576,7 +576,7 @@ export default async function BlogPostPage({
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            78+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
