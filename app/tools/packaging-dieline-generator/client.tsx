@@ -483,22 +483,25 @@ function FoldPreview3D({
       tintBoost: 1.06,
       zBias: 14,
     });
-    // Front tuck-in flap on the mailer lid (folds downward into front slot)
+    // Front tuck-in flap on the mailer lid (slides INSIDE the front wall as it tucks)
     const tuckLen = Math.min(h * 0.78, 28);
-    const tuckDirY = Math.sin(wallA + lidOpenA + tuckA * 0.95);
-    const tuckDirZ = -Math.cos(wallA + lidOpenA + tuckA * 0.95);
+    const tuckDirY = Math.sin(wallA + lidOpenA + tuckA);
+    const tuckDirZ = -Math.cos(wallA + lidOpenA + tuckA);
+    const mTuckInset = tuckT * 2.0;
     faces.push({
       id: "mailer-tuck-flap",
       pts: [
-        [-hx * 0.92, lidFrontY, lidFrontZ],
-        [hx * 0.92, lidFrontY, lidFrontZ],
-        [hx * 0.84, lidFrontY + tuckLen * tuckDirY, lidFrontZ + tuckLen * tuckDirZ],
-        [-hx * 0.84, lidFrontY + tuckLen * tuckDirY, lidFrontZ + tuckLen * tuckDirZ],
+        [-hx * 0.92, lidFrontY, lidFrontZ - mTuckInset],
+        [hx * 0.92, lidFrontY, lidFrontZ - mTuckInset],
+        [hx * 0.84, lidFrontY + tuckLen * tuckDirY, lidFrontZ - mTuckInset + tuckLen * tuckDirZ],
+        [-hx * 0.84, lidFrontY + tuckLen * tuckDirY, lidFrontZ - mTuckInset + tuckLen * tuckDirZ],
       ],
       creaseEdge: [
-        [-hx * 0.92, lidFrontY, lidFrontZ],
-        [hx * 0.92, lidFrontY, lidFrontZ],
+        [-hx * 0.92, lidFrontY, lidFrontZ - mTuckInset],
+        [hx * 0.92, lidFrontY, lidFrontZ - mTuckInset],
       ],
+      isInterior: tuckT > 0.35,
+      zBias: tuckT > 0.25 ? -16 : 0,
     });
     // Left & Right Mailer Lid Dust Wings (attached to lid plane, folding inward perpendicular to lid)
     const wingH = Math.min(h * 0.72, 24);
@@ -799,9 +802,9 @@ function FoldPreview3D({
       zBias: -14,
     });
 
-    // Top Tuck Lid (hinges UP and OVER from Back wall) + Curved Tuck Tongue
-    const lidDirY = Math.sin(wallA + flapA * 0.96);
-    const lidDirZ = -Math.cos(wallA + flapA * 0.96);
+    // Top Tuck Lid (hinges UP and OVER from Back wall, flush at 100%) + Interior Tuck Tongue
+    const lidDirY = Math.sin(wallA + flapA);
+    const lidDirZ = -Math.cos(wallA + flapA);
     const lidEndY = by + w * lidDirY;
     const lidEndZ = bz + w * lidDirZ;
     faces.push({
@@ -817,17 +820,20 @@ function FoldPreview3D({
       zBias: 14,
     });
     const tongueLen = Math.min(18, h * 0.16);
-    const tDirY = Math.sin(wallA + flapA * 0.96 + tuckA * 0.95);
-    const tDirZ = -Math.cos(wallA + flapA * 0.96 + tuckA * 0.95);
+    const tDirY = Math.sin(wallA + flapA + tuckA);
+    const tDirZ = -Math.cos(wallA + flapA + tuckA);
+    const cTuckInset = tuckT * 2.0;
     faces.push({
       id: `${style}-top-tongue`,
       pts: [
-        [-hx * 0.94, lidEndY, lidEndZ],
-        [hx * 0.94, lidEndY, lidEndZ],
-        [hx * 0.82, lidEndY + tongueLen * tDirY, lidEndZ + tongueLen * tDirZ],
-        [-hx * 0.82, lidEndY + tongueLen * tDirY, lidEndZ + tongueLen * tDirZ],
+        [-hx * 0.94, lidEndY, lidEndZ - cTuckInset],
+        [hx * 0.94, lidEndY, lidEndZ - cTuckInset],
+        [hx * 0.82, lidEndY + tongueLen * tDirY, lidEndZ - cTuckInset + tongueLen * tDirZ],
+        [-hx * 0.82, lidEndY + tongueLen * tDirY, lidEndZ - cTuckInset + tongueLen * tDirZ],
       ],
-      creaseEdge: [[-hx * 0.94, lidEndY, lidEndZ], [hx * 0.94, lidEndY, lidEndZ]],
+      creaseEdge: [[-hx * 0.94, lidEndY, lidEndZ - cTuckInset], [hx * 0.94, lidEndY, lidEndZ - cTuckInset]],
+      isInterior: tuckT > 0.35,
+      zBias: tuckT > 0.25 ? -16 : 0,
     });
   }
 
