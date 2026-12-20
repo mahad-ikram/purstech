@@ -5,6 +5,7 @@ import ClarityGuard from "@/components/ClarityGuard";
 import AdSenseScript from "@/components/AdSenseScript";
 import PursTechAiAssistant from "@/components/PursTechAiAssistant";
 import WebMcpRegistrar from "@/components/WebMcpRegistrar";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -283,6 +284,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PursTechAiAssistant />
         <WebMcpRegistrar />
         <ClarityGuard />
+        <SpeedInsights />
       </body>
     </html>
   );
