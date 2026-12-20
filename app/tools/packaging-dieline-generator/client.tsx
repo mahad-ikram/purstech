@@ -461,10 +461,10 @@ function FoldPreview3D({
         [hx, y0, hz],
       ],
     });
-    // Hinged Top Lid (leaves slightly cracked open at 92% so user sees the mailer lip!)
+    // Hinged Top Lid (arches cleanly UP and OVER from rear spine to front wall)
     const lidOpenA = flapA * 0.94;
-    const lidDirY = Math.cos(wallA + lidOpenA);
-    const lidDirZ = Math.sin(wallA + lidOpenA);
+    const lidDirY = Math.sin(wallA + lidOpenA);
+    const lidDirZ = -Math.cos(wallA + lidOpenA);
     const lidFrontY = by + w * lidDirY;
     const lidFrontZ = bz + w * lidDirZ;
     faces.push({
@@ -481,10 +481,10 @@ function FoldPreview3D({
       ],
       tintBoost: 1.06,
     });
-    // Front tuck-in flap on the mailer lid
+    // Front tuck-in flap on the mailer lid (folds downward into front slot)
     const tuckLen = Math.min(h * 0.78, 28);
-    const tuckDirY = Math.cos(wallA + lidOpenA + tuckA * 0.95);
-    const tuckDirZ = Math.sin(wallA + lidOpenA + tuckA * 0.95);
+    const tuckDirY = Math.sin(wallA + lidOpenA + tuckA * 0.95);
+    const tuckDirZ = -Math.cos(wallA + lidOpenA + tuckA * 0.95);
     faces.push({
       id: "mailer-tuck-flap",
       pts: [
@@ -498,17 +498,19 @@ function FoldPreview3D({
         [hx * 0.92, lidFrontY, lidFrontZ],
       ],
     });
-    // Left & Right Mailer Lid Dust Wings (signature FEFCO 0427 feature!)
+    // Left & Right Mailer Lid Dust Wings (attached to lid plane, folding inward perpendicular to lid)
     const wingH = Math.min(h * 0.72, 24);
-    const wingDropY = -wingH * Math.sin(tuckA * 0.92);
+    const wingIn = wingH * Math.sin(tuckA * 0.92);
     const wingOut = wingH * Math.cos(tuckA * 0.92);
+    const wingDY = wingIn * (-lidDirZ);
+    const wingDZ = wingIn * lidDirY;
     faces.push({
       id: "mailer-wing-left",
       pts: [
         [-hx, by, bz],
         [-hx, lidFrontY, lidFrontZ],
-        [-hx - wingOut, lidFrontY + wingDropY, lidFrontZ - w * 0.08],
-        [-hx - wingOut, by + wingDropY, bz + w * 0.08],
+        [-hx - wingOut, lidFrontY + wingDY, lidFrontZ + wingDZ],
+        [-hx - wingOut, by + wingDY, bz + wingDZ],
       ],
       creaseEdge: [
         [-hx, by, bz],
@@ -520,8 +522,8 @@ function FoldPreview3D({
       pts: [
         [hx, by, bz],
         [hx, lidFrontY, lidFrontZ],
-        [hx + wingOut, lidFrontY + wingDropY, lidFrontZ - w * 0.08],
-        [hx + wingOut, by + wingDropY, bz + w * 0.08],
+        [hx + wingOut, lidFrontY + wingDY, lidFrontZ + wingDZ],
+        [hx + wingOut, by + wingDY, bz + wingDZ],
       ],
       creaseEdge: [
         [hx, by, bz],
@@ -589,16 +591,18 @@ function FoldPreview3D({
       creaseEdge: [[hx, y0, -hz], [hx, y0, hz]],
     });
 
-    // 2 Inner Minor Top Flaps (from Left & Right walls, fold in first)
+    // 2 Inner Minor Top Flaps (hinge continuously with Left & Right walls from 0% flat to 90° closed)
     const minorLen = Math.min(w * 0.45, l * 0.38);
     const minorA = Math.min(1, flapT * 1.15) * (Math.PI / 2);
+    const minorDX = minorLen * Math.cos(wallA + minorA);
+    const minorDY = minorLen * Math.sin(wallA + minorA);
     faces.push({
       id: "rsc-top-minor-l",
       pts: [
         [lx, ly, -hz * 0.96],
         [lx, ly, hz * 0.96],
-        [lx + minorLen * Math.sin(minorA), ly + minorLen * Math.cos(minorA), hz * 0.96],
-        [lx + minorLen * Math.sin(minorA), ly + minorLen * Math.cos(minorA), -hz * 0.96],
+        [lx - minorDX, ly + minorDY, hz * 0.96],
+        [lx - minorDX, ly + minorDY, -hz * 0.96],
       ],
       creaseEdge: [[lx, ly, -hz * 0.96], [lx, ly, hz * 0.96]],
     });
@@ -607,8 +611,8 @@ function FoldPreview3D({
       pts: [
         [rx, ry, -hz * 0.96],
         [rx, ry, hz * 0.96],
-        [rx - minorLen * Math.sin(minorA), ry + minorLen * Math.cos(minorA), hz * 0.96],
-        [rx - minorLen * Math.sin(minorA), ry + minorLen * Math.cos(minorA), -hz * 0.96],
+        [rx + minorDX, ry + minorDY, hz * 0.96],
+        [rx + minorDX, ry + minorDY, -hz * 0.96],
       ],
       creaseEdge: [[rx, ry, -hz * 0.96], [rx, ry, hz * 0.96]],
     });
@@ -616,8 +620,8 @@ function FoldPreview3D({
     // 2 Outer Major Top Flaps (from Front & Back walls, meet at center seam!)
     const majorLen = w * 0.49;
     const majorA = flapA * 0.96;
-    const backDirY = Math.cos(wallA + majorA);
-    const backDirZ = Math.sin(wallA + majorA);
+    const backDirY = Math.sin(wallA + majorA);
+    const backDirZ = -Math.cos(wallA + majorA);
     faces.push({
       id: "rsc-top-major-back",
       pts: [
@@ -629,8 +633,8 @@ function FoldPreview3D({
       creaseEdge: [[-hx, by, bz], [hx, by, bz]],
       tintBoost: 1.05,
     });
-    const frontDirY = Math.cos(wallA + majorA);
-    const frontDirZ = -Math.sin(wallA + majorA);
+    const frontDirY = Math.sin(wallA + majorA);
+    const frontDirZ = Math.cos(wallA + majorA);
     faces.push({
       id: "rsc-top-major-front",
       pts: [
@@ -759,16 +763,18 @@ function FoldPreview3D({
       creaseEdge: [[-hx, y0, hz], [hx, y0, hz]],
     });
 
-    // Top Dust Ears (Left & Right) — fold inward before top tuck lid closes!
+    // Top Dust Ears (Left & Right) — lie flat at 0% and hinge continuously inward before top tuck lid closes
     const dustLen = Math.min(w * 0.42, l * 0.36);
     const dustA = Math.min(1, flapT * 1.2) * (Math.PI / 2);
+    const dustDX = dustLen * Math.cos(wallA + dustA);
+    const dustDY = dustLen * Math.sin(wallA + dustA);
     faces.push({
       id: `${style}-dust-l`,
       pts: [
         [lx, ly, -hz * 0.92],
         [lx, ly, hz * 0.92],
-        [lx + dustLen * Math.sin(dustA), ly + dustLen * Math.cos(dustA), hz * 0.68],
-        [lx + dustLen * Math.sin(dustA), ly + dustLen * Math.cos(dustA), -hz * 0.68],
+        [lx - dustDX, ly + dustDY, hz * 0.68],
+        [lx - dustDX, ly + dustDY, -hz * 0.68],
       ],
       creaseEdge: [[lx, ly, -hz * 0.92], [lx, ly, hz * 0.92]],
     });
@@ -777,15 +783,15 @@ function FoldPreview3D({
       pts: [
         [rx, ry, -hz * 0.92],
         [rx, ry, hz * 0.92],
-        [rx - dustLen * Math.sin(dustA), ry + dustLen * Math.cos(dustA), hz * 0.68],
-        [rx - dustLen * Math.sin(dustA), ry + dustLen * Math.cos(dustA), -hz * 0.68],
+        [rx + dustDX, ry + dustDY, hz * 0.68],
+        [rx + dustDX, ry + dustDY, -hz * 0.68],
       ],
       creaseEdge: [[rx, ry, -hz * 0.92], [rx, ry, hz * 0.92]],
     });
 
-    // Top Tuck Lid (hinges from Back wall) + Curved Tuck Tongue
-    const lidDirY = Math.cos(wallA + flapA * 0.96);
-    const lidDirZ = Math.sin(wallA + flapA * 0.96);
+    // Top Tuck Lid (hinges UP and OVER from Back wall) + Curved Tuck Tongue
+    const lidDirY = Math.sin(wallA + flapA * 0.96);
+    const lidDirZ = -Math.cos(wallA + flapA * 0.96);
     const lidEndY = by + w * lidDirY;
     const lidEndZ = bz + w * lidDirZ;
     faces.push({
@@ -800,8 +806,8 @@ function FoldPreview3D({
       tintBoost: 1.06,
     });
     const tongueLen = Math.min(18, h * 0.16);
-    const tDirY = Math.cos(wallA + flapA * 0.96 + tuckA * 0.95);
-    const tDirZ = Math.sin(wallA + flapA * 0.96 + tuckA * 0.95);
+    const tDirY = Math.sin(wallA + flapA * 0.96 + tuckA * 0.95);
+    const tDirZ = -Math.cos(wallA + flapA * 0.96 + tuckA * 0.95);
     faces.push({
       id: `${style}-top-tongue`,
       pts: [
@@ -1586,7 +1592,7 @@ export default function PackagingDielineClient({ children }: { children?: React.
                       creaseColor={creaseColor}
                     />
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2">
+                  <div className="flex flex-wrap items-center gap-2 bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
