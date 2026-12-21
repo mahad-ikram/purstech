@@ -102,10 +102,11 @@ def call_llm_json(prompt: str) -> dict[str, Any]:
         except Exception as e:
             print(f"[WARN] Groq R&D error: {e}")
     if GEMINI_API_KEY:
-        for gm in ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"):
+        for gm in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
             try:
                 r = requests.post(
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent?key={GEMINI_API_KEY}",
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent",
+                    headers={"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"},
                     json={"contents": [{"parts": [{"text": prompt}]}]},
                     timeout=35,
                 )

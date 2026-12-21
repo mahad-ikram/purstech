@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase";
 export const dynamic = "force-dynamic";
 
 const VALID_MODES = ["smart_window", "full_autopilot", "manual_gate"] as const;
-const VALID_TEMPLATES = ["cinema_v2", "agency_v7"] as const;
+const VALID_TEMPLATES = ["cinema_v2", "agency_v7", "spotlight_v3"] as const;
 const VALID_ARCS = ["show_first", "hook_proof", "speed_run", "problem_bridge"] as const;
 const VALID_LIGHTING = [
   "violet_top_cyan_bot",
@@ -434,12 +434,12 @@ async function generatePlanWithGemini(args: {
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${
+        process.env.GEMINI_TEXT_MODEL || "gemini-2.5-flash"
+      }:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: "application/json", temperature: 0.75 },

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AdminDataTable from "@/components/admin/AdminDataTable";
 import GeminiDirectorStudio from "@/components/admin/GeminiDirectorStudio";
+import SpotlightV3Studio from "@/components/admin/SpotlightV3Studio";
 
-type StudioTab = "archive" | "director" | "launch";
+type StudioTab = "archive" | "spotlight" | "director" | "launch";
 type ChannelFilter = "all" | "cinema_v2" | "youtube" | "linkedin" | "launch" | "blog_media";
 
 interface UgcRow {
@@ -46,8 +47,8 @@ interface CinemaStoryboardRow {
   status: string;
   arc_id: string;
   ratios: string;
-  youtube_template?: "cinema_v2" | "agency_v7";
-  linkedin_template?: "cinema_v2" | "agency_v7";
+  youtube_template?: "cinema_v2" | "agency_v7" | "spotlight_v3";
+  linkedin_template?: "cinema_v2" | "agency_v7" | "spotlight_v3";
   drive_url?: string | null;
   youtube_title?: string;
   youtube_cta?: string;
@@ -301,8 +302,8 @@ export default function AdminCreativePage() {
       )
       .map((r) => {
         const matches: Array<"cinema_v2" | "youtube" | "linkedin"> = ["cinema_v2"];
-        if (r.youtube_template === "cinema_v2") matches.push("youtube");
-        if (r.linkedin_template === "cinema_v2") matches.push("linkedin");
+        if (r.youtube_template === "cinema_v2" || r.youtube_template === "spotlight_v3") matches.push("youtube");
+        if (r.linkedin_template === "cinema_v2" || r.linkedin_template === "spotlight_v3") matches.push("linkedin");
         return {
           id: `cv2-${r.id}`,
           channel: "cinema_v2",
@@ -406,6 +407,17 @@ export default function AdminCreativePage() {
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab("spotlight")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                activeTab === "spotlight"
+                  ? "bg-gradient-to-r from-[#6C3AFF] to-[#00D4FF] text-white shadow-md"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              ⚡ Spotlight v3 + Long-Form
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab("director")}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
                 activeTab === "director"
@@ -449,6 +461,9 @@ export default function AdminCreativePage() {
           ⚠️ {errorMsg}
         </div>
       )}
+
+      {/* WORKSPACE 0: SPOTLIGHT V3 + LONG-FORM STUDIO */}
+      {activeTab === "spotlight" && <SpotlightV3Studio onDispatched={fetchAll} />}
 
       {/* WORKSPACE 1: AI DIRECTOR STUDIO */}
       {activeTab === "director" && <GeminiDirectorStudio onDispatched={fetchAll} />}

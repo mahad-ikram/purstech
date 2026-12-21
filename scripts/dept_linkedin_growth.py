@@ -286,7 +286,7 @@ def fetch_high_intent_signals() -> list[str]:
     return [r["query"] for r in rows if r.get("query")]
 
 
-def find_unposted_queued_video(tools: list[dict[str, str]]) -> tuple[dict[str, Any], dict[str, str]] | None:
+def find_unposted_queued_video(tools: list[dict[str, str]], want_long: bool = False) -> tuple[dict[str, Any], dict[str, str]] | None:
     """
     Finds an unposted MP4 for Tue/Thu LinkedIn video slots:
       1) Checks Gemini-directed `cinema_storyboards` (status=rendered, linkedin_template=cinema_v2) FIRST.
@@ -296,8 +296,34 @@ def find_unposted_queued_video(tools: list[dict[str, str]]) -> tuple[dict[str, A
     posted_slugs = {r["tool_slug"] for r in posted if r.get("tool_slug")}
     tool_map = {t["slug"]: t for t in tools}
 
+    # Respect admin panel default_linkedin_template ('auto', 'spotlight_v3', 'cinema_v2', 'agency_v7')
+    pref_engine = "spotlight_v3" if want_long else "auto"
+    if not want_long:
+        cfg_rows = sb_get("cinema_director_settings?id=eq.default&select=default_linkedin_template&limit=1")
+        if cfg_rows and cfg_rows[0].get("default_linkedin_template"):
+            pref_engine = str(cfg_rows[0]["default_linkedin_template"]).strip()
+
+    # 0) Spotlight v3 renders (supports both short 1x1 and long_video 16x9)
+    if pref_engine in ("auto", "spotlight_v3"):
+        sp_filter = "&video_format=eq.long" if want_long else ""
+        sp_vids = sb_get(
+            "cinema_storyboards?status=eq.rendered&linkedin_template=eq.spotlight_v3"
+            f"&drive_url=not.is.null{sp_filter}&order=created_at.desc&limit=10&select=*"
+        )
+        for sv in (sp_vids or []):
+            slug = sv.get("tool_slug", "")
+            if slug and slug not in posted_slugs and sv.get("drive_url"):
+                tool = tool_map.get(
+                    slug,
+                    {"slug": slug, "name": sv.get("tool_name") or slug.replace("-", " ").title(), "category": "utility", "description": ""},
+                )
+                print(f"[VIDEO ROTATION] Using Spotlight v3 ({'long' if want_long else 'short'}) -> tool={slug}")
+                return sv, tool
+        if want_long or pref_engine == "spotlight_v3":
+            return None
+
     # 1) Priority: Cinema v2 1x1 renders from cinema_storyboards
-    c_vids = sb_get(
+    c_vids = [] if pref_engine == 'agency_v7' else sb_get(
         "cinema_storyboards?status=eq.rendered&linkedin_template=eq.cinema_v2"
         "&drive_url=not.is.null&order=created_at.desc&limit=10&select=*"
     )
@@ -376,9 +402,10 @@ def choose_daily_plan(
     """Returns (format, community, hook_style, tool_dict, queued_video_row_or_None)."""
     weekday = dt.datetime.now(dt.timezone.utc).weekday()  # 0=Mon .. 6=Sun
 
-    want_video = format_override == "video" or (format_override == "auto" and weekday in (1, 3))
+    want_long = format_override == "long_video"
+    want_video = want_long or format_override == "video" or (format_override == "auto" and weekday in (1, 3))
     if want_video:
-        vid_match = find_unposted_queued_video(tools)
+        vid_match = find_unposted_queued_video(tools, want_long=want_long)
         if vid_match:
             vid_row, vid_tool = vid_match
             comm = community_override if (community_override != "auto" and community_override in COMMUNITIES) else infer_community_for_tool(vid_tool)
@@ -852,7 +879,7 @@ INPUT JSON:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="PursTech Autonomous LinkedIn Growth Engine (Hardened v2)")
-    parser.add_argument("--format", default="auto", choices=["auto", "carousel_pdf", "single_card", "video"])
+    parser.add_argument("--format", default="auto", choices=["auto", "carousel_pdf", "single_card", "video", "long_video"])
     parser.add_argument("--community", default="auto", choices=["auto", *COMMUNITIES.keys()])
     parser.add_argument("--dry-run", action="store_true", help="Generate & render locally without posting to LinkedIn or Supabase")
     parser.add_argument("--sample", action="store_true", help="Use deterministic sample content (no LLM API keys needed)")
@@ -893,12 +920,14 @@ def main() -> None:
                     folder_id = fm.group(1)
                     q = urllib.parse.quote(f"'{folder_id}' in parents and mimeType='video/mp4' and trashed=false")
                     req = urllib.request.Request(
-                        f"https://www.googleapis.com/drive/v3/files?q={q}&fields=files(id,name)&pageSize=10&supportsAllDrives=true&includeItemsFromAllDrives=true",
+                        f"https://www.googleapis.com/drive/v3/files?q={q}&fields=files(id,name,size)&pageSize=15&supportsAllDrives=true&includeItemsFromAllDrives=true",
                         headers={"Authorization": f"Bearer {tok}"},
                     )
                     with urllib.request.urlopen(req, timeout=20) as resp:
-                        files = json.loads(resp.read().decode("utf-8")).get("files", [])
-                    pick = next((x for x in files if "1x1" in x.get("name", "").lower()), files[0] if files else None)
+                        all_files = json.loads(resp.read().decode("utf-8")).get("files", [])
+                    files = [x for x in all_files if int(x.get("size") or 0) <= 250 * 1024 * 1024]
+                    prefer_ratio = "16x9" if (args.format == "long_video" or video_row.get("video_format") == "long") else "1x1"
+                    pick = next((x for x in files if prefer_ratio in x.get("name", "").lower()), files[0] if files else None)
                     if pick and pick.get("id"):
                         video_row = {**video_row, "drive_url": f"https://drive.google.com/file/d/{pick['id']}/view"}
                         print(f"[VIDEO ROTATION] Resolved 1x1 MP4 from Drive folder -> {pick.get('name')}")

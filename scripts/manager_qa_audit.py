@@ -141,11 +141,11 @@ def run_stage_b_llm(changed: list[str]) -> tuple[bool, str, str]:
 
     gem_key = os.environ.get("GEMINI_API_KEY", "")
     if gem_key:
-        model = "gemini-3.5-flash-lite"
+        model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-2.5-flash-lite").strip()
         req = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gem_key}",
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             data=json.dumps({"contents": [{"role": "user", "parts": [{"text": prompt}]}]}).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", "x-goog-api-key": gem_key},
             method="POST",
         )
         try:
@@ -154,7 +154,7 @@ def run_stage_b_llm(changed: list[str]) -> tuple[bool, str, str]:
             ok, summary = parse_verdict(raw)
             return ok, summary, model
         except Exception as e:
-            return True, f"Stage B LLM fallback skipped: {e}", "none"
+            return True, f"Stage B LLM fallback skipped: {type(e).__name__}", "none"
 
     return True, "Stage B skipped (no GROQ_API_KEY or GEMINI_API_KEY).", "none"
 
