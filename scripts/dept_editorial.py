@@ -33,6 +33,8 @@ from blog_creative_engine import build_youtube_embed_payload, generate_blog_crea
 
 Image.MAX_IMAGE_PIXELS = 40_000_000  # Block decompression bombs while allowing 4K photos
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
@@ -556,7 +558,7 @@ def call_llm_json(prompt: str, prefer: str = "gemini") -> dict[str, Any]:
         try:
             if prov == "groq" and GROQ_API_KEY:
                 r = requests.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
+                    "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)",
                     headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
                     json={
                         "model": "openai/gpt-oss-120b",
@@ -571,9 +573,9 @@ def call_llm_json(prompt: str, prefer: str = "gemini") -> dict[str, Any]:
                     if parsed:
                         return parsed
             elif prov == "gemini" and GEMINI_API_KEY:
-                for gm in ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"):
+                for gm in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
                     r = requests.post(
-                        f"https://generativelanguage.googleapis.com/v1beta/models/{gm}:generateContent",
+                        f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){gm}:generateContent",
                         headers={"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"},
                         json={"contents": [{"parts": [{"text": prompt}]}]},
                         timeout=45,
@@ -629,7 +631,6 @@ def safe_slug(raw: str, fallback: str, covered_slugs: set[str]) -> str:
         candidate = f"{base[:50]}-{n}"
         n += 1
     return candidate
-
 
 
 def _load_live_slugs() -> tuple[set[str], set[str]]:
@@ -845,13 +846,13 @@ def main() -> int:
             print("[DEDUP] No uncovered GSC queries and fallback topic already drafted. Exiting cleanly.")
             return 0
         target_kw = fallback_kw
-        target_page = "https://www.purstech.com/tools"
+        target_page = "[https://www.purstech.com/tools](https://www.purstech.com/tools)"
 
     print(f"[TARGET] Selected uncovered query: '{target_kw}' -> {target_page}")
     genai_pages = fetch_top_genai_pages()
     genai_hint = ", ".join(p.get("page_url", "") for p in genai_pages[:4]) or target_page
 
-    # PASS 1: Deep SEO + AEO + GEO + AIO Draft (Gemini 3.8 Flash)
+    # PASS 1: Deep SEO + AEO + GEO + AIO Draft (Gemini 2.5 Flash)
     draft_prompt = (
         f"Write a genuinely human, practical, non-fluffy technical guide for PursTech.com targeting the live Google Search Console query: '{target_kw}' "
         f"(linking naturally to {target_page} and top AI-cited pages: {genai_hint}).\n"
