@@ -15,6 +15,7 @@ on:
           - carousel_pdf
           - single_card
           - video
+          - long_video
       community_override:
         description: 'Target community override'
         required: false
@@ -38,6 +39,9 @@ on:
         required: false
         default: false
         type: boolean
+
+permissions:
+  contents: read
 
 concurrency:
   group: purstech-linkedin-growth
@@ -72,15 +76,19 @@ jobs:
           LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
           LINKEDIN_REFRESH_TOKEN: ${{ secrets.LINKEDIN_REFRESH_TOKEN }}
           LINKEDIN_ORG_URN: ${{ secrets.LINKEDIN_ORG_URN }}
+          INPUT_FORMAT: ${{ inputs.format_override || 'auto' }}
+          INPUT_COMMUNITY: ${{ inputs.community_override || 'auto' }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_FORCE: ${{ inputs.force }}
         run: |
-          ARGS="--format ${{ inputs.format_override || 'auto' }} --community ${{ inputs.community_override || 'auto' }}"
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
+          ARGS=(--format "$INPUT_FORMAT" --community "$INPUT_COMMUNITY")
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
           fi
-          if [ "${{ inputs.force }}" = "true" ]; then
-            ARGS="$ARGS --force"
+          if [ "$INPUT_FORCE" = "true" ]; then
+            ARGS+=(--force)
           fi
-          python3 scripts/dept_linkedin_growth.py $ARGS
+          python3 scripts/dept_linkedin_growth.py "${ARGS[@]}"
 
       - name: Upload Rendered LinkedIn Pack Artifact (30-Day Retention)
         uses: actions/upload-artifact@v4
