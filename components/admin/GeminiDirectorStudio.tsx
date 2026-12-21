@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 type ApprovalMode = "smart_window" | "full_autopilot" | "manual_gate";
-type VideoTemplate = "cinema_v2" | "agency_v7";
+type VideoTemplate = "spotlight_v3" | "cinema_v2" | "agency_v7";
 
 interface DirectorSettings {
   approval_mode: ApprovalMode;
@@ -571,7 +571,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
                 <div className="text-[10px] text-gray-400">9×16 vertical discovery cut</div>
               </div>
               <div className="inline-flex rounded-lg bg-[#0A0A14] p-0.5 border border-white/10">
-                {(["cinema_v2", "agency_v7"] as VideoTemplate[]).map((tpl) => (
+                {(["spotlight_v3", "cinema_v2", "agency_v7"] as VideoTemplate[]).map((tpl) => (
                   <button
                     key={tpl}
                     type="button"
@@ -582,7 +582,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
                         : "text-gray-400 hover:text-white"
                     }`}
                   >
-                    {tpl === "cinema_v2" ? "Cinema v2" : "Agency v7"}
+                    {tpl === "spotlight_v3" ? "Spotlight v3" : tpl === "cinema_v2" ? "Cinema v2" : "Agency v7"}
                   </button>
                 ))}
               </div>
@@ -594,7 +594,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
                 <div className="text-[10px] text-gray-400">1×1 square feed authority cut</div>
               </div>
               <div className="inline-flex rounded-lg bg-[#0A0A14] p-0.5 border border-white/10">
-                {(["cinema_v2", "agency_v7"] as VideoTemplate[]).map((tpl) => (
+                {(["spotlight_v3", "cinema_v2", "agency_v7"] as VideoTemplate[]).map((tpl) => (
                   <button
                     key={tpl}
                     type="button"
@@ -605,7 +605,7 @@ export default function GeminiDirectorStudio({ onDispatched }: Props) {
                         : "text-gray-400 hover:text-white"
                     }`}
                   >
-                    {tpl === "cinema_v2" ? "Cinema v2" : "Agency v7"}
+                    {tpl === "spotlight_v3" ? "Spotlight v3" : tpl === "cinema_v2" ? "Cinema v2" : "Agency v7"}
                   </button>
                 ))}
               </div>

@@ -69,6 +69,7 @@ const FORMAT_LABELS: Record<string, string> = {
   carousel_pdf: "6-Slide PDF Carousel",
   single_card: "1080×1080 Card",
   video: "Direct-Pitch Video",
+  long_video: "Long-Form Video (16:9)",
 };
 
 const RENEW_COMMAND = `LINKEDIN_CLIENT_ID="7750ssdip28rg9" LINKEDIN_CLIENT_SECRET="YOUR_PRIMARY_CLIENT_SECRET" python3 scripts/linkedin_oauth_helper.py`;
@@ -481,6 +482,7 @@ export default function AdminLinkedInPage() {
             <option value="carousel_pdf">6-Slide PDF Carousel</option>
             <option value="single_card">1080×1080 Single Card</option>
             <option value="video">Direct-Pitch Video</option>
+            <option value="long_video">Long-Form Video (16:9 · Spotlight v3)</option>
           </select>
 
           <select

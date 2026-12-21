@@ -50,6 +50,9 @@ interface CinemaStoryboardRow {
   youtube_template?: "cinema_v2" | "agency_v7" | "spotlight_v3";
   linkedin_template?: "cinema_v2" | "agency_v7" | "spotlight_v3";
   drive_url?: string | null;
+  youtube_url?: string | null;
+  video_format?: "short" | "long";
+  style_theme?: string | null;
   youtube_title?: string;
   youtube_cta?: string;
   linkedin_caption?: string;
@@ -308,11 +311,12 @@ export default function AdminCreativePage() {
           id: `cv2-${r.id}`,
           channel: "cinema_v2",
           matchesChannels: matches,
-          title: `${r.tool_name} (${r.arc_id})`,
+          title: r.linkedin_template === "spotlight_v3" ? `${r.tool_name} · ${r.style_theme || "Spotlight v3"}` : `${r.tool_name} (${r.arc_id})`,
           tool_slug: r.tool_slug,
-          formatLabel: `Cinema v2 · ${r.ratios || "9x16"}`,
+          formatLabel: r.linkedin_template === "spotlight_v3" ? `Spotlight v3 · ${r.video_format === "long" ? "Long 16:9" : r.ratios || "9x16,1x1,16x9"}` : `Cinema v2 · ${r.ratios || "9x16"}`,
           status: r.status,
           drive_url: r.drive_url,
+          yt_url: r.youtube_url,
           caption_text: r.linkedin_caption,
           first_comment_text: r.linkedin_first_comment,
           youtube_title: r.youtube_title,

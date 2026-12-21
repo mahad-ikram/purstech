@@ -12,7 +12,7 @@ const COMMUNITIES = [
   "security_privacy",
 ] as const;
 
-const ALLOWED_FORMATS = new Set(["auto", "carousel_pdf", "single_card", "video"]);
+const ALLOWED_FORMATS = new Set(["auto", "carousel_pdf", "single_card", "video", "long_video"]);
 const ALLOWED_COMMUNITIES = new Set(["auto", ...COMMUNITIES]);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
