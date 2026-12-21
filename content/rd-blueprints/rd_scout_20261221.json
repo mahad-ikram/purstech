@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-21T20:01:34.663761+00:00",
+  "existing_count": 80,
+  "ideas": [
+    {
+      "slug": "svg-optimizer",
+      "name": "SVG Optimizer & Cleaner",
+      "category": "Developer",
+      "target_keyword": "svg optimizer online",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Web developers constantly need to reduce SVG file size for faster page loads and better SEO; a zero\u2011cost client\u2011side optimizer attracts high\u2011paying advertisers in web\u2011dev and performance niches.",
+      "core_features": "Drag\u2011and\u2011drop SVG upload; lossless compression; remove metadata, comments, hidden layers; preview before/after; export optimized SVG; batch processing"
+    },
+    {
+      "slug": "color-palette-extractor",
+      "name": "Image Color Palette Extractor",
+      "category": "Creator/Image/Video",
+      "target_keyword": "extract color palette from image",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Designers and marketers search for quick color palette extraction for branding; client\u2011side processing ensures privacy and high engagement, driving premium ad rates from design tools and stock\u2011image services.",
+      "core_features": "Upload image or paste URL; generate up to 10 dominant colors; display HEX, RGB, HSL codes; copy to clipboard; export palette as CSS/JSON; adjust number of colors; live preview on image"
+    },
+    {
+      "slug": "pdf-annotator",
+      "name": "Online PDF Annotator & Highlighter",
+      "category": "PDF/File",
+      "target_keyword": "online PDF annotator free",
+      "estimated_rpm_tier": "medium-high",
+      "why_it_wins": "Professionals need to review PDFs without installing software; a fully client\u2011side annotator keeps data local, attracting high\u2011value ads from productivity and legal SaaS providers.",
+      "core_features": "Open PDF via drag\u2011drop; add text notes, highlights, shapes, drawings; sticky notes; page navigation thumbnails; save annotated PDF locally; dark mode; keyboard shortcuts"
+    }
+  ]
+}
