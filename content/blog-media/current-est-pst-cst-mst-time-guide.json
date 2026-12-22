@@ -2,8 +2,11 @@
   "slug": "current-est-pst-cst-mst-time-guide",
   "heroImage": "/blog/current-est-pst-cst-mst-time-guide.webp",
   "heroAlt": "Current EST, CST, MST & PST Times \u2014 US Time Zone Guide \u2014 PursTech visual guide",
-  "heroSource": "pixabay",
+  "heroSource": "in_house_ui",
+  "infographicImage": "/blog/current-est-pst-cst-mst-time-guide-guide.webp",
+  "infographicAlt": "Step-by-step workflow for Current EST, CST, MST & PST Times \u2014 US Time Zone Guide",
   "relatedToolSlug": "time-zone-converter",
+  "capturedToolSlug": "age-calculator",
   "videoEmbed": {
     "videoId": "ffzkbHcydI0",
     "ytUrl": "https://www.youtube.com/shorts/ffzkbHcydI0",
@@ -13,8 +16,6 @@
     "durationISO": "PT55S",
     "orientation": "9:16"
   },
-  "discoverScore": 85,
-  "updatedISO": "2026-12-19T20:07:52.897624+00:00",
-  "infographicImage": "/blog/current-est-pst-cst-mst-time-guide-guide.webp",
-  "infographicAlt": "Step-by-step workflow for Current EST, PST, CST & MST Time Guide (US Time Zones)"
+  "discoverScore": 100,
+  "updatedISO": "2026-12-22T15:09:46.173084+00:00"
 }
