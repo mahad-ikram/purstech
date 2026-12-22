@@ -7,7 +7,15 @@
   "infographicAlt": "Step-by-step workflow for QR Codes for Business: The Complete 2026 Guide",
   "relatedToolSlug": "qr-code-generator",
   "capturedToolSlug": "qr-code-generator",
-  "videoEmbed": null,
-  "discoverScore": 90,
-  "updatedISO": "2026-12-16T02:32:46.608568+00:00"
+  "videoEmbed": {
+    "videoId": "ItcPX5q9ugg",
+    "ytUrl": "https://www.youtube.com/shorts/ItcPX5q9ugg",
+    "title": "Free QR Code Generator: No Expiration & Instant Links Revealed!",
+    "thumbnailUrl": "https://i.ytimg.com/vi/ItcPX5q9ugg/hq2.jpg",
+    "uploadDateISO": "2026-12-17T15:34:03.569527+00:00",
+    "durationISO": "PT55S",
+    "orientation": "9:16"
+  },
+  "discoverScore": 100,
+  "updatedISO": "2026-12-22T15:08:13.802989+00:00"
 }
