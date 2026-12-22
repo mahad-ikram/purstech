@@ -2,8 +2,11 @@
   "slug": "best-free-json-csv-yaml-xml-converters",
   "heroImage": "/blog/best-free-json-csv-yaml-xml-converters.webp",
   "heroAlt": "6 Best Free JSON, CSV, YAML & XML Data Converters (100% Local) \u2014 PursTech visual guide",
-  "heroSource": "pixabay",
+  "heroSource": "in_house_ui",
+  "infographicImage": "/blog/best-free-json-csv-yaml-xml-converters-guide.webp",
+  "infographicAlt": "Step-by-step workflow for 6 Best Free JSON, CSV, YAML & XML Data Converters (100% Local)",
   "relatedToolSlug": "data-converter",
+  "capturedToolSlug": "data-converter",
   "videoEmbed": {
     "videoId": "7T0VfSXgZyA",
     "ytUrl": "https://www.youtube.com/shorts/7T0VfSXgZyA",
@@ -13,8 +16,6 @@
     "durationISO": "PT55S",
     "orientation": "9:16"
   },
-  "discoverScore": 85,
-  "updatedISO": "2026-12-19T20:07:52.897624+00:00",
-  "infographicImage": "/blog/best-free-json-csv-yaml-xml-converters-guide.webp",
-  "infographicAlt": "Step-by-step workflow for Best Free JSON, CSV, YAML & XML Converters Online"
+  "discoverScore": 100,
+  "updatedISO": "2026-12-20T12:45:43.680714+00:00"
 }
