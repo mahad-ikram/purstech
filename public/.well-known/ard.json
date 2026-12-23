@@ -1,4 +1,6 @@
 {
+  "specVersion": "1.0",
+  "host": "www.purstech.com",
   "entries": [
     {
       "identifier": "urn:air:purstech:mcp:tools-server",
