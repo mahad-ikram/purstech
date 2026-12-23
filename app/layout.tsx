@@ -94,7 +94,8 @@ export const metadata: Metadata = {
       "PDF tools (compressor, merger, splitter, PDF to Word, Word to PDF), " +
       "finance tools (loan calculator, mortgage calculator, compound interest, currency converter), " +
       "security tools (password generator, SSL checker, IP lookup), " +
-      "AI tools (grammar checker, readability checker). " +
+      "AI tools (grammar checker, readability checker), " +
+      "print & packaging tools (packaging dieline generator, CMYK to Pantone converter, Amazon FNSKU & GS1 2D barcodes, prepress QC, nutrition labels). " +
       "All tools are free, require no login, have no usage limits and run entirely in the browser.",
   },
 };
@@ -267,7 +268,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="dns-prefetch" href="https://fundingchoicesmessages.google.com" />
 
         {/* LLM discovery */}
-        <meta name="category"       content="Online Tools, Utilities, Developer Tools, SEO Tools, PDF Tools, AI Writing Tools" />
+        <meta name="category"       content="Online Tools, Utilities, Print & Packaging Tools, Developer Tools, SEO Tools, PDF Tools, AI Writing Tools" />
+        <link rel="ard" href="https://www.purstech.com/.well-known/ard.json" />
+        {process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN?.trim() ? (
+          <meta httpEquiv="origin-trial" content={process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN.trim()} />
+        ) : null}
         <meta name="classification" content="Free Online Tool Platform" />
         <meta name="coverage"       content="Worldwide" />
         <meta name="target"         content="all" />

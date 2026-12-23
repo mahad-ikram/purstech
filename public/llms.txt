@@ -14,7 +14,7 @@ No account or login required for any tool. All file processing (PDF, image, OCR)
 - [About](https://www.purstech.com/about)
 - [Contact](https://www.purstech.com/contact)
 
-## Categories (9 — 76 live tools total)
+## Categories (9 — 80 live tools total)
 
 - [Text Tools](https://www.purstech.com/categories/text): text counters, converters, diff & speech utilities
 - [Image Tools](https://www.purstech.com/categories/image): compression, resizing, OCR, EXIF, upscaling & AI background removal
@@ -26,7 +26,7 @@ No account or login required for any tool. All file processing (PDF, image, OCR)
 - [PDF Tools](https://www.purstech.com/categories/pdf): merge, split, compress, sign, organize & convert PDFs locally
 - [Print & Packaging Tools](https://www.purstech.com/categories/print): Amazon FBA barcodes, GS1/UPC label sheets, TAC ink heatmaps & prepress QC
 
-## All 76 live tools
+## All 80 live tools
 
 ### Text Tools (5)
 - [Word Counter](https://www.purstech.com/tools/word-counter): Count words, characters, sentences, paragraphs, reading time and keyword frequency.
@@ -290,7 +290,10 @@ All tools listed above are:
 - Founded:        2025
 
 
-## AI Agent & Tool Protocols (MCP v1.1.0 + A2A v1.1.0 + WebMCP)
+## AI Agent & Tool Protocols (ARD v0.91 + MCP v1.3.0 + A2A v1.3.0 + WebMCP)
+
+- **ARD Manifest (v0.91):** https://www.purstech.com/.well-known/ard.json
+- **MCP Server Card (SEP-2127):** https://www.purstech.com/.well-known/mcp/server-card.json
 - Remote MCP Server (Model Context Protocol, JSON-RPC 2.0): https://www.purstech.com/api/mcp
   - Supported MCP methods: initialize, notifications/*, ping, tools/list, tools/call
   - Executable MCP tools (6): find_purstech_tool, ask_purstech_guide, calculate_percentage, format_json, convert_timezone, parse_cron

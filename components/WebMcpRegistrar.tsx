@@ -6,11 +6,11 @@ interface WebMcpToolDefinition {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
-  annotations?: { readOnlyHint?: boolean };
+  annotations?: { readOnlyHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean };
   execute: (args: unknown) => Promise<{ content: Array<{ type: "text"; text: string }> }>;
 }
 
-interface NavigatorModelContext {
+interface ModelContextLike {
   registerTool?: (tool: WebMcpToolDefinition, options?: { signal?: AbortSignal }) => unknown;
   unregisterTool?: (name: string) => unknown;
 }
@@ -41,10 +41,21 @@ function textResponse(text: string) {
   return { content: [{ type: "text" as const, text }] };
 }
 
+function resolveModelContext(): ModelContextLike | undefined {
+  if (typeof document !== "undefined") {
+    const docMc = (document as Document & { modelContext?: ModelContextLike }).modelContext;
+    if (docMc && typeof docMc.registerTool === "function") return docMc;
+  }
+  if (typeof navigator !== "undefined") {
+    const navMc = (navigator as Navigator & { modelContext?: ModelContextLike }).modelContext;
+    if (navMc && typeof navMc.registerTool === "function") return navMc;
+  }
+  return undefined;
+}
+
 export default function WebMcpRegistrar() {
   useEffect(() => {
-    if (typeof navigator === "undefined") return;
-    const mc = (navigator as Navigator & { modelContext?: NavigatorModelContext }).modelContext;
+    const mc = resolveModelContext();
     if (!mc || typeof mc.registerTool !== "function") return;
 
     const controller = new AbortController();
@@ -55,8 +66,8 @@ export default function WebMcpRegistrar() {
       {
         name: "purstech_find_tool",
         description:
-          "Search PursTech's 76+ free browser-based utilities (AI image editing, SynthID/C2PA watermark removal, PDF tools, AdSense auditing, SEO, and developer tools) and return direct URLs.",
-        annotations: { readOnlyHint: true },
+          "Search PursTech's 80+ free browser-based utilities across 9 categories (Print & Packaging dielines, Pantone/CMYK, Amazon/GS1 barcodes, prepress QC, AI image editing, SynthID/C2PA removal, PDF, AdSense, SEO, and developer tools) and return direct URLs.",
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           additionalProperties: false,
@@ -97,7 +108,7 @@ export default function WebMcpRegistrar() {
               .slice(0, 5);
 
             if (matches.length === 0) {
-              return textResponse("Browse all 76+ free PursTech browser utilities at https://www.purstech.com/tools");
+              return textResponse("Browse all 80+ free PursTech browser utilities at https://www.purstech.com/tools");
             }
             return textResponse(
               matches
@@ -110,10 +121,173 @@ export default function WebMcpRegistrar() {
         },
       },
       {
+        name: "purstech_calculate_packaging_specs",
+        description:
+          "Compute deterministic folding-carton or corrugated box outer dimensions, estimated flat blank size, Bobst creasing matrix width, and B1/SRA3 press-sheet yield in millimeters.",
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            length_mm: { type: "number", minimum: 15, maximum: 1500, description: "Internal length L in mm." },
+            width_mm: { type: "number", minimum: 15, maximum: 1500, description: "Internal width W in mm." },
+            depth_mm: { type: "number", minimum: 15, maximum: 1500, description: "Internal depth/height H in mm." },
+            caliper_mm: { type: "number", minimum: 0.15, maximum: 6.0, description: "Board caliper in mm (default 0.40)." },
+            style: { type: "string", enum: ["rte", "ste", "autolock", "mailer", "rsc"], description: "Box style (default rte)." },
+          },
+          required: ["length_mm", "width_mm", "depth_mm"],
+        },
+        execute: async (rawArgs) => {
+          try {
+            const args = asPlainObject(rawArgs);
+            const L = args.length_mm;
+            const W = args.width_mm;
+            const H = args.depth_mm;
+            const cal = typeof args.caliper_mm === "number" ? args.caliper_mm : 0.4;
+            const style = typeof args.style === "string" ? args.style : "rte";
+            if (!["rte", "ste", "autolock", "mailer", "rsc"].includes(style)) {
+              return textResponse("Invalid style: use rte, ste, autolock, mailer, or rsc.");
+            }
+            if (
+              typeof L !== "number" || typeof W !== "number" || typeof H !== "number" ||
+              !Number.isFinite(L) || !Number.isFinite(W) || !Number.isFinite(H) || !Number.isFinite(cal) ||
+              L < 15 || L > 1500 || W < 15 || W > 1500 || H < 15 || H > 1500 || cal < 0.15 || cal > 6.0
+            ) {
+              return textResponse("Invalid dimensions: L/W/H must be 15–1500 mm and caliper 0.15–6.0 mm.");
+            }
+            const outerL = Number((L + 2 * cal).toFixed(2));
+            const outerW = Number((W + 2 * cal).toFixed(2));
+            const outerH = Number((H + 2 * cal).toFixed(2));
+            const glue = Math.max(12, Math.min(25, Math.round(W * 0.25)));
+            const tuck = Math.max(12, Math.min(25, Math.round(W * 0.28)));
+            const blankW = style === "mailer" ? L + 4 * H + 40 : 2 * L + 2 * W + glue;
+            const blankH = style === "mailer" ? 2 * W + 3 * H + 30 : style === "rsc" ? H + W : H + 2 * W + 2 * tuck;
+            const matrixChannel = Number((1.5 * cal + 0.71).toFixed(2));
+            const matrixHeight = Number(Math.max(0.3, cal).toFixed(2));
+            const fit = (sw: number, sh: number) => {
+              const a = Math.floor((sw - 20) / (blankW + 6)) * Math.floor((sh - 25) / (blankH + 6));
+              const b = Math.floor((sw - 20) / (blankH + 6)) * Math.floor((sh - 25) / (blankW + 6));
+              return Math.max(0, a, b);
+            };
+            return textResponse(
+              `Style: ${style.toUpperCase()} | Internal: ${L}×${W}×${H} mm | Caliper: ${cal} mm\n` +
+              `Outer Size: ${outerL}×${outerW}×${outerH} mm\n` +
+              `Est. Flat Blank: ${Math.round(blankW)}×${Math.round(blankH)} mm\n` +
+              `Bobst Creasing Matrix: ${matrixHeight}×${matrixChannel} mm\n` +
+              `Est. Yield: B1 (1000×700 mm) = ${fit(1000, 700)} up | SRA3 (450×320 mm) = ${fit(450, 320)} up\n` +
+              `Interactive 2D CAD & 3D Fold Studio: https://www.purstech.com/tools/packaging-dieline-generator`
+            );
+          } catch {
+            return textResponse("Unable to compute packaging specs.");
+          }
+        },
+      },
+      {
+        name: "purstech_convert_cmyk_to_rgb_hex",
+        description:
+          "Convert CMYK ink percentages (0–100) to sRGB and HEX while checking Total Area Coverage (TAC) press limits for coated (300%) and uncoated (240%) offset printing.",
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            c: { type: "number", minimum: 0, maximum: 100, description: "Cyan percentage (0–100)." },
+            m: { type: "number", minimum: 0, maximum: 100, description: "Magenta percentage (0–100)." },
+            y: { type: "number", minimum: 0, maximum: 100, description: "Yellow percentage (0–100)." },
+            k: { type: "number", minimum: 0, maximum: 100, description: "Key/Black percentage (0–100)." },
+          },
+          required: ["c", "m", "y", "k"],
+        },
+        execute: async (rawArgs) => {
+          try {
+            const args = asPlainObject(rawArgs);
+            const vals = [args.c, args.m, args.y, args.k];
+            if (vals.some((v) => typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 100)) {
+              return textResponse("Invalid CMYK values: c, m, y, k must each be finite numbers between 0 and 100.");
+            }
+            const [c, m, y, k] = vals as [number, number, number, number];
+            const r = Math.round(255 * (1 - c / 100) * (1 - k / 100));
+            const g = Math.round(255 * (1 - m / 100) * (1 - k / 100));
+            const b = Math.round(255 * (1 - y / 100) * (1 - k / 100));
+            const hex = `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+            const tac = Number((c + m + y + k).toFixed(1));
+            const tacStatus =
+              tac > 300
+                ? "EXCEEDS 300% coated offset limit (risk of set-off/smudging)"
+                : tac > 240
+                ? "OK for coated offset (<=300%), exceeds 240% uncoated/newsprint limit"
+                : "SAFE for both coated and uncoated stocks (<=240%)";
+            return textResponse(
+              `CMYK(${c}%, ${m}%, ${y}%, ${k}%) → RGB(${r}, ${g}, ${b}) | HEX ${hex}\n` +
+              `Total Area Coverage (TAC): ${tac}% — ${tacStatus}\n` +
+              `Match 5,145 Pantone D50 colors: https://www.purstech.com/tools/cmyk-pantone-converter`
+            );
+          } catch {
+            return textResponse("Unable to convert CMYK values.");
+          }
+        },
+      },
+      {
+        name: "purstech_calculate_print_bleed",
+        description:
+          "Calculate PDF BleedBox, TrimBox, SafeBox dimensions in mm, inches, PostScript points (pt), and print-ready pixel resolution at target DPI.",
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            trim_width_mm: { type: "number", minimum: 10, maximum: 5000, description: "Finished trim width in mm." },
+            trim_height_mm: { type: "number", minimum: 10, maximum: 5000, description: "Finished trim height in mm." },
+            bleed_mm: { type: "number", minimum: 0, maximum: 50, description: "Bleed per side in mm (default 3)." },
+            safe_margin_mm: { type: "number", minimum: 0, maximum: 50, description: "Inner safe margin per side in mm (default 3)." },
+            dpi: { type: "number", minimum: 72, maximum: 1200, description: "Output resolution in DPI (default 300)." },
+          },
+          required: ["trim_width_mm", "trim_height_mm"],
+        },
+        execute: async (rawArgs) => {
+          try {
+            const args = asPlainObject(rawArgs);
+            const tw = args.trim_width_mm;
+            const th = args.trim_height_mm;
+            const bleed = args.bleed_mm === undefined ? 3 : args.bleed_mm;
+            const safe = args.safe_margin_mm === undefined ? 3 : args.safe_margin_mm;
+            const dpi = args.dpi === undefined ? 300 : args.dpi;
+            if (
+              typeof tw !== "number" || typeof th !== "number" || typeof bleed !== "number" ||
+              typeof safe !== "number" || typeof dpi !== "number" ||
+              !Number.isFinite(tw) || !Number.isFinite(th) || !Number.isFinite(bleed) ||
+              !Number.isFinite(safe) || !Number.isFinite(dpi) ||
+              tw < 10 || tw > 5000 || th < 10 || th > 5000 || bleed < 0 || bleed > 50 || safe < 0 || safe > 50 || dpi < 72 || dpi > 1200
+            ) {
+              return textResponse("Invalid bleed parameters: check mm bounds and DPI (72–1200).");
+            }
+            if (2 * safe >= tw || 2 * safe >= th) {
+              return textResponse("Invalid safe_margin_mm: 2 × safe_margin_mm must be smaller than both trim dimensions.");
+            }
+            const bw = Number((tw + 2 * bleed).toFixed(2));
+            const bh = Number((th + 2 * bleed).toFixed(2));
+            const sw = Number(Math.max(0, tw - 2 * safe).toFixed(2));
+            const sh = Number(Math.max(0, th - 2 * safe).toFixed(2));
+            const ptW = Number(((bw / 25.4) * 72).toFixed(2));
+            const ptH = Number(((bh / 25.4) * 72).toFixed(2));
+            const pxW = Math.round((bw / 25.4) * dpi);
+            const pxH = Math.round((bh / 25.4) * dpi);
+            return textResponse(
+              `TrimBox: ${tw}×${th} mm | BleedBox (+${bleed} mm/side): ${bw}×${bh} mm (${ptW}×${ptH} pt)\n` +
+              `Safe Zone (-${safe} mm/side): ${sw}×${sh} mm\n` +
+              `Raster Size @ ${dpi} DPI: ${pxW}×${pxH} px\n` +
+              `Print & Packaging Suite: https://www.purstech.com/categories/print`
+            );
+          } catch {
+            return textResponse("Unable to calculate print bleed dimensions.");
+          }
+        },
+      },
+      {
         name: "purstech_calculate_percentage",
         description:
           "Deterministic browser-local percentage calculator supporting percent_of, percent_change, and percent_off.",
-        annotations: { readOnlyHint: true },
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           additionalProperties: false,
@@ -162,7 +336,7 @@ export default function WebMcpRegistrar() {
       {
         name: "purstech_format_json",
         description: "Validate and format or minify a JSON string locally in the browser (up to 32 KB, max depth 20).",
-        annotations: { readOnlyHint: true },
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           additionalProperties: false,

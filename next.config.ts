@@ -29,12 +29,23 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Content-Signal", value: "ai-train=yes, search=yes, ai-input=yes" },
+          { key: "Link", value: '<https://www.purstech.com/.well-known/ard.json>; rel="ard"' },
         ],
       },
       {
         source: "/ads.txt",
         headers: [
           { key: "Content-Type", value: "text/plain; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=3600, s-maxage=3600" },
+        ],
+      },
+      {
+        source: "/.well-known/:path*.json",
+        headers: [
+          { key: "Content-Type", value: "application/json; charset=utf-8" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Vary", value: "Origin" },
           { key: "Cache-Control", value: "public, max-age=3600, s-maxage=3600" },
         ],
       },

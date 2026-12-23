@@ -299,10 +299,10 @@ export default function PursTechAiAssistant() {
           role: 'assistant',
           text: matchedT.length
             ? `Here is the best tool on PursTech for your task: **${matchedT[0].name}**. Everything runs locally in your browser with zero file uploads.`
-            : 'You can explore all 76+ free browser tools below:',
+            : 'You can explore all 80+ free browser tools below:',
           matchedTools: matchedT.length
             ? matchedT
-            : [{ name: 'Browse All 76+ Tools', slug: '/tools', reason: 'Explore all 9 tool categories' }],
+            : [{ name: 'Browse All 80+ Tools', slug: '/tools', reason: 'Explore all 9 tool categories' }],
           matchedBlogs: matchedB
         }
       ]);
@@ -462,13 +462,24 @@ export default function PursTechAiAssistant() {
               e.preventDefault();
               handleSend();
             }}
+            {...({
+              toolname: "ask_purstech_ai",
+              tooldescription:
+                "Ask the PursTech AI assistant a technical question or find the right free browser-local tool across 80+ utilities.",
+            } as Record<string, string>)}
             className="flex items-center gap-2 border-t border-white/10 bg-[#13131F] p-2.5"
           >
             <input
               type="text"
+              name="question"
+              aria-label="Ask PursTech AI or search 80+ tools"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a question or search 76+ tools..."
+              placeholder="Ask a question or search 80+ tools..."
+              {...({
+                toolparamdescription:
+                  "User question or keyword describing the browser utility needed (e.g., packaging dieline, Pantone, PDF compress).",
+              } as Record<string, string>)}
               className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#0A0A14] px-3 py-2 text-xs text-white placeholder-gray-500 focus:border-[#6C3AFF] focus:outline-none"
             />
             <button

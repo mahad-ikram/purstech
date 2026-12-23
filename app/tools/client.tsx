@@ -293,16 +293,35 @@ export default function AllToolsClient({ children }: { children?: React.ReactNod
 
         {/* Search bar */}
         <div className="max-w-2xl mx-auto mb-7 min-w-0 w-full">
-          <div className="relative min-w-0 w-full">
+          <form
+            role="search"
+            onSubmit={e => e.preventDefault()}
+            {...({
+              toolname: "search_purstech_tools",
+              tooldescription:
+                "Filter PursTech's 80+ free browser-local utilities by keyword, category, or task.",
+            } as Record<string, string>)}
+            className="relative min-w-0 w-full"
+          >
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">🔍</span>
-            <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+            <input
+              type="text"
+              name="search"
+              aria-label="Search PursTech tools"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
               placeholder={`Search ${totalLive} tools — grammar checker, pdf compressor, regex tester…`}
-              className="w-full pl-12 pr-10 py-4 rounded-2xl bg-[#13131F] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#6C3AFF]/50 transition-all text-sm truncate" />
+              {...({
+                toolparamdescription:
+                  "Keyword or task to filter tools (e.g., dieline, pantone, barcode, pdf compressor, json).",
+              } as Record<string, string>)}
+              className="w-full pl-12 pr-10 py-4 rounded-2xl bg-[#13131F] border border-white/5 text-white placeholder-gray-600 focus:outline-none focus:border-[#6C3AFF]/50 transition-all text-sm truncate"
+            />
             {search && (
               <button type="button" onClick={() => setSearch("")}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600 hover:text-white transition-colors">✕</button>
             )}
-          </div>
+          </form>
         </div>
 
         {/* ✅ Category chips — sticky just under navbar, scroll target navigation */}

@@ -9,6 +9,14 @@ const MAX_NUM_ABS = 1e15;
 const IANA_TZ_RE = /^[A-Za-z][A-Za-z0-9_+-]{0,31}(?:\/[A-Za-z0-9_+-]{1,32}){0,2}$/;
 const ISO_DATE_RE =
   /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?([Zz]|[+-]\d{2}:?\d{2})?)?$/;
+const SUPPORTED_PROTOCOL_VERSIONS = new Set(['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']);
+
+function sanitizePromptArg(raw: unknown, maxLen: number, fallback: string): string {
+  if (typeof raw !== 'string') return fallback;
+  const cleaned = raw.replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+  return cleaned || fallback;
+}
+
 const ENCODER = new TextEncoder();
 const DECODER = new TextDecoder('utf-8', { fatal: false });
 
@@ -33,7 +41,8 @@ const MCP_TOOLS = [
   {
     name: 'find_purstech_tool',
     description:
-      'Search PursTech.com (78+ free, 100% browser-based, zero-upload tools for AI image editing, SynthID/C2PA watermark removal, PDF compression, AdSense auditing, SEO, and developer utilities) and return direct links.',
+      'Search PursTech.com (80+ free, 100% browser-based, zero-upload tools for AI image editing, SynthID/C2PA watermark removal, PDF compression, AdSense auditing, SEO, and developer utilities) and return direct links.',
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -52,6 +61,7 @@ const MCP_TOOLS = [
     name: 'ask_purstech_guide',
     description:
       'Retrieve verified technical guidance from PursTech on SynthID/C2PA watermarks, Google AdSense Low Value Content fixes, ONNX browser AI models, and photo restoration, with direct interactive tool links.',
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -67,9 +77,63 @@ const MCP_TOOLS = [
     },
   },
   {
+    name: 'calculate_packaging_specs',
+    description:
+      'Compute deterministic folding-carton or corrugated box outer dimensions, estimated flat blank size, Bobst creasing matrix width, and B1/SRA3 press-sheet yield in mm.',
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        length_mm: { type: 'number', minimum: 15, maximum: 1500, description: 'Internal length L in mm.' },
+        width_mm: { type: 'number', minimum: 15, maximum: 1500, description: 'Internal width W in mm.' },
+        depth_mm: { type: 'number', minimum: 15, maximum: 1500, description: 'Internal depth/height H in mm.' },
+        caliper_mm: { type: 'number', minimum: 0.15, maximum: 6.0, description: 'Board caliper in mm (default 0.40).' },
+        style: { type: 'string', enum: ['rte', 'ste', 'autolock', 'mailer', 'rsc'], description: 'Carton/box style (default rte).' },
+      },
+      required: ['length_mm', 'width_mm', 'depth_mm'],
+    },
+  },
+  {
+    name: 'convert_cmyk_to_rgb_hex',
+    description:
+      'Convert CMYK ink percentages (0–100) to sRGB and HEX while checking Total Area Coverage (TAC) offset press limits (300% coated / 240% uncoated).',
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        c: { type: 'number', minimum: 0, maximum: 100, description: 'Cyan percentage (0–100).' },
+        m: { type: 'number', minimum: 0, maximum: 100, description: 'Magenta percentage (0–100).' },
+        y: { type: 'number', minimum: 0, maximum: 100, description: 'Yellow percentage (0–100).' },
+        k: { type: 'number', minimum: 0, maximum: 100, description: 'Key/Black percentage (0–100).' },
+      },
+      required: ['c', 'm', 'y', 'k'],
+    },
+  },
+  {
+    name: 'calculate_print_bleed',
+    description:
+      'Calculate PDF BleedBox, TrimBox, SafeBox dimensions in mm, PostScript points (pt), and raster pixel resolution at target DPI (default 300 DPI).',
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        trim_width_mm: { type: 'number', minimum: 10, maximum: 5000, description: 'Finished trim width in mm.' },
+        trim_height_mm: { type: 'number', minimum: 10, maximum: 5000, description: 'Finished trim height in mm.' },
+        bleed_mm: { type: 'number', minimum: 0, maximum: 50, description: 'Bleed per side in mm (default 3).' },
+        safe_margin_mm: { type: 'number', minimum: 0, maximum: 50, description: 'Inner safe margin per side in mm (default 3).' },
+        dpi: { type: 'number', minimum: 72, maximum: 1200, description: 'Target print resolution in DPI (default 300).' },
+      },
+      required: ['trim_width_mm', 'trim_height_mm'],
+    },
+  },
+  {
     name: 'calculate_percentage',
     description:
       'Deterministic percentage calculator supporting percent_of, percent_change, and percent_off calculations.',
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -99,6 +163,7 @@ const MCP_TOOLS = [
     name: 'format_json',
     description:
       'Validate and pretty-print or minify a JSON string (up to 32 KB, max nesting depth 20).',
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -122,6 +187,7 @@ const MCP_TOOLS = [
     name: 'convert_timezone',
     description:
       'Convert an ISO-8601 timestamp into any valid IANA timezone (e.g., America/New_York, Asia/Karachi, UTC, Etc/GMT+5).',
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -146,6 +212,7 @@ const MCP_TOOLS = [
     name: 'parse_cron',
     description:
       'Validate and explain a standard 5-field Linux/GitHub Actions/Vercel cron expression or macro (@hourly, @daily, @weekly, @monthly, @yearly) in plain English.',
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -356,6 +423,45 @@ const CRON_MACROS = new Map<string, { expr: string; desc: string }>([
   ['@yearly', { expr: '0 0 1 1 *', desc: 'On January 1 at 00:00 UTC.' }],
 ]);
 
+const MCP_RESOURCES = [
+  {
+    uri: 'purstech://catalog/tools',
+    name: 'PursTech Full Tool Catalog (80+ Tools)',
+    description: 'Structured JSON index of all free, zero-upload browser utilities on PursTech.com.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'purstech://catalog/print-packaging',
+    name: 'PursTech Print & Packaging Studios',
+    description: 'Focused JSON catalog of CAD dieline, Pantone/CMYK, Amazon/GS1 barcode, nutrition, and prepress QC studios.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'purstech://specs/mcp-server-card',
+    name: 'PursTech MCP Server Card (SEP-2127)',
+    description: 'Machine-readable server capabilities, transport endpoint, and tool list.',
+    mimeType: 'application/json',
+  },
+];
+
+const MCP_PROMPTS = [
+  {
+    name: 'packaging_prepress_checklist',
+    description: 'Generate a shop-floor prepress & structural dieline QC checklist for a print packaging job.',
+    arguments: [
+      { name: 'box_style', description: 'Carton style (e.g., RTE, mailer, RSC, pouch)', required: false },
+      { name: 'stock', description: 'Board or flute stock (e.g., 350gsm SBS, E-flute)', required: false },
+    ],
+  },
+  {
+    name: 'find_privacy_tool',
+    description: 'Recommend the best zero-upload client-side browser tool on PursTech.com for a user task.',
+    arguments: [
+      { name: 'task', description: 'What the user wants to accomplish', required: true },
+    ],
+  },
+];
+
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
 }
@@ -364,10 +470,15 @@ export async function GET() {
   return NextResponse.json(
     {
       name: 'purstech-mcp-server',
-      version: '1.1.0',
+      version: '1.3.0',
       protocol: 'Model Context Protocol (JSON-RPC 2.0)',
       website: 'https://www.purstech.com',
+      serverCard: 'https://www.purstech.com/.well-known/mcp/server-card.json',
+      ardManifest: 'https://www.purstech.com/.well-known/ard.json',
+      llmsTxt: 'https://www.purstech.com/llms.txt',
       tools: MCP_TOOLS.map((t) => t.name),
+      resources: MCP_RESOURCES.map((r) => r.uri),
+      prompts: MCP_PROMPTS.map((p) => p.name),
     },
     { headers: GET_HEADERS }
   );
@@ -439,14 +550,16 @@ export async function POST(req: NextRequest) {
     }
 
     if (method === 'initialize') {
+      const reqVer = typeof params.protocolVersion === 'string' ? params.protocolVersion.trim() : '';
+      const negotiatedVersion = SUPPORTED_PROTOCOL_VERSIONS.has(reqVer) ? reqVer : '2025-06-18';
       return NextResponse.json(
         {
           jsonrpc: '2.0',
           id,
           result: {
-            protocolVersion: '2025-06-18',
-            capabilities: { tools: {} },
-            serverInfo: { name: 'purstech-mcp-server', version: '1.1.0' },
+            protocolVersion: negotiatedVersion,
+            capabilities: { tools: { listChanged: false }, resources: { subscribe: false, listChanged: false }, prompts: { listChanged: false } },
+            serverInfo: { name: 'purstech-mcp-server', version: '1.3.0' },
           },
         },
         { headers: POST_HEADERS }
@@ -456,6 +569,165 @@ export async function POST(req: NextRequest) {
     if (method === 'tools/list') {
       return NextResponse.json(
         { jsonrpc: '2.0', id, result: { tools: MCP_TOOLS } },
+        { headers: POST_HEADERS }
+      );
+    }
+
+    if (method === 'resources/list') {
+      return NextResponse.json(
+        { jsonrpc: '2.0', id, result: { resources: MCP_RESOURCES } },
+        { headers: POST_HEADERS }
+      );
+    }
+
+    if (method === 'resources/read') {
+      const uri = typeof params.uri === 'string' ? params.uri.trim().slice(0, 128) : '';
+      if (uri === 'purstech://catalog/tools') {
+        return NextResponse.json(
+          {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              contents: [{
+                uri,
+                mimeType: 'application/json',
+                text: JSON.stringify({
+                  website: 'https://www.purstech.com',
+                  total: PURSTECH_TOOL_CATALOG.length,
+                  tools: PURSTECH_TOOL_CATALOG.map((t) => ({
+                    name: t.name,
+                    slug: t.slug,
+                    category: t.category,
+                    url: `https://www.purstech.com/tools/${t.slug}`,
+                    description: t.description,
+                  })),
+                }),
+              }],
+            },
+          },
+          { headers: POST_HEADERS }
+        );
+      }
+      if (uri === 'purstech://catalog/print-packaging') {
+        const printTools = PURSTECH_TOOL_CATALOG.filter((t) =>
+          t.category.toLowerCase().includes('print') ||
+          /dieline|pantone|barcode|prepress|nutrition|gs1/i.test(t.slug)
+        );
+        return NextResponse.json(
+          {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              contents: [{
+                uri,
+                mimeType: 'application/json',
+                text: JSON.stringify({
+                  categoryUrl: 'https://www.purstech.com/categories/print',
+                  total: printTools.length,
+                  tools: printTools.map((t) => ({
+                    name: t.name,
+                    slug: t.slug,
+                    url: `https://www.purstech.com/tools/${t.slug}`,
+                    description: t.description,
+                  })),
+                }),
+              }],
+            },
+          },
+          { headers: POST_HEADERS }
+        );
+      }
+      if (uri === 'purstech://specs/mcp-server-card') {
+        return NextResponse.json(
+          {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              contents: [{
+                uri,
+                mimeType: 'application/json',
+                text: JSON.stringify({
+                  serverInfo: { name: 'purstech-mcp-server', version: '1.3.0', websiteUrl: 'https://www.purstech.com' },
+                  protocolVersion: '2025-06-18',
+                  transport: { type: 'streamable-http', endpoint: 'https://www.purstech.com/api/mcp' },
+                  authentication: { required: false, schemes: [] },
+                  tools: MCP_TOOLS.map((t) => t.name),
+                  resources: MCP_RESOURCES.map((r) => r.uri),
+                  prompts: MCP_PROMPTS.map((p) => p.name),
+                }),
+              }],
+            },
+          },
+          { headers: POST_HEADERS }
+        );
+      }
+      return NextResponse.json(
+        { jsonrpc: '2.0', id, error: { code: -32002, message: 'Resource not found' } },
+        { headers: POST_HEADERS }
+      );
+    }
+
+    if (method === 'prompts/list') {
+      return NextResponse.json(
+        { jsonrpc: '2.0', id, result: { prompts: MCP_PROMPTS } },
+        { headers: POST_HEADERS }
+      );
+    }
+
+    if (method === 'prompts/get') {
+      const promptName = typeof params.name === 'string' ? params.name.trim().slice(0, 64) : '';
+      const pArgs =
+        params.arguments && typeof params.arguments === 'object' && !Array.isArray(params.arguments)
+          ? (params.arguments as Record<string, unknown>)
+          : {};
+      if (promptName === 'packaging_prepress_checklist') {
+        const boxStyle = sanitizePromptArg(pArgs.box_style, 64, 'folding carton (RTE)');
+        const stock = sanitizePromptArg(pArgs.stock, 64, '350gsm SBS board');
+        return NextResponse.json(
+          {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              description: 'Shop-floor prepress & structural dieline checklist',
+              messages: [{
+                role: 'user',
+                content: {
+                  type: 'text',
+                  text:
+                    `Review a ${boxStyle} job on ${stock} before platemaking:\n` +
+                    `1. Structural Dieline & Bobst Matrix: verify cut/crease layers, grain direction, and 3D fold at https://www.purstech.com/tools/packaging-dieline-generator\n` +
+                    `2. Spot & Process Color: verify D50 CIELAB Pantone ΔE and CMYK builds at https://www.purstech.com/tools/cmyk-pantone-converter\n` +
+                    `3. Ink Limits & Registration: inspect TAC (<=300% coated / <=240% uncoated) at https://www.purstech.com/tools/prepress-qc-inspector\n` +
+                    `4. Barcodes: verify 100% scale physical mm FNSKU/UPC/GS1 2D quiet zones at https://www.purstech.com/tools/amazon-barcode-generator`,
+                },
+              }],
+            },
+          },
+          { headers: POST_HEADERS }
+        );
+      }
+      if (promptName === 'find_privacy_tool') {
+        const task = sanitizePromptArg(pArgs.task, 200, 'general browser utility');
+        return NextResponse.json(
+          {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              description: 'Match user task to a zero-upload PursTech browser utility',
+              messages: [{
+                role: 'user',
+                content: {
+                  type: 'text',
+                  text: `Use find_purstech_tool to recommend the best free, zero-upload, 100% browser-local tool on https://www.purstech.com for: ${task}`,
+                },
+              }],
+            },
+          },
+          { headers: POST_HEADERS }
+        );
+      }
+      return NextResponse.json(
+        { jsonrpc: '2.0', id, error: { code: -32602, message: 'Unknown prompt' } },
         { headers: POST_HEADERS }
       );
     }
@@ -497,8 +769,8 @@ export async function POST(req: NextRequest) {
                     `- **${m.tool.name}**: https://www.purstech.com/tools/${m.tool.slug} — ${m.tool.description}`
                 )
                 .join('\n') +
-              '\n\nAll 78+ tools run 100% locally in the browser with zero sign-up at https://www.purstech.com/tools'
-            : 'Explore all 78+ free client-side browser utilities at https://www.purstech.com/tools';
+              '\n\nAll 80+ tools run 100% locally in the browser with zero sign-up at https://www.purstech.com/tools'
+            : 'Explore all 80+ free client-side browser utilities at https://www.purstech.com/tools';
 
         return toolResult(id, textOut);
       }
@@ -513,9 +785,112 @@ export async function POST(req: NextRequest) {
           ? `${hit.lesson.answer}\n\nRecommended PursTech Tools:\n${hit.lesson.recommendedTools
               .map((t) => `- ${t.name}: https://www.purstech.com${t.slug}`)
               .join('\n')}`
-          : 'Browse PursTech guides and 78+ free browser utilities at https://www.purstech.com/blog and https://www.purstech.com/tools';
+          : 'Browse PursTech guides and 80+ free browser utilities at https://www.purstech.com/blog and https://www.purstech.com/tools';
 
         return toolResult(id, textOut);
+      }
+
+      if (toolName === 'calculate_packaging_specs') {
+        const L = args.length_mm;
+        const W = args.width_mm;
+        const H = args.depth_mm;
+        const cal = args.caliper_mm === undefined ? 0.4 : args.caliper_mm;
+        const style = typeof args.style === 'string' ? args.style : 'rte';
+        const allowedStyles = new Set(['rte', 'ste', 'autolock', 'mailer', 'rsc']);
+        if (!allowedStyles.has(style)) {
+          return toolResult(id, 'Invalid style: use rte, ste, autolock, mailer, or rsc.', true);
+        }
+        if (
+          typeof L !== 'number' || typeof W !== 'number' || typeof H !== 'number' || typeof cal !== 'number' ||
+          !Number.isFinite(L) || !Number.isFinite(W) || !Number.isFinite(H) || !Number.isFinite(cal) ||
+          L < 15 || L > 1500 || W < 15 || W > 1500 || H < 15 || H > 1500 || cal < 0.15 || cal > 6.0
+        ) {
+          return toolResult(id, 'Invalid dimensions: L/W/H must be 15–1500 mm and caliper 0.15–6.0 mm.', true);
+        }
+        const outerL = Number((L + 2 * cal).toFixed(2));
+        const outerW = Number((W + 2 * cal).toFixed(2));
+        const outerH = Number((H + 2 * cal).toFixed(2));
+        const glue = Math.max(12, Math.min(25, Math.round(W * 0.25)));
+        const tuck = Math.max(12, Math.min(25, Math.round(W * 0.28)));
+        const blankW = style === 'mailer' ? L + 4 * H + 40 : 2 * L + 2 * W + glue;
+        const blankH = style === 'mailer' ? 2 * W + 3 * H + 30 : style === 'rsc' ? H + W : H + 2 * W + 2 * tuck;
+        const matrixChannel = Number((1.5 * cal + 0.71).toFixed(2));
+        const matrixHeight = Number(Math.max(0.3, cal).toFixed(2));
+        const fit = (sw: number, sh: number) => {
+          const a = Math.floor((sw - 20) / (blankW + 6)) * Math.floor((sh - 25) / (blankH + 6));
+          const b = Math.floor((sw - 20) / (blankH + 6)) * Math.floor((sh - 25) / (blankW + 6));
+          return Math.max(0, a, b);
+        };
+        return toolResult(
+          id,
+          `Style: ${style.toUpperCase()} | Internal: ${L}×${W}×${H} mm | Caliper: ${cal} mm\n` +
+          `Outer Dimensions: ${outerL}×${outerW}×${outerH} mm\n` +
+          `Estimated Flat Blank: ${Math.round(blankW)}×${Math.round(blankH)} mm\n` +
+          `Bobst Creasing Matrix: ${matrixHeight}×${matrixChannel} mm\n` +
+          `Estimated Sheet Yield: B1 (1000×700 mm) = ${fit(1000, 700)} up | SRA3 (450×320 mm) = ${fit(450, 320)} up\n` +
+          `Interactive 2D CAD & 3D Fold Tool: https://www.purstech.com/tools/packaging-dieline-generator`
+        );
+      }
+
+      if (toolName === 'convert_cmyk_to_rgb_hex') {
+        const vals = [args.c, args.m, args.y, args.k];
+        if (vals.some((v) => typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 100)) {
+          return toolResult(id, 'Invalid CMYK values: c, m, y, k must each be finite numbers between 0 and 100.', true);
+        }
+        const [c, m, y, k] = vals as [number, number, number, number];
+        const r = Math.round(255 * (1 - c / 100) * (1 - k / 100));
+        const g = Math.round(255 * (1 - m / 100) * (1 - k / 100));
+        const b = Math.round(255 * (1 - y / 100) * (1 - k / 100));
+        const hex = `#${[r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+        const tac = Number((c + m + y + k).toFixed(1));
+        const tacStatus =
+          tac > 300
+            ? 'EXCEEDS 300% coated offset limit (risk of set-off/smudging)'
+            : tac > 240
+            ? 'OK for coated offset (<=300%), exceeds 240% uncoated/newsprint limit'
+            : 'SAFE for both coated and uncoated stocks (<=240%)';
+        return toolResult(
+          id,
+          `CMYK(${c}%, ${m}%, ${y}%, ${k}%) → RGB(${r}, ${g}, ${b}) | HEX ${hex}\n` +
+          `Total Area Coverage (TAC): ${tac}% — ${tacStatus}\n` +
+          `Match 5,145 Pantone D50 colors: https://www.purstech.com/tools/cmyk-pantone-converter\n` +
+          `Inspect artwork TAC heatmap: https://www.purstech.com/tools/prepress-qc-inspector`
+        );
+      }
+
+      if (toolName === 'calculate_print_bleed') {
+        const tw = args.trim_width_mm;
+        const th = args.trim_height_mm;
+        const bleed = args.bleed_mm === undefined ? 3 : args.bleed_mm;
+        const safe = args.safe_margin_mm === undefined ? 3 : args.safe_margin_mm;
+        const dpi = args.dpi === undefined ? 300 : args.dpi;
+        if (
+          typeof tw !== 'number' || typeof th !== 'number' || typeof bleed !== 'number' ||
+          typeof safe !== 'number' || typeof dpi !== 'number' ||
+          !Number.isFinite(tw) || !Number.isFinite(th) || !Number.isFinite(bleed) ||
+          !Number.isFinite(safe) || !Number.isFinite(dpi) ||
+          tw < 10 || tw > 5000 || th < 10 || th > 5000 || bleed < 0 || bleed > 50 || safe < 0 || safe > 50 || dpi < 72 || dpi > 1200
+        ) {
+          return toolResult(id, 'Invalid bleed parameters: trim 10–5000 mm, bleed/safe 0–50 mm, DPI 72–1200.', true);
+        }
+        if (2 * safe >= tw || 2 * safe >= th) {
+          return toolResult(id, 'Invalid safe_margin_mm: 2 × safe_margin_mm must be smaller than both trim_width_mm and trim_height_mm.', true);
+        }
+        const bw = Number((tw + 2 * bleed).toFixed(2));
+        const bh = Number((th + 2 * bleed).toFixed(2));
+        const sw = Number(Math.max(0, tw - 2 * safe).toFixed(2));
+        const sh = Number(Math.max(0, th - 2 * safe).toFixed(2));
+        const ptW = Number(((bw / 25.4) * 72).toFixed(2));
+        const ptH = Number(((bh / 25.4) * 72).toFixed(2));
+        const pxW = Math.round((bw / 25.4) * dpi);
+        const pxH = Math.round((bh / 25.4) * dpi);
+        return toolResult(
+          id,
+          `TrimBox: ${tw}×${th} mm | BleedBox (+${bleed} mm/side): ${bw}×${bh} mm (${ptW}×${ptH} pt)\n` +
+          `Safe Zone (-${safe} mm/side): ${sw}×${sh} mm\n` +
+          `Raster Size @ ${dpi} DPI: ${pxW}×${pxH} px\n` +
+          `Print & Packaging Suite: https://www.purstech.com/categories/print`
+        );
       }
 
       if (toolName === 'calculate_percentage') {
