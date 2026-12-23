@@ -1,65 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PursTech — 80+ Free Browser-Local Utilities & Remote MCP Server
 
-## Getting Started
+**Live Site:** [https://www.purstech.com](https://www.purstech.com)  
+**Remote MCP Endpoint (Streamable HTTP, Zero-Auth):** `https://www.purstech.com/api/mcp`  
+**Official MCP Registry:** `io.github.mahad-ikram/purstech-mcp` (`v1.4.0`)
 
-First, run the development server:
+PursTech is a privacy-first suite of **80+ free, 100% browser-local utilities** across **9 categories** (Print & Packaging CAD dielines, 5,145-color D50 Pantone/CMYK conversion, Amazon FNSKU & GS1 Digital Link barcodes, prepress TAC QC, PDF, Image, AI, Developer, SEO, Finance, Text, and Security). Files never leave the user's device.
 
+---
+
+## Remote MCP Server (`v1.4.0`)
+
+Connect any MCP-compatible client (Claude Desktop, Claude Code, Cursor, Codex, ChatGPT, or custom agents) directly over **Streamable HTTP** with zero API keys or sign-up:
+
+### Claude Code
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+claude mcp add --transport http purstech https://www.purstech.com/api/mcp
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Claude Desktop / Cursor (`mcp.json`)
+```json
+{
+  "mcpServers": {
+    "purstech": {
+      "type": "http",
+      "url": "https://www.purstech.com/api/mcp"
+    }
+  }
+}
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Codex (`config.toml`)
+```toml
+[mcp_servers.purstech]
+url = "https://www.purstech.com/api/mcp"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Exposed MCP Capabilities
+- **10 Read-Only, Idempotent Tools:**
+  - `find_purstech_tool` — Search 80+ browser-local utilities by keyword and optional category (`print`, `pdf`, `image`, `dev`, `seo`, `finance`, `text`, `security`, `ai`).
+  - `get_purstech_tool_details` — Retrieve canonical URL, category hub, privacy/execution guarantee, and related utilities for any tool slug.
+  - `ask_purstech_guide` — Retrieve verified technical guidance (SynthID/C2PA, AdSense Low Value Content, prepress TAC limits, GS1 Sunrise 2027, ONNX browser AI).
+  - `calculate_packaging_specs` — Deterministic folding-carton, corrugated box, or stand-up pouch outer dimensions, flat blank/web size, Bobst creasing matrix, and B1/SRA3 press-sheet yield.
+  - `convert_cmyk_to_rgb_hex` — CMYK-to-sRGB/HEX conversion with Total Area Coverage (TAC 300% coated / 240% uncoated) press checks.
+  - `calculate_print_bleed` — PDF TrimBox, BleedBox, SafeBox in mm/pt and raster pixel dimensions at target DPI.
+  - `calculate_percentage` — Deterministic `percent_of`, `percent_change`, and `percent_off` calculator.
+  - `format_json` — Validate and pretty-print or minify JSON (32 KB cap, max nesting depth 20).
+  - `convert_timezone` — Strict ISO-8601 conversion to any valid IANA timezone.
+  - `parse_cron` — Validate and explain 5-field cron expressions and macros (`@hourly`–`@yearly`).
+- **3 Resources + 1 Resource Template:** `purstech://catalog/tools`, `purstech://catalog/print-packaging`, `purstech://specs/mcp-server-card`, and `purstech://tools/{slug}`.
+- **2 Prompts:** `packaging_prepress_checklist` and `find_privacy_tool`.
+- **Security & Abuse Controls:** 64 KB hard request cap, strict finite-number & regex validation, prompt-argument control-character stripping, and per-IP sliding-window rate limiting (60 req/min with HTTP `429` + `Retry-After`).
 
-## Learn More
+### Agentic Discovery Manifests
+- **ARD v0.91 Manifest:** `https://www.purstech.com/.well-known/ard.json`
+- **MCP Server Card (SEP-2127):** `https://www.purstech.com/.well-known/mcp/server-card.json`
+- **A2A Agent Card:** `https://www.purstech.com/.well-known/agent-card.json`
+- **LLMs Documentation:** `https://www.purstech.com/llms.txt`
+- **Chrome WebMCP:** Enabled on `https://www.purstech.com` via declarative form attributes and imperative tool registration.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Local Development & Environment Setup
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Environment Setup
-
-This project needs the following environment variables. Create a `.env.local`
-file in the project root (never commit it — it's gitignored) and set on Vercel
-under **Project → Settings → Environment Variables**.
+Create a `.env.local` file in the project root (never commit it — it's gitignored) and configure Production variables on Vercel under **Project → Settings → Environment Variables**.
 
 ```bash
 # ── Supabase (database + admin data) ──────────────────────────────
 NEXT_PUBLIC_SUPABASE_URL=your-project-url.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
 
+# ── Chrome WebMCP Origin Trial (public Config variable) ───────────
+NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN=your-origin-trial-token
+
 # ── Admin panel auth (HMAC-signed session) ────────────────────────
 ADMIN_USERNAME=choose-a-username
 ADMIN_PASSWORD=choose-a-strong-password
 ADMIN_SESSION_SECRET=long-random-string-for-signing-cookies
-
-# ── Optional: AI features (if/when enabled) ───────────────────────
-# ANTHROPIC_API_KEY=sk-ant-...
 ```
 
-**Never expose the service-role key or any secret in `NEXT_PUBLIC_*` vars** —
-only the anon key is safe for the browser. Rotate `ADMIN_PASSWORD` if it has
-ever been shared in plaintext (e.g. in an old roadmap doc).
+**Never expose the service-role key or any secret in `NEXT_PUBLIC_*` vars** — only public browser config values (such as the anon key or Chrome Origin Trial token) belong in `NEXT_PUBLIC_*`.
 
-### Run locally
 ```bash
 npm install
 npm run dev      # http://localhost:3000

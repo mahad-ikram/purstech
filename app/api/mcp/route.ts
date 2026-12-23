@@ -1,15 +1,93 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PURSTECH_TOOL_CATALOG, searchDistilledVault } from '@/lib/distilled-vault';
 
+const SERVER_VERSION = '1.4.0';
 const MAX_BODY_BYTES = 65_536; // 64 KB hard request cap
 const MAX_JSON_INPUT_BYTES = 32_768; // 32 KB cap for format_json
 const MAX_JSON_OUTPUT_BYTES = 65_536; // 64 KB cap for formatted JSON
 const MAX_JSON_DEPTH = 20;
 const MAX_NUM_ABS = 1e15;
+const TOOL_SLUG_RE = /^[a-z0-9-]{2,80}$/;
+const ALLOWED_CATEGORIES = new Set([
+  'all',
+  'print',
+  'pdf',
+  'image',
+  'dev',
+  'seo',
+  'finance',
+  'text',
+  'security',
+  'ai',
+]);
+const STOP_WORDS_2 = new Set([
+  'an', 'as', 'at', 'be', 'by', 'do', 'go', 'if', 'in', 'is', 'it',
+  'me', 'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we',
+]);
 const IANA_TZ_RE = /^[A-Za-z][A-Za-z0-9_+-]{0,31}(?:\/[A-Za-z0-9_+-]{1,32}){0,2}$/;
 const ISO_DATE_RE =
   /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?([Zz]|[+-]\d{2}:?\d{2})?)?$/;
 const SUPPORTED_PROTOCOL_VERSIONS = new Set(['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']);
+
+// Lightweight bounded per-IP sliding-window rate limiter (anti-spoofing edge header priority)
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 60;
+const MAX_RATE_LIMIT_BUCKETS = 2_000;
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function extractClientIp(req: NextRequest): string {
+  // Prefer Vercel's trusted, non-client-spoofable edge headers first
+  const realIp = req.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp.slice(0, 64);
+
+  const vercelFwd = req.headers.get('x-vercel-forwarded-for')?.trim();
+  if (vercelFwd) {
+    const parts = vercelFwd.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1].slice(0, 64);
+  }
+
+  const forwarded = req.headers.get('x-forwarded-for')?.trim();
+  if (forwarded) {
+    // Use rightmost edge-appended hop rather than attacker-prepended leftmost hop
+    const parts = forwarded.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1].slice(0, 64);
+  }
+
+  return 'unknown';
+}
+
+function checkRateLimit(req: NextRequest): { allowed: boolean; remaining: number; retryAfterSec: number } {
+  const now = Date.now();
+  const key = extractClientIp(req);
+
+  const existing = rateBuckets.get(key);
+  if (existing && now < existing.resetAt) {
+    if (existing.count >= RATE_LIMIT_MAX_REQUESTS) {
+      const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
+      return { allowed: false, remaining: 0, retryAfterSec };
+    }
+    existing.count += 1;
+    return {
+      allowed: true,
+      remaining: Math.max(0, RATE_LIMIT_MAX_REQUESTS - existing.count),
+      retryAfterSec: 0,
+    };
+  }
+
+  if (rateBuckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+    for (const [bucketKey, bucket] of rateBuckets.entries()) {
+      if (now >= bucket.resetAt) rateBuckets.delete(bucketKey);
+      if (rateBuckets.size < MAX_RATE_LIMIT_BUCKETS) break;
+    }
+    if (rateBuckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+      const oldest = rateBuckets.keys().next().value;
+      if (oldest !== undefined) rateBuckets.delete(oldest);
+    }
+  }
+
+  rateBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+  return { allowed: true, remaining: RATE_LIMIT_MAX_REQUESTS - 1, retryAfterSec: 0 };
+}
 
 function sanitizePromptArg(raw: unknown, maxLen: number, fallback: string): string {
   if (typeof raw !== 'string') return fallback;
@@ -17,14 +95,23 @@ function sanitizePromptArg(raw: unknown, maxLen: number, fallback: string): stri
   return cleaned || fallback;
 }
 
+function findUnexpectedArg(args: Record<string, unknown>, allowed: Set<string>): string | null {
+  for (const key of Object.keys(args)) {
+    if (!allowed.has(key)) return key;
+  }
+  return null;
+}
+
 const ENCODER = new TextEncoder();
 const DECODER = new TextDecoder('utf-8', { fatal: false });
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version',
+  'Access-Control-Expose-Headers': 'MCP-Protocol-Version, X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After',
   'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
 };
 
 const GET_HEADERS = {
@@ -37,12 +124,19 @@ const POST_HEADERS = {
   'Cache-Control': 'no-store',
 };
 
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+
 const MCP_TOOLS = [
   {
     name: 'find_purstech_tool',
     description:
-      'Search PursTech.com (80+ free, 100% browser-based, zero-upload tools for AI image editing, SynthID/C2PA watermark removal, PDF compression, AdSense auditing, SEO, and developer utilities) and return direct links.',
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      'Search PursTech.com (80+ free, zero-upload, browser-local tools across Print & Packaging, PDF, Image, Developer, SEO, Finance, Text, Security, and AI) by keyword and optional category to get matching tool slugs and direct URLs. Follow up with get_purstech_tool_details for full tool specs, or use ask_purstech_guide for conceptual Q&A.',
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -51,17 +145,50 @@ const MCP_TOOLS = [
           type: 'string',
           minLength: 1,
           maxLength: 500,
-          description: 'What the user wants to accomplish (1–500 chars).',
+          description: 'Task or keywords describing the browser utility needed (1–500 chars; supports short terms like QR, AI, 3D, QC, IP).',
+        },
+        category: {
+          type: 'string',
+          enum: ['all', 'print', 'pdf', 'image', 'dev', 'seo', 'finance', 'text', 'security', 'ai'],
+          default: 'all',
+          description: 'Optional category filter (default: all).',
+        },
+        limit: {
+          type: 'number',
+          minimum: 1,
+          maximum: 10,
+          default: 5,
+          description: 'Maximum number of matching tools to return (1–10, default: 5).',
         },
       },
       required: ['query'],
     },
   },
   {
+    name: 'get_purstech_tool_details',
+    description:
+      'Retrieve full structured details (canonical URL, category hub, privacy/browser-local execution guarantee, description, resource URI, and related tools) for a specific PursTech utility by its slug (e.g., packaging-dieline-generator, cmyk-pantone-converter, json-formatter). Use after find_purstech_tool.',
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        slug: {
+          type: 'string',
+          minLength: 2,
+          maxLength: 80,
+          pattern: '^[a-z0-9-]{2,80}$',
+          description: 'Exact PursTech tool URL slug (e.g., packaging-dieline-generator).',
+        },
+      },
+      required: ['slug'],
+    },
+  },
+  {
     name: 'ask_purstech_guide',
     description:
-      'Retrieve verified technical guidance from PursTech on SynthID/C2PA watermarks, Google AdSense Low Value Content fixes, ONNX browser AI models, and photo restoration, with direct interactive tool links.',
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      'Answer conceptual technical questions using PursTech verified guides (SynthID/C2PA watermarks, Google AdSense Low Value Content fixes, prepress TAC ink limits, GS1 Sunrise 2027, ONNX browser AI, photo restoration). Use find_purstech_tool instead when searching for a specific utility.',
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -70,7 +197,7 @@ const MCP_TOOLS = [
           type: 'string',
           minLength: 1,
           maxLength: 500,
-          description: 'The technical question to answer (1–500 chars).',
+          description: 'Conceptual technical question to answer from PursTech guides (1–500 chars).',
         },
       },
       required: ['question'],
@@ -79,17 +206,22 @@ const MCP_TOOLS = [
   {
     name: 'calculate_packaging_specs',
     description:
-      'Compute deterministic folding-carton or corrugated box outer dimensions, estimated flat blank size, Bobst creasing matrix width, and B1/SRA3 press-sheet yield in mm.',
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      'Compute deterministic folding-carton, corrugated box, or stand-up pouch outer dimensions, estimated flat blank/web size, Bobst creasing matrix width, and B1/SRA3 press-sheet yield in mm.',
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
       properties: {
-        length_mm: { type: 'number', minimum: 15, maximum: 1500, description: 'Internal length L in mm.' },
-        width_mm: { type: 'number', minimum: 15, maximum: 1500, description: 'Internal width W in mm.' },
+        length_mm: { type: 'number', minimum: 15, maximum: 1500, description: 'Internal length L (or pouch width) in mm.' },
+        width_mm: { type: 'number', minimum: 15, maximum: 1500, description: 'Internal width W (or pouch gusset) in mm.' },
         depth_mm: { type: 'number', minimum: 15, maximum: 1500, description: 'Internal depth/height H in mm.' },
-        caliper_mm: { type: 'number', minimum: 0.15, maximum: 6.0, description: 'Board caliper in mm (default 0.40).' },
-        style: { type: 'string', enum: ['rte', 'ste', 'autolock', 'mailer', 'rsc'], description: 'Carton/box style (default rte).' },
+        caliper_mm: { type: 'number', minimum: 0.15, maximum: 6.0, default: 0.4, description: 'Board/film caliper in mm (default: 0.40).' },
+        style: {
+          type: 'string',
+          enum: ['rte', 'ste', 'autolock', 'mailer', 'rsc', 'pouch'],
+          default: 'rte',
+          description: 'Carton, box, or pouch style (default: rte).',
+        },
       },
       required: ['length_mm', 'width_mm', 'depth_mm'],
     },
@@ -98,7 +230,7 @@ const MCP_TOOLS = [
     name: 'convert_cmyk_to_rgb_hex',
     description:
       'Convert CMYK ink percentages (0–100) to sRGB and HEX while checking Total Area Coverage (TAC) offset press limits (300% coated / 240% uncoated).',
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -114,17 +246,17 @@ const MCP_TOOLS = [
   {
     name: 'calculate_print_bleed',
     description:
-      'Calculate PDF BleedBox, TrimBox, SafeBox dimensions in mm, PostScript points (pt), and raster pixel resolution at target DPI (default 300 DPI).',
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+      'Calculate PDF BleedBox, TrimBox, SafeBox dimensions in mm, PostScript points (pt), and raster pixel resolution at target DPI (default: 300 DPI).',
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
       properties: {
         trim_width_mm: { type: 'number', minimum: 10, maximum: 5000, description: 'Finished trim width in mm.' },
         trim_height_mm: { type: 'number', minimum: 10, maximum: 5000, description: 'Finished trim height in mm.' },
-        bleed_mm: { type: 'number', minimum: 0, maximum: 50, description: 'Bleed per side in mm (default 3).' },
-        safe_margin_mm: { type: 'number', minimum: 0, maximum: 50, description: 'Inner safe margin per side in mm (default 3).' },
-        dpi: { type: 'number', minimum: 72, maximum: 1200, description: 'Target print resolution in DPI (default 300).' },
+        bleed_mm: { type: 'number', minimum: 0, maximum: 50, default: 3, description: 'Bleed per side in mm (default: 3).' },
+        safe_margin_mm: { type: 'number', minimum: 0, maximum: 50, default: 3, description: 'Inner safe margin per side in mm (default: 3).' },
+        dpi: { type: 'number', minimum: 72, maximum: 1200, default: 300, description: 'Target print resolution in DPI (default: 300).' },
       },
       required: ['trim_width_mm', 'trim_height_mm'],
     },
@@ -133,7 +265,7 @@ const MCP_TOOLS = [
     name: 'calculate_percentage',
     description:
       'Deterministic percentage calculator supporting percent_of, percent_change, and percent_off calculations.',
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -163,7 +295,7 @@ const MCP_TOOLS = [
     name: 'format_json',
     description:
       'Validate and pretty-print or minify a JSON string (up to 32 KB, max nesting depth 20).',
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -177,7 +309,8 @@ const MCP_TOOLS = [
         indent: {
           type: 'number',
           enum: [0, 2, 4],
-          description: 'Indentation spaces: 0 (minify), 2, or 4.',
+          default: 2,
+          description: 'Indentation spaces: 0 (minify), 2 (default), or 4.',
         },
       },
       required: ['json'],
@@ -187,7 +320,7 @@ const MCP_TOOLS = [
     name: 'convert_timezone',
     description:
       'Convert an ISO-8601 timestamp into any valid IANA timezone (e.g., America/New_York, Asia/Karachi, UTC, Etc/GMT+5).',
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -212,7 +345,7 @@ const MCP_TOOLS = [
     name: 'parse_cron',
     description:
       'Validate and explain a standard 5-field Linux/GitHub Actions/Vercel cron expression or macro (@hourly, @daily, @weekly, @monthly, @yearly) in plain English.',
-    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -228,6 +361,10 @@ const MCP_TOOLS = [
     },
   },
 ];
+
+const TOOL_ALLOWED_ARGS = new Map<string, Set<string>>(
+  MCP_TOOLS.map((t) => [t.name, new Set(Object.keys(t.inputSchema.properties))])
+);
 
 async function readBoundedBody(
   req: NextRequest,
@@ -284,7 +421,12 @@ function sanitizeRpcId(raw: unknown): string | number | null {
   return null;
 }
 
-function toolResult(id: string | number | null, text: string, isError = false) {
+function toolResult(
+  id: string | number | null,
+  text: string,
+  isError = false,
+  extraHeaders: Record<string, string> = {}
+) {
   return NextResponse.json(
     {
       jsonrpc: '2.0',
@@ -294,7 +436,7 @@ function toolResult(id: string | number | null, text: string, isError = false) {
         ...(isError ? { isError: true } : {}),
       },
     },
-    { headers: POST_HEADERS }
+    { headers: { ...POST_HEADERS, ...extraHeaders } }
   );
 }
 
@@ -325,7 +467,6 @@ function parseStrictIsoDate(isoDate: string): Date | null {
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
   if (hour > 23 || minute > 59 || second > 59) return null;
 
-  // Verify calendar date doesn't roll over (e.g., 2026-02-31 -> Mar 3), safe for years 0000-0099
   const checkCal = new Date(0);
   checkCal.setUTCFullYear(year, month - 1, day);
   if (
@@ -336,7 +477,6 @@ function parseStrictIsoDate(isoDate: string): Date | null {
     return null;
   }
 
-  // Normalize missing timezone to explicit UTC so runtime timezone never leaks
   const normalized = tzPart
     ? isoDate.replace(' ', 'T').replace(/z$/, 'Z')
     : m[4] !== undefined
@@ -444,6 +584,15 @@ const MCP_RESOURCES = [
   },
 ];
 
+const MCP_RESOURCE_TEMPLATES = [
+  {
+    uriTemplate: 'purstech://tools/{slug}',
+    name: 'PursTech Tool Specification by Slug',
+    description: 'Structured JSON details (name, URL, category, privacy guarantee, related tools) for any PursTech utility slug.',
+    mimeType: 'application/json',
+  },
+];
+
 const MCP_PROMPTS = [
   {
     name: 'packaging_prepress_checklist',
@@ -462,15 +611,56 @@ const MCP_PROMPTS = [
   },
 ];
 
+function buildToolDetailsPayload(slug: string) {
+  const tool = PURSTECH_TOOL_CATALOG.find((t) => t.slug === slug);
+  if (!tool) return null;
+  const related = PURSTECH_TOOL_CATALOG.filter((t) => t.category === tool.category && t.slug !== tool.slug)
+    .slice(0, 3)
+    .map((t) => ({
+      name: t.name,
+      slug: t.slug,
+      url: `https://www.purstech.com/tools/${t.slug}`,
+    }));
+  return {
+    name: tool.name,
+    slug: tool.slug,
+    url: `https://www.purstech.com/tools/${tool.slug}`,
+    category: tool.category,
+    categoryUrl: `https://www.purstech.com/categories/${tool.category}`,
+    description: tool.description,
+    pricing: 'Free ($0)',
+    execution: '100% browser-local client-side processing; zero file uploads; no sign-up or API key required.',
+    relatedTools: related,
+  };
+}
+
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function GET() {
+export async function DELETE() {
+  // Stateless MCP Streamable HTTP session termination
+  return new NextResponse(null, { status: 204, headers: POST_HEADERS });
+}
+
+export async function GET(req: NextRequest) {
+  // MCP Streamable HTTP spec: return 405 when client explicitly requests an SSE stream only
+  const accept = (req.headers.get('accept') || '').toLowerCase();
+  if (
+    accept.includes('text/event-stream') &&
+    !accept.includes('application/json') &&
+    !accept.includes('*/*')
+  ) {
+    return new NextResponse(null, {
+      status: 405,
+      headers: { ...CORS_HEADERS, Allow: 'GET, HEAD, POST, DELETE, OPTIONS' },
+    });
+  }
+
   return NextResponse.json(
     {
       name: 'purstech-mcp-server',
-      version: '1.3.0',
+      version: SERVER_VERSION,
       protocol: 'Model Context Protocol (JSON-RPC 2.0)',
       website: 'https://www.purstech.com',
       serverCard: 'https://www.purstech.com/.well-known/mcp/server-card.json',
@@ -478,6 +668,7 @@ export async function GET() {
       llmsTxt: 'https://www.purstech.com/llms.txt',
       tools: MCP_TOOLS.map((t) => t.name),
       resources: MCP_RESOURCES.map((r) => r.uri),
+      resourceTemplates: MCP_RESOURCE_TEMPLATES.map((t) => t.uriTemplate),
       prompts: MCP_PROMPTS.map((p) => p.name),
     },
     { headers: GET_HEADERS }
@@ -485,12 +676,38 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const rl = checkRateLimit(req);
+  const rateHeaders: Record<string, string> = {
+    'X-RateLimit-Limit': String(RATE_LIMIT_MAX_REQUESTS),
+    'X-RateLimit-Remaining': String(rl.remaining),
+  };
+
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32000, message: `Rate limit exceeded (${RATE_LIMIT_MAX_REQUESTS} req/min). Retry later.` },
+      },
+      {
+        status: 429,
+        headers: {
+          ...POST_HEADERS,
+          ...rateHeaders,
+          'Retry-After': String(rl.retryAfterSec),
+        },
+      }
+    );
+  }
+
+  const respHeaders = { ...POST_HEADERS, ...rateHeaders };
+
   try {
     const contentType = req.headers.get('content-type');
     if (contentType && !contentType.toLowerCase().includes('application/json')) {
       return NextResponse.json(
         { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Content-Type must be application/json' } },
-        { status: 415, headers: POST_HEADERS }
+        { status: 415, headers: respHeaders }
       );
     }
 
@@ -498,7 +715,7 @@ export async function POST(req: NextRequest) {
     if (bounded.tooLarge) {
       return NextResponse.json(
         { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Payload too large (64 KB max)' } },
-        { status: 413, headers: POST_HEADERS }
+        { status: 413, headers: respHeaders }
       );
     }
 
@@ -508,14 +725,14 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json(
         { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Invalid JSON-RPC request' } },
-        { status: 400, headers: POST_HEADERS }
+        { status: 400, headers: respHeaders }
       );
     }
 
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return NextResponse.json(
         { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } },
-        { status: 400, headers: POST_HEADERS }
+        { status: 400, headers: respHeaders }
       );
     }
 
@@ -523,30 +740,36 @@ export async function POST(req: NextRequest) {
     if (!isValidRpcId(body.id)) {
       return NextResponse.json(
         { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } },
-        { status: 400, headers: POST_HEADERS }
+        { status: 400, headers: respHeaders }
       );
     }
     if (body.jsonrpc !== '2.0') {
       return NextResponse.json(
         { jsonrpc: '2.0', id: sanitizeRpcId(body.id), error: { code: -32600, message: 'Invalid JSON-RPC version' } },
-        { status: 400, headers: POST_HEADERS }
+        { status: 400, headers: respHeaders }
       );
     }
 
     const id = sanitizeRpcId(body.id);
     const method = typeof body.method === 'string' ? body.method.slice(0, 64) : '';
-    const params =
-      body.params && typeof body.params === 'object' && !Array.isArray(body.params)
-        ? (body.params as Record<string, unknown>)
-        : {};
+    if (
+      body.params !== undefined &&
+      (body.params === null || typeof body.params !== 'object' || Array.isArray(body.params))
+    ) {
+      return NextResponse.json(
+        { jsonrpc: '2.0', id, error: { code: -32602, message: 'Invalid params: expected JSON object' } },
+        { status: 400, headers: respHeaders }
+      );
+    }
+    const params = (body.params ?? {}) as Record<string, unknown>;
 
     // MCP notifications (no id) require 202 Accepted with no body
     if (method.startsWith('notifications/') && body.id === undefined) {
-      return new NextResponse(null, { status: 202, headers: POST_HEADERS });
+      return new NextResponse(null, { status: 202, headers: respHeaders });
     }
 
     if (method === 'ping') {
-      return NextResponse.json({ jsonrpc: '2.0', id, result: {} }, { headers: POST_HEADERS });
+      return NextResponse.json({ jsonrpc: '2.0', id, result: {} }, { headers: respHeaders });
     }
 
     if (method === 'initialize') {
@@ -558,25 +781,36 @@ export async function POST(req: NextRequest) {
           id,
           result: {
             protocolVersion: negotiatedVersion,
-            capabilities: { tools: { listChanged: false }, resources: { subscribe: false, listChanged: false }, prompts: { listChanged: false } },
-            serverInfo: { name: 'purstech-mcp-server', version: '1.3.0' },
+            capabilities: {
+              tools: { listChanged: false },
+              resources: { subscribe: false, listChanged: false },
+              prompts: { listChanged: false },
+            },
+            serverInfo: { name: 'purstech-mcp-server', version: SERVER_VERSION },
           },
         },
-        { headers: POST_HEADERS }
+        { headers: { ...respHeaders, 'MCP-Protocol-Version': negotiatedVersion } }
       );
     }
 
     if (method === 'tools/list') {
       return NextResponse.json(
         { jsonrpc: '2.0', id, result: { tools: MCP_TOOLS } },
-        { headers: POST_HEADERS }
+        { headers: respHeaders }
       );
     }
 
     if (method === 'resources/list') {
       return NextResponse.json(
         { jsonrpc: '2.0', id, result: { resources: MCP_RESOURCES } },
-        { headers: POST_HEADERS }
+        { headers: respHeaders }
+      );
+    }
+
+    if (method === 'resources/templates/list') {
+      return NextResponse.json(
+        { jsonrpc: '2.0', id, result: { resourceTemplates: MCP_RESOURCE_TEMPLATES } },
+        { headers: respHeaders }
       );
     }
 
@@ -588,53 +822,58 @@ export async function POST(req: NextRequest) {
             jsonrpc: '2.0',
             id,
             result: {
-              contents: [{
-                uri,
-                mimeType: 'application/json',
-                text: JSON.stringify({
-                  website: 'https://www.purstech.com',
-                  total: PURSTECH_TOOL_CATALOG.length,
-                  tools: PURSTECH_TOOL_CATALOG.map((t) => ({
-                    name: t.name,
-                    slug: t.slug,
-                    category: t.category,
-                    url: `https://www.purstech.com/tools/${t.slug}`,
-                    description: t.description,
-                  })),
-                }),
-              }],
+              contents: [
+                {
+                  uri,
+                  mimeType: 'application/json',
+                  text: JSON.stringify({
+                    website: 'https://www.purstech.com',
+                    total: PURSTECH_TOOL_CATALOG.length,
+                    tools: PURSTECH_TOOL_CATALOG.map((t) => ({
+                      name: t.name,
+                      slug: t.slug,
+                      category: t.category,
+                      url: `https://www.purstech.com/tools/${t.slug}`,
+                      description: t.description,
+                    })),
+                  }),
+                },
+              ],
             },
           },
-          { headers: POST_HEADERS }
+          { headers: respHeaders }
         );
       }
       if (uri === 'purstech://catalog/print-packaging') {
-        const printTools = PURSTECH_TOOL_CATALOG.filter((t) =>
-          t.category.toLowerCase().includes('print') ||
-          /dieline|pantone|barcode|prepress|nutrition|gs1/i.test(t.slug)
+        const printTools = PURSTECH_TOOL_CATALOG.filter(
+          (t) =>
+            t.category.toLowerCase().includes('print') ||
+            /dieline|pantone|barcode|prepress|nutrition|gs1/i.test(t.slug)
         );
         return NextResponse.json(
           {
             jsonrpc: '2.0',
             id,
             result: {
-              contents: [{
-                uri,
-                mimeType: 'application/json',
-                text: JSON.stringify({
-                  categoryUrl: 'https://www.purstech.com/categories/print',
-                  total: printTools.length,
-                  tools: printTools.map((t) => ({
-                    name: t.name,
-                    slug: t.slug,
-                    url: `https://www.purstech.com/tools/${t.slug}`,
-                    description: t.description,
-                  })),
-                }),
-              }],
+              contents: [
+                {
+                  uri,
+                  mimeType: 'application/json',
+                  text: JSON.stringify({
+                    categoryUrl: 'https://www.purstech.com/categories/print',
+                    total: printTools.length,
+                    tools: printTools.map((t) => ({
+                      name: t.name,
+                      slug: t.slug,
+                      url: `https://www.purstech.com/tools/${t.slug}`,
+                      description: t.description,
+                    })),
+                  }),
+                },
+              ],
             },
           },
-          { headers: POST_HEADERS }
+          { headers: respHeaders }
         );
       }
       if (uri === 'purstech://specs/mcp-server-card') {
@@ -643,34 +882,65 @@ export async function POST(req: NextRequest) {
             jsonrpc: '2.0',
             id,
             result: {
-              contents: [{
-                uri,
-                mimeType: 'application/json',
-                text: JSON.stringify({
-                  serverInfo: { name: 'purstech-mcp-server', version: '1.3.0', websiteUrl: 'https://www.purstech.com' },
-                  protocolVersion: '2025-06-18',
-                  transport: { type: 'streamable-http', endpoint: 'https://www.purstech.com/api/mcp' },
-                  authentication: { required: false, schemes: [] },
-                  tools: MCP_TOOLS.map((t) => t.name),
-                  resources: MCP_RESOURCES.map((r) => r.uri),
-                  prompts: MCP_PROMPTS.map((p) => p.name),
-                }),
-              }],
+              contents: [
+                {
+                  uri,
+                  mimeType: 'application/json',
+                  text: JSON.stringify({
+                    serverInfo: {
+                      name: 'purstech-mcp-server',
+                      version: SERVER_VERSION,
+                      websiteUrl: 'https://www.purstech.com',
+                    },
+                    protocolVersion: '2025-06-18',
+                    transport: { type: 'streamable-http', endpoint: 'https://www.purstech.com/api/mcp' },
+                    authentication: { required: false, schemes: [] },
+                    tools: MCP_TOOLS.map((t) => t.name),
+                    resources: MCP_RESOURCES.map((r) => r.uri),
+                    resourceTemplates: MCP_RESOURCE_TEMPLATES.map((t) => t.uriTemplate),
+                    prompts: MCP_PROMPTS.map((p) => p.name),
+                  }),
+                },
+              ],
             },
           },
-          { headers: POST_HEADERS }
+          { headers: respHeaders }
         );
+      }
+      if (uri.startsWith('purstech://tools/')) {
+        const slug = uri.slice('purstech://tools/'.length).toLowerCase();
+        if (TOOL_SLUG_RE.test(slug)) {
+          const details = buildToolDetailsPayload(slug);
+          if (details) {
+            return NextResponse.json(
+              {
+                jsonrpc: '2.0',
+                id,
+                result: {
+                  contents: [
+                    {
+                      uri: `purstech://tools/${slug}`,
+                      mimeType: 'application/json',
+                      text: JSON.stringify(details),
+                    },
+                  ],
+                },
+              },
+              { headers: respHeaders }
+            );
+          }
+        }
       }
       return NextResponse.json(
         { jsonrpc: '2.0', id, error: { code: -32002, message: 'Resource not found' } },
-        { headers: POST_HEADERS }
+        { headers: respHeaders }
       );
     }
 
     if (method === 'prompts/list') {
       return NextResponse.json(
         { jsonrpc: '2.0', id, result: { prompts: MCP_PROMPTS } },
-        { headers: POST_HEADERS }
+        { headers: respHeaders }
       );
     }
 
@@ -689,95 +959,223 @@ export async function POST(req: NextRequest) {
             id,
             result: {
               description: 'Shop-floor prepress & structural dieline checklist',
-              messages: [{
-                role: 'user',
-                content: {
-                  type: 'text',
-                  text:
-                    `Review a ${boxStyle} job on ${stock} before platemaking:\n` +
-                    `1. Structural Dieline & Bobst Matrix: verify cut/crease layers, grain direction, and 3D fold at https://www.purstech.com/tools/packaging-dieline-generator\n` +
-                    `2. Spot & Process Color: verify D50 CIELAB Pantone ΔE and CMYK builds at https://www.purstech.com/tools/cmyk-pantone-converter\n` +
-                    `3. Ink Limits & Registration: inspect TAC (<=300% coated / <=240% uncoated) at https://www.purstech.com/tools/prepress-qc-inspector\n` +
-                    `4. Barcodes: verify 100% scale physical mm FNSKU/UPC/GS1 2D quiet zones at https://www.purstech.com/tools/amazon-barcode-generator`,
+              messages: [
+                {
+                  role: 'user',
+                  content: {
+                    type: 'text',
+                    text:
+                      `Review a ${boxStyle} job on ${stock} before platemaking:\n` +
+                      `1. Structural Dieline & Bobst Matrix: verify cut/crease layers, grain direction, and 3D fold at https://www.purstech.com/tools/packaging-dieline-generator\n` +
+                      `2. Spot & Process Color: verify D50 CIELAB Pantone ΔE and CMYK builds at https://www.purstech.com/tools/cmyk-pantone-converter\n` +
+                      `3. Ink Limits & Registration: inspect TAC (<=300% coated / <=240% uncoated) at https://www.purstech.com/tools/prepress-qc-inspector\n` +
+                      `4. Barcodes: verify 100% scale physical mm FNSKU/UPC/GS1 2D quiet zones at https://www.purstech.com/tools/amazon-barcode-generator`,
+                  },
                 },
-              }],
+              ],
             },
           },
-          { headers: POST_HEADERS }
+          { headers: respHeaders }
         );
       }
       if (promptName === 'find_privacy_tool') {
-        const task = sanitizePromptArg(pArgs.task, 200, 'general browser utility');
+        const task = sanitizePromptArg(pArgs.task, 200, '');
+        if (!task) {
+          return NextResponse.json(
+            { jsonrpc: '2.0', id, error: { code: -32602, message: 'Missing required prompt argument: task' } },
+            { headers: respHeaders }
+          );
+        }
         return NextResponse.json(
           {
             jsonrpc: '2.0',
             id,
             result: {
               description: 'Match user task to a zero-upload PursTech browser utility',
-              messages: [{
-                role: 'user',
-                content: {
-                  type: 'text',
-                  text: `Use find_purstech_tool to recommend the best free, zero-upload, 100% browser-local tool on https://www.purstech.com for: ${task}`,
+              messages: [
+                {
+                  role: 'user',
+                  content: {
+                    type: 'text',
+                    text: `Use find_purstech_tool to recommend the best free, zero-upload, 100% browser-local tool on https://www.purstech.com for: ${task}`,
+                  },
                 },
-              }],
+              ],
             },
           },
-          { headers: POST_HEADERS }
+          { headers: respHeaders }
         );
       }
       return NextResponse.json(
         { jsonrpc: '2.0', id, error: { code: -32602, message: 'Unknown prompt' } },
-        { headers: POST_HEADERS }
+        { headers: respHeaders }
       );
     }
 
     if (method === 'tools/call') {
       const toolName = typeof params.name === 'string' ? params.name.slice(0, 64) : '';
-      const args =
-        params.arguments && typeof params.arguments === 'object' && !Array.isArray(params.arguments)
-          ? (params.arguments as Record<string, unknown>)
-          : {};
+      const allowedSet = TOOL_ALLOWED_ARGS.get(toolName);
+      if (!allowedSet) {
+        return NextResponse.json(
+          { jsonrpc: '2.0', id, error: { code: -32602, message: 'Unknown tool' } },
+          { headers: respHeaders }
+        );
+      }
+
+      if (
+        params.arguments !== undefined &&
+        (params.arguments === null || typeof params.arguments !== 'object' || Array.isArray(params.arguments))
+      ) {
+        return NextResponse.json(
+          { jsonrpc: '2.0', id, error: { code: -32602, message: 'Invalid params: arguments must be a JSON object' } },
+          { headers: respHeaders }
+        );
+      }
+      const args = (params.arguments ?? {}) as Record<string, unknown>;
+
+      // Enforce additionalProperties: false at runtime
+      const unexpectedKey = findUnexpectedArg(args, allowedSet);
+      if (unexpectedKey !== null) {
+        return toolResult(
+          id,
+          `Unexpected parameter "${unexpectedKey.slice(0, 48)}" for tool ${toolName}.`,
+          true,
+          rateHeaders
+        );
+      }
 
       if (toolName === 'find_purstech_tool') {
         if (typeof args.query !== 'string' || !args.query.trim()) {
-          return toolResult(id, 'Missing required non-empty string parameter: query.', true);
+          return toolResult(id, 'Missing required non-empty string parameter: query.', true, rateHeaders);
         }
-        const q = args.query.slice(0, 500).toLowerCase();
-        const words = q
-          .replace(/[^a-z0-9\s]/g, ' ')
-          .split(/\s+/)
-          .filter((w) => w.length > 2)
-          .slice(0, 20);
-        const matches = PURSTECH_TOOL_CATALOG.map((t) => {
-          const hay = `${t.name} ${t.description} ${t.category} ${t.slug}`.toLowerCase();
-          const score = words.reduce(
-            (acc, w) => acc + (t.name.toLowerCase().includes(w) ? 3 : hay.includes(w) ? 1 : 0),
-            0
+        const rawCat = typeof args.category === 'string' ? args.category.trim().toLowerCase() : 'all';
+        if (!ALLOWED_CATEGORIES.has(rawCat)) {
+          return toolResult(
+            id,
+            'Invalid category: use all, print, pdf, image, dev, seo, finance, text, security, or ai.',
+            true,
+            rateHeaders
           );
-          return { tool: t, score };
-        })
-          .filter((x) => x.score > 0)
-          .sort((a, b) => b.score - a.score)
-          .slice(0, 5);
+        }
+        let limit = 5;
+        if (args.limit !== undefined) {
+          if (typeof args.limit !== 'number' || !Number.isInteger(args.limit) || args.limit < 1 || args.limit > 10) {
+            return toolResult(id, 'Invalid limit: must be an integer between 1 and 10.', true, rateHeaders);
+          }
+          limit = args.limit;
+        }
+        const q = args.query.slice(0, 500).toLowerCase().trim();
+        const words = q
+          .replace(/[^a-z0-9\s-]/g, ' ')
+          .split(/\s+/)
+          .filter((w) => w.length >= 2 && !STOP_WORDS_2.has(w))
+          .slice(0, 20);
+        const pool =
+          rawCat === 'all'
+            ? PURSTECH_TOOL_CATALOG
+            : PURSTECH_TOOL_CATALOG.filter((t) => t.category.toLowerCase() === rawCat);
+
+        const matches =
+          words.length === 0 && rawCat !== 'all'
+            ? pool.slice(0, limit).map((tool) => ({ tool, score: 1 }))
+            : pool
+                .map((t) => {
+                  const hay = `${t.name} ${t.description} ${t.category} ${t.slug}`.toLowerCase();
+                  const slugLower = t.slug.toLowerCase();
+                  const nameLower = t.name.toLowerCase();
+                  const score = words.reduce((acc, w) => {
+                    if (slugLower === w || slugLower.includes(w)) return acc + 5;
+                    if (nameLower.includes(w)) return acc + 3;
+                    if (t.category.toLowerCase() === w) return acc + 2;
+                    return acc + (hay.includes(w) ? 1 : 0);
+                  }, 0);
+                  return { tool: t, score };
+                })
+                .filter((x) => x.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .slice(0, limit);
 
         const textOut =
           matches.length > 0
             ? matches
                 .map(
                   (m) =>
-                    `- **${m.tool.name}**: https://www.purstech.com/tools/${m.tool.slug} — ${m.tool.description}`
+                    `- **${m.tool.name}** [slug: \`${m.tool.slug}\`, category: ${m.tool.category}]: https://www.purstech.com/tools/${m.tool.slug} — ${m.tool.description}`
                 )
                 .join('\n') +
-              '\n\nAll 80+ tools run 100% locally in the browser with zero sign-up at https://www.purstech.com/tools'
-            : 'Explore all 80+ free client-side browser utilities at https://www.purstech.com/tools';
+              '\n\nTip: Call get_purstech_tool_details with any slug above for full privacy/execution specs and related utilities.'
+            : rawCat !== 'all' && pool.length > 0
+              ? `No exact keyword match in category "${rawCat}". Available "${rawCat}" utilities:\n` +
+                pool
+                  .slice(0, limit)
+                  .map(
+                    (t) =>
+                      `- **${t.name}** [slug: \`${t.slug}\`, category: ${t.category}]: https://www.purstech.com/tools/${t.slug} — ${t.description}`
+                  )
+                  .join('\n') +
+                '\n\nTip: Call get_purstech_tool_details with any slug above for full privacy/execution specs and related utilities.'
+              : 'No exact match found. Browse all 80+ free client-side utilities at https://www.purstech.com/tools';
 
-        return toolResult(id, textOut);
+        return toolResult(id, textOut, false, rateHeaders);
+      }
+
+      if (toolName === 'get_purstech_tool_details') {
+        const rawSlug =
+          typeof args.slug === 'string'
+            ? args.slug
+                .trim()
+                .toLowerCase()
+                .replace(/^https?:\/\/(?:www\.)?purstech\.com\/tools\//, '')
+                .replace(/^\/?tools\//, '')
+                .replace(/\/+$/, '')
+            : '';
+        if (!TOOL_SLUG_RE.test(rawSlug)) {
+          return toolResult(
+            id,
+            'Invalid slug: expected lowercase alphanumeric hyphenated slug (e.g., packaging-dieline-generator).',
+            true,
+            rateHeaders
+          );
+        }
+        const details = buildToolDetailsPayload(rawSlug);
+        if (!details) {
+          const tokens = rawSlug.split('-').filter((w) => w.length > 1);
+          const suggestions = PURSTECH_TOOL_CATALOG.map((t) => ({
+            slug: t.slug,
+            score: tokens.reduce((acc, w) => acc + (t.slug.includes(w) ? 2 : t.name.toLowerCase().includes(w) ? 1 : 0), 0),
+          }))
+            .filter((x) => x.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 3)
+            .map((x) => x.slug);
+          const hint =
+            suggestions.length > 0
+              ? ` Did you mean: ${suggestions.join(', ')}?`
+              : ' Call find_purstech_tool to search available slugs.';
+          return toolResult(id, `Tool slug "${rawSlug}" not found.${hint}`, true, rateHeaders);
+        }
+        const relatedLines =
+          details.relatedTools.length > 0
+            ? details.relatedTools.map((r) => `- ${r.name} (\`${r.slug}\`): ${r.url}`).join('\n')
+            : '- Browse all tools: https://www.purstech.com/tools';
+        return toolResult(
+          id,
+          `**${details.name}** (\`${details.slug}\`)\n` +
+            `URL: ${details.url}\n` +
+            `Category: ${details.category} (${details.categoryUrl})\n` +
+            `Description: ${details.description}\n` +
+            `Pricing: ${details.pricing}\n` +
+            `Execution & Privacy: ${details.execution}\n` +
+            `Resource URI: purstech://tools/${details.slug}\n\n` +
+            `Related Tools:\n${relatedLines}`,
+          false,
+          rateHeaders
+        );
       }
 
       if (toolName === 'ask_purstech_guide') {
         if (typeof args.question !== 'string' || !args.question.trim()) {
-          return toolResult(id, 'Missing required non-empty string parameter: question.', true);
+          return toolResult(id, 'Missing required non-empty string parameter: question.', true, rateHeaders);
         }
         const question = args.question.slice(0, 500);
         const hit = searchDistilledVault(question);
@@ -787,7 +1185,7 @@ export async function POST(req: NextRequest) {
               .join('\n')}`
           : 'Browse PursTech guides and 80+ free browser utilities at https://www.purstech.com/blog and https://www.purstech.com/tools';
 
-        return toolResult(id, textOut);
+        return toolResult(id, textOut, false, rateHeaders);
       }
 
       if (toolName === 'calculate_packaging_specs') {
@@ -796,24 +1194,36 @@ export async function POST(req: NextRequest) {
         const H = args.depth_mm;
         const cal = args.caliper_mm === undefined ? 0.4 : args.caliper_mm;
         const style = typeof args.style === 'string' ? args.style : 'rte';
-        const allowedStyles = new Set(['rte', 'ste', 'autolock', 'mailer', 'rsc']);
+        const allowedStyles = new Set(['rte', 'ste', 'autolock', 'mailer', 'rsc', 'pouch']);
         if (!allowedStyles.has(style)) {
-          return toolResult(id, 'Invalid style: use rte, ste, autolock, mailer, or rsc.', true);
+          return toolResult(id, 'Invalid style: use rte, ste, autolock, mailer, rsc, or pouch.', true, rateHeaders);
         }
         if (
           typeof L !== 'number' || typeof W !== 'number' || typeof H !== 'number' || typeof cal !== 'number' ||
           !Number.isFinite(L) || !Number.isFinite(W) || !Number.isFinite(H) || !Number.isFinite(cal) ||
           L < 15 || L > 1500 || W < 15 || W > 1500 || H < 15 || H > 1500 || cal < 0.15 || cal > 6.0
         ) {
-          return toolResult(id, 'Invalid dimensions: L/W/H must be 15–1500 mm and caliper 0.15–6.0 mm.', true);
+          return toolResult(id, 'Invalid dimensions: L/W/H must be 15–1500 mm and caliper 0.15–6.0 mm.', true, rateHeaders);
         }
         const outerL = Number((L + 2 * cal).toFixed(2));
         const outerW = Number((W + 2 * cal).toFixed(2));
         const outerH = Number((H + 2 * cal).toFixed(2));
         const glue = Math.max(12, Math.min(25, Math.round(W * 0.25)));
         const tuck = Math.max(12, Math.min(25, Math.round(W * 0.28)));
-        const blankW = style === 'mailer' ? L + 4 * H + 40 : 2 * L + 2 * W + glue;
-        const blankH = style === 'mailer' ? 2 * W + 3 * H + 30 : style === 'rsc' ? H + W : H + 2 * W + 2 * tuck;
+        const blankW =
+          style === 'pouch'
+            ? 2 * L + 20
+            : style === 'mailer'
+              ? L + 4 * H + 40
+              : 2 * L + 2 * W + glue;
+        const blankH =
+          style === 'pouch'
+            ? 2 * H + W + 20
+            : style === 'mailer'
+              ? 2 * W + 3 * H + 30
+              : style === 'rsc'
+                ? H + W
+                : H + 2 * W + 2 * tuck;
         const matrixChannel = Number((1.5 * cal + 0.71).toFixed(2));
         const matrixHeight = Number(Math.max(0.3, cal).toFixed(2));
         const fit = (sw: number, sh: number) => {
@@ -821,21 +1231,27 @@ export async function POST(req: NextRequest) {
           const b = Math.floor((sw - 20) / (blankH + 6)) * Math.floor((sh - 25) / (blankW + 6));
           return Math.max(0, a, b);
         };
+        const matrixLine =
+          style === 'pouch'
+            ? 'Flexible Film Seal Margin: 10 mm side/top heat-seal allowance (no Bobst creasing matrix)'
+            : `Bobst Creasing Matrix: ${matrixHeight}×${matrixChannel} mm`;
         return toolResult(
           id,
           `Style: ${style.toUpperCase()} | Internal: ${L}×${W}×${H} mm | Caliper: ${cal} mm\n` +
           `Outer Dimensions: ${outerL}×${outerW}×${outerH} mm\n` +
-          `Estimated Flat Blank: ${Math.round(blankW)}×${Math.round(blankH)} mm\n` +
-          `Bobst Creasing Matrix: ${matrixHeight}×${matrixChannel} mm\n` +
+          `Estimated Flat Blank/Web: ${Math.round(blankW)}×${Math.round(blankH)} mm\n` +
+          `${matrixLine}\n` +
           `Estimated Sheet Yield: B1 (1000×700 mm) = ${fit(1000, 700)} up | SRA3 (450×320 mm) = ${fit(450, 320)} up\n` +
-          `Interactive 2D CAD & 3D Fold Tool: https://www.purstech.com/tools/packaging-dieline-generator`
+          `Interactive 2D CAD & 3D Fold Tool: https://www.purstech.com/tools/packaging-dieline-generator`,
+          false,
+          rateHeaders
         );
       }
 
       if (toolName === 'convert_cmyk_to_rgb_hex') {
         const vals = [args.c, args.m, args.y, args.k];
         if (vals.some((v) => typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 100)) {
-          return toolResult(id, 'Invalid CMYK values: c, m, y, k must each be finite numbers between 0 and 100.', true);
+          return toolResult(id, 'Invalid CMYK values: c, m, y, k must each be finite numbers between 0 and 100.', true, rateHeaders);
         }
         const [c, m, y, k] = vals as [number, number, number, number];
         const r = Math.round(255 * (1 - c / 100) * (1 - k / 100));
@@ -854,7 +1270,9 @@ export async function POST(req: NextRequest) {
           `CMYK(${c}%, ${m}%, ${y}%, ${k}%) → RGB(${r}, ${g}, ${b}) | HEX ${hex}\n` +
           `Total Area Coverage (TAC): ${tac}% — ${tacStatus}\n` +
           `Match 5,145 Pantone D50 colors: https://www.purstech.com/tools/cmyk-pantone-converter\n` +
-          `Inspect artwork TAC heatmap: https://www.purstech.com/tools/prepress-qc-inspector`
+          `Inspect artwork TAC heatmap: https://www.purstech.com/tools/prepress-qc-inspector`,
+          false,
+          rateHeaders
         );
       }
 
@@ -871,10 +1289,10 @@ export async function POST(req: NextRequest) {
           !Number.isFinite(safe) || !Number.isFinite(dpi) ||
           tw < 10 || tw > 5000 || th < 10 || th > 5000 || bleed < 0 || bleed > 50 || safe < 0 || safe > 50 || dpi < 72 || dpi > 1200
         ) {
-          return toolResult(id, 'Invalid bleed parameters: trim 10–5000 mm, bleed/safe 0–50 mm, DPI 72–1200.', true);
+          return toolResult(id, 'Invalid bleed parameters: trim 10–5000 mm, bleed/safe 0–50 mm, DPI 72–1200.', true, rateHeaders);
         }
         if (2 * safe >= tw || 2 * safe >= th) {
-          return toolResult(id, 'Invalid safe_margin_mm: 2 × safe_margin_mm must be smaller than both trim_width_mm and trim_height_mm.', true);
+          return toolResult(id, 'Invalid safe_margin_mm: 2 × safe_margin_mm must be smaller than both trim_width_mm and trim_height_mm.', true, rateHeaders);
         }
         const bw = Number((tw + 2 * bleed).toFixed(2));
         const bh = Number((th + 2 * bleed).toFixed(2));
@@ -889,7 +1307,9 @@ export async function POST(req: NextRequest) {
           `TrimBox: ${tw}×${th} mm | BleedBox (+${bleed} mm/side): ${bw}×${bh} mm (${ptW}×${ptH} pt)\n` +
           `Safe Zone (-${safe} mm/side): ${sw}×${sh} mm\n` +
           `Raster Size @ ${dpi} DPI: ${pxW}×${pxH} px\n` +
-          `Print & Packaging Suite: https://www.purstech.com/categories/print`
+          `Print & Packaging Suite: https://www.purstech.com/categories/print`,
+          false,
+          rateHeaders
         );
       }
 
@@ -903,7 +1323,7 @@ export async function POST(req: NextRequest) {
           Math.abs(args.a) > MAX_NUM_ABS ||
           Math.abs(args.b) > MAX_NUM_ABS
         ) {
-          return toolResult(id, 'Invalid numeric inputs: a and b must be finite numbers within ±1e15.', true);
+          return toolResult(id, 'Invalid numeric inputs: a and b must be finite numbers within ±1e15.', true, rateHeaders);
         }
         const a = args.a;
         const b = args.b;
@@ -911,21 +1331,25 @@ export async function POST(req: NextRequest) {
           const res = (a / 100) * b;
           return toolResult(
             id,
-            `${a}% of ${b} = ${Number(res.toFixed(6))}\nInteractive tool: https://www.purstech.com/tools/percentage-calculator`
+            `${a}% of ${b} = ${Number(res.toFixed(6))}\nInteractive tool: https://www.purstech.com/tools/percentage-calculator`,
+            false,
+            rateHeaders
           );
         }
         if (mode === 'percent_change') {
           if (a === 0) {
-            return toolResult(id, 'Cannot compute percent change from 0 (division by zero).', true);
+            return toolResult(id, 'Cannot compute percent change from 0 (division by zero).', true, rateHeaders);
           }
           const pct = ((b - a) / a) * 100;
           if (!Number.isFinite(pct)) {
-            return toolResult(id, 'Result overflow: values are out of computable range.', true);
+            return toolResult(id, 'Result overflow: values are out of computable range.', true, rateHeaders);
           }
           const dir = pct >= 0 ? 'increase' : 'decrease';
           return toolResult(
             id,
-            `Change from ${a} to ${b}: ${pct >= 0 ? '+' : ''}${Number(pct.toFixed(4))}% (${dir})\nInteractive tool: https://www.purstech.com/tools/percentage-calculator`
+            `Change from ${a} to ${b}: ${pct >= 0 ? '+' : ''}${Number(pct.toFixed(4))}% (${dir})\nInteractive tool: https://www.purstech.com/tools/percentage-calculator`,
+            false,
+            rateHeaders
           );
         }
         if (mode === 'percent_off') {
@@ -933,23 +1357,25 @@ export async function POST(req: NextRequest) {
           const finalPrice = a - saved;
           return toolResult(
             id,
-            `${b}% off ${a} = ${Number(finalPrice.toFixed(4))} (savings: ${Number(saved.toFixed(4))})\nInteractive tool: https://www.purstech.com/tools/percentage-calculator`
+            `${b}% off ${a} = ${Number(finalPrice.toFixed(4))} (savings: ${Number(saved.toFixed(4))})\nInteractive tool: https://www.purstech.com/tools/percentage-calculator`,
+            false,
+            rateHeaders
           );
         }
-        return toolResult(id, 'Invalid mode: use percent_of, percent_change, or percent_off.', true);
+        return toolResult(id, 'Invalid mode: use percent_of, percent_change, or percent_off.', true, rateHeaders);
       }
 
       if (toolName === 'format_json') {
         if (typeof args.json !== 'string' || !args.json) {
-          return toolResult(id, 'Missing required string parameter: json.', true);
+          return toolResult(id, 'Missing required string parameter: json.', true, rateHeaders);
         }
         if (ENCODER.encode(args.json).byteLength > MAX_JSON_INPUT_BYTES) {
-          return toolResult(id, 'JSON input exceeds 32 KB limit.', true);
+          return toolResult(id, 'JSON input exceeds 32 KB limit.', true, rateHeaders);
         }
         let indent = 2;
         if (args.indent !== undefined) {
           if (typeof args.indent !== 'number' || (args.indent !== 0 && args.indent !== 2 && args.indent !== 4)) {
-            return toolResult(id, 'Invalid indent: must be 0, 2, or 4.', true);
+            return toolResult(id, 'Invalid indent: must be 0, 2, or 4.', true, rateHeaders);
           }
           indent = args.indent;
         }
@@ -957,18 +1383,20 @@ export async function POST(req: NextRequest) {
         try {
           obj = JSON.parse(args.json);
         } catch {
-          return toolResult(id, 'Invalid JSON syntax.', true);
+          return toolResult(id, 'Invalid JSON syntax.', true, rateHeaders);
         }
         if (getMaxJsonDepth(obj) > MAX_JSON_DEPTH) {
-          return toolResult(id, `JSON nesting depth exceeds maximum of ${MAX_JSON_DEPTH}.`, true);
+          return toolResult(id, `JSON nesting depth exceeds maximum of ${MAX_JSON_DEPTH}.`, true, rateHeaders);
         }
         const formatted = JSON.stringify(obj, null, indent);
         if (ENCODER.encode(formatted).byteLength > MAX_JSON_OUTPUT_BYTES) {
-          return toolResult(id, 'Formatted JSON output exceeds 64 KB limit.', true);
+          return toolResult(id, 'Formatted JSON output exceeds 64 KB limit.', true, rateHeaders);
         }
         return toolResult(
           id,
-          `${formatted}\n\nInteractive tool: https://www.purstech.com/tools/json-formatter`
+          `${formatted}\n\nInteractive tool: https://www.purstech.com/tools/json-formatter`,
+          false,
+          rateHeaders
         );
       }
 
@@ -976,11 +1404,11 @@ export async function POST(req: NextRequest) {
         const isoDate = typeof args.isoDate === 'string' ? args.isoDate.trim().slice(0, 64) : '';
         const tz = typeof args.targetTimeZone === 'string' ? args.targetTimeZone.trim() : '';
         if (!IANA_TZ_RE.test(tz)) {
-          return toolResult(id, 'Invalid IANA timezone identifier (e.g., America/New_York, Asia/Karachi, UTC).', true);
+          return toolResult(id, 'Invalid IANA timezone identifier (e.g., America/New_York, Asia/Karachi, UTC).', true, rateHeaders);
         }
         const dt = parseStrictIsoDate(isoDate);
         if (!dt) {
-          return toolResult(id, 'Invalid ISO-8601 date string (expected YYYY-MM-DD or YYYY-MM-DDTHH:mm:ssZ).', true);
+          return toolResult(id, 'Invalid ISO-8601 date string (expected YYYY-MM-DD or YYYY-MM-DDTHH:mm:ssZ).', true, rateHeaders);
         }
         try {
           const formatted = new Intl.DateTimeFormat('en-US', {
@@ -990,23 +1418,27 @@ export async function POST(req: NextRequest) {
           }).format(dt);
           return toolResult(
             id,
-            `Input (UTC): ${dt.toISOString()}\nTarget (${tz}): ${formatted}\nInteractive tool: https://www.purstech.com/tools/time-zone-converter`
+            `Input (UTC): ${dt.toISOString()}\nTarget (${tz}): ${formatted}\nInteractive tool: https://www.purstech.com/tools/time-zone-converter`,
+            false,
+            rateHeaders
           );
         } catch {
-          return toolResult(id, `Unsupported IANA timezone: ${tz}`, true);
+          return toolResult(id, `Unsupported IANA timezone: ${tz}`, true, rateHeaders);
         }
       }
 
       if (toolName === 'parse_cron') {
         const expr = typeof args.expression === 'string' ? args.expression.trim() : '';
         if (!expr || expr.length > 64) {
-          return toolResult(id, 'Cron expression must be between 1 and 64 characters.', true);
+          return toolResult(id, 'Cron expression must be between 1 and 64 characters.', true, rateHeaders);
         }
         const macro = CRON_MACROS.get(expr.toLowerCase());
         if (macro) {
           return toolResult(
             id,
-            `Valid cron macro: ${expr} (${macro.expr})\nMeaning: ${macro.desc}\nInteractive tool: https://www.purstech.com/tools/cron-generator`
+            `Valid cron macro: ${expr} (${macro.expr})\nMeaning: ${macro.desc}\nInteractive tool: https://www.purstech.com/tools/cron-generator`,
+            false,
+            rateHeaders
           );
         }
         const fields = expr.split(/\s+/);
@@ -1014,7 +1446,8 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             'Cron expression must have exactly 5 fields: minute hour day-of-month month day-of-week.',
-            true
+            true,
+            rateHeaders
           );
         }
         const [min, hr, dom, mon, dow] = fields;
@@ -1025,29 +1458,31 @@ export async function POST(req: NextRequest) {
           validateCronField(mon, 1, 12) &&
           validateCronField(dow, 0, 7);
         if (!ok) {
-          return toolResult(id, 'Invalid cron field bounds or zero/negative step value.', true);
+          return toolResult(id, 'Invalid cron field bounds or zero/negative step value.', true, rateHeaders);
         }
         const summary = `Runs ${describeCronField(min, 'minute')}, ${describeCronField(hr, 'hour')}, ${describeCronField(dom, 'day of month')}, ${describeCronField(mon, 'month', MONTH_NAMES)}, ${describeCronField(dow, 'day of week', DOW_NAMES)} (UTC).`;
         return toolResult(
           id,
-          `Valid 5-field cron expression: ${fields.join(' ')}\nMeaning: ${summary}\n- Minute: ${min}\n- Hour: ${hr}\n- Day of Month: ${dom}\n- Month: ${mon}\n- Day of Week: ${dow}\nInteractive tool: https://www.purstech.com/tools/cron-generator`
+          `Valid 5-field cron expression: ${fields.join(' ')}\nMeaning: ${summary}\n- Minute: ${min}\n- Hour: ${hr}\n- Day of Month: ${dom}\n- Month: ${mon}\n- Day of Week: ${dow}\nInteractive tool: https://www.purstech.com/tools/cron-generator`,
+          false,
+          rateHeaders
         );
       }
 
       return NextResponse.json(
         { jsonrpc: '2.0', id, error: { code: -32602, message: 'Unknown tool' } },
-        { headers: POST_HEADERS }
+        { headers: respHeaders }
       );
     }
 
     return NextResponse.json(
       { jsonrpc: '2.0', id, error: { code: -32601, message: 'Unsupported method' } },
-      { headers: POST_HEADERS }
+      { headers: respHeaders }
     );
   } catch {
     return NextResponse.json(
       { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Invalid JSON-RPC request' } },
-      { status: 400, headers: POST_HEADERS }
+      { status: 400, headers: respHeaders }
     );
   }
 }
