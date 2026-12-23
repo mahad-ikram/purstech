@@ -13,13 +13,13 @@ export const metadata: Metadata = {
     url:         "https://www.purstech.com/about",
     siteName:    "PursTech",
     title:       "About PursTech — Free Tool Platform",
-    description: "Learn about PursTech — who we are, what we built, and why 70+ free browser-based tools are available to everyone with no login required.",
+    description: "Learn about PursTech — who we are, what we built, and why 80+ free browser-based tools are available to everyone with no login required.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "About PursTech" }],
   },
   twitter: {
     card:        "summary_large_image",
     title:       "About PursTech — Free Tool Platform",
-    description: "Who we are, what we built, and why 70+ free tools are available to everyone — no login, no limits.",
+    description: "Who we are, what we built, and why 80+ free tools are available to everyone — no login, no limits.",
     images:      ["/og-image.png"],
     creator:     "@purstech",
   },
@@ -39,19 +39,12 @@ const ABOUT_SCHEMA = {
   about:    { "@id": "https://www.purstech.com/#organization" },
 };
 
-const FAQ_SCHEMA = {
-  "@context": "https://schema.org", "@type": "FAQPage",
-  mainEntity: [
-    { "@type": "Question", name: "What is PursTech?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech is a free online tool platform providing 80+ browser-based tools across 9 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser for maximum privacy." } },
-    { "@type": "Question", name: "Who created PursTech?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech was founded and is run by Mahad Ikram, a designer and builder who was frustrated with the cluttered, ad-heavy tool websites available online. He built PursTech as a single, clean destination for the most-used tools on the internet — designed from scratch to be fast, private and genuinely free." } },
-    { "@type": "Question", name: "How does PursTech make money if tools are free?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech is supported by non-intrusive display advertising through Google AdSense. We are also launching a Pro subscription for power users who need batch processing and API access. However, all 70+ core tools will always remain completely free for everyone." } },
-    { "@type": "Question", name: "Is PursTech safe to use with sensitive data?",
-      acceptedAnswer: { "@type": "Answer", text: "Yes. All PursTech tools process data locally in your browser using client-side JavaScript. No files, text or data you enter into any tool is ever uploaded to our servers. We do not store, log or access your content. Your files and information remain entirely on your device." } },
-    { "@type": "Question", name: "How many tools does PursTech have?",
-      acceptedAnswer: { "@type": "Answer", text: "PursTech currently has 80+ free tools across 9 categories: text tools (word counter, case converter, lorem ipsum), developer tools (JSON formatter, regex tester, SVG editor), image tools (compressor, background remover, OCR), SEO tools (meta tag generator, sitemap generator), PDF tools (compress, merge, split), finance tools (loan, mortgage, currency), security tools (password generator, SSL checker, IP lookup), and AI tools (grammar checker, readability checker)." } },
+const BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://www.purstech.com" },
+    { "@type": "ListItem", position: 2, name: "About", item: "https://www.purstech.com/about" },
   ],
 };
 
@@ -80,6 +73,8 @@ const PERSON_SCHEMA = {
 function safeJsonLd(data: unknown): string {
   return JSON.stringify(data)
     .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
 }
@@ -88,8 +83,8 @@ function safeJsonLd(data: unknown): string {
 
 // ✅ Removed unverifiable "190+ Countries Reached" — replaced with verifiable "9 Categories"
 const STATS = [
-  { value: "70+", label: "Free Tools"     },
-  { value: "8",   label: "Categories"     },
+  { value: "80+", label: "Free Tools"     },
+  { value: "9",   label: "Categories"     },
   { value: "0",   label: "Login Required" },
   { value: "$0",  label: "Cost to Use"    },
 ];
@@ -118,17 +113,37 @@ const POPULAR_TOOLS = [
 ];
 
 const FAQ_ITEMS = [
-  { q: "What is PursTech?",
-    a: "PursTech is a free online tool platform providing 80+ browser-based tools across 9 categories — text, image, developer, SEO, PDF, finance, security and AI. Every tool is free, requires no login, and processes data entirely in your browser." },
-  { q: "Who created PursTech?",
-    a: "PursTech was founded and is run by Mahad Ikram, a designer and builder who got tired of cluttered, ad-heavy tool sites. He built one clean, fast platform with everything in one place — designed from scratch to be free, private and genuinely useful." },
-  { q: "How does PursTech make money if tools are free?",
-    a: "PursTech is supported by non-intrusive display advertising through Google AdSense. We are also launching a Pro subscription for power users who need batch processing and API access. However, all 70+ core tools will always remain completely free for everyone." },
-  { q: "Is PursTech safe to use with sensitive data?",
-    a: "Yes. All PursTech tools process data locally in your browser. No files, text or data you enter into any tool is ever uploaded to our servers. We do not store, log or access your content. Your information remains entirely on your device." },
-  { q: "How many tools does PursTech have?",
-    a: "PursTech currently has 80+ free tools across 9 categories: text tools, developer tools, image tools, SEO tools, PDF tools, finance tools, security tools AI tools, and print & packaging tools. We add new tools regularly and plan to expand significantly." },
+  {
+    q: "What is PursTech?",
+    a: "PursTech is a free online tool platform providing 80+ browser-based tools across 9 categories — print & packaging, text, image, developer, SEO, PDF, finance, security, and AI. Every tool is free, requires no login, and processes data locally in your browser for maximum privacy.",
+  },
+  {
+    q: "Who created PursTech?",
+    a: "PursTech was founded and is run by Mahad Ikram, a communication designer, prepress specialist, and builder who got tired of cluttered, ad-heavy tool sites. He built one clean, fast platform with everything in one place — designed from scratch to be free, private, and genuinely useful.",
+  },
+  {
+    q: "How does PursTech make money if tools are free?",
+    a: "PursTech is supported by non-intrusive display advertising through Google AdSense. We are also launching a Pro subscription for power users who need batch processing and API access. However, all 80+ core tools will always remain completely free for everyone.",
+  },
+  {
+    q: "Is PursTech safe to use with sensitive data?",
+    a: "Yes. All 80+ user-facing PursTech tools process data locally in your browser using client-side JavaScript. No files, text, or data you enter into any tool are ever uploaded to our servers. We do not store, log, or access your content — your files stay entirely on your device.",
+  },
+  {
+    q: "How many tools does PursTech have?",
+    a: "PursTech currently has 80+ free tools across 9 categories: print & packaging tools (packaging dieline generator, CMYK to Pantone converter, prepress QC inspector), text tools, developer tools, image tools, SEO tools, PDF tools, finance tools, security tools, and AI tools. We add new tools regularly.",
+  },
 ];
+
+const FAQ_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -139,8 +154,9 @@ export default function AboutPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ABOUT_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(FAQ_SCHEMA) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(PERSON_SCHEMA) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(BREADCRUMB_SCHEMA) }} />
 
-      <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
+      <nav aria-label="Primary" className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
           <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
             Purs<span className="text-[#6C3AFF]">Tech</span>
@@ -159,7 +175,7 @@ export default function AboutPage() {
 
       <main className="max-w-4xl mx-auto px-4 py-16">
 
-        <nav aria-label="Breadcrumb" className="text-xs text-gray-600 mb-8 flex items-center gap-2">
+        <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-8 flex items-center gap-2">
           <Link href="/" className="hover:text-gray-400 transition-colors">Home</Link>
           <span aria-hidden="true">›</span>
           <span className="text-gray-400">About</span>
@@ -174,7 +190,7 @@ export default function AboutPage() {
           </h1>
 
           <h2 className="text-base font-semibold text-[#6C3AFF] mb-5">
-            70+ Free Online Tools · No Login · No Limits · 100% Browser-Based
+            80+ Free Online Tools · No Login · No Limits · 100% Browser-Based
           </h2>
 
           <p className="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
@@ -188,7 +204,7 @@ export default function AboutPage() {
           {STATS.map((s) => (
             <div key={s.label} className="bg-[#13131F] border border-white/5 rounded-2xl p-5 text-center hover:border-[#6C3AFF]/30 transition-colors">
               <div className="text-3xl font-extrabold text-[#6C3AFF] mb-1">{s.value}</div>
-              <div className="text-xs text-gray-500 font-medium">{s.label}</div>
+              <div className="text-xs text-gray-400 font-medium">{s.label}</div>
             </div>
           ))}
         </div>
@@ -227,9 +243,9 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {VALUES.map((v) => (
               <div key={v.title} className="bg-[#13131F] border border-white/5 rounded-2xl p-6 hover:border-[#6C3AFF]/30 transition-colors">
-                <div className="text-3xl mb-4">{v.icon}</div>
+                <div className="text-3xl mb-4" aria-hidden="true">{v.icon}</div>
                 <h3 className="font-extrabold text-white text-base mb-2">{v.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{v.desc}</p>
+                <p className="text-gray-400 text-sm leading-relaxed">{v.desc}</p>
               </div>
             ))}
           </div>
@@ -253,7 +269,7 @@ export default function AboutPage() {
             <div>
               <div className="font-extrabold text-white text-base">{FOUNDER.name}</div>
               <div className="text-[#6C3AFF] text-xs font-semibold mb-2">{FOUNDER.title}</div>
-              <p className="text-gray-500 text-sm leading-relaxed">{FOUNDER.bio}</p>
+              <p className="text-gray-400 text-sm leading-relaxed">{FOUNDER.bio}</p>
               <div className="flex items-center gap-4 mt-3 text-xs font-semibold">
                 {FOUNDER.links.map((l) => (
                   <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer"
@@ -266,7 +282,7 @@ export default function AboutPage() {
 
         <section aria-labelledby="partners-heading" className="mb-16">
           <h2 id="partners-heading" className="text-2xl font-extrabold text-white text-center mb-3">Technology &amp; AI Partners</h2>
-          <p className="text-gray-500 text-sm text-center mb-8">Infrastructure partners supporting PursTech&apos;s creative and media workflows.</p>
+          <p className="text-gray-400 text-sm text-center mb-8">Infrastructure partners supporting PursTech&apos;s creative and media workflows.</p>
           <div className="bg-[#13131F] border border-white/5 rounded-2xl p-6 hover:border-[#6C3AFF]/30 transition-colors">
             <div className="font-extrabold text-white text-base mb-1">Runware</div>
             <p className="text-gray-400 text-sm leading-relaxed">
@@ -279,38 +295,38 @@ export default function AboutPage() {
               >
                 Runware (runware.ai)
               </a>{" "}
-              to power our AI media generation workflows.
+              to power PursTech&apos;s internal editorial and promotional media workflows. All 80+ user-facing browser utilities continue to process your files locally on your device with zero uploads.
             </p>
           </div>
         </section>
 
         <div className="mb-16">
           <h2 className="text-2xl font-extrabold text-white text-center mb-4">Try Our Most Popular Tools</h2>
-          <p className="text-gray-500 text-sm text-center mb-8">No login needed. Results in seconds. 80+ tools across 9 categories.</p>
+          <p className="text-gray-400 text-sm text-center mb-8">No login needed. Results in seconds. 80+ tools across 9 categories.</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {POPULAR_TOOLS.map((tool) => (
               <Link key={tool.slug} href={`/tools/${tool.slug}`}
                 className="bg-[#13131F] border border-white/5 rounded-2xl p-4 flex flex-col items-center text-center gap-2 hover:border-[#6C3AFF]/40 hover:-translate-y-0.5 transition-all group">
-                <span className="text-2xl">{tool.icon}</span>
+                <span className="text-2xl" aria-hidden="true">{tool.icon}</span>
                 <span className="text-white text-xs font-semibold group-hover:text-[#00D4FF] transition-colors">{tool.name}</span>
-                <span className="text-gray-600 text-[10px]">{tool.category}</span>
+                <span className="text-gray-400 text-[10px]">{tool.category}</span>
               </Link>
             ))}
           </div>
           <div className="text-center mt-6">
-            <Link href="/tools" className="text-sm text-[#6C3AFF] hover:text-[#00D4FF] font-semibold transition-colors">Browse all 70+ free tools →</Link>
+            <Link href="/tools" className="text-sm text-[#6C3AFF] hover:text-[#00D4FF] font-semibold transition-colors">Browse all 80+ free tools →</Link>
           </div>
         </div>
 
         <div className="mb-16">
           <h2 className="text-2xl font-extrabold text-white text-center mb-3">Frequently Asked Questions</h2>
-          <p className="text-gray-500 text-sm text-center mb-8">Common questions about PursTech</p>
+          <p className="text-gray-400 text-sm text-center mb-8">Common questions about PursTech</p>
           <div className="space-y-3">
             {FAQ_ITEMS.map((item, i) => (
               <details key={i} className="bg-[#13131F] border border-white/5 rounded-2xl overflow-hidden group">
                 <summary className="flex items-center justify-between px-6 py-5 cursor-pointer hover:bg-white/[0.02] transition-colors list-none">
                   <span className="font-semibold text-white text-sm pr-4">{item.q}</span>
-                  <span className="text-[#6C3AFF] text-xl font-bold flex-shrink-0 group-open:rotate-45 transition-transform duration-200">+</span>
+                  <span aria-hidden="true" className="text-[#6C3AFF] text-xl font-bold flex-shrink-0 group-open:rotate-45 transition-transform duration-200">+</span>
                 </summary>
                 <div className="px-6 pb-5">
                   <p className="text-gray-400 text-sm leading-relaxed">{item.a}</p>
@@ -322,9 +338,9 @@ export default function AboutPage() {
 
         <div className="text-center bg-[#13131F] border border-white/5 rounded-3xl p-10">
           <h2 className="text-2xl font-extrabold text-white mb-3">Ready to Stop Searching?</h2>
-          <p className="text-gray-500 mb-8 max-w-md mx-auto">Browse our full collection of 70+ free tools — no account needed, no limits.</p>
+          <p className="text-gray-400 mb-8 max-w-md mx-auto">Browse our full collection of 80+ free tools — no account needed, no limits.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/tools" className="px-8 py-4 rounded-xl bg-[#6C3AFF] hover:bg-[#FF3A6C] text-white font-bold transition-all shadow-lg shadow-violet-900/30">Browse All 70+ Tools →</Link>
+            <Link href="/tools" className="px-8 py-4 rounded-xl bg-[#6C3AFF] hover:bg-[#FF3A6C] text-white font-bold transition-all shadow-lg shadow-violet-900/30">Browse All 80+ Tools →</Link>
             <Link href="/contact" className="px-8 py-4 rounded-xl bg-[#13131F] border border-white/10 hover:border-[#6C3AFF]/40 text-white font-bold transition-all">Get in Touch</Link>
           </div>
         </div>
@@ -336,8 +352,8 @@ export default function AboutPage() {
           <Link href="/" className="text-xl font-black tracking-tight">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
-          <p className="text-xs text-gray-500 mt-1.5">
-            70+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+          <p className="text-xs text-gray-400 mt-1.5">
+            80+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
@@ -348,8 +364,8 @@ export default function AboutPage() {
             <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
             <Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link>
           </div>
-          <p className="text-gray-600 text-xs mt-4">
-            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-500 hover:text-gray-300">Mahad Ikram</Link>. All rights reserved.
+          <p className="text-gray-400 text-xs mt-4">
+            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-400 hover:text-gray-300">Mahad Ikram</Link>. All rights reserved.
           </p>
         </div>
       </footer>
