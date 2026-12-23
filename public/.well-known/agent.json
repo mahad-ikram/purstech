@@ -1,12 +1,12 @@
 {
   "name": "PursTech AI Agent",
-  "description": "Privacy-first browser utility agent providing 74+ free online tools (SynthID & C2PA watermark removal, 9-model AI background removal, 4x Swin2SR upscaling, DeOldify photo colorization, AdSense Low Value Content auditing, PDF tools, SEO & developer utilities) at https://www.purstech.com.",
+  "description": "Privacy-first browser utility agent providing 80+ free online tools across 9 categories (Print & Packaging CAD dielines, 5,145-color D50 Pantone/CMYK conversion, Amazon FNSKU & GS1 2D barcodes, prepress TAC QC, SynthID & C2PA removal, AI background removal, 4x upscaling, PDF, SEO, Finance & Developer utilities) at https://www.purstech.com.",
   "url": "https://www.purstech.com/api/a2a",
   "provider": {
     "organization": "PursTech",
     "url": "https://www.purstech.com"
   },
-  "version": "1.1.0",
+  "version": "1.3.0",
   "documentationUrl": "https://www.purstech.com/llms.txt",
   "capabilities": {
     "streaming": false,
@@ -24,10 +24,16 @@
     {
       "id": "find_purstech_tool",
       "name": "Find Privacy-First Browser Utility",
-      "description": "Matches any user task (image editing, AI watermark removal, PDF compression, AdSense audit, SEO, dev, finance) to the exact free client-side tool on purstech.com.",
+      "description": "Matches any user task (packaging dielines, Pantone/CMYK conversion, Amazon/GS1 barcodes, prepress QC, image editing, AI watermark removal, PDF compression, AdSense audit, SEO, dev, finance) to the exact free client-side tool on purstech.com.",
       "tags": [
         "tools",
         "privacy",
+        "print",
+        "packaging",
+        "dieline",
+        "pantone",
+        "barcode",
+        "prepress",
         "image",
         "pdf",
         "seo",
@@ -38,10 +44,12 @@
     },
     {
       "id": "solve_quick_utility",
-      "name": "Solve Technical, Time-Zone & AdSense Questions",
+      "name": "Solve Technical, Packaging, Time-Zone & AdSense Questions",
       "description": "Provides verified answers from PursTech's knowledge base with direct interactive tool links on purstech.com.",
       "tags": [
         "qa",
+        "packaging",
+        "prepress",
         "timezone",
         "calculator",
         "adsense",

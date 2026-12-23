@@ -1,0 +1,70 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:purstech:mcp:tools-server",
+      "displayName": "PursTech Remote MCP Server",
+      "version": "1.3.0",
+      "type": "application/mcp-server-card+json",
+      "url": "https://www.purstech.com/.well-known/mcp/server-card.json",
+      "description": "Free, no-auth Streamable HTTP Model Context Protocol server exposing 9 deterministic tools, 3 structured catalog resources, and 2 prepress/utility prompts across PursTech's 80+ browser-local utilities.",
+      "capabilities": [
+        "find_purstech_tool",
+        "ask_purstech_guide",
+        "calculate_packaging_specs",
+        "convert_cmyk_to_rgb_hex",
+        "calculate_print_bleed",
+        "calculate_percentage",
+        "format_json",
+        "convert_timezone",
+        "parse_cron"
+      ],
+      "representativeQueries": [
+        "Find a free browser tool to generate a packaging dieline or convert CMYK to Pantone",
+        "Calculate flat blank size, Bobst creasing matrix, and B1 sheet yield for a folding carton",
+        "Convert CMYK ink values to RGB/HEX and check Total Area Coverage (TAC) press limits",
+        "Compute TrimBox, BleedBox, SafeBox, and 300 DPI pixel dimensions for print artwork",
+        "Format JSON, parse cron expressions, or check AdSense readiness and SynthID removal"
+      ],
+      "tags": [
+        "mcp",
+        "tools",
+        "print",
+        "packaging",
+        "prepress",
+        "dieline",
+        "pantone",
+        "pdf",
+        "image",
+        "seo",
+        "developer",
+        "privacy"
+      ]
+    },
+    {
+      "identifier": "urn:air:purstech:a2a:utility-agent",
+      "displayName": "PursTech AI Utility Agent (A2A)",
+      "version": "1.3.0",
+      "type": "application/a2a-agent-card+json",
+      "url": "https://www.purstech.com/.well-known/agent-card.json",
+      "description": "Agent-to-Agent (A2A) utility assistant matching user tasks across 80+ privacy-first client-side web tools (Print & Packaging, PDF, Image, AI, Developer, SEO, Finance, Security) and answering verified technical questions.",
+      "capabilities": [
+        "find_purstech_tool",
+        "solve_quick_utility"
+      ],
+      "representativeQueries": [
+        "Match a user workflow to the right free client-side utility on PursTech",
+        "Get verified prepress TAC ink limit, FNSKU barcode, or GS1 Sunrise 2027 guidance",
+        "Answer Google AdSense Low Value Content or C2PA watermark questions with direct tool links"
+      ],
+      "tags": [
+        "a2a",
+        "agent",
+        "utilities",
+        "print",
+        "packaging",
+        "adsense",
+        "privacy"
+      ]
+    }
+  ]
+}
