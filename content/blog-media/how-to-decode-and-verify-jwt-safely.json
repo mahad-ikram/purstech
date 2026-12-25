@@ -1,0 +1,13 @@
+{
+  "slug": "how-to-decode-and-verify-jwt-safely",
+  "heroImage": "/blog/how-to-decode-and-verify-jwt-safely.webp",
+  "heroAlt": "How to Decode & Verify JWT Tokens Safely Without Leaking Secrets (2026\u20132027 Guide) \u2014 PursTech visual guide",
+  "heroSource": "in_house_vector",
+  "infographicImage": "/blog/how-to-decode-and-verify-jwt-safely-guide.webp",
+  "infographicAlt": "Step-by-step workflow for How to Decode & Verify JWT Tokens Safely Without Leaking Secrets (2026\u20132027 Guide)",
+  "relatedToolSlug": "jwt-decoder",
+  "capturedToolSlug": null,
+  "videoEmbed": null,
+  "discoverScore": 85,
+  "updatedISO": "2026-12-25T14:11:38.722014+00:00"
+}
