@@ -1042,29 +1042,29 @@ export default function AmazonBarcodeGeneratorClient({
       {/* Standard PursTech Navbar */}
       <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <div className="flex items-center gap-4 sm:gap-6">
-            <Link href="/tools" className="text-sm text-gray-400 hover:text-white transition-colors font-medium">All Tools</Link>
-            <Link href="/blog" className="hidden sm:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Blog</Link>
-            <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">About</Link>
-            <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Contact</Link>
-            <Link href="/blog" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+            <Link href="/tools" className="text-sm text-gray-400 hover:text-white transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">All Tools</Link>
+            <Link href="/blog" className="hidden sm:inline text-sm text-gray-400 hover:text-white transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Blog</Link>
+            <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">About</Link>
+            <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Contact</Link>
+            <Link href="/blog" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
               Guides 📖
             </Link>
           </div>
         </div>
       </nav>
 
-      <main className="max-w-6xl mx-auto px-4 py-10 flex-grow w-full min-w-0">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full min-w-0">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="text-xs text-gray-500 mb-6 flex items-center gap-2 flex-wrap">
-          <Link href="/" className="hover:text-gray-300 transition-colors">Home</Link>
+          <Link href="/" className="hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Home</Link>
           <span aria-hidden="true">›</span>
-          <Link href="/tools" className="hover:text-gray-300 transition-colors">Tools</Link>
+          <Link href="/tools" className="hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Tools</Link>
           <span aria-hidden="true">›</span>
-          <Link href="/categories/print" className="hover:text-gray-300 transition-colors">Print &amp; Packaging</Link>
+          <Link href="/categories/print" className="hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Print &amp; Packaging</Link>
           <span aria-hidden="true">›</span>
           <span className="text-gray-300">Amazon FBA &amp; Retail Barcode Studio</span>
         </nav>
@@ -1127,7 +1127,7 @@ export default function AmazonBarcodeGeneratorClient({
                 value={codeValue}
                 onChange={(e) => setCodeValue(stripControlChars(e.target.value))}
                 placeholder={symMeta.placeholder}
-                className="w-full px-4 py-3 rounded-xl bg-[#0A0A14] border border-white/10 text-white font-mono text-base tracking-wide focus:outline-none focus:border-[#6C3AFF]"
+                className="w-full px-4 py-3 rounded-xl bg-[#0A0A14] border border-white/10 text-white font-mono tabular-nums text-base tracking-wide focus:outline-none focus:border-[#6C3AFF]"
               />
             </div>
 
@@ -1166,7 +1166,7 @@ export default function AmazonBarcodeGeneratorClient({
                     value={addonDigits}
                     onChange={(e) => setAddonDigits(e.target.value.replace(/\D/g, ""))}
                     placeholder={addonMode === "2" ? "05 (issue)" : "51999 ($19.99)"}
-                    className="w-full px-3 py-2 rounded-lg bg-[#12121F] border border-white/10 text-white font-mono text-sm focus:outline-none focus:border-[#6C3AFF]"
+                    className="w-full px-3 py-2 rounded-lg bg-[#12121F] border border-white/10 text-white font-mono tabular-nums text-sm focus:outline-none focus:border-[#6C3AFF]"
                   />
                 )}
               </div>
@@ -1330,7 +1330,7 @@ export default function AmazonBarcodeGeneratorClient({
                       onChange={(e) => setFgColor(e.target.value)}
                       className="w-6 h-6 rounded bg-transparent cursor-pointer flex-shrink-0"
                     />
-                    <span className="text-[11px] font-mono text-gray-200 truncate">{fgColor.toUpperCase()}</span>
+                    <span className="text-[11px] font-mono tabular-nums text-gray-200 truncate">{fgColor.toUpperCase()}</span>
                   </div>
                 </div>
                 <div className="p-2 rounded-lg bg-[#12121F] border border-white/5">
@@ -1345,7 +1345,7 @@ export default function AmazonBarcodeGeneratorClient({
                       onChange={(e) => setBgColor(e.target.value)}
                       className="w-6 h-6 rounded bg-transparent cursor-pointer flex-shrink-0"
                     />
-                    <span className="text-[11px] font-mono text-gray-200 truncate">{bgColor.toUpperCase()}</span>
+                    <span className="text-[11px] font-mono tabular-nums text-gray-200 truncate">{bgColor.toUpperCase()}</span>
                   </div>
                 </div>
                 <div className="p-2 rounded-lg bg-[#12121F] border border-white/5">
@@ -1363,7 +1363,7 @@ export default function AmazonBarcodeGeneratorClient({
                       }}
                       className="w-6 h-6 rounded bg-transparent cursor-pointer flex-shrink-0"
                     />
-                    <span className="text-[11px] font-mono text-gray-200 truncate">
+                    <span className="text-[11px] font-mono tabular-nums text-gray-200 truncate">
                       {resolvedTextColor.toUpperCase()}
                     </span>
                   </div>
@@ -1389,10 +1389,10 @@ export default function AmazonBarcodeGeneratorClient({
               <button
                 type="button"
                 onClick={() => setShowProDrawer((v) => !v)}
-                className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#A78BFA] hover:text-white cursor-pointer py-1"
+                className="w-full flex items-center justify-between gap-3 text-left text-xs font-bold uppercase tracking-wider text-[#A78BFA] hover:text-white cursor-pointer min-h-[44px] py-2 rounded-lg"
               >
                 <span>Pro Prepress Settings (mm, Quiet Zone, Rotation)</span>
-                <span>{showProDrawer ? "− Hide" : "+ Expand"}</span>
+                <span className="shrink-0 whitespace-nowrap">{showProDrawer ? "− Hide" : "+ Expand"}</span>
               </button>
 
               {showProDrawer && (
@@ -1407,7 +1407,7 @@ export default function AmazonBarcodeGeneratorClient({
                         step={0.5}
                         value={widthMm}
                         onChange={(e) => setWidthMm(clampFinite(Number(e.target.value), 15, 250, 37.29))}
-                        className="w-full px-2.5 py-2 rounded-lg bg-[#0A0A14] border border-white/10 text-white text-xs font-mono"
+                        className="w-full px-2.5 py-2 rounded-lg bg-[#0A0A14] border border-white/10 text-white text-xs font-mono tabular-nums"
                       />
                     </div>
                     <div>
@@ -1419,7 +1419,7 @@ export default function AmazonBarcodeGeneratorClient({
                         step={0.5}
                         value={heightMm}
                         onChange={(e) => setHeightMm(clampFinite(Number(e.target.value), 10, 150, 25.4))}
-                        className="w-full px-2.5 py-2 rounded-lg bg-[#0A0A14] border border-white/10 text-white text-xs font-mono"
+                        className="w-full px-2.5 py-2 rounded-lg bg-[#0A0A14] border border-white/10 text-white text-xs font-mono tabular-nums"
                       />
                     </div>
                     <div>
@@ -1431,7 +1431,7 @@ export default function AmazonBarcodeGeneratorClient({
                         step={0.25}
                         value={quietMm}
                         onChange={(e) => setQuietMm(clampFinite(Number(e.target.value), 0, 30, 4.0))}
-                        className="w-full px-2.5 py-2 rounded-lg bg-[#0A0A14] border border-white/10 text-white text-xs font-mono"
+                        className="w-full px-2.5 py-2 rounded-lg bg-[#0A0A14] border border-white/10 text-white text-xs font-mono tabular-nums"
                       />
                     </div>
                   </div>
@@ -1522,7 +1522,7 @@ export default function AmazonBarcodeGeneratorClient({
                     </button>
                   )}
                 </div>
-                <span className="text-[11px] font-mono bg-black/30 px-2.5 py-1 rounded-lg flex-shrink-0">
+                <span className="text-[11px] font-mono tabular-nums bg-black/30 px-2.5 py-1 rounded-lg flex-shrink-0">
                   {widthMm.toFixed(1)} × {heightMm.toFixed(1)} mm
                 </span>
               </div>
@@ -1607,7 +1607,7 @@ export default function AmazonBarcodeGeneratorClient({
                   type="button"
                   onClick={downloadSvg}
                   disabled={!!renderError || compliance.level === "fail" || !svgOutput}
-                  className="py-3.5 px-4 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2EE0] disabled:opacity-40 text-white font-bold text-sm transition-all cursor-pointer shadow-lg shadow-[#6C3AFF]/20"
+                  className="py-3.5 px-4 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2EE0] disabled:opacity-40 text-white font-bold text-sm transition-all cursor-pointer shadow-lg shadow-[#6C3AFF]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
                 >
                   Download Vector SVG ({widthMm.toFixed(1)} mm)
                 </button>
@@ -1626,7 +1626,7 @@ export default function AmazonBarcodeGeneratorClient({
                   type="button"
                   onClick={downloadPng}
                   disabled={!!renderError || compliance.level === "fail"}
-                  className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-40 text-gray-200 text-xs font-semibold border border-white/10 cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-40 text-gray-200 text-xs font-semibold border border-white/10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
                 >
                   300 DPI PNG
                 </button>
@@ -1642,7 +1642,7 @@ export default function AmazonBarcodeGeneratorClient({
                   type="button"
                   onClick={copySvg}
                   disabled={!!renderError || compliance.level === "fail" || !svgOutput}
-                  className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-40 text-gray-200 text-xs font-semibold border border-white/10 cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-40 text-gray-200 text-xs font-semibold border border-white/10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
                 >
                   {copiedSvg ? "✓ Copied SVG" : "Copy SVG Code"}
                 </button>
@@ -1660,7 +1660,7 @@ export default function AmazonBarcodeGeneratorClient({
         <AdSlot slot="1704266115" variant="display" className="my-10" />
 
         {/* ── AIO / SEO / GEO Deep-Dive Editorial Content ── */}
-        <article className="space-y-10 text-gray-300 leading-relaxed">
+        <article className="mt-10 space-y-10 text-gray-300 leading-relaxed">
           {/* Direct-Answer Section 1: FNSKU vs UPC/EAN */}
           <section className="bg-[#13131F] border border-white/5 rounded-2xl p-6 md:p-8">
             <h2 className="text-2xl font-extrabold text-white mb-3">
@@ -1719,46 +1719,46 @@ export default function AmazonBarcodeGeneratorClient({
                 </thead>
                 <tbody className="divide-y divide-white/5 text-gray-300">
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">Code 128 (FNSKU)</td>
-                    <td className="px-4 py-3 font-mono text-[#00D4FF]">10-char X00/B00</td>
-                    <td className="px-4 py-3">50.0 × 25.0 mm (1″×2.625″)</td>
-                    <td className="px-4 py-3">6.35 mm L/R · 3.18 mm T/B</td>
-                    <td className="px-4 py-3">Amazon FBA unit labels (Avery 5160 / thermal)</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">Code 128 (FNSKU)</td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-[#00D4FF]">10-char X00/B00</td>
+                    <td className="px-4 py-3 tabular-nums">50.0 × 25.0 mm (1″×2.625″)</td>
+                    <td className="px-4 py-3 tabular-nums">6.35 mm L/R · 3.18 mm T/B</td>
+                    <td className="px-4 py-3 tabular-nums">Amazon FBA unit labels (Avery 5160 / thermal)</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">UPC-A</td>
-                    <td className="px-4 py-3 font-mono text-[#00D4FF]">12 numeric digits</td>
-                    <td className="px-4 py-3">37.29 × 25.93 mm (100%)</td>
-                    <td className="px-4 py-3">2.97 mm L/R (9× X-dim)</td>
-                    <td className="px-4 py-3">US &amp; Canada retail POS checkout</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">UPC-A</td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-[#00D4FF]">12 numeric digits</td>
+                    <td className="px-4 py-3 tabular-nums">37.29 × 25.93 mm (100%)</td>
+                    <td className="px-4 py-3 tabular-nums">2.97 mm L/R (9× X-dim)</td>
+                    <td className="px-4 py-3 tabular-nums">US &amp; Canada retail POS checkout</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">EAN-13 / ISBN-13</td>
-                    <td className="px-4 py-3 font-mono text-[#00D4FF]">13 digits (+2/+5)</td>
-                    <td className="px-4 py-3">37.29 × 25.93 mm (100%)</td>
-                    <td className="px-4 py-3">3.63 mm Left · 2.31 mm Right</td>
-                    <td className="px-4 py-3">Global retail packaging, books &amp; magazines</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">EAN-13 / ISBN-13</td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-[#00D4FF]">13 digits (+2/+5)</td>
+                    <td className="px-4 py-3 tabular-nums">37.29 × 25.93 mm (100%)</td>
+                    <td className="px-4 py-3 tabular-nums">3.63 mm Left · 2.31 mm Right</td>
+                    <td className="px-4 py-3 tabular-nums">Global retail packaging, books &amp; magazines</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">UPC-E / EAN-8</td>
-                    <td className="px-4 py-3 font-mono text-[#00D4FF]">8 numeric digits</td>
-                    <td className="px-4 py-3">22.11 / 26.73 × 21.31 mm</td>
-                    <td className="px-4 py-3">2.31 mm L/R</td>
-                    <td className="px-4 py-3">Cosmetics, lip balms &amp; compact packaging</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">UPC-E / EAN-8</td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-[#00D4FF]">8 numeric digits</td>
+                    <td className="px-4 py-3 tabular-nums">22.11 / 26.73 × 21.31 mm</td>
+                    <td className="px-4 py-3 tabular-nums">2.31 mm L/R</td>
+                    <td className="px-4 py-3 tabular-nums">Cosmetics, lip balms &amp; compact packaging</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">ITF-14 (SCC-14)</td>
-                    <td className="px-4 py-3 font-mono text-[#00D4FF]">14 numeric digits</td>
-                    <td className="px-4 py-3">152.4 × 41.4 mm (100%)</td>
-                    <td className="px-4 py-3">10.16 mm L/R + bearer bar</td>
-                    <td className="px-4 py-3">Corrugated shipping cartons &amp; pallet cases</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">ITF-14 (SCC-14)</td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-[#00D4FF]">14 numeric digits</td>
+                    <td className="px-4 py-3 tabular-nums">152.4 × 41.4 mm (100%)</td>
+                    <td className="px-4 py-3 tabular-nums">10.16 mm L/R + bearer bar</td>
+                    <td className="px-4 py-3 tabular-nums">Corrugated shipping cartons &amp; pallet cases</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">GS1-128</td>
-                    <td className="px-4 py-3 font-mono text-[#00D4FF]">AI (01)(17)(10)</td>
-                    <td className="px-4 py-3">70.0 × 32.0 mm+</td>
-                    <td className="px-4 py-3">5.0 mm+ L/R</td>
-                    <td className="px-4 py-3">Logistics SSCC, batch/lot &amp; expiry tracking</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">GS1-128</td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-[#00D4FF]">AI (01)(17)(10)</td>
+                    <td className="px-4 py-3 tabular-nums">70.0 × 32.0 mm+</td>
+                    <td className="px-4 py-3 tabular-nums">5.0 mm+ L/R</td>
+                    <td className="px-4 py-3 tabular-nums">Logistics SSCC, batch/lot &amp; expiry tracking</td>
                   </tr>
                 </tbody>
               </table>
@@ -1785,29 +1785,29 @@ export default function AmazonBarcodeGeneratorClient({
                 </thead>
                 <tbody className="divide-y divide-white/5 text-gray-300">
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">Clipped Quiet Zone</td>
-                    <td className="px-4 py-3">Dark artwork or die-cut borders touch the outer bars, preventing scanner start/stop sync.</td>
-                    <td className="px-4 py-3">Keep a solid white box with ≥4.0 mm (6.35 mm for FBA) clear margin around all bars.</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">Clipped Quiet Zone</td>
+                    <td className="px-4 py-3 tabular-nums">Dark artwork or die-cut borders touch the outer bars, preventing scanner start/stop sync.</td>
+                    <td className="px-4 py-3 tabular-nums">Keep a solid white box with ≥4.0 mm (6.35 mm for FBA) clear margin around all bars.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">4-Color Rich Black Bars</td>
-                    <td className="px-4 py-3">CMYK plate misregistration of ±0.10 mm creates colored halos that shrink white spaces.</td>
-                    <td className="px-4 py-3">Assign vector bars to <code className="text-[#00D4FF]">0C 0M 0Y 100K</code> (100% K-only black) and overprint off.</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">4-Color Rich Black Bars</td>
+                    <td className="px-4 py-3 tabular-nums">CMYK plate misregistration of ±0.10 mm creates colored halos that shrink white spaces.</td>
+                    <td className="px-4 py-3 tabular-nums">Assign vector bars to <code className="text-[#00D4FF]">0C 0M 0Y 100K</code> (100% K-only black) and overprint off.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">Fit-to-Page PDF Scaling</td>
-                    <td className="px-4 py-3">Printer driver shrinks Avery 5160 sheets by 3–5%, causing rows 6–10 to drift off stickers.</td>
-                    <td className="px-4 py-3">Select <strong className="text-white">Actual Size (100%)</strong> in Adobe Acrobat or browser print dialog.</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">Fit-to-Page PDF Scaling</td>
+                    <td className="px-4 py-3 tabular-nums">Printer driver shrinks Avery 5160 sheets by 3–5%, causing rows 6–10 to drift off stickers.</td>
+                    <td className="px-4 py-3 tabular-nums">Select <strong className="text-white">Actual Size (100%)</strong> in Adobe Acrobat or browser print dialog.</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">Low-Contrast / Metallic Stock</td>
-                    <td className="px-4 py-3">Red laser scanners cannot read red/orange bars or glossy foil reflections.</td>
-                    <td className="px-4 py-3">Knock out a matte white ink flood beneath pure black bars (≥12:1 contrast ratio).</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">Low-Contrast / Metallic Stock</td>
+                    <td className="px-4 py-3 tabular-nums">Red laser scanners cannot read red/orange bars or glossy foil reflections.</td>
+                    <td className="px-4 py-3 tabular-nums">Knock out a matte white ink flood beneath pure black bars (≥12:1 contrast ratio).</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-3 font-semibold text-white">Curved or Seam Placement</td>
-                    <td className="px-4 py-3">Bars wrapped around bottle curves or box fold creases distort bar-width ratios.</td>
-                    <td className="px-4 py-3">Rotate 90° (&ldquo;ladder&rdquo; orientation) on cylinders and stay ≥12 mm clear of box corners.</td>
+                    <td className="px-4 py-3 font-semibold text-white tabular-nums">Curved or Seam Placement</td>
+                    <td className="px-4 py-3 tabular-nums">Bars wrapped around bottle curves or box fold creases distort bar-width ratios.</td>
+                    <td className="px-4 py-3 tabular-nums">Rotate 90° (&ldquo;ladder&rdquo; orientation) on cylinders and stay ≥12 mm clear of box corners.</td>
                   </tr>
                 </tbody>
               </table>
@@ -1872,7 +1872,7 @@ export default function AmazonBarcodeGeneratorClient({
                 <Link
                   key={t.slug}
                   href={`/tools/${t.slug}`}
-                  className="p-4 rounded-2xl bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 transition-all text-center group"
+                  className="p-4 rounded-2xl bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 transition-all text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
                 >
                   <div className="text-2xl mb-1.5">{t.icon}</div>
                   <div className="text-xs font-bold text-gray-200 group-hover:text-white">{t.name}</div>
@@ -1887,7 +1887,7 @@ export default function AmazonBarcodeGeneratorClient({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0 w-full">
               <Link
                 href="/blog/amazon-fnsku-barcode-requirements"
-                className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
+                className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
               >
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
@@ -1899,7 +1899,7 @@ export default function AmazonBarcodeGeneratorClient({
               </Link>
               <Link
                 href="/blog/prepress-tac-ink-limits-guide"
-                className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
+                className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
               >
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
@@ -1921,7 +1921,7 @@ export default function AmazonBarcodeGeneratorClient({
               <div>
                 <span className="text-white font-semibold">
                   Engineered &amp; Verified by{" "}
-                  <Link href="/about" className="text-[#00D4FF] hover:underline">
+                  <Link href="/about" className="text-[#00D4FF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
                     Mahad Ikram
                   </Link>
                 </span>
@@ -1931,35 +1931,35 @@ export default function AmazonBarcodeGeneratorClient({
               </div>
             </div>
             <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
-              <Link href="/about" className="hover:text-white transition-colors">Editorial Standards</Link>
+              <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Editorial Standards</Link>
               <span>·</span>
-              <Link href="/privacy" className="hover:text-white transition-colors">Privacy Architecture</Link>
+              <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Privacy Architecture</Link>
             </div>
           </div>
         </article>
       </main>
 
       {/* Standard PursTech Footer */}
-      <footer className="border-t border-white/5 mt-20 py-10 text-center bg-[#0A0A14] w-full min-w-0">
+      <footer className="border-t border-white/5 mt-20 py-10 pb-24 sm:pb-14 text-center bg-[#0A0A14] w-full min-w-0">
         <div className="max-w-7xl mx-auto px-4">
-          <Link href="/" className="text-xl font-black tracking-tight">
+          <Link href="/" className="text-xl font-black tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            80+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            84+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
-            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
-            <Link href="/blog" className="hover:text-white transition-colors">Blog &amp; Guides</Link>
-            <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-            <Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link>
+            <Link href="/tools" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Blog &amp; Guides</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">About Us</Link>
+            <Link href="/contact" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Contact</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Terms of Service</Link>
+            <Link href="/disclaimer" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Disclaimer</Link>
           </div>
           <p className="text-gray-600 text-xs mt-4">
             © 2026 PursTech · Engineered by{" "}
-            <Link href="/about" className="text-gray-500 hover:text-gray-300">
+            <Link href="/about" className="text-gray-500 hover:text-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
               Mahad Ikram
             </Link>
             . All rights reserved.
