@@ -5,10 +5,10 @@
     {
       "identifier": "urn:air:purstech:mcp:tools-server",
       "displayName": "PursTech Remote MCP Server",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "type": "application/mcp-server-card+json",
       "url": "https://www.purstech.com/.well-known/mcp/server-card.json",
-      "description": "Free, no-auth Streamable HTTP Model Context Protocol server exposing 10 deterministic tools, 3 structured catalog resources, 1 slug resource template, and 2 prepress/utility prompts across PursTech's 80+ browser-local utilities.",
+      "description": "Free, no-auth Streamable HTTP Model Context Protocol server exposing 10 callable stateless remote tools, 3 structured catalog resources, 1 slug resource template, and 2 prepress/utility prompts indexing PursTech's 80+ browser-local utilities.",
       "capabilities": [
         "find_purstech_tool",
         "get_purstech_tool_details",
@@ -46,7 +46,7 @@
     {
       "identifier": "urn:air:purstech:a2a:utility-agent",
       "displayName": "PursTech AI Utility Agent (A2A)",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "type": "application/a2a-agent-card+json",
       "url": "https://www.purstech.com/.well-known/agent-card.json",
       "description": "Agent-to-Agent (A2A) utility assistant matching user tasks across 80+ privacy-first client-side web tools (Print & Packaging, PDF, Image, AI, Developer, SEO, Finance, Security) and answering verified technical questions.",

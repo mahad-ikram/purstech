@@ -6,7 +6,7 @@
     "organization": "PursTech",
     "url": "https://www.purstech.com"
   },
-  "version": "1.4.0",
+  "version": "1.4.1",
   "documentationUrl": "https://www.purstech.com/llms.txt",
   "capabilities": {
     "streaming": false,
