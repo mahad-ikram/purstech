@@ -46,7 +46,7 @@ MEDIA_DIR = os.path.join(ROOT, "content", "blog-media")
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 
-IN_HOUSE_SOURCES = {"in_house_ui", "in_house_runware", "in_house_vector"}
+IN_HOUSE_SOURCES = {"in_house_custom", "in_house_ui", "in_house_runware", "in_house_vector"}
 
 ACRONYM_MAP = {
     "pdf": "PDF", "seo": "SEO", "json": "JSON", "qr": "QR", "ai": "AI",
@@ -346,7 +346,7 @@ def _recompute_discover_score(sidecar: dict[str, Any]) -> int:
     hero = str(sidecar.get("heroImage") or "")
     src = str(sidecar.get("heroSource") or "")
     if hero:
-        if src in ("in_house_ui", "in_house_runware"):
+        if src in ("in_house_custom", "in_house_ui", "in_house_runware"):
             score += 60
         elif src == "in_house_vector":
             score += 55
