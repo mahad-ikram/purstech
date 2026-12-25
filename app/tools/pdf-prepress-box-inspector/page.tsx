@@ -5,7 +5,7 @@ import PdfPrepressBoxClient from "./client";
 const CANONICAL = "https://www.purstech.com/tools/pdf-prepress-box-inspector";
 
 export const metadata: Metadata = {
-  title: "PDF Prepress Box Inspector (TrimBox & BleedBox) | PursTech",
+  title: "PDF Prepress Box Inspector (TrimBox & BleedBox)",
   description:
     "Inspect PDF MediaBox, CropBox, TrimBox, BleedBox & ArtBox locally with ISO 15930 PDF/X checks, per-edge bleed deltas, and CSV export.",
   alternates: { canonical: CANONICAL },
@@ -24,9 +24,18 @@ export const metadata: Metadata = {
     url: CANONICAL,
     siteName: "PursTech",
     type: "website",
+    images: [
+      {
+        url: "https://www.purstech.com/blog/pdf-trimbox-bleedbox-prepress-guide.webp",
+        width: 1280,
+        height: 720,
+        alt: "PursTech PDF Prepress Box Inspector — TrimBox, BleedBox & ISO 15930 Audit",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
+    images: ["https://www.purstech.com/blog/pdf-trimbox-bleedbox-prepress-guide.webp"],
     title: "Free PDF Prepress Box Inspector (TrimBox & BleedBox)",
     description:
       "Inspect all 5 PDF page boxes, detect Explicit vs. Inherited fallbacks, and export CSV/JSON prepress reports 100% locally in your browser.",

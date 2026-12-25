@@ -394,7 +394,25 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
   };
 
   return (
-    <main className="min-h-screen bg-[#07070F] text-white py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0A0A14] text-white font-sans flex flex-col">
+      {/* Navbar */}
+      <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+            Purs<span className="text-[#A78BFA]">Tech</span>
+          </Link>
+          <div className="flex items-center gap-4 sm:gap-6 text-sm">
+            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">All Tools</Link>
+            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
+            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">Blog</Link>
+            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+              84+ Free Tools ⚡
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+    <main className="py-8 px-4 sm:px-6 lg:px-8 flex-1 w-full min-w-0">
       <div className="max-w-6xl mx-auto">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-4 flex items-center gap-2">
           <Link href="/" className="hover:text-white">Home</Link>
@@ -984,5 +1002,17 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
         </section>
       </div>
     </main>
+      <footer className="border-t border-white/5 py-8 mt-14">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+          <span>PursTech — 84+ Free Browser-Based Online Tools · 100% Private, Zero Uploads</span>
+          <div className="flex items-center gap-4">
+            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }

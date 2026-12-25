@@ -299,10 +299,10 @@ export default function PursTechAiAssistant() {
           role: 'assistant',
           text: matchedT.length
             ? `Here is the best tool on PursTech for your task: **${matchedT[0].name}**. Everything runs locally in your browser with zero file uploads.`
-            : 'You can explore all 80+ free browser tools below:',
+            : 'You can explore all 84+ free browser tools below:',
           matchedTools: matchedT.length
             ? matchedT
-            : [{ name: 'Browse All 80+ Tools', slug: '/tools', reason: 'Explore all 9 tool categories' }],
+            : [{ name: 'Browse All 84+ Tools', slug: '/tools', reason: 'Explore all 9 tool categories' }],
           matchedBlogs: matchedB
         }
       ]);
@@ -465,17 +465,17 @@ export default function PursTechAiAssistant() {
             {...({
               toolname: "ask_purstech_ai",
               tooldescription:
-                "Ask the PursTech AI assistant a technical question or find the right free browser-local tool across 80+ utilities.",
+                "Ask the PursTech AI assistant a technical question or find the right free browser-local tool across 84+ utilities.",
             } as Record<string, string>)}
             className="flex items-center gap-2 border-t border-white/10 bg-[#13131F] p-2.5"
           >
             <input
               type="text"
               name="question"
-              aria-label="Ask PursTech AI or search 80+ tools"
+              aria-label="Ask PursTech AI or search 84+ tools"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a question or search 80+ tools..."
+              placeholder="Ask a question or search 84+ tools..."
               {...({
                 toolparamdescription:
                   "User question or keyword describing the browser utility needed (e.g., packaging dieline, Pantone, PDF compress).",

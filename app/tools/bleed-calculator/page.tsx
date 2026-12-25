@@ -5,7 +5,7 @@ import BleedCalculatorClient from "./client";
 const CANONICAL = "https://www.purstech.com/tools/bleed-calculator";
 
 export const metadata: Metadata = {
-  title: "Print Bleed Calculator (mm, Inches & 300 DPI) | PursTech",
+  title: "Print Bleed Calculator (mm, Inches & 300 DPI)",
   description:
     "Calculate exact print bleed, trim, safe zone, and 300 DPI pixel sizes in mm, inches, or points with commercial/packaging presets and 1:1 SVG/PDF export.",
   alternates: { canonical: CANONICAL },
@@ -25,9 +25,18 @@ export const metadata: Metadata = {
     url: CANONICAL,
     siteName: "PursTech",
     type: "website",
+    images: [
+      {
+        url: "https://www.purstech.com/blog/print-bleed-trim-safe-zone-guide.webp",
+        width: 1280,
+        height: 720,
+        alt: "PursTech Print Bleed Calculator — Trim, Safe Zone & 300 DPI Pixels",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
+    images: ["https://www.purstech.com/blog/print-bleed-trim-safe-zone-guide.webp"],
     title: "Free Print Bleed Calculator (mm, Inches, 300 DPI & PDF)",
     description:
       "Calculate exact bleed, trim, safe zone, and pixel dimensions with unbranded layered SVG & PDF box-template export — 100% locally in your browser.",

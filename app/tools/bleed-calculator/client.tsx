@@ -356,6 +356,18 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
     const mediaPtW = (bleedWIn + 2 * cropSlugIn) * PT_PER_IN;
     const mediaPtH = (bleedHIn + 2 * cropSlugIn) * PT_PER_IN;
     const slugPt = cropSlugIn * PT_PER_IN;
+    const bleedPxWRound = Math.round(bleedPxWExact);
+    const bleedPxHRound = Math.round(bleedPxHExact);
+    const megapixels = (bleedPxWRound * bleedPxHRound) / 1_000_000;
+    const cmyk8BitMb = (bleedPxWRound * bleedPxHRound * 4) / (1024 * 1024);
+    const isUniformBleed =
+      Math.abs(bTopMm - bRightMm) < 0.001 &&
+      Math.abs(bTopMm - bBottomMm) < 0.001 &&
+      Math.abs(bTopMm - bLeftMm) < 0.001;
+    const trimGuideOffsetMm = bTopMm;
+    const trimGuideOffsetPx = Math.round((trimGuideOffsetMm / MM_PER_IN) * safeDpi);
+    const safeGuideOffsetMm = trimGuideOffsetMm + safeMm;
+    const safeGuideOffsetPx = Math.round((safeGuideOffsetMm / MM_PER_IN) * safeDpi);
 
     return {
       unit,
@@ -376,6 +388,13 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
       safePxH: Math.round(safePxHExact),
       bleedPtW, bleedPtH, trimPtW, trimPtH,
       mediaPtW, mediaPtH, slugPt,
+      megapixels,
+      cmyk8BitMb,
+      isUniformBleed,
+      trimGuideOffsetMm,
+      trimGuideOffsetPx,
+      safeGuideOffsetMm,
+      safeGuideOffsetPx,
       bLeftPt: toIn(bLeft) * PT_PER_IN,
       bBottomPt: toIn(bBottom) * PT_PER_IN,
       bRightPt: toIn(bRight) * PT_PER_IN,
@@ -393,6 +412,7 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
       `Safe Zone:  ${fmt(calc.safeWMm, 2)} × ${fmt(calc.safeHMm, 2)} mm (${fmt(calc.safeWIn, 4)} × ${fmt(calc.safeHIn, 4)} in) | ${calc.safePxW} × ${calc.safePxH} px @ ${calc.dpi} DPI`,
       `Bleed Edges (T/R/B/L): ${fmt(calc.bTopMm, 3)} / ${fmt(calc.bRightMm, 3)} / ${fmt(calc.bBottomMm, 3)} / ${fmt(calc.bLeftMm, 3)} mm`,
       `Safe Margin: ${fmt(calc.safeMm, 2)} mm (${fmt(calc.safeMm / MM_PER_IN, 4)} in)`,
+      `Raster Payload: ${calc.megapixels.toFixed(2)} MP (~${calc.cmyk8BitMb.toFixed(1)} MB flattened 8-bit CMYK @ ${calc.dpi} DPI)`,
       `PDF Boxes (pt): TrimBox [${fmt(calc.slugPt + calc.bLeftPt, 2)} ${fmt(calc.slugPt + calc.bBottomPt, 2)} ${fmt(calc.slugPt + calc.bLeftPt + calc.trimPtW, 2)} ${fmt(calc.slugPt + calc.bBottomPt + calc.trimPtH, 2)}] | BleedBox [${fmt(calc.slugPt, 2)} ${fmt(calc.slugPt, 2)} ${fmt(calc.slugPt + calc.bleedPtW, 2)} ${fmt(calc.slugPt + calc.bleedPtH, 2)}]`,
     ].join("\n");
     try {
@@ -611,7 +631,25 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
   const activeSoftware = SOFTWARE_TABS.find((t) => t.id === softwareTab) ?? SOFTWARE_TABS[0];
 
   return (
-    <main className="min-h-screen bg-[#07070F] text-white py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0A0A14] text-white font-sans flex flex-col">
+      {/* Navbar */}
+      <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+            Purs<span className="text-[#A78BFA]">Tech</span>
+          </Link>
+          <div className="flex items-center gap-4 sm:gap-6 text-sm">
+            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">All Tools</Link>
+            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
+            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">Blog</Link>
+            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+              84+ Free Tools ⚡
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+    <main className="py-8 px-4 sm:px-6 lg:px-8 flex-1 w-full min-w-0">
       <div className="max-w-6xl mx-auto">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-4 flex items-center gap-2">
           <Link href="/" className="hover:text-white">Home</Link>
@@ -985,6 +1023,33 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
                 </div>
               </div>
             </div>
+          
+            {/* Raster Payload & Photoshop/Affinity Guide Offsets */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-2 border-t border-white/10">
+              <div className="bg-black/40 border border-white/10 rounded-xl p-3">
+                <div className="text-[10px] uppercase tracking-wider text-gray-400">Artboard Raster Payload</div>
+                <div className="font-mono font-bold text-white mt-0.5">{calc.megapixels.toFixed(2)} MP · {calc.cmyk8BitMb.toFixed(1)} MB</div>
+                <div className="text-[11px] text-gray-400">Flattened 8-bit CMYK @ {calc.dpi} DPI</div>
+              </div>
+              <div className="bg-black/40 border border-white/10 rounded-xl p-3">
+                <div className="text-[10px] uppercase tracking-wider text-gray-400">Trim Guide (from Edge)</div>
+                <div className="font-mono font-bold text-[#22D3EE] mt-0.5">
+                  {calc.isUniformBleed
+                    ? `${calc.trimGuideOffsetMm.toFixed(2)} mm (${calc.trimGuideOffsetPx} px)`
+                    : `T ${calc.bTopMm.toFixed(1)} / R ${calc.bRightMm.toFixed(1)} / B ${calc.bBottomMm.toFixed(1)} / L ${calc.bLeftMm.toFixed(1)} mm`}
+                </div>
+                <div className="text-[11px] text-gray-400">Photoshop / Affinity trim guide</div>
+              </div>
+              <div className="bg-black/40 border border-white/10 rounded-xl p-3">
+                <div className="text-[10px] uppercase tracking-wider text-gray-400">Safe Guide (from Edge)</div>
+                <div className="font-mono font-bold text-emerald-400 mt-0.5">
+                  {calc.isUniformBleed
+                    ? `${calc.safeGuideOffsetMm.toFixed(2)} mm (${calc.safeGuideOffsetPx} px)`
+                    : `Bleed + ${calc.safeMm.toFixed(1)} mm per edge`}
+                </div>
+                <div className="text-[11px] text-gray-400">Keep live type &amp; logos inside</div>
+              </div>
+            </div>
           </section>
         </div>
 
@@ -1133,5 +1198,17 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
         </section>
       </div>
     </main>
+      <footer className="border-t border-white/5 py-8 mt-14">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+          <span>PursTech — 84+ Free Browser-Based Online Tools · 100% Private, Zero Uploads</span>
+          <div className="flex items-center gap-4">
+            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }

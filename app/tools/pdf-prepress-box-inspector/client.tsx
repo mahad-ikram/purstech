@@ -297,8 +297,25 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
   const activePage = evaluatedPages[activePageIdx];
 
   return (
-    <div className="min-h-screen bg-[#0A0A14] text-white">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div className="min-h-screen bg-[#0A0A14] text-white font-sans flex flex-col">
+      {/* Navbar */}
+      <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
+        <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+            Purs<span className="text-[#A78BFA]">Tech</span>
+          </Link>
+          <div className="flex items-center gap-4 sm:gap-6 text-sm">
+            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">All Tools</Link>
+            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
+            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">Blog</Link>
+            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+              84+ Free Tools ⚡
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full min-w-0">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-4 flex items-center gap-2">
           <Link href="/" className="hover:text-white">Home</Link>
           <span>/</span>
@@ -539,6 +556,107 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
             </table>
           </section>
 
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 space-y-4">
+            <h2 className="text-lg font-bold text-white">Why Missing Explicit /TrimBox &amp; /BleedBox Cause Silent Press Rejections</h2>
+            <p className="text-gray-300 leading-relaxed">
+              Under ISO 32000-1 (the PDF 1.7 specification), only <code className="text-[#22D3EE]">/MediaBox</code> is strictly mandatory on every page dictionary. If a design app (such as Canva Standard PDF export, Figma native PDF, Microsoft Word, or browser Print-to-PDF) omits explicit <code className="text-[#22D3EE]">/TrimBox</code> and <code className="text-red-300">/BleedBox</code> entries, PDF viewers silently inherit them from <code className="text-sky-300">/CropBox</code> or <code className="text-white">/MediaBox</code>. That hides the problem on screen while causing automated commercial RIPs (Heidelberg Prinect, Kodak Prinergy, Esko Automation Engine, Fiery Command WorkStation) to reject the file under ISO 15930 (PDF/X-1a and PDF/X-4) or center-impose the entire crop-mark slug as the finished trim size.
+            </p>
+            <div className="bg-[#0A0A14] border border-white/10 rounded-xl p-4 space-y-2 text-xs">
+              <div className="font-bold text-[#C4B5FD] uppercase tracking-wider text-[11px]">Worked Numerical Example — A4 Flyer with 3 mm Bleed &amp; 10 mm Slug (PostScript Points)</div>
+              <p className="text-gray-300">
+                PDF coordinates use PostScript points where <strong className="text-white">1 inch = 72 pt</strong> and <strong className="text-white">1 mm = 72 / 25.4 ≈ 2.8346457 pt</strong>. A properly constructed A4 (210 × 297 mm) press-ready PDF with 3 mm bleed on all four edges and a 10 mm printer-mark slug encodes:
+              </p>
+              <ul className="list-disc pl-5 space-y-1 text-gray-300 font-mono">
+                <li>/MediaBox [0, 0, 668.98, 915.59] → 236.00 × 323.00 mm (full sheet + crop marks)</li>
+                <li>/BleedBox [28.35, 28.35, 640.63, 887.24] → 216.00 × 303.00 mm (trim + 3 mm/edge)</li>
+                <li>/TrimBox  [36.85, 36.85, 632.13, 878.74] → 210.00 × 297.00 mm (exact finished A4)</li>
+                <li>Per-edge bleed deltas: Left = (36.85 − 28.35) / 2.8346 = 3.00 mm; Right = 3.00 mm; Top = 3.00 mm; Bottom = 3.00 mm</li>
+              </ul>
+            </div>
+          </section>
+
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 overflow-x-auto">
+            <h2 className="text-lg font-bold text-white mb-3">Common PDF Prepress Box Errors &amp; Exact Fixes</h2>
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-white/15 text-gray-400">
+                  <th className="py-2 pr-3">Audit Symptom</th>
+                  <th className="py-2 pr-3">Root Cause in Source App</th>
+                  <th className="py-2">Exact Fix Before Sending to Press</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-white/5">
+                  <td className="py-2.5 pr-3 font-semibold text-amber-300">TrimBox = Inherited</td>
+                  <td className="py-2.5 pr-3">Exported via Print-to-PDF, Word, or Figma without PDF/X preset</td>
+                  <td className="py-2.5">Re-export from InDesign or Illustrator using <strong>PDF/X-4:2008</strong> or <strong>PDF/X-1a:2001</strong> with Document Bleed Settings enabled.</td>
+                </tr>
+                <tr className="border-b border-white/5">
+                  <td className="py-2.5 pr-3 font-semibold text-red-300">Bleed Delta &lt; 3.00 mm (or 0.125&quot;)</td>
+                  <td className="py-2.5 pr-3">Bleed checked in export dialog, but document bleed left at 0 mm</td>
+                  <td className="py-2.5">Set Document Setup bleed to 3 mm (ISO) or 0.125 in (US), extend background frames to the red bleed guide, and re-export.</td>
+                </tr>
+                <tr className="border-b border-white/5">
+                  <td className="py-2.5 pr-3 font-semibold text-red-300">Both /TrimBox and /ArtBox Present</td>
+                  <td className="py-2.5 pr-3">Legacy PDF converter wrote both keys simultaneously</td>
+                  <td className="py-2.5">Violates ISO 15930-1 §6.1.12; strip /ArtBox in Acrobat Preflight (&quot;Remove ArtBox&quot;) or re-save as clean PDF/X-4.</td>
+                </tr>
+                <tr className="border-b border-white/5">
+                  <td className="py-2.5 pr-3 font-semibold text-amber-300">/TrimBox Extends Outside /BleedBox</td>
+                  <td className="py-2.5 pr-3">Corrupted imposition script or manual Acrobat Set Page Boxes edit</td>
+                  <td className="py-2.5">Verify nesting order: <code className="text-white">/TrimBox ⊆ /BleedBox ⊆ /MediaBox</code>. Reset BleedBox margins outward from TrimBox.</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold text-sky-300">Non-Zero /Rotate (90°/180°/270°)</td>
+                  <td className="py-2.5 pr-3">Page rotated in viewer instead of rotating artboard in source app</td>
+                  <td className="py-2.5">Check Top/Bottom vs. Left/Right bleed deltas in unrotated PDF user space; flatten page rotation before automatic imposition.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 overflow-x-auto">
+            <h2 className="text-lg font-bold text-white mb-3">PursTech PDF Box Inspector vs. Desktop &amp; Cloud Prepress Tools</h2>
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-white/15 text-gray-400">
+                  <th className="py-2 pr-3">Capability</th>
+                  <th className="py-2 pr-3 text-[#22D3EE]">PursTech Box Inspector</th>
+                  <th className="py-2 pr-3">Adobe Acrobat Pro</th>
+                  <th className="py-2">Cloud Preflight Tools</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-medium text-white">Price &amp; Account</td><td className="py-2 pr-3 text-emerald-400 font-semibold">100% Free, No Login</td><td className="py-2 pr-3">$20+/mo subscription</td><td className="py-2">Freemium / $15+ paywall</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-medium text-white">Client-File Privacy</td><td className="py-2 pr-3 text-emerald-400 font-semibold">100% Local Browser (0 uploads)</td><td className="py-2 pr-3">Local desktop</td><td className="py-2 text-amber-300">Uploads confidential PDF to server</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-medium text-white">Explicit vs. Inherited Audit</td><td className="py-2 pr-3 text-emerald-400 font-semibold">Yes (per-page + per-edge delta)</td><td className="py-2 pr-3">Buried in Preflight Syntax tree</td><td className="py-2">Partial (often hides fallbacks)</td></tr>
+                <tr><td className="py-2 pr-3 font-medium text-white">Multi-Page CSV Prepress Report</td><td className="py-2 pr-3 text-emerald-400 font-semibold">1-Click CWE-1236 Safe CSV</td><td className="py-2 pr-3">Manual XML/PDF report</td><td className="py-2">Usually paid tier only</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 space-y-4">
+            <h2 className="text-lg font-bold text-white">Frequently Asked Questions — PDF Page Boxes &amp; Prepress Preflight</h2>
+            <div className="space-y-3 text-xs text-gray-300">
+              <div>
+                <h3 className="text-sm font-bold text-white">How do I check PDF TrimBox and BleedBox without Adobe Acrobat?</h3>
+                <p className="mt-1 leading-relaxed">Drop your PDF into the PursTech PDF Prepress Box Inspector above. It parses the raw PDF page dictionary locally in your browser using PostScript point math (72 pt/in) and flags every explicit and inherited box, per-edge bleed delta in mm and inches, and ISO 15930 PDF/X violation in under a second with zero server uploads.</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white">What is the difference between MediaBox, CropBox, BleedBox, and TrimBox?</h3>
+                <p className="mt-1 leading-relaxed">MediaBox is the full physical canvas including crop marks and slug; CropBox defines what PDF viewers display on screen; BleedBox marks the outer edge of full-bleed background ink (typically TrimBox + 3 mm or 0.125 in per side); and TrimBox defines the exact final cut size after guillotine trimming.</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white">Why does ISO 15930 (PDF/X) forbid having both TrimBox and ArtBox on the same page?</h3>
+                <p className="mt-1 leading-relaxed">Automated imposition engines use either TrimBox (for finished pages) or ArtBox (for placed ads) to calculate step-and-repeat placement on a press sheet. Having both creates ambiguity about which rectangle governs the cut line, so ISO 15930 requires one or the other—never both simultaneously.</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white">Does inspecting a confidential packaging or book PDF upload it anywhere?</h3>
+                <p className="mt-1 leading-relaxed">No. All byte parsing happens inside your local browser tab via JavaScript. Your PDF never leaves your device, making it safe for embargoed packaging artwork, pharmaceutical inserts, and NDA client files.</p>
+              </div>
+            </div>
+          </section>
+
           <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Link href="/blog/pdf-trimbox-bleedbox-prepress-guide" className="bg-[#131322] border border-white/10 hover:border-[#22D3EE]/50 rounded-2xl p-5 transition-colors">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3EE]">Related Guide</span>
@@ -557,6 +675,17 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
           </section>
         </article>
       </main>
+      <footer className="border-t border-white/5 py-8 mt-14">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+          <span>PursTech — 84+ Free Browser-Based Online Tools · 100% Private, Zero Uploads</span>
+          <div className="flex items-center gap-4">
+            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

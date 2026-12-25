@@ -12,12 +12,12 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default:  "PursTech — 80+ Free Online Tools | No Login, No Limits",
+    default:  "PursTech — 84+ Free Online Tools | No Login, No Limits",
     template: "%s | PursTech",
   },
 
   description:
-    "80+ free browser-based online tools — no login, no uploads, 100% client-side privacy. PDF, image, AI, developer, finance, and SEO utilities built for instant speed.",
+    "84+ free browser-based online tools — no login, no uploads, 100% client-side privacy. PDF, image, AI, developer, finance, and SEO utilities built for instant speed.",
 
   keywords: [
     "purstech", "purstech tools",
@@ -60,16 +60,16 @@ export const metadata: Metadata = {
     locale:      "en_US",
     url:         "https://www.purstech.com",
     siteName:    "PursTech",
-    title:       "PursTech — 80+ Free Online Tools. No Login. No Limits.",
-    description: "PDF tools, image tools, grammar checker, JSON formatter, meta tag generator, SSL checker and 65+ more — all free, all browser-based, all with no account required.",
+    title:       "PursTech — 84+ Free Online Tools. No Login. No Limits.",
+    description: "PDF tools, image tools, grammar checker, JSON formatter, meta tag generator, SSL checker and 75+ more — all free, all browser-based, all with no account required.",
     images: [
-      { url: "/og-image.png", width: 1200, height: 630, alt: "PursTech — 80+ Free Online Tools" },
+      { url: "/og-image.png", width: 1200, height: 630, alt: "PursTech — 84+ Free Online Tools" },
     ],
   },
 
   twitter: {
     card:        "summary_large_image",
-    title:       "PursTech — 80+ Free Online Tools. No Login. No Limits.",
+    title:       "PursTech — 84+ Free Online Tools. No Login. No Limits.",
     description: "PDF compressor, grammar checker, image tools, SEO tools, dev tools and more — all free, all browser-based.",
     images:      ["/og-image.png"],
     creator:     "@purstech",
@@ -86,7 +86,7 @@ export const metadata: Metadata = {
   other: {
     "application-name": "PursTech",
     "description:extended":
-      "PursTech is a free online tool platform offering 80+ tools in 9 categories: " +
+      "PursTech is a free online tool platform offering 84+ tools in 9 categories: " +
       "text tools (word counter, case converter, lorem ipsum, diff checker, text to speech), " +
       "developer tools (JSON formatter, regex tester, base64 encoder, markdown editor, SVG editor, QR code generator), " +
       "image tools (image compressor, image resizer, background remover, favicon generator, OCR), " +
@@ -108,7 +108,7 @@ const WEBSITE_SCHEMA = {
   "@id":       "https://www.purstech.com/#website",
   name:        "PursTech",
   url:         "https://www.purstech.com",
-  description: "80+ free browser-based online tools — PDF, image, AI, developer, finance, SEO, grammar, security, and print & packaging utilities. No login required.",
+  description: "84+ free browser-based online tools — PDF, image, AI, developer, finance, SEO, grammar, security, and print & packaging utilities. No login required.",
   inLanguage:  "en-US",
   publisher:   { "@id": "https://www.purstech.com/#organization" },
   potentialAction: {
@@ -125,7 +125,7 @@ const ORGANIZATION_SCHEMA = {
   name:         "PursTech",
   url:          "https://www.purstech.com",
   logo: { "@type": "ImageObject", url: "https://www.purstech.com/og-image.png", width: 1200, height: 630 },
-  description:  "PursTech provides 80+ free browser-based online tools for developers, writers, SEO professionals, students and everyday users. All tools run locally in your browser with no account required.",
+  description:  "PursTech provides 84+ free browser-based online tools for developers, writers, SEO professionals, students and everyday users. All tools run locally in your browser with no account required.",
   foundingDate: "2025",
   slogan:       "Stop Searching. Start Doing.",
   knowsAbout: [
@@ -151,8 +151,8 @@ const TOOLS_LIST_SCHEMA = {
   "@type":       "ItemList",
   "@id":         "https://www.purstech.com/#toollist",
   name:          "All Free Tools — PursTech",
-  description:   "Complete list of all 80+ free online tools available on PursTech.",
-  numberOfItems: 55,
+  description:   "Complete list of all 84+ free online tools available on PursTech.",
+  numberOfItems: 59,
   itemListElement: [
     { "@type":"ListItem", position:1,  name:"Word Counter",                  url:"https://www.purstech.com/tools/word-counter"                 },
     { "@type":"ListItem", position:2,  name:"Case Converter",                url:"https://www.purstech.com/tools/case-converter"               },
@@ -209,6 +209,10 @@ const TOOLS_LIST_SCHEMA = {
     { "@type":"ListItem", position:53, name:"SynthID & C2PA Remover",        url:"https://www.purstech.com/tools/synthid-remover"              },
     { "@type":"ListItem", position:54, name:"4× AI Image Upscaler",          url:"https://www.purstech.com/tools/image-upscaler"               },
     { "@type":"ListItem", position:55, name:"AI Photo Colorizer",            url:"https://www.purstech.com/tools/image-colorizer"              },
+    { "@type":"ListItem", position:56, name:"Print Sheet Imposition Calculator", url:"https://www.purstech.com/tools/print-sheet-imposition-calculator" },
+    { "@type":"ListItem", position:57, name:"PDF Prepress Box Inspector",    url:"https://www.purstech.com/tools/pdf-prepress-box-inspector"   },
+    { "@type":"ListItem", position:58, name:"Print Bleed Calculator",        url:"https://www.purstech.com/tools/bleed-calculator"             },
+    { "@type":"ListItem", position:59, name:"Architectural & Print Scale Calculator", url:"https://www.purstech.com/tools/scale-calculator"     },
   ],
 };
 

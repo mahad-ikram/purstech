@@ -5,7 +5,7 @@ import PrintSheetImpositionClient from "./client";
 const CANONICAL = "https://www.purstech.com/tools/print-sheet-imposition-calculator";
 
 export const metadata: Metadata = {
-  title: "Print Sheet Imposition Calculator (B1, B2, SRA3) | PursTech",
+  title: "Print Sheet Imposition Calculator (B1, B2, SRA3)",
   description:
     "Calculate press-sheet imposition yield across B1, B2, SRA3 & US sheets with grain lock, gripper margins, shared cuts, and 1:1 SVG/PDF export.",
   alternates: { canonical: CANONICAL },
@@ -25,9 +25,18 @@ export const metadata: Metadata = {
     url: CANONICAL,
     siteName: "PursTech",
     type: "website",
+    images: [
+      {
+        url: "https://www.purstech.com/blog/print-sheet-imposition-yield-guide.webp",
+        width: 1280,
+        height: 720,
+        alt: "PursTech Print Sheet Imposition Calculator — B1, B2 & SRA3 Yield",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
+    images: ["https://www.purstech.com/blog/print-sheet-imposition-yield-guide.webp"],
     title: "Free Print Sheet Imposition Calculator (B1, B2, SRA3 & Grain)",
     description:
       "Compute press-sheet yield, waste %, grain direction lock, and export 1:1 SVG & PDF imposition layouts 100% locally in your browser.",

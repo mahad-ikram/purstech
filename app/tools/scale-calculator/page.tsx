@@ -5,7 +5,7 @@ import ScaleCalculatorClient from "./client";
 const CANONICAL = "https://www.purstech.com/tools/scale-calculator";
 
 export const metadata: Metadata = {
-  title: "Architectural & Print Scale Calculator (1:50) | PursTech",
+  title: "Architectural & Print Scale Calculator (1:50)",
   description:
     "Convert ISO 5455 metric, US Architect ft-in & Engineer scales, calculate Scale-to-Scale Print %, find ratios, and export 1:1 SVG scale bars.",
   alternates: { canonical: CANONICAL },
@@ -25,9 +25,18 @@ export const metadata: Metadata = {
     url: CANONICAL,
     siteName: "PursTech",
     type: "website",
+    images: [
+      {
+        url: "https://www.purstech.com/blog/architectural-print-scale-conversion-guide.webp",
+        width: 1280,
+        height: 720,
+        alt: "PursTech Architectural & Print Scale Calculator — Metric, Imperial & Print %",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
+    images: ["https://www.purstech.com/blog/architectural-print-scale-conversion-guide.webp"],
     title: "Free Architectural & Print Scale Calculator (1:50, 1/4\"=1', Print %)",
     description:
       "Convert metric & imperial architectural scales, calculate exact copier/plotter print percentages, and export 1:1 SVG graphic scale bars.",
