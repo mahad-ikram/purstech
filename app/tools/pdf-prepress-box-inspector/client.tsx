@@ -675,6 +675,38 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
           </section>
         </article>
 
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Drop Any PDF (Zero Uploads)</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Drag and drop a local PDF or click Load 2-Page Sample PDF to test explicit vs. inherited boxes instantly.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Set Target Bleed Threshold</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Enter your printer's required bleed (3.0 mm ISO, 3.175 mm / 0.125 in US, or 5.0 mm packaging).</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Inspect All 5 Geometry Boxes</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Audit MediaBox, CropBox, BleedBox, TrimBox, and ArtBox coordinates with per-edge bleed deltas and ISO 15930 checks.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Export Multi-Page CSV Report</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Download a CWE-1236 sanitized CSV prepress audit log for your print vendor or client sign-off.</p>
+            </div>
+            </div>
+          </section>
+
+        <section className="mt-10 rounded-2xl bg-gradient-to-br from-[#6C3AFF]/15 to-[#00D4FF]/5 border border-[#6C3AFF]/30 p-5 md:p-6">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#00D4FF] mb-1.5">⚡ Quick Answer &amp; Key Takeaway</div>
+          <h2 className="text-base md:text-lg font-extrabold text-white mb-2">Why do commercial RIPs reject PDFs that look fine in Chrome or Preview?</h2>
+          <p className="text-sm text-gray-200 leading-relaxed">Consumer PDF viewers render /CropBox and silently inherit missing /TrimBox or /BleedBox keys from /MediaBox. Commercial offset RIPs (Prinect, Prinergy, Fiery) impose strictly from /TrimBox and clip ink at /BleedBox under ISO 15930 (PDF/X), rejecting files with missing explicit boxes, insufficient bleed deltas, or simultaneous /TrimBox and /ArtBox keys.</p>
+        </section>
+
         {/* Editorial E-E-A-T & Verification Attribution */}
         <div className="mt-10 bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
           <div className="flex items-center gap-3">

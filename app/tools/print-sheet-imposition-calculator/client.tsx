@@ -813,6 +813,59 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
           </section>
         </article>
 
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Enter Finished Trim & Units</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Type your trimmed piece width and height in mm or inches, or load a preset (A4, A5, EU/US Business Card).</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Set Bleed, Gutter & Cut Mode</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Choose Double-Cut (2× bleed) for full-bleed color jobs or Shared Cut Line for white-border sheets.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Configure Gripper & Grain Lock</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Set asymmetric offset gripper vs. tail margins (e.g., 12 mm / 6 mm) and lock paper grain parallel to folds.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Compare & Export 1:1 Layout</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Compare B1, B2, SRA3, SRA2, and US 12×18/13×19 yields side by side, then download 1:1 Vector SVG or Print PDF.</p>
+            </div>
+            </div>
+          </section>
+
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8 overflow-x-auto">
+            <h2 className="text-lg font-bold text-white mb-3">PursTech Sheet Imposition Calculator vs. Competitors</h2>
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-white/15 text-gray-400">
+                  <th className="py-2.5 pr-3 ">Feature</th>
+                  <th className="py-2.5 pr-3 text-[#22D3EE]">PursTech Imposition</th>
+                  <th className="py-2.5 pr-3 ">PressClerk / Free Calculators</th>
+                  <th className="py-2.5 pr-3 ">Quite Imposing / PitStop</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Price & Login</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">100% Free, No Login</td><td className="py-2.5 pr-3 text-gray-300">Free (upsells shop SaaS)</td><td className="py-2.5 pr-3 text-gray-300">$400–$800+ desktop license</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Asymmetric Gripper vs. Tail</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (exact leading-edge bite)</td><td className="py-2.5 pr-3 text-gray-300">Symmetric outer margin only</td><td className="py-2.5 pr-3 text-gray-300">Yes (complex setup)</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Paper Grain Direction Lock</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (Long/Short grain guard)</td><td className="py-2.5 pr-3 text-gray-300">Manual check only</td><td className="py-2.5 pr-3 text-gray-300">Yes</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Multi-Sheet Yield Matrix</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">7 ISO/US sheets simultaneously</td><td className="py-2.5 pr-3 text-gray-300">1 sheet at a time</td><td className="py-2.5 pr-3 text-gray-300">1 sheet per template</td></tr>
+                <tr><td className="py-2.5 pr-3 font-medium text-white">1:1 Vector SVG & Print PDF</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">1-click browser-local export</td><td className="py-2.5 pr-3 text-gray-300">Diagram preview only</td><td className="py-2.5 pr-3 text-gray-300">PDF output inside Acrobat</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+        <section className="mt-10 rounded-2xl bg-gradient-to-br from-[#6C3AFF]/15 to-[#00D4FF]/5 border border-[#6C3AFF]/30 p-5 md:p-6">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#00D4FF] mb-1.5">⚡ Quick Answer &amp; Key Takeaway</div>
+          <h2 className="text-base md:text-lg font-extrabold text-white mb-2">How do you calculate how many pieces fit on a B1, B2, or SRA3 press sheet?</h2>
+          <p className="text-sm text-gray-200 leading-relaxed">Subtract non-printable press margins first (usable width = sheet width − left − right; usable height = sheet height − gripper − tail), then divide each axis by trim plus bleed step and gutter. Always compare 0° straight vs. 90° rotated yields while locking paper grain parallel to the primary fold on stocks above 130 gsm.</p>
+        </section>
+
         {/* Editorial E-E-A-T & Verification Attribution */}
         <div className="mt-10 bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
           <div className="flex items-center gap-3">

@@ -1197,6 +1197,59 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
           </div>
         </section>
 
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Pick a Preset or Trim Size</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Select EU/US Business Card, A4, US Letter, Packaging Carton, or enter custom trim dimensions in mm or inches.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Choose Bleed & Safe Margin</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Use 3 mm (ISO), 1/8 in (US), 5 mm (packaging), or switch to 4-Edge Asymmetric bleed for book spines.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Set Output DPI & Check Guides</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Pick 300 DPI (commercial) or 150 DPI (large format) to read exact pixel dimensions, CMYK MB payload, and Photoshop guide offsets.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Export Layered SVG or 1:1 PDF</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Download a 1:1 layered SVG or PDF with explicit MediaBox, BleedBox, TrimBox, and offset crop marks.</p>
+            </div>
+            </div>
+          </section>
+
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8 overflow-x-auto">
+            <h2 className="text-lg font-bold text-white mb-3">PursTech Print Bleed Calculator vs. Competitors</h2>
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-white/15 text-gray-400">
+                  <th className="py-2.5 pr-3 ">Feature</th>
+                  <th className="py-2.5 pr-3 text-[#22D3EE]">PursTech Bleed Calculator</th>
+                  <th className="py-2.5 pr-3 ">AltFTool / Basic Calculators</th>
+                  <th className="py-2.5 pr-3 ">Canva / Photoshop Manual</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Price & Account</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">100% Free, No Login</td><td className="py-2.5 pr-3 text-gray-300">Free (web calculator only)</td><td className="py-2.5 pr-3 text-gray-300">Paid Pro / $20+/mo CC</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">4-Edge Asymmetric Spine Bleed</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (independent T/R/B/L)</td><td className="py-2.5 pr-3 text-gray-300">Uniform bleed only</td><td className="py-2.5 pr-3 text-gray-300">Manual guide math</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">1:1 Vector SVG & Box PDF Export</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (explicit TrimBox/BleedBox)</td><td className="py-2.5 pr-3 text-gray-300">No file export</td><td className="py-2.5 pr-3 text-gray-300">Photoshop lacks PDF TrimBox</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">300 DPI Pixels + CMYK MB Payload</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Live MP, MB & Guide px offsets</td><td className="py-2.5 pr-3 text-gray-300">Basic pixel readout</td><td className="py-2.5 pr-3 text-gray-300">Manual calculation</td></tr>
+                <tr><td className="py-2.5 pr-3 font-medium text-white">Client-Side Privacy</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">100% Local Browser</td><td className="py-2.5 pr-3 text-gray-300">Browser</td><td className="py-2.5 pr-3 text-gray-300">Cloud upload (Canva)</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+        <section className="mt-10 rounded-2xl bg-gradient-to-br from-[#6C3AFF]/15 to-[#00D4FF]/5 border border-[#6C3AFF]/30 p-5 md:p-6">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#00D4FF] mb-1.5">⚡ Quick Answer &amp; Key Takeaway</div>
+          <h2 className="text-base md:text-lg font-extrabold text-white mb-2">How much bleed and safe margin do I need for 300 DPI commercial printing?</h2>
+          <p className="text-sm text-gray-200 leading-relaxed">Standard ISO/European printers require 3 mm bleed per edge (e.g., A4 becomes 216×303 mm or 2,551×3,579 px at 300 DPI), North American presses require 0.125 in / 3.175 mm (US Letter becomes 8.75×11.25 in or 2,625×3,375 px), and folding cartons require 5 mm bleed with a 3–5 mm inner safe margin for text and logos.</p>
+        </section>
+
         {/* Editorial E-E-A-T & Verification Attribution */}
         <div className="mt-10 bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
           <div className="flex items-center gap-3">

@@ -1001,6 +1001,59 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
           </div>
         </section>
 
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Choose Your Scale Mode Tab</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Switch between Drawing ↔ Real conversion, Scale-to-Scale Print %, Scale Factor Finder, or 1:1 Graphic Scale Bar SVG.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Select Metric, Architect, or Engineer</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Pick ISO 5455 metric (1:50, 1:100), US Architect (1/4"=1'-0"), US Civil Engineer (1"=20'), or a custom 1:N ratio.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Enter Measured or Target Value</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Type lengths in mm, cm, m, decimal inches, or feet-inches to get instant linear, area (N²), and volume (N³) outputs.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Export 1:1 Vector Graphic Scale Bar</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Download an exact millimeter-true SVG graphic scale bar to drop into CAD, Illustrator, or Revit title blocks.</p>
+            </div>
+            </div>
+          </section>
+
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8 overflow-x-auto">
+            <h2 className="text-lg font-bold text-white mb-3">PursTech Architectural & Print Scale Calculator vs. Competitors</h2>
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-white/15 text-gray-400">
+                  <th className="py-2.5 pr-3 ">Feature</th>
+                  <th className="py-2.5 pr-3 text-[#22D3EE]">PursTech Scale Calculator</th>
+                  <th className="py-2.5 pr-3 ">ScaleCalculator.org / Omni</th>
+                  <th className="py-2.5 pr-3 ">Physical Triangular Ruler</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Metric + US Architect + Engineer</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">All 3 systems + custom 1:N</td><td className="py-2.5 pr-3 text-gray-300">Partial / split across pages</td><td className="py-2.5 pr-3 text-gray-300">Fixed 6–11 etched scales only</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Scale-to-Scale Print % (A1→A3)</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes + ISO 70.71% / 141.42%</td><td className="py-2.5 pr-3 text-gray-300">Separate tool or missing</td><td className="py-2.5 pr-3 text-gray-300">Manual calculator needed</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Unknown Scale Recovery (Fit-to-Page)</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (mixed units → nearest std)</td><td className="py-2.5 pr-3 text-gray-300">Basic ratio division</td><td className="py-2.5 pr-3 text-gray-300">Cannot measure distorted prints</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">1:1 Vector SVG Graphic Scale Bar</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">1-click physical-mm SVG export</td><td className="py-2.5 pr-3 text-gray-300">Not available</td><td className="py-2.5 pr-3 text-gray-300">Not applicable</td></tr>
+                <tr><td className="py-2.5 pr-3 font-medium text-white">Area (N²) & Volume (N³) Scaling</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Built-in live readout</td><td className="py-2.5 pr-3 text-gray-300">Linear only on most tools</td><td className="py-2.5 pr-3 text-gray-300">Manual squaring/cubing</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+        <section className="mt-10 rounded-2xl bg-gradient-to-br from-[#6C3AFF]/15 to-[#00D4FF]/5 border border-[#6C3AFF]/30 p-5 md:p-6">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#00D4FF] mb-1.5">⚡ Quick Answer &amp; Key Takeaway</div>
+          <h2 className="text-base md:text-lg font-extrabold text-white mb-2">How do you convert 1:50, 1:100, and 1/4" = 1'-0" architectural scales and print percentages?</h2>
+          <p className="text-sm text-gray-200 leading-relaxed">Multiply paper length by the scale denominator to get real length (1/4" = 1'-0" is exactly 1:48, which is 4.17% larger than metric 1:50). To re-plot from one scale to another, set copier/plotter scaling to (Original Scale ÷ Target Scale) × 100%—such as 200% to enlarge 1:100 to 1:50, or 50% for an exact A1-to-A3 half-size check set.</p>
+        </section>
+
         {/* Editorial E-E-A-T & Verification Attribution */}
         <div className="mt-10 bg-[#13131F]/80 border border-white/5 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-400">
           <div className="flex items-center gap-3">
