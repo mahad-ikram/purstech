@@ -876,29 +876,29 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
       {/* Standard PursTech Navbar */}
       <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
-          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <div className="flex items-center gap-4 sm:gap-6">
-            <Link href="/tools" className="text-sm text-gray-400 hover:text-white transition-colors font-medium">All Tools</Link>
-            <Link href="/blog" className="hidden sm:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Blog</Link>
-            <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">About</Link>
-            <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium">Contact</Link>
-            <Link href="/blog" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+            <Link href="/tools" className="text-sm text-gray-400 hover:text-white transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">All Tools</Link>
+            <Link href="/blog" className="hidden sm:inline text-sm text-gray-400 hover:text-white transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Blog</Link>
+            <Link href="/about" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">About</Link>
+            <Link href="/contact" className="hidden md:inline text-sm text-gray-400 hover:text-white transition-colors font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Contact</Link>
+            <Link href="/blog" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
               Guides 📖
             </Link>
           </div>
         </div>
       </nav>
 
-      <main className="max-w-6xl mx-auto px-4 py-10 flex-grow w-full min-w-0">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full min-w-0">
         {/* Standard PursTech Breadcrumb */}
         <nav aria-label="Breadcrumb" className="text-xs text-gray-500 mb-6 flex items-center gap-2 flex-wrap">
-          <Link href="/" className="hover:text-gray-300 transition-colors">Home</Link>
+          <Link href="/" className="hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Home</Link>
           <span aria-hidden="true">›</span>
-          <Link href="/tools" className="hover:text-gray-300 transition-colors">Tools</Link>
+          <Link href="/tools" className="hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Tools</Link>
           <span aria-hidden="true">›</span>
-          <Link href="/categories/print" className="hover:text-gray-300 transition-colors">Print &amp; Packaging</Link>
+          <Link href="/categories/print" className="hover:text-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Print &amp; Packaging</Link>
           <span aria-hidden="true">›</span>
           <span className="text-gray-300">Prepress QC Inspector</span>
         </nav>
@@ -959,7 +959,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
               ref={fileInputRef}
               type="file"
               accept="image/png,image/jpeg,image/webp"
-              className="hidden"
+              className="hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) handleFile(f);
@@ -979,7 +979,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
               <button
                 type="button"
                 onClick={loadSampleArtwork}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 transition"
+                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
               >
                 Load Sample Proof
               </button>
@@ -997,7 +997,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
               <>
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold text-white">TAC Ink Limit Threshold</h2>
-                  <span className="rounded-md bg-amber-500/20 px-2 py-0.5 font-mono text-sm font-bold text-amber-300">
+                  <span className="rounded-md bg-amber-500/20 px-2 py-0.5 font-mono tabular-nums text-sm font-bold text-amber-300">
                     {tacLimit}%
                   </span>
                 </div>
@@ -1014,14 +1014,14 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                       }`}
                     >
                       <div className="font-semibold">{p.label}</div>
-                      <div className="text-[11px] text-amber-300 font-mono">{p.limit}% TAC</div>
+                      <div className="text-[11px] text-amber-300 font-mono tabular-nums">{p.limit}% TAC</div>
                     </button>
                   ))}
                 </div>
                 <div>
                   <label className="flex justify-between text-xs text-slate-400 mb-1">
                     <span>Custom TAC Limit</span>
-                    <span className="font-mono text-slate-200">{tacLimit}%</span>
+                    <span className="font-mono tabular-nums text-slate-200">{tacLimit}%</span>
                   </label>
                   <input
                     type="range"
@@ -1036,7 +1036,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                 <div>
                   <label className="flex justify-between text-xs text-slate-400 mb-1">
                     <span>Heatmap Overlay Intensity</span>
-                    <span className="font-mono text-slate-200">{Math.round(overlayOpacity * 100)}%</span>
+                    <span className="font-mono tabular-nums text-slate-200">{Math.round(overlayOpacity * 100)}%</span>
                   </label>
                   <input
                     type="range"
@@ -1111,7 +1111,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                   <div>
                     <div className="flex justify-between text-cyan-300">
                       <span>Cyan X / Y (mm)</span>
-                      <span className="font-mono">{shiftC.x.toFixed(2)} / {shiftC.y.toFixed(2)}</span>
+                      <span className="font-mono tabular-nums">{shiftC.x.toFixed(2)} / {shiftC.y.toFixed(2)}</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-1">
                       <input type="range" min={-0.5} max={0.5} step={0.02} value={shiftC.x} onChange={(e) => setShiftC({ ...shiftC, x: Number(e.target.value) })} className="accent-cyan-400" />
@@ -1121,7 +1121,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                   <div>
                     <div className="flex justify-between text-pink-300">
                       <span>Magenta X / Y (mm)</span>
-                      <span className="font-mono">{shiftM.x.toFixed(2)} / {shiftM.y.toFixed(2)}</span>
+                      <span className="font-mono tabular-nums">{shiftM.x.toFixed(2)} / {shiftM.y.toFixed(2)}</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-1">
                       <input type="range" min={-0.5} max={0.5} step={0.02} value={shiftM.x} onChange={(e) => setShiftM({ ...shiftM, x: Number(e.target.value) })} className="accent-pink-400" />
@@ -1131,7 +1131,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                   <div>
                     <div className="flex justify-between text-yellow-300">
                       <span>Yellow X / Y (mm)</span>
-                      <span className="font-mono">{shiftY.x.toFixed(2)} / {shiftY.y.toFixed(2)}</span>
+                      <span className="font-mono tabular-nums">{shiftY.x.toFixed(2)} / {shiftY.y.toFixed(2)}</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-1">
                       <input type="range" min={-0.5} max={0.5} step={0.02} value={shiftY.x} onChange={(e) => setShiftY({ ...shiftY, x: Number(e.target.value) })} className="accent-yellow-400" />
@@ -1141,7 +1141,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                   <div>
                     <div className="flex justify-between text-slate-300">
                       <span>Black (K) X / Y (mm)</span>
-                      <span className="font-mono">{shiftK.x.toFixed(2)} / {shiftK.y.toFixed(2)}</span>
+                      <span className="font-mono tabular-nums">{shiftK.x.toFixed(2)} / {shiftK.y.toFixed(2)}</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 mt-1">
                       <input type="range" min={-0.5} max={0.5} step={0.02} value={shiftK.x} onChange={(e) => setShiftK({ ...shiftK, x: Number(e.target.value) })} className="accent-slate-300" />
@@ -1161,7 +1161,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                 <div>
                   <label className="flex justify-between text-xs text-slate-300 mb-1">
                     <span>Minimum Dot Floor (%)</span>
-                    <span className="font-mono text-cyan-300">{breakoutMin}%</span>
+                    <span className="font-mono tabular-nums text-cyan-300">{breakoutMin}%</span>
                   </label>
                   <input
                     type="range"
@@ -1180,7 +1180,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                 <div>
                   <label className="flex justify-between text-xs text-slate-300 mb-1">
                     <span>Breakout Danger Ceiling (%)</span>
-                    <span className="font-mono text-cyan-300">{breakoutMax}%</span>
+                    <span className="font-mono tabular-nums text-cyan-300">{breakoutMax}%</span>
                   </label>
                   <input
                     type="range"
@@ -1228,7 +1228,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                 <div>
                   <label className="flex justify-between text-xs text-slate-300 mb-1">
                     <span>Midtone Dot Gain (TVI)</span>
-                    <span className="font-mono text-amber-300">+{tviGain}%</span>
+                    <span className="font-mono tabular-nums text-amber-300">+{tviGain}%</span>
                   </label>
                   <input
                     type="range"
@@ -1267,7 +1267,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                   <div>
                     <label className="flex justify-between text-slate-400 mb-1">
                       <span>GCR Black Generation</span>
-                      <span className="font-mono text-slate-200">{Math.round(gcrStrength * 100)}%</span>
+                      <span className="font-mono tabular-nums text-slate-200">{Math.round(gcrStrength * 100)}%</span>
                     </label>
                     <input
                       type="range"
@@ -1282,7 +1282,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                   <div>
                     <label className="flex justify-between text-slate-400 mb-1">
                       <span>Reference Proof DPI</span>
-                      <span className="font-mono text-slate-200">{dpi} DPI</span>
+                      <span className="font-mono tabular-nums text-slate-200">{dpi} DPI</span>
                     </label>
                     <select
                       value={dpi}
@@ -1310,21 +1310,21 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5">
               <div className="text-[10px] uppercase tracking-wider text-slate-400">Peak TAC</div>
-              <div className="mt-0.5 font-mono text-lg font-bold text-white">{stats.peakTac}%</div>
+              <div className="mt-0.5 font-mono tabular-nums text-lg font-bold text-white">{stats.peakTac}%</div>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5">
               <div className="text-[10px] uppercase tracking-wider text-slate-400">Over {tacLimit}%</div>
-              <div className={`mt-0.5 font-mono text-lg font-bold ${stats.overLimitPct > 0.5 ? "text-rose-400" : "text-emerald-400"}`}>
+              <div className={`mt-0.5 font-mono tabular-nums text-lg font-bold ${stats.overLimitPct > 0.5 ? "text-rose-400" : "text-emerald-400"}`}>
                 {stats.overLimitPct}%
               </div>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5">
               <div className="text-[10px] uppercase tracking-wider text-slate-400">Breakout Zone</div>
-              <div className="mt-0.5 font-mono text-lg font-bold text-cyan-300">{stats.breakoutPct}%</div>
+              <div className="mt-0.5 font-mono tabular-nums text-lg font-bold text-cyan-300">{stats.breakoutPct}%</div>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5">
               <div className="text-[10px] uppercase tracking-wider text-slate-400">Out of Gamut</div>
-              <div className="mt-0.5 font-mono text-lg font-bold text-lime-300">{stats.outOfGamutPct}%</div>
+              <div className="mt-0.5 font-mono tabular-nums text-lg font-bold text-lime-300">{stats.outOfGamutPct}%</div>
             </div>
           </div>
 
@@ -1348,14 +1348,14 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                 <button
                   type="button"
                   onClick={exportQcPng}
-                  className="rounded-lg bg-amber-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-400 transition cursor-pointer"
+                  className="rounded-lg bg-amber-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-400 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
                 >
                   Download QC Report PNG
                 </button>
                 <button
                   type="button"
                   onClick={exportQcJson}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 transition cursor-pointer"
+                  className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-slate-200 hover:bg-slate-700 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
                 >
                   Export JSON
                 </button>
@@ -1392,7 +1392,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
                     onChange={(e) => setStageBg(e.target.value)}
                     className="w-4 h-4 rounded bg-transparent cursor-pointer"
                   />
-                  <span className="font-mono text-[10px]">{stageBg.toUpperCase()}</span>
+                  <span className="font-mono tabular-nums text-[10px]">{stageBg.toUpperCase()}</span>
                 </label>
               </div>
 
@@ -1451,10 +1451,10 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/70 px-3.5 py-2 text-xs">
               {probe ? (
                 <>
-                  <span className="font-mono text-slate-400">
+                  <span className="font-mono tabular-nums text-slate-400">
                     XY ({probe.x}, {probe.y}) • RGB({probe.r}, {probe.g}, {probe.b})
                   </span>
-                  <div className="flex flex-wrap items-center gap-2.5 font-mono font-bold">
+                  <div className="flex flex-wrap items-center gap-2.5 font-mono tabular-nums font-bold">
                     <span className="text-cyan-300">C:{probe.c}%</span>
                     <span className="text-pink-300">M:{probe.m}%</span>
                     <span className="text-yellow-300">Y:{probe.yPct}%</span>
@@ -1489,7 +1489,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
       <AdSlot slot="1704266115" variant="display" className="my-10" />
 
       {/* ── AIO / SEO / GEO Deep-Dive Editorial Content ── */}
-      <article className="space-y-10 text-gray-300 leading-relaxed">
+      <article className="mt-10 space-y-10 text-gray-300 leading-relaxed">
         {/* Calibrated Preflight Scope & Accuracy Notice */}
         <section className="rounded-2xl border border-amber-500/25 bg-amber-950/15 p-6">
           <h2 className="text-base font-bold text-amber-300 mb-2">
@@ -1558,32 +1558,32 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
               </thead>
               <tbody className="divide-y divide-white/5 text-gray-300">
                 <tr>
-                  <td className="px-4 py-3 font-semibold text-white">Flexo / Corrugated (FIRST)</td>
-                  <td className="px-4 py-3 font-mono text-amber-300">240%</td>
-                  <td className="px-4 py-3 font-mono">C30 M20 Y20 K100</td>
-                  <td className="px-4 py-3">22% – 28%</td>
-                  <td className="px-4 py-3">±0.20 mm – ±0.35 mm</td>
+                  <td className="px-4 py-3 font-semibold text-white tabular-nums">Flexo / Corrugated (FIRST)</td>
+                  <td className="px-4 py-3 font-mono tabular-nums text-amber-300">240%</td>
+                  <td className="px-4 py-3 font-mono tabular-nums">C30 M20 Y20 K100</td>
+                  <td className="px-4 py-3 tabular-nums">22% – 28%</td>
+                  <td className="px-4 py-3 tabular-nums">±0.20 mm – ±0.35 mm</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold text-white">Uncoated Offset (ISO 12647-2)</td>
-                  <td className="px-4 py-3 font-mono text-amber-300">280%</td>
-                  <td className="px-4 py-3 font-mono">C40 M30 Y30 K100</td>
-                  <td className="px-4 py-3">18% – 22%</td>
-                  <td className="px-4 py-3">±0.10 mm – ±0.15 mm</td>
+                  <td className="px-4 py-3 font-semibold text-white tabular-nums">Uncoated Offset (ISO 12647-2)</td>
+                  <td className="px-4 py-3 font-mono tabular-nums text-amber-300">280%</td>
+                  <td className="px-4 py-3 font-mono tabular-nums">C40 M30 Y30 K100</td>
+                  <td className="px-4 py-3 tabular-nums">18% – 22%</td>
+                  <td className="px-4 py-3 tabular-nums">±0.10 mm – ±0.15 mm</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold text-white">Coated Offset (FOGRA39 / GRACoL)</td>
-                  <td className="px-4 py-3 font-mono text-amber-300">300%</td>
-                  <td className="px-4 py-3 font-mono">C60 M40 Y40 K100</td>
-                  <td className="px-4 py-3">13% – 16%</td>
-                  <td className="px-4 py-3">±0.08 mm – ±0.12 mm</td>
+                  <td className="px-4 py-3 font-semibold text-white tabular-nums">Coated Offset (FOGRA39 / GRACoL)</td>
+                  <td className="px-4 py-3 font-mono tabular-nums text-amber-300">300%</td>
+                  <td className="px-4 py-3 font-mono tabular-nums">C60 M40 Y40 K100</td>
+                  <td className="px-4 py-3 tabular-nums">13% – 16%</td>
+                  <td className="px-4 py-3 tabular-nums">±0.08 mm – ±0.12 mm</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold text-white">Sheetfed Gloss Packaging</td>
-                  <td className="px-4 py-3 font-mono text-amber-300">320%</td>
-                  <td className="px-4 py-3 font-mono">C60 M50 Y40 K100</td>
-                  <td className="px-4 py-3">12% – 15%</td>
-                  <td className="px-4 py-3">±0.05 mm – ±0.10 mm</td>
+                  <td className="px-4 py-3 font-semibold text-white tabular-nums">Sheetfed Gloss Packaging</td>
+                  <td className="px-4 py-3 font-mono tabular-nums text-amber-300">320%</td>
+                  <td className="px-4 py-3 font-mono tabular-nums">C60 M50 Y40 K100</td>
+                  <td className="px-4 py-3 tabular-nums">12% – 15%</td>
+                  <td className="px-4 py-3 tabular-nums">±0.05 mm – ±0.10 mm</td>
                 </tr>
               </tbody>
             </table>
@@ -1610,24 +1610,24 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
               </thead>
               <tbody className="divide-y divide-white/5 text-gray-300">
                 <tr>
-                  <td className="px-4 py-3 font-semibold text-white">TAC Red Zones (&gt;Limit)</td>
-                  <td className="px-4 py-3">Ink set-off, slow drying, sheet sticking, cracked box scores</td>
-                  <td className="px-4 py-3">Convert raster imagery to a 300% or 240% GCR ICC profile; replace 4-color blacks.</td>
+                  <td className="px-4 py-3 font-semibold text-white tabular-nums">TAC Red Zones (&gt;Limit)</td>
+                  <td className="px-4 py-3 tabular-nums">Ink set-off, slow drying, sheet sticking, cracked box scores</td>
+                  <td className="px-4 py-3 tabular-nums">Convert raster imagery to a 300% or 240% GCR ICC profile; replace 4-color blacks.</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold text-white">CMYK Shift Halos</td>
-                  <td className="px-4 py-3">Blurry knock-out text, ghosted edges, un-scannable barcodes</td>
-                  <td className="px-4 py-3">Add 0.15–0.25 mm choke/spread trapping; keep fine type ≥7pt and 100% K-only.</td>
+                  <td className="px-4 py-3 font-semibold text-white tabular-nums">CMYK Shift Halos</td>
+                  <td className="px-4 py-3 tabular-nums">Blurry knock-out text, ghosted edges, un-scannable barcodes</td>
+                  <td className="px-4 py-3 tabular-nums">Add 0.15–0.25 mm choke/spread trapping; keep fine type ≥7pt and 100% K-only.</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold text-white">1%–4% Breakout Highlight</td>
-                  <td className="px-4 py-3">Harsh visible step where gradients drop to 0% on flexo plates</td>
-                  <td className="px-4 py-3">Clamp minimum gradient stops to 3%–5% or fade cleanly to 0% inside a clipped shape.</td>
+                  <td className="px-4 py-3 font-semibold text-white tabular-nums">1%–4% Breakout Highlight</td>
+                  <td className="px-4 py-3 tabular-nums">Harsh visible step where gradients drop to 0% on flexo plates</td>
+                  <td className="px-4 py-3 tabular-nums">Clamp minimum gradient stops to 3%–5% or fade cleanly to 0% inside a clipped shape.</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-semibold text-white">Out-of-Gamut Neon Pixels</td>
-                  <td className="px-4 py-3">Vibrant RGB blues/greens shift dull &amp; muddy in CMYK</td>
-                  <td className="px-4 py-3">Specify a dedicated Pantone spot ink plate or soft-proof early with client sign-off.</td>
+                  <td className="px-4 py-3 font-semibold text-white tabular-nums">Out-of-Gamut Neon Pixels</td>
+                  <td className="px-4 py-3 tabular-nums">Vibrant RGB blues/greens shift dull &amp; muddy in CMYK</td>
+                  <td className="px-4 py-3 tabular-nums">Specify a dedicated Pantone spot ink plate or soft-proof early with client sign-off.</td>
                 </tr>
               </tbody>
             </table>
@@ -1697,7 +1697,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
               <Link
                 key={tool.slug}
                 href={`/tools/${tool.slug}`}
-                className="rounded-2xl border border-white/5 bg-[#13131F] p-4 hover:border-[#6C3AFF]/40 transition group"
+                className="rounded-2xl border border-white/5 bg-[#13131F] p-4 hover:border-[#6C3AFF]/40 transition group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
               >
                 <div className="flex items-center gap-2 font-bold text-sm text-white group-hover:text-[#00D4FF] transition-colors">
                   <span>{tool.icon}</span>
@@ -1715,7 +1715,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0 w-full">
             <Link
               href="/blog/prepress-tac-ink-limits-guide"
-              className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
+              className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
             >
               <div className="min-w-0">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
@@ -1727,7 +1727,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
             </Link>
             <Link
               href="/blog/amazon-fnsku-barcode-requirements"
-              className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0"
+              className="bg-[#13131F] border border-white/5 hover:border-[#6C3AFF]/40 rounded-2xl p-4 transition-all group flex items-center justify-between gap-3 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]"
             >
               <div className="min-w-0">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[#6C3AFF] mb-1">In-Depth Guide</div>
@@ -1749,7 +1749,7 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
             <div>
               <span className="text-white font-semibold">
                 Engineered &amp; Verified by{" "}
-                <Link href="/about" className="text-[#00D4FF] hover:underline">
+                <Link href="/about" className="text-[#00D4FF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
                   Mahad Ikram
                 </Link>
               </span>
@@ -1759,35 +1759,35 @@ export default function PrepressQcClient({ children }: { children?: React.ReactN
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
-            <Link href="/about" className="hover:text-white transition-colors">Editorial Standards</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Editorial Standards</Link>
             <span>·</span>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Architecture</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Privacy Architecture</Link>
           </div>
         </div>
       </article>
       </main>
 
       {/* Standard PursTech Footer */}
-      <footer className="border-t border-white/5 mt-20 py-10 text-center bg-[#0A0A14] w-full min-w-0">
+      <footer className="border-t border-white/5 mt-20 py-10 pb-24 sm:pb-14 text-center bg-[#0A0A14] w-full min-w-0">
         <div className="max-w-7xl mx-auto px-4">
-          <Link href="/" className="text-xl font-black tracking-tight">
+          <Link href="/" className="text-xl font-black tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            80+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            84+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
-            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
-            <Link href="/blog" className="hover:text-white transition-colors">Blog &amp; Guides</Link>
-            <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-            <Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link>
+            <Link href="/tools" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Blog &amp; Guides</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">About Us</Link>
+            <Link href="/contact" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Contact</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Terms of Service</Link>
+            <Link href="/disclaimer" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">Disclaimer</Link>
           </div>
           <p className="text-gray-600 text-xs mt-4">
             © 2026 PursTech · Engineered by{" "}
-            <Link href="/about" className="text-gray-500 hover:text-gray-300">
+            <Link href="/about" className="text-gray-500 hover:text-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0A14]">
               Mahad Ikram
             </Link>
             . All rights reserved.
