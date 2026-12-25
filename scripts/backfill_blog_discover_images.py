@@ -55,6 +55,16 @@ ACRONYM_MAP = {
     "sql": "SQL", "xml": "XML", "c2pa": "C2PA", "synthid": "SynthID",
     "wifi": "WiFi", "utm": "UTM", "llms": "LLMs", "adsense": "AdSense",
     "webp": "WebP", "png": "PNG", "jpg": "JPG", "jpeg": "JPEG",
+    "jwt": "JWT", "youtube": "YouTube", "serp": "SERP", "ctr": "CTR",
+    "cmyk": "CMYK", "dpi": "DPI", "ppi": "PPI", "mcp": "MCP", "api": "API",
+    "exif": "EXIF", "gps": "GPS", "yaml": "YAML", "fba": "FBA",
+    "upc": "UPC", "ean": "EAN", "utc": "UTC",
+}
+
+GENERIC_TOOL_TOKENS = {
+    "tool", "tools", "generator", "checker", "converter", "calculator",
+    "maker", "editor", "viewer", "studio", "online", "free", "guide",
+    "best", "how", "to", "fix", "for", "and", "the", "with", "without",
 }
 
 SEO_TOOL_PRIORITY = [
@@ -87,18 +97,25 @@ def _select_unique_tool_for_hero(
 ) -> tuple[str | None, str | None]:
     """
     Returns (display_tool_slug, hero_capture_tool_slug).
-    - Picks the most topically aligned tool for the blog (e.g., SEO posts prefer SEO tools).
-    - Prevents duplicate Playwright UI hero screenshots across multiple blogs sharing a tool:
-      if the primary tool's UI screenshot is already used by another blog, chooses an unused
-      relevant tool from tool_slugs or returns hero_capture_tool_slug=None (falling back to
-      a unique Tier-2 Runware / Tier-3 studio visual).
+    - Picks the most topically aligned tool for the blog.
+    - Prevents both duplicate Playwright UI hero screenshots AND unrelated cross-tool mismatches:
+      if the primary tool's UI screenshot is already claimed by another blog, only falls back
+      to an unused tool explicitly linked in the article that shares at least one non-generic
+      topical keyword with the article's slug/title; otherwise returns hero_capture_tool_slug=None
+      (falling back cleanly to a unique Tier-2 Runware / Tier-3 studio visual).
     """
     slug = str(rec.get("slug") or "").lower()
     title = str(rec.get("title") or "").lower()
     slug_tokens = set(re.findall(r"[a-z0-9]+", f"{slug} {title}"))
-    candidates: list[str] = list(rec.get("tool_slugs") or [])
+    meaningful_slug_tokens = slug_tokens - GENERIC_TOOL_TOKENS
+    explicit_candidates: list[str] = list(rec.get("tool_slugs") or [])
+    candidates: list[str] = list(explicit_candidates)
 
-    if "seo" in slug_tokens or "adsense" in slug_tokens:
+    # Targeted topic hints without injecting unrelated SEO tools into AdSense-specific guides
+    if "adsense" in slug_tokens:
+        if "adsense-checker" not in candidates:
+            candidates.insert(0, "adsense-checker")
+    elif "seo" in slug_tokens and not candidates:
         for t in SEO_TOOL_PRIORITY:
             if t not in candidates:
                 candidates.append(t)
@@ -106,22 +123,31 @@ def _select_unique_tool_for_hero(
     tools_dir = os.path.join(ROOT, "app", "tools")
     if os.path.isdir(tools_dir):
         candidates = [c for c in candidates if os.path.isdir(os.path.join(tools_dir, c))]
+        explicit_set = {c for c in explicit_candidates if os.path.isdir(os.path.join(tools_dir, c))}
+    else:
+        explicit_set = set(explicit_candidates)
 
     if not candidates:
         return None, None
 
-    def _relevance(ts: str) -> tuple[int, int]:
-        t_tokens = set(re.findall(r"[a-z0-9]+", ts.lower()))
-        overlap = len(slug_tokens & t_tokens)
-        is_seo_bonus = 2 if (("seo" in slug_tokens or "adsense" in slug_tokens) and ts in SEO_TOOL_PRIORITY) else 0
-        return (overlap + is_seo_bonus, -candidates.index(ts))
+    def _meaningful_overlap(ts: str) -> int:
+        t_tokens = set(re.findall(r"[a-z0-9]+", ts.lower())) - GENERIC_TOOL_TOKENS
+        return len(meaningful_slug_tokens & t_tokens)
+
+    def _relevance(ts: str) -> tuple[int, int, int]:
+        overlap = _meaningful_overlap(ts)
+        is_adsense_exact = 2 if ("adsense" in slug_tokens and ts == "adsense-checker") else 0
+        is_seo_bonus = 1 if ("seo" in slug_tokens and "adsense" not in slug_tokens and ts in SEO_TOOL_PRIORITY) else 0
+        return (overlap + is_adsense_exact + is_seo_bonus, 1 if ts in explicit_set else 0, -candidates.index(ts))
 
     ranked = sorted(candidates, key=_relevance, reverse=True)
     primary = ranked[0]
 
-    for cand in ranked:
-        if cand not in used_ui_tools:
-            return primary, cand
+    # Strict 1:1 fidelity: capture ONLY the primary tool's live UI if unused.
+    # Never substitute a different tool's UI (which shows the wrong H1 headline on the hero).
+    # If primary is already claimed by another blog, fall back cleanly to a unique Tier-2/Tier-3 visual.
+    if primary not in used_ui_tools:
+        return primary, primary
     return primary, None
 
 
@@ -446,7 +472,7 @@ def run_visual_backfill(
             matched_tool, video_embed = match_video_for_record(rec, yt_map, primary_tool_override=tool_slug)
 
         if dry_run:
-            print(f"  [DRY-RUN] Would generate in-house bundle for /blog/{slug} (tool={tool_slug}, video={'YES' if video_embed else 'NO'})")
+            print(f"  [DRY-RUN] Would generate in-house bundle for /blog/{slug} (tool={tool_slug}, capture={hero_tool_slug or 'studio-fallback'}, video={'YES' if video_embed else 'NO'})")
             upgraded += 1
             continue
 
