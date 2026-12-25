@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTrackTool } from "@/hooks/useTrackTool"; // ✅ Rule 3
 
-// ─── All 80+ live tools ────────────────────────────────────────────────────────
+// ─── All 84+ live tools ────────────────────────────────────────────────────────
 // batch field drives "Newest" sort: higher = more recent
 const ALL_TOOLS = [
   // Text Tools (5)
@@ -97,6 +97,10 @@ const ALL_TOOLS = [
   { name:"GS1 Digital Link QR",       slug:"gs1-digital-link-qr-generator", category:"print", icon:"📱", desc:"Generate Sunrise 2027 GS1 Digital Link QR codes (/01/GTIN/10/LOT/21/SERIAL?17=EXP) with Modulo-10 auto-fix & POS X-dimension checks.", badge:"🆕 New",  batch:15 },
   { name:"Packaging Dieline Studio",  slug:"packaging-dieline-generator",   category:"print", icon:"📦", desc:"Build exact-mm FEFCO 0427 Mailer, Tuck-End, Auto-Lock Bottom & Stand-Up Pouch dielines with Cut/Crease/Bleed layers in SVG, PNG & 1:1 PDF.", badge:"🆕 New",  batch:16 },
   { name:"Pantone & CMYK Studio",     slug:"cmyk-pantone-converter",        category:"print", icon:"🎨", desc:"Convert HEX, RGB & CMYK to closest Pantone PMS spot matches using CIELAB ΔE2000, check TAC ink limits & export SVG/PDF swatch cards.", badge:"🆕 New",  batch:16 },
+  { name:"Print Sheet Imposition",    slug:"print-sheet-imposition-calculator", category:"print", icon:"📐", desc:"Compare B1, B2, SRA3 & US press-sheet yield simultaneously with grain direction lock, shared cut lines, gripper margins & 1:1 SVG/PDF export.", badge:"🆕 New",  batch:17 },
+  { name:"PDF Prepress Box Inspector",slug:"pdf-prepress-box-inspector",    category:"print", icon:"🔍", desc:"Inspect PDF MediaBox, CropBox, BleedBox, TrimBox & ArtBox 100% locally with ISO 15930 PDF/X audit, bleed deltas & CSV export.", badge:"🆕 New",  batch:17 },
+  { name:"Print Bleed Calculator",    slug:"bleed-calculator",              category:"print", icon:"✂️", desc:"Calculate exact bleed, trim, safe zone & 300 DPI pixel dimensions for commercial print & packaging with layered 1:1 SVG and PDF templates.", badge:"🆕 New",  batch:17 },
+  { name:"Architectural Scale Calc",  slug:"scale-calculator",              category:"print", icon:"📏", desc:"Convert ISO 5455 metric, US Architect ft-in & Civil Engineer scales with Print %, Scale Factor Finder & 1:1 SVG Graphic Scale Bars.", badge:"🆕 New",  batch:17 },
 ];
 
 // ✅ Categories now include desc for SEO and rich content per section
@@ -299,7 +303,7 @@ export default function AllToolsClient({ children }: { children?: React.ReactNod
             {...({
               toolname: "search_purstech_tools",
               tooldescription:
-                "Filter PursTech's 80+ free browser-local utilities by keyword, category, or task.",
+                "Filter PursTech's 84+ free browser-local utilities by keyword, category, or task.",
             } as Record<string, string>)}
             className="relative min-w-0 w-full"
           >
@@ -494,7 +498,7 @@ export default function AllToolsClient({ children }: { children?: React.ReactNod
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            80+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            84+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

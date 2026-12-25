@@ -66,7 +66,7 @@ export default function WebMcpRegistrar() {
       {
         name: "purstech_find_tool",
         description:
-          "Search PursTech's 80+ free browser-based utilities across 9 categories (Print & Packaging dielines, Pantone/CMYK, Amazon/GS1 barcodes, prepress QC, AI image editing, SynthID/C2PA removal, PDF, AdSense, SEO, and developer tools) and return direct URLs.",
+          "Search PursTech's 84+ free browser-based utilities across 9 categories (Print & Packaging dielines, Pantone/CMYK, Amazon/GS1 barcodes, prepress QC, AI image editing, SynthID/C2PA removal, PDF, AdSense, SEO, and developer tools) and return direct URLs.",
         annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
@@ -108,7 +108,7 @@ export default function WebMcpRegistrar() {
               .slice(0, 5);
 
             if (matches.length === 0) {
-              return textResponse("Browse all 80+ free PursTech browser utilities at https://www.purstech.com/tools");
+              return textResponse("Browse all 84+ free PursTech browser utilities at https://www.purstech.com/tools");
             }
             return textResponse(
               matches
@@ -238,7 +238,7 @@ export default function WebMcpRegistrar() {
           properties: {
             trim_width_mm: { type: "number", minimum: 10, maximum: 5000, description: "Finished trim width in mm." },
             trim_height_mm: { type: "number", minimum: 10, maximum: 5000, description: "Finished trim height in mm." },
-            bleed_mm: { type: "number", minimum: 0, maximum: 50, description: "Bleed per side in mm (default 3)." },
+            bleed_mm: { type: "number", minimum: 0, maximum: 100, description: "Bleed per side in mm (default 3)." },
             safe_margin_mm: { type: "number", minimum: 0, maximum: 50, description: "Inner safe margin per side in mm (default 3)." },
             dpi: { type: "number", minimum: 72, maximum: 1200, description: "Output resolution in DPI (default 300)." },
           },
@@ -257,7 +257,7 @@ export default function WebMcpRegistrar() {
               typeof safe !== "number" || typeof dpi !== "number" ||
               !Number.isFinite(tw) || !Number.isFinite(th) || !Number.isFinite(bleed) ||
               !Number.isFinite(safe) || !Number.isFinite(dpi) ||
-              tw < 10 || tw > 5000 || th < 10 || th > 5000 || bleed < 0 || bleed > 50 || safe < 0 || safe > 50 || dpi < 72 || dpi > 1200
+              tw < 10 || tw > 5000 || th < 10 || th > 5000 || bleed < 0 || bleed > 100 || safe < 0 || safe > 50 || dpi < 72 || dpi > 1200
             ) {
               return textResponse("Invalid bleed parameters: check mm bounds and DPI (72–1200).");
             }
@@ -276,7 +276,8 @@ export default function WebMcpRegistrar() {
               `TrimBox: ${tw}×${th} mm | BleedBox (+${bleed} mm/side): ${bw}×${bh} mm (${ptW}×${ptH} pt)\n` +
               `Safe Zone (-${safe} mm/side): ${sw}×${sh} mm\n` +
               `Raster Size @ ${dpi} DPI: ${pxW}×${pxH} px\n` +
-              `Print & Packaging Suite: https://www.purstech.com/categories/print`
+              `Interactive Bleed Studio (SVG/PDF): https://www.purstech.com/tools/bleed-calculator\n` +
+              `Inspect PDF Boxes: https://www.purstech.com/tools/pdf-prepress-box-inspector`
             );
           } catch {
             return textResponse("Unable to calculate print bleed dimensions.");

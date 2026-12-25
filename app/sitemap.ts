@@ -77,6 +77,10 @@ const BATCH10_SLUGS = [
   "gs1-digital-link-qr-generator",
   "packaging-dieline-generator",
   "cmyk-pantone-converter",
+  "print-sheet-imposition-calculator",
+  "pdf-prepress-box-inspector",
+  "bleed-calculator",
+  "scale-calculator",
 ];
 
 // ── Category pages (exist at /categories/[slug]) ──────────────────────────────
@@ -132,6 +136,10 @@ const BLOG_SLUGS = [
   "gs1-digital-link-sunrise-2027-qr-guide",
   "packaging-dieline-design-guide-fefco-bleed-caliper",
   "pantone-to-cmyk-conversion-delta-e-print-guide",
+  "print-sheet-imposition-yield-guide",
+  "pdf-trimbox-bleedbox-prepress-guide",
+  "print-bleed-trim-safe-zone-guide",
+  "architectural-print-scale-conversion-guide",
 ];
 
 // ── Recently published blog slugs — get higher priority + weekly frequency ────
@@ -164,13 +172,17 @@ const NEW_BLOG_SLUGS = new Set([
   "gs1-digital-link-sunrise-2027-qr-guide",
   "packaging-dieline-design-guide-fefco-bleed-caliper",
   "pantone-to-cmyk-conversion-delta-e-print-guide",
+  "print-sheet-imposition-yield-guide",
+  "pdf-trimbox-bleedbox-prepress-guide",
+  "print-bleed-trim-safe-zone-guide",
+  "architectural-print-scale-conversion-guide",
 ]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Stable per-content dates so lastModified stops changing every request
   // (dynamic dates train Googlebot to ignore lastModified & waste crawl budget).
   // Bump these ONLY when the underlying pages actually change.
-  const TOOLS_REV      = new Date("2026-12-20");  // last tool-content revision (SEO batches)
+  const TOOLS_REV      = new Date("2026-12-25");  // last tool-content revision (SEO batches)
   const DEC13_TOOL_REV = new Date("2026-12-13");  // Phase 1 (4 FAQ schemas) + Phase 2 (5 Technical Spec sections)
   const DEC13_UPDATED_TOOL_SLUGS = new Set([
     "hex-text-converter",
@@ -251,7 +263,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  // Grand total: 8 core + 80 tools + 9 categories + 45 live blogs (42 data.ts + 3 editorial drafts) = 142 canonical URLs
+  // Grand total: 8 core + 84 tools + 9 categories + 45 live blogs (42 data.ts + 3 editorial drafts) = 142 canonical URLs
   return [
     ...corePages,
     ...newToolPages,

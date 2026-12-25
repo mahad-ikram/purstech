@@ -1,0 +1,562 @@
+"use client";
+
+import React, { useState, useCallback, useEffect } from "react";
+import Link from "next/link";
+import { PDFDocument, PDFName } from "pdf-lib";
+import AdSlot from "@/components/AdSlot";
+
+type BoxUnit = "mm" | "in" | "pt";
+
+interface RectBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  explicit: boolean;
+}
+
+interface PageAudit {
+  pageNumber: number;
+  rotation: number;
+  mediaBox: RectBox;
+  cropBox: RectBox;
+  trimBox: RectBox;
+  bleedBox: RectBox;
+  artBox: RectBox;
+  bleedDeltasMm: { left: number; right: number; top: number; bottom: number };
+  issues: { level: "pass" | "warn" | "fail"; message: string }[];
+}
+
+const PT_TO_MM = 25.4 / 72;
+const PT_TO_IN = 1 / 72;
+const MAX_FILE_BYTES = 100 * 1024 * 1024; // 100 MB hard cap
+const MAX_PAGES_AUDIT = 500;
+
+function fmtUnit(pt: number, u: BoxUnit): string {
+  if (u === "pt") return `${pt.toFixed(2)} pt`;
+  if (u === "in") return `${(pt * PT_TO_IN).toFixed(3)} in`;
+  return `${(pt * PT_TO_MM).toFixed(2)} mm`;
+}
+
+async function sha256Hex(buffer: ArrayBuffer): Promise<string> {
+  try {
+    const hash = await crypto.subtle.digest("SHA-256", buffer);
+    return Array.from(new Uint8Array(hash))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  } catch {
+    return "unavailable";
+  }
+}
+
+export default function PdfPrepressBoxClient({ children }: { children?: React.ReactNode }) {
+  const [unit, setUnit] = useState<BoxUnit>("mm");
+  const [targetBleedMm, setTargetBleedMm] = useState<number>(3);
+  const [fileName, setFileName] = useState<string>("");
+  const [fileSizeKb, setFileSizeKb] = useState<number>(0);
+  const [sha256, setSha256] = useState<string>("");
+  const [pages, setPages] = useState<PageAudit[]>([]);
+  const [activePageIdx, setActivePageIdx] = useState<number>(0);
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [truncatedNote, setTruncatedNote] = useState<string>("");
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+
+  // Optional URL query preset (?bleed=3)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const b = parseFloat(sp.get("bleed") || "");
+    if (Number.isFinite(b) && b >= 0 && b <= 50) setTargetBleedMm(b);
+  }, []);
+
+  const inspectBuffer = useCallback(async (buf: ArrayBuffer, name: string, minBleedMm: number) => {
+    setLoading(true);
+    setError("");
+    setTruncatedNote("");
+    try {
+      if (buf.byteLength === 0) {
+        setError("Selected file is empty (0 bytes). Please choose a valid PDF.");
+        setLoading(false);
+        return;
+      }
+      if (buf.byteLength > MAX_FILE_BYTES) {
+        setError("File exceeds 100 MB browser safety limit. Please test a smaller PDF.");
+        setLoading(false);
+        return;
+      }
+      // Verify %PDF- header within first 1024 bytes (ISO 32000-1) before allocating parser memory
+      const headBytes = new Uint8Array(buf.slice(0, Math.min(1024, buf.byteLength)));
+      const headStr = Array.from(headBytes, (b) => String.fromCharCode(b)).join("");
+      if (!headStr.includes("%PDF-")) {
+        setError("Invalid file signature: missing %PDF- header. Please select a genuine PDF document.");
+        setLoading(false);
+        return;
+      }
+      const [pdfDoc, hash] = await Promise.all([
+        PDFDocument.load(buf, { ignoreEncryption: false }),
+        sha256Hex(buf),
+      ]);
+      const total = pdfDoc.getPageCount();
+      if (total === 0) {
+        setError("This PDF contains 0 pages.");
+        setLoading(false);
+        return;
+      }
+      const limit = Math.min(total, MAX_PAGES_AUDIT);
+      if (total > MAX_PAGES_AUDIT) {
+        setTruncatedNote(`Audited first ${MAX_PAGES_AUDIT} of ${total} pages to protect browser memory.`);
+      }
+
+      const audited: PageAudit[] = [];
+      for (let i = 0; i < limit; i++) {
+        const pg = pdfDoc.getPage(i);
+        const node = pg.node;
+        const hasKey = (k: string) => Boolean(node.get(PDFName.of(k)));
+
+        const mb = pg.getMediaBox();
+        const cb = pg.getCropBox();
+        const tb = pg.getTrimBox();
+        const bb = pg.getBleedBox();
+        const ab = pg.getArtBox();
+
+        const mediaBox: RectBox = { ...mb, explicit: hasKey("MediaBox") };
+        const cropBox: RectBox = { ...cb, explicit: hasKey("CropBox") };
+        const trimBox: RectBox = { ...tb, explicit: hasKey("TrimBox") };
+        const bleedBox: RectBox = { ...bb, explicit: hasKey("BleedBox") };
+        const artBox: RectBox = { ...ab, explicit: hasKey("ArtBox") };
+
+        // Effective bleed delta from TrimBox outward to BleedBox (or MediaBox if BleedBox inherited)
+        const refOuter = bleedBox.explicit ? bleedBox : mediaBox;
+        const leftMm = (trimBox.x - refOuter.x) * PT_TO_MM;
+        const bottomMm = (trimBox.y - refOuter.y) * PT_TO_MM;
+        const rightMm = (refOuter.x + refOuter.width - (trimBox.x + trimBox.width)) * PT_TO_MM;
+        const topMm = (refOuter.y + refOuter.height - (trimBox.y + trimBox.height)) * PT_TO_MM;
+
+        const issues: PageAudit["issues"] = [];
+        if (!trimBox.explicit) {
+          issues.push({ level: "fail", message: "Missing explicit /TrimBox (silently falls back to CropBox/MediaBox)." });
+        }
+        if (!bleedBox.explicit) {
+          issues.push({ level: "warn", message: "Missing explicit /BleedBox (falls back to CropBox/MediaBox)." });
+        }
+        if (trimBox.explicit && artBox.explicit) {
+          issues.push({ level: "warn", message: "Both /TrimBox and /ArtBox are defined (ISO 15930 PDF/X forbids defining both)." });
+        }
+        if (
+          bleedBox.x < mediaBox.x - 0.1 ||
+          bleedBox.y < mediaBox.y - 0.1 ||
+          bleedBox.x + bleedBox.width > mediaBox.x + mediaBox.width + 0.1 ||
+          bleedBox.y + bleedBox.height > mediaBox.y + mediaBox.height + 0.1
+        ) {
+          issues.push({ level: "fail", message: "/BleedBox extends outside /MediaBox (will be clipped by RIP)." });
+        }
+        if (
+          trimBox.x < bleedBox.x - 0.1 ||
+          trimBox.y < bleedBox.y - 0.1 ||
+          trimBox.x + trimBox.width > bleedBox.x + bleedBox.width + 0.1 ||
+          trimBox.y + trimBox.height > bleedBox.y + bleedBox.height + 0.1
+        ) {
+          issues.push({ level: "fail", message: "/TrimBox extends outside /BleedBox (violates ISO 15930 box nesting)." });
+        }
+        const minEdge = Math.min(leftMm, rightMm, topMm, bottomMm);
+        if (minEdge < minBleedMm - 0.05) {
+          issues.push({
+            level: "fail",
+            message: `Bleed delta (${minEdge.toFixed(2)} mm) is below target ${minBleedMm} mm on at least one edge.`,
+          });
+        }
+        if (Math.abs(mediaBox.x) > 0.1 || Math.abs(mediaBox.y) > 0.1) {
+          issues.push({ level: "warn", message: `Non-zero /MediaBox origin (${mediaBox.x.toFixed(1)}, ${mediaBox.y.toFixed(1)} pt).` });
+        }
+        if (issues.length === 0) {
+          issues.push({ level: "pass", message: `All 5 PDF page boxes satisfy ISO 15930 nesting with ≥ ${minBleedMm} mm bleed.` });
+        }
+
+        audited.push({
+          pageNumber: i + 1,
+          rotation: pg.getRotation().angle,
+          mediaBox,
+          cropBox,
+          trimBox,
+          bleedBox,
+          artBox,
+          bleedDeltasMm: { left: leftMm, right: rightMm, top: topMm, bottom: bottomMm },
+          issues,
+        });
+      }
+
+      setFileName(name);
+      setFileSizeKb(Math.max(1, Math.round(buf.byteLength / 1024)));
+      setSha256(hash);
+      setPages(audited);
+      setActivePageIdx(0);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (/encrypt/i.test(msg)) {
+        setError("This PDF is encrypted/password-protected. Unlock it locally before inspecting boxes.");
+      } else {
+        setError("Could not parse PDF structure. Ensure the file is a valid, uncorrupted PDF.");
+      }
+      setPages([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const handleLoadSample = async () => {
+    const doc = await PDFDocument.create();
+    // Page 1: Valid A5 with 3mm bleed & explicit TrimBox/BleedBox
+    const mm = 72 / 25.4;
+    const p1 = doc.addPage([164 * mm, 226 * mm]);
+    p1.setMediaBox(0, 0, 164 * mm, 226 * mm);
+    p1.setBleedBox(5 * mm, 5 * mm, 154 * mm, 216 * mm);
+    p1.setTrimBox(8 * mm, 8 * mm, 148 * mm, 210 * mm);
+    // Page 2: Deliberate missing TrimBox & BleedBox (prepress trap)
+    doc.addPage([148 * mm, 210 * mm]);
+    const bytes = await doc.save();
+    await inspectBuffer(bytes.buffer as ArrayBuffer, "sample-a5-prepress-audit.pdf", targetBleedMm);
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const buf = await file.arrayBuffer();
+    await inspectBuffer(buf, file.name, targetBleedMm);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    const buf = await file.arrayBuffer();
+    await inspectBuffer(buf, file.name, targetBleedMm);
+  };
+
+  // Re-evaluate bleed-threshold pass/fail dynamically when user switches targetBleedMm
+  const evaluatedPages = pages.map((p) => {
+    const baseIssues = p.issues.filter(
+      (i) => !i.message.startsWith("Bleed delta (") && !i.message.startsWith("All 5 PDF page boxes satisfy")
+    );
+    const minEdge = Math.min(p.bleedDeltasMm.left, p.bleedDeltasMm.right, p.bleedDeltasMm.top, p.bleedDeltasMm.bottom);
+    const issues = [...baseIssues];
+    if (minEdge < targetBleedMm - 0.05) {
+      issues.push({
+        level: "fail",
+        message: `Bleed delta (${minEdge.toFixed(2)} mm) is below target ${targetBleedMm} mm on at least one edge.`,
+      });
+    }
+    if (issues.length === 0) {
+      issues.push({
+        level: "pass",
+        message: `All 5 PDF page boxes satisfy ISO 15930 nesting with ≥ ${targetBleedMm} mm bleed.`,
+      });
+    }
+    return { ...p, issues };
+  });
+
+  const csvSafe = (val: unknown): string => {
+    const str = String(val ?? "");
+    const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return /[",\n\r]/.test(neutralized) ? `"${neutralized.replace(/"/g, '""')}"` : neutralized;
+  };
+
+  const exportCsv = () => {
+    if (!evaluatedPages.length) return;
+    const header = "Page,Rotation,MediaBox_mm,TrimBox_mm,TrimExplicit,BleedBox_mm,BleedExplicit,BleedL_mm,BleedR_mm,BleedT_mm,BleedB_mm,Status";
+    const rows = evaluatedPages.map((p) => {
+      const status = p.issues.some((i) => i.level === "fail") ? "FAIL" : p.issues.some((i) => i.level === "warn") ? "WARN" : "PASS";
+      return [
+        p.pageNumber,
+        p.rotation,
+        `${(p.mediaBox.width * PT_TO_MM).toFixed(2)}x${(p.mediaBox.height * PT_TO_MM).toFixed(2)}`,
+        `${(p.trimBox.width * PT_TO_MM).toFixed(2)}x${(p.trimBox.height * PT_TO_MM).toFixed(2)}`,
+        p.trimBox.explicit ? "EXPLICIT" : "INHERITED",
+        `${(p.bleedBox.width * PT_TO_MM).toFixed(2)}x${(p.bleedBox.height * PT_TO_MM).toFixed(2)}`,
+        p.bleedBox.explicit ? "EXPLICIT" : "INHERITED",
+        p.bleedDeltasMm.left.toFixed(2),
+        p.bleedDeltasMm.right.toFixed(2),
+        p.bleedDeltasMm.top.toFixed(2),
+        p.bleedDeltasMm.bottom.toFixed(2),
+        status,
+      ].map(csvSafe).join(",");
+    });
+    const safeStem = (fileName || "report").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 64);
+    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `purstech-pdf-boxes-${safeStem}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const activePage = evaluatedPages[activePageIdx];
+
+  return (
+    <div className="min-h-screen bg-[#0A0A14] text-white">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-4 flex items-center gap-2">
+          <Link href="/" className="hover:text-white">Home</Link>
+          <span>/</span>
+          <Link href="/tools" className="hover:text-white">Tools</Link>
+          <span>/</span>
+          <Link href="/categories/print" className="hover:text-white">Print &amp; Packaging</Link>
+          <span>/</span>
+          <span className="text-gray-200">PDF Prepress Box Inspector</span>
+        </nav>
+
+        {children}
+
+        {/* Dropzone & Controls */}
+        <div
+          onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          className={`bg-[#131322] border rounded-2xl p-5 mb-6 transition-colors ${isDragging ? "border-[#6C3AFF] bg-[#6C3AFF]/10" : "border-white/10"}`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="cursor-pointer px-4 py-2.5 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2BE0] text-xs font-bold text-white transition-colors">
+                Select Local PDF (≤ 100 MB)
+                <input type="file" accept="application/pdf,.pdf" onChange={handleFileChange} className="hidden" />
+              </label>
+              <button
+                type="button"
+                onClick={handleLoadSample}
+                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors"
+              >
+                Load 2-Page Sample PDF
+              </button>
+              {pages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={exportCsv}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors"
+                >
+                  Export CSV Report
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3 text-xs">
+              <label className="flex items-center gap-1.5 text-gray-300">
+                Target Bleed (mm):
+                <input
+                  type="number"
+                  step="0.5"
+                  min={0}
+                  max={50}
+                  value={targetBleedMm}
+                  onChange={(e) => setTargetBleedMm(Math.max(0, Math.min(50, parseFloat(e.target.value) || 0)))}
+                  className="w-16 bg-[#0A0A14] border border-white/15 rounded-lg px-2 py-1 text-white"
+                />
+              </label>
+              <div className="inline-flex rounded-lg bg-black/40 border border-white/10 p-0.5">
+                {(["mm", "in", "pt"] as BoxUnit[]).map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => setUnit(u)}
+                    className={`px-2.5 py-1 rounded-md font-semibold ${unit === u ? "bg-[#6C3AFF] text-white" : "text-gray-400 hover:text-white"}`}
+                  >
+                    {u.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {loading && <p className="text-xs text-[#22D3EE]">Parsing PDF dictionary boxes locally…</p>}
+          {error && <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl p-3">{error}</p>}
+          {truncatedNote && <p className="text-xs text-amber-300 mb-2">{truncatedNote}</p>}
+
+          {activePage ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4">
+              {/* Nested 2D Box Wireframe */}
+              <div className="lg:col-span-5 bg-[#0A0A14] border border-white/10 rounded-xl p-4 flex flex-col items-center justify-between min-h-[320px]">
+                <div className="w-full flex items-center justify-between text-xs mb-2">
+                  <span className="font-bold text-white truncate">{fileName} ({fileSizeKb} KB)</span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-label="Previous PDF page"
+                      disabled={activePageIdx === 0}
+                      onClick={() => setActivePageIdx((p) => Math.max(0, p - 1))}
+                      className="px-2 py-1 rounded bg-white/10 disabled:opacity-40"
+                    >
+                      ←
+                    </button>
+                    <span className="text-gray-300">Page {activePage.pageNumber}/{evaluatedPages.length}</span>
+                    <button
+                      type="button"
+                      aria-label="Next PDF page"
+                      disabled={activePageIdx >= evaluatedPages.length - 1}
+                      onClick={() => setActivePageIdx((p) => Math.min(evaluatedPages.length - 1, p + 1))}
+                      className="px-2 py-1 rounded bg-white/10 disabled:opacity-40"
+                    >
+                      →
+                    </button>
+                  </div>
+                </div>
+
+                {(() => {
+                  const mb = activePage.mediaBox;
+                  const safeMbW = Math.max(1, Math.abs(mb.width));
+                  const safeMbH = Math.max(1, Math.abs(mb.height));
+                  const pad = Math.max(safeMbW, safeMbH) * 0.04;
+                  const toSvgY = (box: RectBox) => mb.y + mb.height - (box.y + box.height);
+                  return (
+                    <svg
+                      viewBox={`${mb.x - pad} ${-pad} ${mb.width + 2 * pad} ${mb.height + 2 * pad}`}
+                      className="w-full max-h-[250px]"
+                      aria-label="Nested PDF page boxes wireframe"
+                    >
+                      <rect x={mb.x} y={0} width={mb.width} height={mb.height} fill="#1E293B" stroke="#94A3B8" strokeWidth={pad * 0.14} />
+                      <rect x={activePage.bleedBox.x} y={toSvgY(activePage.bleedBox)} width={activePage.bleedBox.width} height={activePage.bleedBox.height} fill="rgba(239,68,68,0.12)" stroke="#EF4444" strokeWidth={pad * 0.14} strokeDasharray={`${pad * 0.4},${pad * 0.25}`} />
+                      <rect x={activePage.trimBox.x} y={toSvgY(activePage.trimBox)} width={activePage.trimBox.width} height={activePage.trimBox.height} fill="rgba(34,211,238,0.14)" stroke="#22D3EE" strokeWidth={pad * 0.16} />
+                      {activePage.artBox.explicit && (
+                        <rect x={activePage.artBox.x} y={toSvgY(activePage.artBox)} width={activePage.artBox.width} height={activePage.artBox.height} fill="none" stroke="#A78BFA" strokeWidth={pad * 0.12} strokeDasharray={`${pad * 0.2},${pad * 0.2}`} />
+                      )}
+                    </svg>
+                  );
+                })()}
+
+                <div className="w-full text-[11px] text-gray-400 flex flex-wrap justify-between gap-2 mt-2">
+                  <span>Rotate: {activePage.rotation}°{activePage.rotation !== 0 ? " (raw PDF user-space axes)" : ""}</span>
+                  <span className="truncate max-w-[240px]" title={sha256}>SHA-256: {sha256.slice(0, 16)}…</span>
+                </div>
+              </div>
+
+              {/* 5-Box Coordinate Matrix + ISO 15930 Audit */}
+              <div className="lg:col-span-7 space-y-4">
+                <div className="space-y-2">
+                  {activePage.issues.map((iss, idx) => (
+                    <div
+                      key={idx}
+                      className={`text-xs rounded-xl px-3.5 py-2.5 border ${
+                        iss.level === "pass"
+                          ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                          : iss.level === "warn"
+                          ? "bg-amber-500/10 border-amber-500/30 text-amber-200"
+                          : "bg-red-500/10 border-red-500/30 text-red-300"
+                      }`}
+                    >
+                      <strong className="uppercase mr-1.5">[{iss.level}]</strong>
+                      {iss.message}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="overflow-x-auto bg-[#0A0A14] border border-white/10 rounded-xl p-3">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-white/15 text-gray-400">
+                        <th className="py-2 pr-3">PDF Box</th>
+                        <th className="py-2 pr-3">Source</th>
+                        <th className="py-2 pr-3">Width × Height</th>
+                        <th className="py-2">Origin (llx, lly)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        { label: "/MediaBox", box: activePage.mediaBox, color: "text-gray-200" },
+                        { label: "/CropBox", box: activePage.cropBox, color: "text-sky-300" },
+                        { label: "/BleedBox", box: activePage.bleedBox, color: "text-red-300" },
+                        { label: "/TrimBox", box: activePage.trimBox, color: "text-[#22D3EE]" },
+                        { label: "/ArtBox", box: activePage.artBox, color: "text-violet-300" },
+                      ].map((row) => (
+                        <tr key={row.label} className="border-b border-white/5">
+                          <td className={`py-2 pr-3 font-mono font-bold ${row.color}`}>{row.label}</td>
+                          <td className="py-2 pr-3">
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${row.box.explicit ? "bg-emerald-500/20 text-emerald-300" : "bg-white/10 text-gray-400"}`}>
+                              {row.box.explicit ? "EXPLICIT" : "INHERITED"}
+                            </span>
+                          </td>
+                          <td className="py-2 pr-3 font-semibold text-white">
+                            {fmtUnit(row.box.width, unit)} × {fmtUnit(row.box.height, unit)}
+                          </td>
+                          <td className="py-2 text-gray-400 font-mono">
+                            ({fmtUnit(row.box.x, unit)}, {fmtUnit(row.box.y, unit)})
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                  {(["top", "right", "bottom", "left"] as const).map((edge) => {
+                    const val = activePage.bleedDeltasMm[edge];
+                    const ok = val >= targetBleedMm - 0.05;
+                    return (
+                      <div key={edge} className="bg-[#0A0A14] border border-white/10 rounded-xl p-2.5">
+                        <div className="text-[10px] uppercase text-gray-400">{edge} Bleed</div>
+                        <div className={`text-sm font-bold ${ok ? "text-emerald-400" : "text-red-400"}`}>
+                          {val.toFixed(2)} mm
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="min-h-[220px] rounded-xl border border-dashed border-white/15 bg-[#0A0A14]/60 flex flex-col items-center justify-center text-center p-6">
+              <p className="text-sm font-semibold text-white mb-1">Drop or select any PDF to inspect its 5 page geometry boxes</p>
+              <p className="text-xs text-gray-400 max-w-md">
+                Click <strong>Load 2-Page Sample PDF</strong> to test how explicit TrimBox/BleedBox pages compare against silent inherited fallbacks.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <AdSlot slot="1704266115" variant="display" className="my-10" />
+
+        {/* Reference Tables & 6-Section Floor */}
+        <article className="space-y-8 text-sm text-gray-300">
+          <section className="bg-[#131322] border border-white/10 rounded-2xl p-5 overflow-x-auto">
+            <h2 className="text-lg font-bold text-white mb-3">PDF Page Box Hierarchy &amp; ISO 15930 (PDF/X) Rules</h2>
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-white/15 text-gray-400">
+                  <th className="py-2 pr-3">PDF Dictionary Key</th>
+                  <th className="py-2 pr-3">Prepress Purpose</th>
+                  <th className="py-2 pr-3">Default Fallback</th>
+                  <th className="py-2">ISO 15930 (PDF/X) Rule</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono text-white">/MediaBox</td><td className="py-2 pr-3">Full physical sheet including bleed &amp; printer marks</td><td className="py-2 pr-3">Required (inherited from page tree)</td><td className="py-2">Must enclose all other page boxes</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono text-sky-300">/CropBox</td><td className="py-2 pr-3">Visible viewport in PDF viewers (Acrobat/Chrome)</td><td className="py-2 pr-3">Defaults to /MediaBox</td><td className="py-2">Must not clip /BleedBox or /TrimBox</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono text-red-300">/BleedBox</td><td className="py-2 pr-3">Clipping boundary for background artwork (trim + 3 mm / 0.125&quot;)</td><td className="py-2 pr-3">Defaults to /CropBox</td><td className="py-2">Must enclose /TrimBox and fit inside /MediaBox</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono text-[#22D3EE]">/TrimBox</td><td className="py-2 pr-3">Final finished physical dimensions after guillotine trim</td><td className="py-2 pr-3">Defaults to /CropBox</td><td className="py-2">Required unless /ArtBox is used (never both)</td></tr>
+                <tr><td className="py-2 pr-3 font-mono text-violet-300">/ArtBox</td><td className="py-2 pr-3">Meaningful artwork bounding box for ad placement</td><td className="py-2 pr-3">Defaults to /CropBox</td><td className="py-2">Mutually exclusive with /TrimBox in PDF/X</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Link href="/blog/pdf-trimbox-bleedbox-prepress-guide" className="bg-[#131322] border border-white/10 hover:border-[#22D3EE]/50 rounded-2xl p-5 transition-colors">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3EE]">Related Guide</span>
+              <h3 className="text-sm font-bold text-white mt-1">PDF TrimBox, BleedBox &amp; MediaBox Prepress Guide (ISO 15930)</h3>
+              <p className="text-xs text-gray-400 mt-1">How RIPs interpret missing TrimBox fallbacks and how to fix clipped PDF/X boxes in Illustrator &amp; InDesign.</p>
+            </Link>
+            <div className="bg-[#131322] border border-white/10 rounded-2xl p-5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD]">Related Print &amp; Prepress Tools</span>
+              <div className="flex flex-wrap gap-2 mt-2 text-xs">
+                <Link href="/tools/bleed-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Print Bleed Calculator</Link>
+                <Link href="/tools/print-sheet-imposition-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Sheet Imposition Calculator</Link>
+                <Link href="/tools/prepress-qc-inspector" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Prepress QC Inspector</Link>
+                <Link href="/tools/scale-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Scale Calculator</Link>
+              </div>
+            </div>
+          </section>
+        </article>
+      </main>
+    </div>
+  );
+}

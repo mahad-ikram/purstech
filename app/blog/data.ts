@@ -3174,4 +3174,209 @@ export const BLOG_POSTS: Record<string, {
     relatedPosts: ["packaging-dieline-design-guide-fefco-bleed-caliper", "prepress-tac-ink-limits-guide", "fda-nutrition-supplement-facts-label-guide"],
   },
 
+
+  "print-sheet-imposition-yield-guide": {
+    title: "Print Sheet Imposition Guide: B1, B2 & SRA3 Yield Math, Grain Direction & Gripper Margins",
+    seoTitle: "Print Sheet Imposition Guide: B1, B2 & SRA3 Yield",
+    seoDescription: "Calculate offset and digital press-sheet imposition yield across B1, B2, SRA3 & US 12x18 sheets with grain direction rules, gripper margins, and shared cut vs. die-cut math.",
+    slug: "print-sheet-imposition-yield-guide",
+    excerpt: "Stop wasting press stock: learn exact sheet imposition yield math across B1, B2, and SRA3 sheets, why gripper margins are asymmetric, when shared cut lines beat individual trims, and how paper grain direction prevents cracked folds.",
+    category: "Print & Packaging",
+    readTime: "7 min read",
+    publishedAt: "December 25, 2026",
+    updatedAt: "December 25, 2026",
+    publishedISO: "2026-12-25T08:00:00Z",
+    updatedISO: "2026-12-25T08:00:00Z",
+    heroImage: "/blog/print-sheet-imposition-yield-guide.webp",
+    heroAlt: "Print Sheet Imposition Guide: B1, B2 & SRA3 Yield Math, Grain Direction & Gripper Margins",
+    content: `
+<h2 id="press-sheet-imposition-yield-formula">How Press-Sheet Imposition Yield Math Works</h2>
+<p>Every offset and digital press job lives or dies on sheet yield — how many finished pieces fit cleanly onto a parent press sheet without encroaching on mechanical gripper bars or trim gutters. Before quoting stock or building plates, run your trim size through our free <a href="/tools/print-sheet-imposition-calculator">Print Sheet Imposition Calculator</a> to compare B1, B2, SRA3, SRA2, and US 12×18/13×19 yields simultaneously and export 1:1 SVG or PDF layouts.</p>
+<p>The core imposition formula subtracts non-printable press margins first: <strong>Usable Width = SheetW − Left − Right</strong> and <strong>Usable Height = SheetH − Gripper − Tail</strong>. Yield per axis is then <code>floor((Usable + Gutter) / (Trim + BleedStep + Gutter))</code>, where <code>BleedStep</code> equals <strong>2 × Bleed</strong> for individual trim/die-cut layouts or <strong>0</strong> when adjacent pieces share a single guillotine cut line.</p>
+
+<h2 id="gripper-margins-and-shared-cut-lines">Asymmetric Gripper Margins vs. Shared Cut Lines</h2>
+<p>Sheet-fed offset presses (Heidelberg Speedmaster, Komori, Koenig &amp; Bauer) pull paper using mechanical metal fingers along the leading edge. That <strong>gripper margin</strong> typically requires <strong>10–15 mm</strong> of unprintable white space, whereas the tail and side edges need only <strong>5–8 mm</strong> for color control bars and registration marks. Ignoring the gripper bite shifts the entire layout into the live image area during platemaking.</p>
+<ul>
+<li><strong>Shared Cut Line (0 mm gutter):</strong> Used for white-border postcards, flyers, or single-cut business cards where the guillotine slices once between pieces.</li>
+<li><strong>Double Cut / Full-Bleed Gutter (6 mm typical):</strong> Mandatory whenever adjacent pieces have different edge colors or full-bleed photos; adds 3 mm bleed per side so minor blade drift never leaves a sliver of the neighboring piece.</li>
+<li><strong>Die-Cut Steel Rule Spacing (6–10 mm):</strong> Folding cartons and shaped labels need physical plywood clearance between steel cutting rules; pair your sheet plan with our <a href="/tools/packaging-dieline-generator">Packaging Dieline Generator</a>.</li>
+</ul>
+
+<h2 id="paper-grain-direction-rules">Paper Grain Direction: Why Folding Against the Grain Cracks Ink</h2>
+<p>Paper fibers align predominantly along one axis during manufacturing: <strong>Long Grain (LG)</strong> runs parallel to the longer sheet dimension, while <strong>Short Grain (SG)</strong> runs parallel to the shorter side. On stocks above 130 gsm, the spine or primary fold must run <strong>parallel to the paper grain</strong>. Folding perpendicular to the grain forces fibers to snap, cracking coated ink and causing brochures to spring open. Always lock grain orientation before rotating pieces 90° just to squeeze one extra copy onto an SRA3 or B2 sheet.</p>
+
+<h2 id="verifying-pdf-boxes-before-imposition">Verify PDF TrimBox &amp; BleedBox Before Imposing</h2>
+<p>Automated imposition RIPs (Prinergy, Preps, Fiery Impose) position pages strictly using each file's <strong>TrimBox</strong> and <strong>BleedBox</strong> metadata. Before imposing multi-up sheets, verify your bleed settings with our <a href="/tools/bleed-calculator">Print Bleed Calculator</a> and inspect every page box locally using our <a href="/tools/pdf-prepress-box-inspector">PDF Prepress Box Inspector</a>.</p>
+`,
+    faqs: [
+      { q: "What is the standard press-sheet size for B1, B2, and SRA3?", a: "ISO B1 is 707×1000 mm (commonly supplied as 700×1000 mm or 720×1020 mm), B2 is 500×707 mm (or 520×720 mm), and SRA3 is 320×450 mm — oversized specifically to hold full-bleed A3/A4 layouts plus crop marks and color bars." },
+      { q: "How much gripper margin does an offset press need?", a: "Most sheet-fed offset presses require 10–15 mm along the leading gripper edge, while digital production presses (Indigo, Ricoh, Xerox) typically require 4–6 mm non-imageable edge margins." },
+      { q: "When can I use shared cut lines instead of bleed gutters?", a: "Use shared cut lines only when artwork has a white outer margin or identical background color across adjacent pieces. Full-bleed designs with differing edge colors require a double-cut gutter (typically 2× bleed = 6 mm)." },
+      { q: "Why does grain direction matter on folded brochures and cartons?", a: "Folding parallel to paper grain yields a crisp, flat crease. Folding against the grain on heavy coated or uncoated stock (>130 gsm) cracks the ink layer along the spine and causes spring-back." },
+    ],
+    keywords: ["print sheet imposition calculator", "sra3 b1 b2 paper yield", "offset gripper margin", "paper grain direction fold"],
+    relatedTools: [
+      { name: "Print Sheet Imposition Calculator", slug: "print-sheet-imposition-calculator", icon: "📐" },
+      { name: "PDF Prepress Box Inspector", slug: "pdf-prepress-box-inspector", icon: "🔍" },
+      { name: "Print Bleed Calculator", slug: "bleed-calculator", icon: "✂️" },
+      { name: "Packaging Dieline Generator", slug: "packaging-dieline-generator", icon: "📦" },
+    ],
+    relatedPosts: ["pdf-trimbox-bleedbox-prepress-guide", "print-bleed-trim-safe-zone-guide", "packaging-dieline-design-guide-fefco-bleed-caliper"],
+  },
+
+  "pdf-trimbox-bleedbox-prepress-guide": {
+    title: "PDF Page Boxes Explained (ISO 15930): MediaBox, CropBox, BleedBox, TrimBox & ArtBox",
+    seoTitle: "PDF TrimBox vs BleedBox vs MediaBox (ISO 15930)",
+    seoDescription: "Understand all 5 PDF geometry boxes (MediaBox, CropBox, BleedBox, TrimBox, ArtBox), ISO 15930 PDF/X preflight nesting rules, and how to audit bleed deltas locally.",
+    slug: "pdf-trimbox-bleedbox-prepress-guide",
+    excerpt: "Stop failing automated print preflight: learn what MediaBox, CropBox, BleedBox, TrimBox, and ArtBox control inside a PDF dictionary, why ISO 15930 forbids TrimBox and ArtBox together, and how to inspect exact bleed deltas without uploading confidential files.",
+    category: "Print & Packaging",
+    readTime: "7 min read",
+    publishedAt: "December 25, 2026",
+    updatedAt: "December 25, 2026",
+    publishedISO: "2026-12-25T08:15:00Z",
+    updatedISO: "2026-12-25T08:15:00Z",
+    heroImage: "/blog/pdf-trimbox-bleedbox-prepress-guide.webp",
+    heroAlt: "PDF Page Boxes Explained (ISO 15930): MediaBox, CropBox, BleedBox, TrimBox & ArtBox",
+    content: `
+<h2 id="five-pdf-page-boxes-explained">The 5 PDF Page Geometry Boxes Defined</h2>
+<p>Every page in a PDF file carries up to five coordinate rectangles stored in PostScript points (<strong>1 inch = 72 pt = 25.4 mm</strong>). Print RIPs, imposition engines, and online upload portals read these boxes directly to decide where to cut your job. Inspect any PDF 100% locally in your browser with our free <a href="/tools/pdf-prepress-box-inspector">PDF Prepress Box Inspector</a> — zero file uploads required.</p>
+<ul>
+<li><strong>MediaBox (Mandatory):</strong> The largest physical sheet boundary, including any slug area, crop marks, and color bars.</li>
+<li><strong>CropBox (Optional, defaults to MediaBox):</strong> The visible region displayed in PDF viewers like Chrome, Preview, and Acrobat.</li>
+<li><strong>BleedBox (Optional, defaults to CropBox):</strong> The clipping boundary for full-bleed artwork (typically TrimBox + 3 mm or + 0.125 in on all four sides).</li>
+<li><strong>TrimBox (Required for PDF/X):</strong> The exact finished physical dimensions after guillotine trimming.</li>
+<li><strong>ArtBox (Optional):</strong> Intended for placing graphic elements into another layout; rarely used in commercial press workflows.</li>
+</ul>
+
+<h2 id="iso-15930-pdf-x-nesting-rules">ISO 15930 PDF/X Preflight Rules That Reject Files</h2>
+<p>Commercial print workflows follow <strong>ISO 15930 (PDF/X-1a and PDF/X-4)</strong>. Automated preflight servers immediately flag three common geometry violations:</p>
+<ol>
+<li><strong>Missing TrimBox:</strong> Exporting via &quot;Print to PDF&quot; or Canva/Figma without print bleed often writes only a MediaBox, leaving TrimBox undefined so the RIP cannot distinguish crop marks from live trim.</li>
+<li><strong>TrimBox + ArtBox Conflict:</strong> ISO 15930 strictly requires every page to define <em>either</em> a TrimBox <em>or</em> an ArtBox — never both on the same page.</li>
+<li><strong>Broken Box Nesting:</strong> Every inner box must sit inside its parent: <code>TrimBox ⊆ BleedBox ⊆ MediaBox</code>. A TrimBox wider than BleedBox or MediaBox fails preflight instantly.</li>
+</ol>
+
+<h2 id="per-edge-bleed-deltas-and-inheritance">Explicit vs. Inherited Boxes &amp; Per-Edge Bleed Deltas</h2>
+<p>PDF files allow a page to <em>inherit</em> MediaBox or CropBox from a parent Pages dictionary node, while BleedBox defaults to CropBox when omitted. That means a file can appear to have a BleedBox in a naive viewer even though <strong>Bleed − Trim = 0.00 mm</strong> on one or more edges. Always check all four per-edge deltas (Top, Right, Bottom, Left) against your target tolerance (3.00 mm for ISO or 3.175 mm for North America). Need to build a clean starter template first? Generate one with real PDF boxes in our <a href="/tools/bleed-calculator">Print Bleed Calculator</a>, then check ink density with our <a href="/tools/prepress-qc-inspector">Prepress QC Inspector</a>.</p>
+`,
+    faqs: [
+      { q: "What is the difference between MediaBox and TrimBox in a PDF?", a: "MediaBox is the full page canvas including crop marks and bleed slug, whereas TrimBox defines the exact finished size of the printed piece after cutting." },
+      { q: "Why does PDF/X forbid having both TrimBox and ArtBox on the same page?", a: "ISO 15930 prevents ambiguity for automated imposition software by requiring a page to declare either a TrimBox (for finished print trimming) or an ArtBox (for placed artwork), never both simultaneously." },
+      { q: "How many PostScript points equal 1 millimeter?", a: "One inch equals exactly 72 PostScript points and 25.4 millimeters, so 1 mm equals 72 ÷ 25.4 ≈ 2.83465 pt (and 3 mm bleed equals 8.504 pt)." },
+      { q: "Can I inspect confidential client PDFs without uploading them to a server?", a: "Yes. PursTech's PDF Prepress Box Inspector parses PDF dictionaries 100% locally in your browser memory using pdf-lib — your document never leaves your device." },
+    ],
+    keywords: ["pdf trimbox vs bleedbox", "pdf mediabox cropbox inspector", "iso 15930 pdf x preflight", "check pdf bleed online locally"],
+    relatedTools: [
+      { name: "PDF Prepress Box Inspector", slug: "pdf-prepress-box-inspector", icon: "🔍" },
+      { name: "Print Bleed Calculator", slug: "bleed-calculator", icon: "✂️" },
+      { name: "Print Sheet Imposition Calculator", slug: "print-sheet-imposition-calculator", icon: "📐" },
+      { name: "Prepress QC Inspector", slug: "prepress-qc-inspector", icon: "🔬" },
+    ],
+    relatedPosts: ["print-bleed-trim-safe-zone-guide", "print-sheet-imposition-yield-guide", "prepress-tac-ink-limits-guide"],
+  },
+
+  "print-bleed-trim-safe-zone-guide": {
+    title: "Print Bleed, Trim & Safe Zone Guide: 3 mm vs 0.125 in, 300 DPI Pixels & Packaging Specs",
+    seoTitle: "Print Bleed & Safe Zone Guide: 3mm vs 0.125in & 300 DPI",
+    seoDescription: "Master print bleed, trim, and safe zone math: 3 mm vs 0.125 in (3.175 mm) preflight delta, exact 300 DPI pixel sizes, and packaging bleed for cartons, mailers & roll labels.",
+    slug: "print-bleed-trim-safe-zone-guide",
+    excerpt: "Avoid white trim slivers and preflight rejections: understand the 0.175 mm difference between 3 mm and 0.125 in bleed, exact 300 DPI full-bleed pixel math for US Letter and ISO A4, and substrate-specific packaging bleed rules.",
+    category: "Print & Packaging",
+    readTime: "6 min read",
+    publishedAt: "December 25, 2026",
+    updatedAt: "December 25, 2026",
+    publishedISO: "2026-12-25T08:30:00Z",
+    updatedISO: "2026-12-25T08:30:00Z",
+    heroImage: "/blog/print-bleed-trim-safe-zone-guide.webp",
+    heroAlt: "Print Bleed, Trim & Safe Zone Guide: 3 mm vs 0.125 in, 300 DPI Pixels & Packaging Specs",
+    content: `
+<h2 id="three-zones-of-print-artwork">The Three Zones Every Print File Requires</h2>
+<p>Industrial guillotines and flatbed die-cutters cut stacks of hundreds of sheets at once, introducing mechanical trim drift of <strong>±0.5 mm to ±1.0 mm</strong>. Print artwork absorbs that variance using three nested boundaries — calculate exact numbers and export unbranded 1:1 SVG/PDF templates in our free <a href="/tools/bleed-calculator">Print Bleed Calculator</a>:</p>
+<ul>
+<li><strong>Bleed Area (Outer):</strong> Background colors, photos, and patterns extend past the cut line so blade drift never exposes bare white paper.</li>
+<li><strong>Trim Line (Middle):</strong> The finished dimensions of your card, brochure, or carton after cutting.</li>
+<li><strong>Safe Zone (Inner):</strong> An interior buffer (3–6 mm inside trim) where all logos, barcodes, and body copy must remain so nothing gets clipped.</li>
+</ul>
+
+<h2 id="3mm-vs-0125-inch-preflight-delta">Why 3 mm Bleed ≠ 0.125 in Bleed (The 0.175 mm Trap)</h2>
+<p>North American printers specify <strong>1/8 inch (0.125 in)</strong> bleed, which equals <strong>3.175 mm</strong>. European and ISO printers specify <strong>3.000 mm</strong>. That <strong>0.175 mm per-edge delta</strong> (0.35 mm across total width and height) seems tiny on screen, but strict automated print portals reject files whose BleedBox falls even 0.1 mm short of their imperial or metric profile. Always set your document in the native unit system of your press.</p>
+
+<h2 id="exact-300-dpi-pixel-math">Exact 300 DPI Pixel Math Without Rounding Drift</h2>
+<p>Many online calculators convert US Letter (8.5×11 in) to millimeters, round the intermediate value, and then convert back to pixels — producing off-by-one raster dimensions. Computing natively in inches guarantees exact integer pixels: US Letter with 0.125 in bleed is <strong>8.75 × 11.25 in</strong>, which at 300 DPI equals exactly <strong>2625 × 3375 px</strong>. Similarly, US Business Cards (3.5×2 in + 0.125 in bleed = 3.75×2.25 in) equal exactly <strong>1125 × 675 px</strong>.</p>
+
+<h2 id="packaging-substrate-bleed-allowances">Substrate-Specific Packaging Bleed Standards</h2>
+<p>Commercial paper bleed (3 mm) is not universal across packaging substrates:</p>
+<ul>
+<li><strong>Folding Cartons (16pt–24pt SBS/FBB):</strong> 3 mm (0.125 in) bleed, 4–5 mm safe zone.</li>
+<li><strong>Corrugated E/B-Flute Mailers:</strong> 6 mm (0.25 in) bleed to absorb thicker flute die-cut shift; build exact box dielines in our <a href="/tools/packaging-dieline-generator">Packaging Dieline Generator</a>.</li>
+<li><strong>Roll Labels (Flexo / Digital):</strong> 1.5 mm (1/16 in) bleed to fit tight matrix-stripping gaps.</li>
+<li><strong>Rigid Box Paper Wraps:</strong> 15–20 mm (0.625–0.75 in) turn-in bleed that wraps around rigid greyboard walls.</li>
+</ul>
+<p>Before submitting your exported PDF, confirm its actual TrimBox and BleedBox coordinates in our <a href="/tools/pdf-prepress-box-inspector">PDF Prepress Box Inspector</a>.</p>
+`,
+    faqs: [
+      { q: "What is the exact 300 DPI pixel size for US Letter with 0.125 in bleed?", a: "8.75 in × 300 DPI = 2625 px wide by 11.25 in × 300 DPI = 3375 px tall (2625 × 3375 px exact)." },
+      { q: "How much bleed do I need for an ISO A4 brochure?", a: "Standard ISO A4 trim is 210 × 297 mm. Adding 3 mm bleed on all four edges produces 216 × 303 mm (2551 × 3579 px at 300 DPI)." },
+      { q: "Why do corrugated boxes need 6 mm bleed instead of 3 mm?", a: "Corrugated board is thicker and compresses slightly under flatbed or rotary steel dies, creating wider cut tolerance than thin paperboard." },
+      { q: "Should crop marks be placed inside the bleed area?", a: "No. Always offset crop marks outside the bleed edge (at least 3–4 mm from trim) so marks never appear on the finished piece if the cutter shifts." },
+    ],
+    keywords: ["print bleed calculator 300 dpi", "3mm vs 0.125 inch bleed", "safe zone trim bleed guide", "packaging corrugated bleed allowance"],
+    relatedTools: [
+      { name: "Print Bleed Calculator", slug: "bleed-calculator", icon: "✂️" },
+      { name: "PDF Prepress Box Inspector", slug: "pdf-prepress-box-inspector", icon: "🔍" },
+      { name: "Packaging Dieline Generator", slug: "packaging-dieline-generator", icon: "📦" },
+      { name: "Print Sheet Imposition Calculator", slug: "print-sheet-imposition-calculator", icon: "📐" },
+    ],
+    relatedPosts: ["pdf-trimbox-bleedbox-prepress-guide", "print-sheet-imposition-yield-guide", "packaging-dieline-design-guide-fefco-bleed-caliper"],
+  },
+
+  "architectural-print-scale-conversion-guide": {
+    title: "Architectural & Print Scale Conversion Guide: ISO 5455 Metric, 1/4\"=1' & Plotter Print %",
+    seoTitle: "Architectural & Print Scale Guide: 1:50, 1/4\"=1' & Print %",
+    seoDescription: "Master architectural and print scale math: ISO 5455 metric vs US Architect (1:48 vs 1:50 trap), Scale-to-Scale Print %, Area k² scaling, and 1:1 SVG Graphic Scale Bars.",
+    slug: "architectural-print-scale-conversion-guide",
+    excerpt: "Stop mis-scaling blueprints and CAD prints: learn the exact formula for Scale-to-Scale Print %, why 1/4\"=1' (1:48) is not 1:50, how A-series half-size plotting works (70.71% / 141.42%), and why Fit-to-Page ruins architectural drawings.",
+    category: "Print & Packaging",
+    readTime: "7 min read",
+    publishedAt: "December 25, 2026",
+    updatedAt: "December 25, 2026",
+    publishedISO: "2026-12-25T08:45:00Z",
+    updatedISO: "2026-12-25T08:45:00Z",
+    heroImage: "/blog/architectural-print-scale-conversion-guide.webp",
+    heroAlt: "Architectural & Print Scale Conversion Guide: ISO 5455 Metric, 1/4\"=1' & Plotter Print %",
+    content: `
+<h2 id="core-scale-conversion-math">Core Architectural &amp; Print Scale Formulas</h2>
+<p>Whether you are checking a 1:50 metric floor plan, converting US architectural feet-and-inches (<code>12'-6 1/2"</code>), or re-plotting a CAD sheet on a different paper size, every scale conversion follows three deterministic rules — compute them instantly in our free <a href="/tools/scale-calculator">Architectural &amp; Print Scale Calculator</a>:</p>
+<ul>
+<li><strong>Linear Length:</strong> For a reduction ratio <code>1:k</code>, <code>Real = Drawing × k</code> and <code>Drawing = Real ÷ k</code>.</li>
+<li><strong>Area &amp; Volume:</strong> Areas scale by <strong>k²</strong> (at 1:100, 1 cm² on paper = 10,000 cm² = 1 m² in real life) and volumes scale by <strong>k³</strong>.</li>
+<li><strong>Scale-to-Scale Print %:</strong> To convert a printed drawing from <code>1:Old</code> to <code>1:New</code> on a copier or plotter, set scaling to <strong>(Old ÷ New) × 100%</strong>. For example, enlarging 1:100 to 1:50 requires <strong>200%</strong>; reducing 1/4&quot;=1&apos; (1:48) to 1/8&quot;=1&apos; (1:96) requires <strong>50%</strong>.</li>
+</ul>
+
+<h2 id="the-148-vs-150-scale-trap">The 1/4&quot;=1&apos; (1:48) vs. 1:50 Precision Trap</h2>
+<p>One of the most frequent errors on international construction projects is substituting US standard residential scale <strong>1/4&quot; = 1&apos;-0&quot; (exact ratio 1:48)</strong> for ISO 5455 metric <strong>1:50</strong>. While they look similar at a glance, 1:48 is <strong>4.17% larger</strong> than 1:50. Across a 10-meter wall, using the wrong scale introduces a 417 mm error — nearly half a meter. Always check the title block ratio or verify a known doorway width with our Scale Factor Finder tab.</p>
+
+<h2 id="fit-to-page-and-iso-a-series-ratios">Why &quot;Fit to Page&quot; Destroys Scaled Blueprints</h2>
+<p>Modern PDF viewers default to <strong>&quot;Fit to printable area&quot;</strong>, which silently shrinks drawings by 3%–6% to clear hardware printer margins. A 1:50 plan printed at 95% becomes an unusable 1:52.63 sheet. Always lock your print dialog to <strong>100% Actual Size</strong> (or exact <strong>70.71%</strong> when reducing ISO A1→A2 / A3→A4, and <strong>141.42%</strong> when enlarging A4→A3). Better yet, embed a 1:1 vector <strong>Graphic Scale Bar</strong> in your title block so field measurements stay accurate even on half-size check sets.</p>
+
+<h2 id="connecting-cad-scale-to-prepress">Pairing Scaled Plans with Prepress Verification</h2>
+<p>When exporting large-format architectural boards or packaging mockups to print shops, verify sheet margins with our <a href="/tools/bleed-calculator">Print Bleed Calculator</a> and confirm exact PDF MediaBox/TrimBox dimensions in our <a href="/tools/pdf-prepress-box-inspector">PDF Prepress Box Inspector</a> before plotting.</p>
+`,
+    faqs: [
+      { q: "What print percentage converts a 1:100 drawing to 1:50?", a: "Use (100 ÷ 50) × 100 = 200%. Conversely, reducing a 1:50 drawing to 1:100 requires (50 ÷ 100) × 100 = 50%." },
+      { q: "What is 1/4 inch = 1 foot as a metric ratio?", a: "1 foot equals 12 inches, so 1/4 inch = 12 inches gives an exact ratio of 1 : (12 ÷ 0.25) = 1:48." },
+      { q: "Why does reducing A3 to A4 require 70.71% instead of 50%?", a: "ISO A-series sheets halve in area (50%), not linear length. Because area scales by the square of linear dimensions, linear length scales by 1/√2 ≈ 70.71%." },
+      { q: "How do I scale an area measurement on a 1:50 floor plan?", a: "Multiply the measured drawing area by 50² = 2,500. For example, 40 cm² on a 1:50 plan equals 100,000 cm² = 10 m² in real life." },
+    ],
+    keywords: ["architectural scale calculator", "1:50 vs 1/4 inch scale", "scale to scale print percentage", "iso 5455 metric scales"],
+    relatedTools: [
+      { name: "Architectural & Print Scale Calculator", slug: "scale-calculator", icon: "📏" },
+      { name: "Print Bleed Calculator", slug: "bleed-calculator", icon: "✂️" },
+      { name: "PDF Prepress Box Inspector", slug: "pdf-prepress-box-inspector", icon: "🔍" },
+      { name: "Print Sheet Imposition Calculator", slug: "print-sheet-imposition-calculator", icon: "📐" },
+    ],
+    relatedPosts: ["print-bleed-trim-safe-zone-guide", "pdf-trimbox-bleedbox-prepress-guide", "print-sheet-imposition-yield-guide"],
+  },
+
 };

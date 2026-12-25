@@ -53,6 +53,34 @@ export const PURSTECH_TOOL_CATALOG: ToolCatalogItem[] = [
     "description": "Convert HEX, RGB & CMYK to closest Pantone PMS spot matches using CIELAB ΔE2000, audit CMYK TAC ink limits, simulate Coated/Uncoated/Kraft shift, and export Vector SVG & Print PDF swatch cards."
   },
   {
+    "icon": "📐",
+    "name": "Print Sheet Imposition Calculator",
+    "slug": "print-sheet-imposition-calculator",
+    "category": "print",
+    "description": "Calculate press-sheet imposition yield across B1, B2, SRA3, SRA2, and US 12×18/13×19 sheets with grain direction lock, shared cut lines, gripper margins, and 1:1 SVG & PDF export."
+  },
+  {
+    "icon": "🔍",
+    "name": "PDF Prepress Box Inspector",
+    "slug": "pdf-prepress-box-inspector",
+    "category": "print",
+    "description": "Inspect PDF MediaBox, CropBox, BleedBox, TrimBox, and ArtBox dictionaries 100% locally with ISO 15930 PDF/X audit, Explicit vs. Inherited flags, per-edge bleed deltas, and CSV export."
+  },
+  {
+    "icon": "✂️",
+    "name": "Print Bleed Calculator",
+    "slug": "bleed-calculator",
+    "category": "print",
+    "description": "Calculate exact print bleed, trim, safe zone, and 300 DPI pixel dimensions in mm, inches, and PostScript points with commercial/packaging presets and 1:1 layered SVG & PDF box templates."
+  },
+  {
+    "icon": "📏",
+    "name": "Architectural & Print Scale Calculator",
+    "slug": "scale-calculator",
+    "category": "print",
+    "description": "Convert ISO 5455 metric, US Architect ft-in fractions, and Civil Engineer scales bidirectionally with Area/Volume scaling, Scale-to-Scale Print %, Factor Finder, and 1:1 SVG Graphic Scale Bars."
+  },
+  {
     "icon": "⌨️",
     "name": "Typing Speed & Code Test",
     "slug": "typing-speed-test",
@@ -653,6 +681,69 @@ export const INITIAL_DISTILLED_VAULT: DistilledLesson[] = [
     sourceTier: 'seed-distilled',
     confidence: 0.98,
     createdAt: '2026-11-15T00:00:00Z'
+  },
+  {
+    id: 'wave4-print-sheet-imposition-yield',
+    questionPattern: 'How do I calculate print sheet imposition yield on B1, B2, SRA3, or US 12x18 sheets with grain direction and gripper margins?',
+    keywords: ['imposition', 'sheet yield', 'sra3', 'b1', 'b2', 'gripper', 'grain direction', 'shared cut', 'die cut', 'parent sheet'],
+    answer: 'Usable press-sheet area equals (SheetW - Left - Right) × (SheetH - Gripper - Tail). Yield per axis is floor((Usable + Gutter) / (Trim + BleedStep + Gutter)), where BleedStep is 2×bleed for individual trim/die-cut or 0 for shared guillotine cuts (reserving 2×bleed on the outer perimeter). On stocks over 130 gsm, always lock fold lines parallel to paper grain direction so coated ink does not crack.',
+    recommendedTools: [
+      { name: 'Print Sheet Imposition Calculator', slug: '/tools/print-sheet-imposition-calculator', reason: 'Compares B1, B2, SRA3, SRA2, and US press sheets simultaneously with grain lock and 1:1 SVG/PDF export.' },
+      { name: 'Print Bleed Calculator', slug: '/tools/bleed-calculator', reason: 'Computes exact trim, bleed, and safe-zone specs before imposing.' }
+    ],
+    recommendedBlogs: [
+      { title: 'Print Sheet Imposition Guide: B1, B2 & SRA3 Yield Math', slug: '/blog/print-sheet-imposition-yield-guide' }
+    ],
+    sourceTier: 'seed-distilled',
+    confidence: 0.99,
+    createdAt: '2026-12-25T08:00:00Z'
+  },
+  {
+    id: 'wave4-pdf-prepress-boxes-iso15930',
+    questionPattern: 'What is the difference between PDF MediaBox, CropBox, BleedBox, TrimBox, and ArtBox under ISO 15930 PDF/X?',
+    keywords: ['mediabox', 'cropbox', 'bleedbox', 'trimbox', 'artbox', 'pdf boxes', 'iso 15930', 'pdf/x', 'preflight', 'bleed delta'],
+    answer: 'MediaBox is the full physical sheet including crop marks; CropBox controls screen display; BleedBox clips full-bleed artwork (Trim + 3 mm or 0.125 in); TrimBox defines the exact finished cut size; ArtBox marks placed graphics. ISO 15930 (PDF/X) requires TrimBox ⊆ BleedBox ⊆ MediaBox and forbids defining both TrimBox and ArtBox on the same page.',
+    recommendedTools: [
+      { name: 'PDF Prepress Box Inspector', slug: '/tools/pdf-prepress-box-inspector', reason: 'Audits all 5 PDF page boxes locally with Explicit vs. Inherited flags, per-edge bleed deltas, and CSV export.' },
+      { name: 'Print Bleed Calculator', slug: '/tools/bleed-calculator', reason: 'Generates clean 1:1 PDF templates with real /MediaBox, /BleedBox, and /TrimBox definitions.' }
+    ],
+    recommendedBlogs: [
+      { title: 'PDF Page Boxes Explained (ISO 15930): MediaBox, CropBox, BleedBox, TrimBox & ArtBox', slug: '/blog/pdf-trimbox-bleedbox-prepress-guide' }
+    ],
+    sourceTier: 'seed-distilled',
+    confidence: 0.99,
+    createdAt: '2026-12-25T08:15:00Z'
+  },
+  {
+    id: 'wave4-print-bleed-3mm-vs-0125in',
+    questionPattern: 'How do I calculate print bleed, safe zone, and 300 DPI pixels, and what is the difference between 3 mm and 0.125 in bleed?',
+    keywords: ['bleed', 'safe zone', '300 dpi', '3mm', '0.125 in', 'us letter bleed', 'folding carton bleed', 'corrugated bleed', 'rigid box'],
+    answer: 'Document bleed size equals Trim + 2×Bleed and Safe Zone equals Trim - 2×SafeMargin. North American 0.125 in bleed equals 3.175 mm — 0.175 mm wider per edge than European 3 mm ISO bleed. Native-unit math avoids rounding bugs: US Letter (8.5×11 in) with 0.125 in bleed is 8.75×11.25 in = 2625×3375 px exact at 300 DPI. Corrugated mailers need 6 mm, roll labels 1.5 mm, and rigid box wraps 15–20 mm.',
+    recommendedTools: [
+      { name: 'Print Bleed Calculator', slug: '/tools/bleed-calculator', reason: 'Computes exact mm, inch, pt, and DPI pixels with layered 1:1 SVG and PDF box template export.' },
+      { name: 'PDF Prepress Box Inspector', slug: '/tools/pdf-prepress-box-inspector', reason: 'Verifies exported PDF BleedBox and TrimBox deltas locally.' }
+    ],
+    recommendedBlogs: [
+      { title: 'Print Bleed, Trim & Safe Zone Guide: 3 mm vs 0.125 in & 300 DPI', slug: '/blog/print-bleed-trim-safe-zone-guide' }
+    ],
+    sourceTier: 'seed-distilled',
+    confidence: 0.99,
+    createdAt: '2026-12-25T08:30:00Z'
+  },
+  {
+    id: 'wave4-architectural-print-scale-conversion',
+    questionPattern: 'How do I convert architectural and print scales (1:50, 1:100, 1/4"=1\'), calculate Scale-to-Scale Print %, or export a graphic scale bar?',
+    keywords: ['scale calculator', 'architectural scale', '1:50', '1:100', '1:48', 'print percentage', 'scale factor', 'graphic scale bar', 'iso 5455', 'blueprint'],
+    answer: 'For reduction scale 1:k, Real = Drawing × k, Area scales by k², Volume by k³, and converting 1:Old to 1:New requires Print % = (Old ÷ New) × 100% (e.g., 1:100 → 1:50 = 200%). Never confuse US 1/4"=1\' (1:48) with metric 1:50 (4.17% error), and always plot at 100% Actual Size rather than Fit to Page (ISO A3→A4 is 70.71%).',
+    recommendedTools: [
+      { name: 'Architectural & Print Scale Calculator', slug: '/tools/scale-calculator', reason: 'Converts ISO 5455, US Architect ft-in, and Engineer scales with Print %, Factor Finder, and 1:1 SVG Scale Bars.' }
+    ],
+    recommendedBlogs: [
+      { title: 'Architectural & Print Scale Conversion Guide: ISO 5455 Metric, 1/4"=1\' & Plotter Print %', slug: '/blog/architectural-print-scale-conversion-guide' }
+    ],
+    sourceTier: 'seed-distilled',
+    confidence: 0.99,
+    createdAt: '2026-12-25T08:45:00Z'
   }
 ];
 
@@ -662,10 +753,15 @@ export function getAllVaultLessons(): DistilledLesson[] {
   return [...RUNTIME_LEARNED_VAULT, ...INITIAL_DISTILLED_VAULT];
 }
 
+const MAX_RUNTIME_LESSONS = 200;
+
 export function absorbTeacherLesson(lesson: DistilledLesson): void {
   const exists = RUNTIME_LEARNED_VAULT.some((item) => item.id === lesson.id);
   if (!exists) {
     RUNTIME_LEARNED_VAULT.unshift(lesson);
+    if (RUNTIME_LEARNED_VAULT.length > MAX_RUNTIME_LESSONS) {
+      RUNTIME_LEARNED_VAULT.length = MAX_RUNTIME_LESSONS;
+    }
   }
 }
 

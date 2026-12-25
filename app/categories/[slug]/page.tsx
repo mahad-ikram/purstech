@@ -90,13 +90,17 @@ const ALL_TOOLS = [
   // ── AI (2) ────────────────────────────────────────────────────────────────
   { icon:"✓",  name:"Grammar Checker",            slug:"grammar-checker",            category:"ai",       badge:"🆕 New",  desc:"Check grammar, spelling, style and passive voice using LanguageTool."            },
   { icon:"📊", name:"Readability Checker",        slug:"readability-checker",        category:"ai",       badge:"🆕 New",  desc:"Analyze text readability with 7 formulas and audience targeting."                },
-  // ── Print & Packaging (6) ─────────────────────────────────────────────────
+  // ── Print & Packaging (10) ────────────────────────────────────────────────
   { icon:"📦", name:"Amazon FBA Barcode Studio",  slug:"amazon-barcode-generator",   category:"print",    badge:"🆕 New",  desc:"Generate Amazon FNSKU, UPC-A, EAN-13, ITF-14 & Avery 5160 30-up PDF label sheets locally." },
   { icon:"🔬", name:"Prepress QC Inspector",      slug:"prepress-qc-inspector",      category:"print",    badge:"🆕 New",  desc:"Inspect TAC ink limits (240%–320%), ±0.50mm CMYK registration shift & 1–4% breakout dots." },
   { icon:"🥗", name:"Nutrition & Supplement Label Studio", slug:"nutrition-label-generator", category:"print", badge:"🆕 New", desc:"Create FDA Nutrition Facts (Vertical, Tabular, Linear) & Supplement Facts (21 CFR 101.36) vector SVG/PDF labels." },
   { icon:"📱", name:"GS1 Digital Link QR Studio", slug:"gs1-digital-link-qr-generator", category:"print", badge:"🆕 New", desc:"Build Sunrise 2027 GS1 Digital Link QR codes with Modulo-10 GTIN check-digit auto-fix & exact-mm SVG/PDF." },
   { icon:"📦", name:"Packaging Dieline Studio", slug:"packaging-dieline-generator", category:"print", badge:"🆕 New", desc:"Generate parametric FEFCO 0427, Tuck-End, Auto-Lock & Stand-Up Pouch dielines in exact-mm SVG, PNG & 1:1 PDF." },
   { icon:"🎨", name:"Pantone & CMYK Studio", slug:"cmyk-pantone-converter", category:"print", badge:"🆕 New", desc:"Match HEX, RGB & CMYK to Pantone PMS with CIELAB ΔE2000, TAC ink checks & printable SVG/PDF swatch cards." },
+  { icon:"📐", name:"Print Sheet Imposition Calculator", slug:"print-sheet-imposition-calculator", category:"print", badge:"🆕 New", desc:"Compare B1, B2, SRA3 & US press-sheet yield with grain lock, gripper margins & 1:1 SVG/PDF export." },
+  { icon:"🔍", name:"PDF Prepress Box Inspector", slug:"pdf-prepress-box-inspector", category:"print", badge:"🆕 New", desc:"Inspect PDF MediaBox, CropBox, BleedBox, TrimBox & ArtBox with ISO 15930 PDF/X bleed checks locally." },
+  { icon:"✂️", name:"Print Bleed Calculator", slug:"bleed-calculator", category:"print", badge:"🆕 New", desc:"Compute exact mm, inch, pt & 300 DPI bleed/trim/safe-zone specs with layered 1:1 SVG & PDF templates." },
+  { icon:"📏", name:"Architectural & Print Scale Calculator", slug:"scale-calculator", category:"print", badge:"🆕 New", desc:"Convert 1:50, 1/4\"=1' & Engineer scales with Print %, Factor Finder & 1:1 SVG Graphic Scale Bars." },
 ];
 
 // ─── Category metadata ────────────────────────────────────────────────────────
@@ -622,7 +626,7 @@ export default async function CategoryPage(
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
-            80+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
+            84+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
             <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>

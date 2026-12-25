@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PURSTECH_TOOL_CATALOG, searchDistilledVault } from '@/lib/distilled-vault';
 
-const SERVER_VERSION = '1.4.1';
+const SERVER_VERSION = '1.4.2';
 const MAX_BODY_BYTES = 65_536; // 64 KB hard request cap
 const MAX_JSON_INPUT_BYTES = 32_768; // 32 KB cap for format_json
 const MAX_JSON_OUTPUT_BYTES = 65_536; // 64 KB cap for formatted JSON
@@ -44,9 +44,27 @@ const TOOL_SYNONYMS = new Map<string, string[]>([
   ['overprint', ['prepress-qc-inspector', 'prepress']],
   ['flexo', ['prepress-qc-inspector', 'prepress']],
   ['plate', ['prepress-qc-inspector', 'prepress']],
-  ['bleed', ['prepress-qc-inspector', 'packaging-dieline-generator', 'print']],
-  ['trimbox', ['prepress-qc-inspector', 'print']],
-  ['bleedbox', ['prepress-qc-inspector', 'print']],
+  ['bleed', ['bleed-calculator', 'pdf-prepress-box-inspector', 'packaging-dieline-generator', 'print']],
+  ['trimbox', ['pdf-prepress-box-inspector', 'bleed-calculator', 'print']],
+  ['bleedbox', ['pdf-prepress-box-inspector', 'bleed-calculator', 'print']],
+  ['mediabox', ['pdf-prepress-box-inspector', 'print']],
+  ['cropbox', ['pdf-prepress-box-inspector', 'print']],
+  ['artbox', ['pdf-prepress-box-inspector', 'print']],
+  ['imposition', ['print-sheet-imposition-calculator', 'print']],
+  ['sra3', ['print-sheet-imposition-calculator', 'print']],
+  ['grain', ['print-sheet-imposition-calculator', 'print']],
+  ['gripper', ['print-sheet-imposition-calculator', 'print']],
+  ['scale', ['scale-calculator', 'print']],
+  ['architectural', ['scale-calculator', 'print']],
+  ['blueprint', ['scale-calculator', 'print']],
+  ['ratio', ['scale-calculator', 'print']],
+  ['plotter', ['scale-calculator', 'print']],
+  ['pdfx', ['pdf-prepress-box-inspector', 'print']],
+  ['iso15930', ['pdf-prepress-box-inspector', 'print']],
+  ['b1', ['print-sheet-imposition-calculator', 'print']],
+  ['b2', ['print-sheet-imposition-calculator', 'print']],
+  ['sra2', ['print-sheet-imposition-calculator', 'print']],
+  ['sra4', ['print-sheet-imposition-calculator', 'print']],
   ['pantone', ['cmyk-pantone-converter', 'cmyk']],
   ['pms', ['cmyk-pantone-converter', 'pantone']],
   ['cmyk', ['cmyk-pantone-converter', 'prepress-qc-inspector']],
@@ -113,7 +131,7 @@ const EXECUTION_MODEL = {
   remoteMcpTools:
     '10 stateless, read-only JSON-RPC tools executed in-memory on https://www.purstech.com/api/mcp (text/number arguments only; never stored or logged).',
   browserLocalUtilities:
-    '80+ free file-processing and interactive web utilities at https://www.purstech.com/tools/* that run 100% locally in your browser with zero file uploads.',
+    '84+ free file-processing and interactive web utilities at https://www.purstech.com/tools/* that run 100% locally in your browser with zero file uploads.',
 };
 
 // Lightweight bounded per-IP sliding-window rate limiter (anti-spoofing edge header priority)
@@ -227,7 +245,7 @@ const MCP_TOOLS = [
   {
     name: 'find_purstech_tool',
     description:
-      'Search PursTech.com catalog of 80+ free, zero-upload, browser-local website utilities (across Print & Packaging, PDF, Image, Developer, SEO, Finance, Text, Security, and AI) by keyword, practitioner synonym (e.g., dieline, TAC, FNSKU, EXIF, C2PA), and optional category. Returns matching tool slugs and direct URLs. Follow up with get_purstech_tool_details for full tool specs, or use ask_purstech_guide for conceptual Q&A.',
+      'Search PursTech.com catalog of 84+ free, zero-upload, browser-local website utilities (across Print & Packaging, PDF, Image, Developer, SEO, Finance, Text, Security, and AI) by keyword, practitioner synonym (e.g., dieline, TAC, FNSKU, EXIF, C2PA), and optional category. Returns matching tool slugs and direct URLs. Follow up with get_purstech_tool_details for full tool specs, or use ask_purstech_guide for conceptual Q&A.',
     annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: 'object',
@@ -346,7 +364,7 @@ const MCP_TOOLS = [
       properties: {
         trim_width_mm: { type: 'number', minimum: 10, maximum: 5000, description: 'Finished trim width in mm.' },
         trim_height_mm: { type: 'number', minimum: 10, maximum: 5000, description: 'Finished trim height in mm.' },
-        bleed_mm: { type: 'number', minimum: 0, maximum: 50, default: 3, description: 'Bleed per side in mm (default: 3).' },
+        bleed_mm: { type: 'number', minimum: 0, maximum: 100, default: 3, description: 'Bleed per side in mm (default: 3).' },
         safe_margin_mm: { type: 'number', minimum: 0, maximum: 50, default: 3, description: 'Inner safe margin per side in mm (default: 3).' },
         dpi: { type: 'number', minimum: 72, maximum: 1200, default: 300, description: 'Target print resolution in DPI (default: 300).' },
       },
@@ -709,7 +727,7 @@ const CRON_MACROS = new Map<string, { expr: string; desc: string }>([
 const MCP_RESOURCES = [
   {
     uri: 'purstech://catalog/tools',
-    name: 'PursTech Full Website Tool Catalog (80+ Browser-Local Utilities)',
+    name: 'PursTech Full Website Tool Catalog (84+ Browser-Local Utilities)',
     description: 'Structured JSON index of all free, zero-upload browser utilities on PursTech.com.',
     mimeType: 'application/json',
   },
@@ -1242,8 +1260,9 @@ export async function POST(req: NextRequest) {
                       `Review a ${boxStyle} job on ${stock} before platemaking:\n` +
                       `1. Structural Dieline & Bobst Matrix: verify cut/crease layers, grain direction, and 3D fold at https://www.purstech.com/tools/packaging-dieline-generator\n` +
                       `2. Spot & Process Color: verify D50 CIELAB Pantone ΔE and CMYK builds at https://www.purstech.com/tools/cmyk-pantone-converter\n` +
-                      `3. Ink Limits & Registration: inspect TAC (<=300% coated / <=240% uncoated) at https://www.purstech.com/tools/prepress-qc-inspector\n` +
-                      `4. Barcodes: verify 100% scale physical mm FNSKU/UPC/GS1 2D quiet zones at https://www.purstech.com/tools/amazon-barcode-generator`,
+                      `3. Bleed, PDF Boxes & Imposition: compute bleed at https://www.purstech.com/tools/bleed-calculator, audit PDF TrimBox/BleedBox at https://www.purstech.com/tools/pdf-prepress-box-inspector, and verify B1/SRA3 yield & grain at https://www.purstech.com/tools/print-sheet-imposition-calculator\n` +
+                      `4. Ink Limits & Registration: inspect TAC (<=300% coated / <=240% uncoated) at https://www.purstech.com/tools/prepress-qc-inspector\n` +
+                      `5. Barcodes: verify 100% scale physical mm FNSKU/UPC/GS1 2D quiet zones at https://www.purstech.com/tools/amazon-barcode-generator`,
                   },
                 },
               ],
@@ -1352,8 +1371,7 @@ export async function POST(req: NextRequest) {
             return toolResult(
               id,
               'Invalid category: use all, print, pdf, image, dev, seo, finance, text, security, or ai.',
-              true,
-              rateHeaders
+              true, toolExtraHeaders
             );
           }
           rawCat = args.category.trim().toLowerCase();
@@ -1361,8 +1379,7 @@ export async function POST(req: NextRequest) {
             return toolResult(
               id,
               'Invalid category: use all, print, pdf, image, dev, seo, finance, text, security, or ai.',
-              true,
-              rateHeaders
+              true, toolExtraHeaders
             );
           }
         }
@@ -1452,7 +1469,7 @@ export async function POST(req: NextRequest) {
                   )
                   .join('\n') +
                 '\n\nTip: Call get_purstech_tool_details with any slug above for full privacy/execution specs and related utilities.'
-              : 'No exact match found. Browse all 80+ free browser-local utilities at https://www.purstech.com/tools';
+              : 'No exact match found. Browse all 84+ free browser-local utilities at https://www.purstech.com/tools';
 
         return toolResult(id, textOut, false, toolExtraHeaders);
       }
@@ -1462,8 +1479,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             'Invalid slug: expected lowercase alphanumeric hyphenated slug (e.g., packaging-dieline-generator).',
-            true,
-            rateHeaders
+            true, toolExtraHeaders
           );
         }
         const trimmedSlug = args.slug.trim().toLowerCase();
@@ -1477,8 +1493,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             'Invalid slug: expected lowercase alphanumeric hyphenated slug (e.g., packaging-dieline-generator).',
-            true,
-            rateHeaders
+            true, toolExtraHeaders
           );
         }
         const details = buildToolDetailsPayload(rawSlug);
@@ -1530,7 +1545,7 @@ export async function POST(req: NextRequest) {
           ? `${hit.lesson.answer}\n\nRecommended PursTech Tools:\n${hit.lesson.recommendedTools
               .map((t) => `- ${t.name}: https://www.purstech.com${t.slug}`)
               .join('\n')}`
-          : 'Browse PursTech guides and 80+ free browser utilities at https://www.purstech.com/blog and https://www.purstech.com/tools';
+          : 'Browse PursTech guides and 84+ free browser utilities at https://www.purstech.com/blog and https://www.purstech.com/tools';
 
         return toolResult(id, textOut, false, toolExtraHeaders);
       }
@@ -1647,9 +1662,9 @@ export async function POST(req: NextRequest) {
           typeof safe !== 'number' || typeof dpi !== 'number' ||
           !Number.isFinite(tw) || !Number.isFinite(th) || !Number.isFinite(bleed) ||
           !Number.isFinite(safe) || !Number.isFinite(dpi) ||
-          tw < 10 || tw > 5000 || th < 10 || th > 5000 || bleed < 0 || bleed > 50 || safe < 0 || safe > 50 || dpi < 72 || dpi > 1200
+          tw < 10 || tw > 5000 || th < 10 || th > 5000 || bleed < 0 || bleed > 100 || safe < 0 || safe > 50 || dpi < 72 || dpi > 1200
         ) {
-          return toolResult(id, 'Invalid bleed parameters: trim 10–5000 mm, bleed/safe 0–50 mm, DPI 72–1200.', true, toolExtraHeaders);
+          return toolResult(id, 'Invalid bleed parameters: trim 10–5000 mm, bleed 0–100 mm, safe 0–50 mm, DPI 72–1200.', true, toolExtraHeaders);
         }
         if (2 * safe >= tw || 2 * safe >= th) {
           return toolResult(id, 'Invalid safe_margin_mm: 2 × safe_margin_mm must be smaller than both trim_width_mm and trim_height_mm.', true, toolExtraHeaders);
@@ -1668,7 +1683,8 @@ export async function POST(req: NextRequest) {
           `Safe Zone (-${safe} mm/side): ${sw}×${sh} mm\n` +
           `Raster Size @ ${dpi} DPI: ${pxW}×${pxH} px\n` +
           `Convention: 72 PostScript pt/in (25.4 mm/in); raster pixels rounded to nearest integer from BleedBox.\n` +
-          `Print & Packaging Suite: https://www.purstech.com/categories/print`,
+          `Interactive Bleed Studio (SVG/PDF): https://www.purstech.com/tools/bleed-calculator\n` +
+          `Inspect PDF Boxes: https://www.purstech.com/tools/pdf-prepress-box-inspector`,
           false,
           toolExtraHeaders
         );
@@ -1696,8 +1712,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             `${a}% of ${b} = ${normalizeZero(Number(res.toFixed(6)))}\nInteractive tool: https://www.purstech.com/tools/percentage-calculator`,
-            false,
-            rateHeaders
+            false, toolExtraHeaders
           );
         }
         if (mode === 'percent_change') {
@@ -1713,8 +1728,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             `Change from ${a} to ${b}: ${cleanPct >= 0 ? '+' : ''}${cleanPct}% (${dir})\nInteractive tool: https://www.purstech.com/tools/percentage-calculator`,
-            false,
-            rateHeaders
+            false, toolExtraHeaders
           );
         }
         if (mode === 'percent_off') {
@@ -1726,8 +1740,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             `${b}% off ${a} = ${normalizeZero(Number(finalPrice.toFixed(4)))} (savings: ${normalizeZero(Number(saved.toFixed(4)))})\nInteractive tool: https://www.purstech.com/tools/percentage-calculator`,
-            false,
-            rateHeaders
+            false, toolExtraHeaders
           );
         }
         return toolResult(id, 'Invalid mode: use percent_of, percent_change, or percent_off.', true, toolExtraHeaders);
@@ -1778,8 +1791,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             'Invalid ISO-8601 date string (expected 10–64 chars, e.g., YYYY-MM-DD or YYYY-MM-DDTHH:mm:ssZ).',
-            true,
-            rateHeaders
+            true, toolExtraHeaders
           );
         }
         if (typeof args.targetTimeZone !== 'string' || args.targetTimeZone.length > 64) {
@@ -1795,8 +1807,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             'Invalid ISO-8601 date string (expected YYYY-MM-DD or YYYY-MM-DDTHH:mm:ssZ with valid calendar date and UTC offset -12:00 to +14:00).',
-            true,
-            rateHeaders
+            true, toolExtraHeaders
           );
         }
         try {
@@ -1811,8 +1822,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             `Input (UTC): ${parsedDate.date.toISOString()}\nTarget (${tz}): ${formatted}${utcNote}\nInteractive tool: https://www.purstech.com/tools/time-zone-converter`,
-            false,
-            rateHeaders
+            false, toolExtraHeaders
           );
         } catch {
           return toolResult(id, `Unsupported IANA timezone: ${tz}`, true, toolExtraHeaders);
@@ -1835,8 +1845,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             `Valid cron macro: ${expr} (${macro.expr})\nMeaning: ${macro.desc}\nDialect: Standard 5-field Unix/Vixie cron (UTC).\nInteractive tool: https://www.purstech.com/tools/cron-generator`,
-            false,
-            rateHeaders
+            false, toolExtraHeaders
           );
         }
         const fields = expr.split(/ +/);
@@ -1844,8 +1853,7 @@ export async function POST(req: NextRequest) {
           return toolResult(
             id,
             'Cron expression must have exactly 5 fields: minute hour day-of-month month day-of-week.',
-            true,
-            rateHeaders
+            true, toolExtraHeaders
           );
         }
         const [min, hr, dom, mon, dow] = fields;
