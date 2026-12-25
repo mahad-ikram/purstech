@@ -2,13 +2,22 @@
 
 **Live Site:** [https://www.purstech.com](https://www.purstech.com)  
 **Remote MCP Endpoint (Streamable HTTP, Zero-Auth):** `https://www.purstech.com/api/mcp`  
-**Official MCP Registry:** `io.github.mahad-ikram/purstech-mcp` (`v1.4.0`)
+**Official MCP Registry:** `io.github.mahad-ikram/purstech-mcp` (`v1.4.1`)
 
-PursTech is a privacy-first suite of **80+ free, 100% browser-local utilities** across **9 categories** (Print & Packaging CAD dielines, 5,145-color D50 Pantone/CMYK conversion, Amazon FNSKU & GS1 Digital Link barcodes, prepress TAC QC, PDF, Image, AI, Developer, SEO, Finance, Text, and Security). Files never leave the user's device.
+PursTech is a privacy-first suite of **80+ free, 100% browser-local website utilities** across **9 categories** (Print & Packaging CAD dielines, 5,145-color D50 Pantone/CMYK conversion, Amazon FNSKU & GS1 Digital Link barcodes, prepress TAC QC, PDF, Image, AI, Developer, SEO, Finance, Text, and Security), paired with a **zero-auth remote MCP server** exposing **10 callable read-only tools** for AI agents.
 
 ---
 
-## Remote MCP Server (`v1.4.0`)
+## What MCP Executes Remotely vs. What Runs Locally in Your Browser
+
+| Surface | Count | Where It Runs | Data & Privacy Model |
+| :--- | :---: | :--- | :--- |
+| **Remote MCP Server** (`/api/mcp`) | **10 callable tools** | Stateless in-memory on Vercel (`purstech.com/api/mcp`) | Accepts text/number JSON-RPC arguments only; processed in-memory and never stored or logged. No file uploads. |
+| **Website Utilities** (`/tools/*`) | **80+ browser tools** | 100% locally in your browser (Canvas, WebAssembly, ONNX) | Files (PDFs, images, artwork, CSVs) never leave your device. Zero server uploads, zero sign-up. |
+
+---
+
+## Remote MCP Server (`v1.4.1`)
 
 Connect any MCP-compatible client (Claude Desktop, Claude Code, Cursor, Codex, ChatGPT, or custom agents) directly over **Streamable HTTP** with zero API keys or sign-up:
 
@@ -36,23 +45,23 @@ url = "https://www.purstech.com/api/mcp"
 ```
 
 ### Exposed MCP Capabilities
-- **10 Read-Only, Idempotent Tools:**
-  - `find_purstech_tool` — Search 80+ browser-local utilities by keyword and optional category (`print`, `pdf`, `image`, `dev`, `seo`, `finance`, `text`, `security`, `ai`).
-  - `get_purstech_tool_details` — Retrieve canonical URL, category hub, privacy/execution guarantee, and related utilities for any tool slug.
+- **10 Callable Read-Only, Idempotent Tools:**
+  - `find_purstech_tool` — Search the 80+ browser-local website utilities by keyword, practitioner synonym (`dieline`, `TAC`, `FNSKU`, `EXIF`, `C2PA`, `shrink`, etc.), and optional category (`print`, `pdf`, `image`, `dev`, `seo`, `finance`, `text`, `security`, `ai`).
+  - `get_purstech_tool_details` — Retrieve canonical URL, category hub, remote-MCP vs. browser-local privacy guarantee, and related utilities for any tool slug.
   - `ask_purstech_guide` — Retrieve verified technical guidance (SynthID/C2PA, AdSense Low Value Content, prepress TAC limits, GS1 Sunrise 2027, ONNX browser AI).
-  - `calculate_packaging_specs` — Deterministic folding-carton, corrugated box, or stand-up pouch outer dimensions, flat blank/web size, Bobst creasing matrix, and B1/SRA3 press-sheet yield.
-  - `convert_cmyk_to_rgb_hex` — CMYK-to-sRGB/HEX conversion with Total Area Coverage (TAC 300% coated / 240% uncoated) press checks.
+  - `calculate_packaging_specs` — Preliminary folding-carton, corrugated box, or stand-up pouch outer dimensions, estimated flat blank/web size, Bobst creasing matrix, B1/SRA3 press-sheet yield, and explicit formula assumptions (verify against converter CAD/KLD dieline before tooling).
+  - `convert_cmyk_to_rgb_hex` — Approximate uncalibrated screen sRGB/HEX conversion (non-ICC, not for contract press proofing) with Total Area Coverage (TAC 300% coated / 240% uncoated) checks.
   - `calculate_print_bleed` — PDF TrimBox, BleedBox, SafeBox in mm/pt and raster pixel dimensions at target DPI.
   - `calculate_percentage` — Deterministic `percent_of`, `percent_change`, and `percent_off` calculator.
-  - `format_json` — Validate and pretty-print or minify JSON (32 KB cap, max nesting depth 20).
-  - `convert_timezone` — Strict ISO-8601 conversion to any valid IANA timezone.
-  - `parse_cron` — Validate and explain 5-field cron expressions and macros (`@hourly`–`@yearly`).
+  - `format_json` — Validate and pretty-print or minify JSON statelessly in-memory (32 KB cap, max nesting depth 20).
+  - `convert_timezone` — Strict ISO-8601 conversion to any valid IANA timezone (explicitly flags when timezone-less input is interpreted as UTC).
+  - `parse_cron` — Validate and explain standard 5-field Unix/Vixie cron expressions (UTC, including DOM/DOW OR semantics) and macros (`@hourly`–`@yearly`).
 - **3 Resources + 1 Resource Template:** `purstech://catalog/tools`, `purstech://catalog/print-packaging`, `purstech://specs/mcp-server-card`, and `purstech://tools/{slug}`.
 - **2 Prompts:** `packaging_prepress_checklist` and `find_privacy_tool`.
-- **Security & Abuse Controls:** 64 KB hard request cap, strict finite-number & regex validation, prompt-argument control-character stripping, and per-IP sliding-window rate limiting (60 req/min with HTTP `429` + `Retry-After`).
+- **Security & Abuse Controls:** 64 KB hard request cap, strict finite-number, type & regex validation, `additionalProperties: false` runtime enforcement, prompt-argument control-character stripping, and per-IP sliding-window rate limiting (60 req/min with HTTP `429` + `Retry-After`).
 
 ### Agentic Discovery Manifests
-- **ARD v0.91 Manifest:** `https://www.purstech.com/.well-known/ard.json`
+- **ARD 1.0 Manifest:** `https://www.purstech.com/.well-known/ard.json`
 - **MCP Server Card (SEP-2127):** `https://www.purstech.com/.well-known/mcp/server-card.json`
 - **A2A Agent Card:** `https://www.purstech.com/.well-known/agent-card.json`
 - **LLMs Documentation:** `https://www.purstech.com/llms.txt`
