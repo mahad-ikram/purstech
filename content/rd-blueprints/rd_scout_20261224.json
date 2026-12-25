@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-24T17:30:42.615158+00:00",
+  "existing_count": 80,
+  "ideas": [
+    {
+      "slug": "svg-icon-generator",
+      "name": "SVG Icon Generator",
+      "category": "Creator/Image/Video",
+      "target_keyword": "svg icon generator",
+      "estimated_rpm_tier": "A",
+      "why_it_wins": "Designers and developers constantly need lightweight, scalable icons. A pure\u2011client\u2011side SVG builder lets users create, edit, and export icons instantly with no server cost, driving high ad impressions on design\u2011focused traffic.",
+      "core_features": [
+        "drag\u2011and\u2011drop shape library",
+        "live preview with CSS styling",
+        "export as SVG, PNG, or JSX component",
+        "color palette manager",
+        "grid snapping and alignment tools"
+      ]
+    },
+    {
+      "slug": "seo-content-optimizer",
+      "name": "SEO Content Optimizer",
+      "category": "SEO/Marketing",
+      "target_keyword": "seo content optimizer",
+      "estimated_rpm_tier": "A",
+      "why_it_wins": "Content creators seek quick, on\u2011page SEO checks. This tool analyzes keyword density, readability, meta tag suggestions, and internal linking opportunities entirely in the browser, attracting high\u2011value marketing audiences.",
+      "core_features": [
+        "keyword density analysis",
+        "readability score (Flesch\u2011Kincaid)",
+        "auto\u2011generate meta title/description",
+        "suggest internal link anchors",
+        "export report as PDF/HTML"
+      ]
+    },
+    {
+      "slug": "financial-ratio-calculator",
+      "name": "Financial Ratio Calculator",
+      "category": "Finance/Business Calculator",
+      "target_keyword": "financial ratio calculator",
+      "estimated_rpm_tier": "B",
+      "why_it_wins": "Investors, accountants, and small business owners regularly compute ratios (ROE, current, debt\u2011to\u2011equity). A zero\u2011API, client\u2011side calculator captures niche finance traffic with strong CPM potential.",
+      "core_features": [
+        "pre\u2011loaded common ratios with formulas",
+        "custom ratio builder",
+        "CSV import/export of financial statements",
+        "interactive charts for trend visualization",
+        "save scenarios in local storage"
+      ]
+    }
+  ]
+}
