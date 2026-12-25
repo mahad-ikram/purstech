@@ -635,14 +635,14 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
       {/* Navbar */}
       <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
             Purs<span className="text-[#A78BFA]">Tech</span>
           </Link>
           <div className="flex items-center gap-4 sm:gap-6 text-sm">
-            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">All Tools</Link>
-            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
-            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">Blog</Link>
-            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">All Tools</Link>
+            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print &amp; Packaging</Link>
+            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Blog</Link>
+            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
               84+ Free Tools ⚡
             </Link>
           </div>
@@ -650,13 +650,13 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
       </nav>
 
     <main className="py-8 px-4 sm:px-6 lg:px-8 flex-1 w-full min-w-0">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-4 flex items-center gap-2">
-          <Link href="/" className="hover:text-white">Home</Link>
+          <Link href="/" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Home</Link>
           <span>/</span>
-          <Link href="/tools" className="hover:text-white">Tools</Link>
+          <Link href="/tools" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Tools</Link>
           <span>/</span>
-          <Link href="/categories/print" className="hover:text-white">Print &amp; Packaging</Link>
+          <Link href="/categories/print" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print &amp; Packaging</Link>
           <span>/</span>
           <span className="text-gray-200">Print Bleed Calculator</span>
         </nav>
@@ -874,7 +874,7 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
               <button
                 type="button"
                 onClick={handleDownloadSvg}
-                className="flex items-center justify-center gap-1.5 bg-[#6C3AFF] hover:bg-[#5B2AEF] text-white font-bold text-xs py-2.5 px-3 rounded-xl transition"
+                className="flex items-center justify-center gap-1.5 bg-[#6C3AFF] hover:bg-[#5B2AEF] text-white font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
               >
                 <FileCode2 className="w-4 h-4" />
                 Layered SVG
@@ -883,7 +883,7 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={exportingPdf}
-                className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition"
+                className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
               >
                 <FileText className="w-4 h-4" />
                 {exportingPdf ? "Building..." : "1:1 Box PDF"}
@@ -891,7 +891,7 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
               <button
                 type="button"
                 onClick={handleCopySpec}
-                className="flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition"
+                className="flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
               >
                 {copiedSpec ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                 {copiedSpec ? "Copied!" : "Copy Spec"}
@@ -1028,12 +1028,12 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-2 border-t border-white/10">
               <div className="bg-black/40 border border-white/10 rounded-xl p-3">
                 <div className="text-[10px] uppercase tracking-wider text-gray-400">Artboard Raster Payload</div>
-                <div className="font-mono font-bold text-white mt-0.5">{calc.megapixels.toFixed(2)} MP · {calc.cmyk8BitMb.toFixed(1)} MB</div>
+                <div className="font-mono tabular-nums font-bold text-white mt-0.5">{calc.megapixels.toFixed(2)} MP · {calc.cmyk8BitMb.toFixed(1)} MB</div>
                 <div className="text-[11px] text-gray-400">Flattened 8-bit CMYK @ {calc.dpi} DPI</div>
               </div>
               <div className="bg-black/40 border border-white/10 rounded-xl p-3">
                 <div className="text-[10px] uppercase tracking-wider text-gray-400">Trim Guide (from Edge)</div>
-                <div className="font-mono font-bold text-[#22D3EE] mt-0.5">
+                <div className="font-mono tabular-nums font-bold text-[#22D3EE] mt-0.5">
                   {calc.isUniformBleed
                     ? `${calc.trimGuideOffsetMm.toFixed(2)} mm (${calc.trimGuideOffsetPx} px)`
                     : `T ${calc.bTopMm.toFixed(1)} / R ${calc.bRightMm.toFixed(1)} / B ${calc.bBottomMm.toFixed(1)} / L ${calc.bLeftMm.toFixed(1)} mm`}
@@ -1042,7 +1042,7 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
               </div>
               <div className="bg-black/40 border border-white/10 rounded-xl p-3">
                 <div className="text-[10px] uppercase tracking-wider text-gray-400">Safe Guide (from Edge)</div>
-                <div className="font-mono font-bold text-emerald-400 mt-0.5">
+                <div className="font-mono tabular-nums font-bold text-emerald-400 mt-0.5">
                   {calc.isUniformBleed
                     ? `${calc.safeGuideOffsetMm.toFixed(2)} mm (${calc.safeGuideOffsetPx} px)`
                     : `Bleed + ${calc.safeMm.toFixed(1)} mm per edge`}
@@ -1054,6 +1054,33 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
         </div>
 
         <AdSlot slot="1704266115" variant="display" className="my-10" />
+
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Pick a Preset or Trim Size</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Select EU/US Business Card, A4, US Letter, Packaging Carton, or enter custom trim dimensions in mm or inches.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Choose Bleed & Safe Margin</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Use 3 mm (ISO), 1/8 in (US), 5 mm (packaging), or switch to 4-Edge Asymmetric bleed for book spines.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Set Output DPI & Check Guides</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Pick 300 DPI (commercial) or 150 DPI (large format) to read exact pixel dimensions, CMYK MB payload, and Photoshop guide offsets.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Export Layered SVG or 1:1 PDF</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Download a 1:1 layered SVG or PDF with explicit MediaBox, BleedBox, TrimBox, and offset crop marks.</p>
+            </div>
+            </div>
+          </section>
+
 
         {/* Software Setup Mini-Tabs */}
         <section className="bg-[#0F1020] border border-white/10 rounded-2xl p-6 mb-8">
@@ -1098,13 +1125,13 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10 text-gray-200">
-                <tr><td className="py-2 pr-3 font-medium">Business Cards &amp; Flyers</td><td className="py-2 pr-3">3 mm</td><td className="py-2 pr-3">0.125 in (1/8″)</td><td className="py-2">3–5 mm</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">Brochures &amp; Books</td><td className="py-2 pr-3">3 mm</td><td className="py-2 pr-3">0.125 in (1/8″)</td><td className="py-2">5–6 mm</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">Folding Cartons (SBS/FBB)</td><td className="py-2 pr-3">3 mm</td><td className="py-2 pr-3">0.125 in</td><td className="py-2">4–5 mm</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">Corrugated Mailer Boxes</td><td className="py-2 pr-3">6 mm</td><td className="py-2 pr-3">0.25 in (1/4″)</td><td className="py-2">6–10 mm</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">Roll Labels (Flexo/Digital)</td><td className="py-2 pr-3">1.5 mm</td><td className="py-2 pr-3">0.0625 in (1/16″)</td><td className="py-2">2 mm</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">Rigid Box Paper Wrap</td><td className="py-2 pr-3">15–20 mm</td><td className="py-2 pr-3">0.625–0.75 in</td><td className="py-2">6 mm</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">Large-Format Banners</td><td className="py-2 pr-3">12–25 mm</td><td className="py-2 pr-3">0.5–1.0 in</td><td className="py-2">25–50 mm</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">Business Cards &amp; Flyers</td><td className="py-2 pr-3 tabular-nums">3 mm</td><td className="py-2 pr-3 tabular-nums">0.125 in (1/8″)</td><td className="py-2 tabular-nums">3–5 mm</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">Brochures &amp; Books</td><td className="py-2 pr-3 tabular-nums">3 mm</td><td className="py-2 pr-3 tabular-nums">0.125 in (1/8″)</td><td className="py-2 tabular-nums">5–6 mm</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">Folding Cartons (SBS/FBB)</td><td className="py-2 pr-3 tabular-nums">3 mm</td><td className="py-2 pr-3 tabular-nums">0.125 in</td><td className="py-2 tabular-nums">4–5 mm</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">Corrugated Mailer Boxes</td><td className="py-2 pr-3 tabular-nums">6 mm</td><td className="py-2 pr-3 tabular-nums">0.25 in (1/4″)</td><td className="py-2 tabular-nums">6–10 mm</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">Roll Labels (Flexo/Digital)</td><td className="py-2 pr-3 tabular-nums">1.5 mm</td><td className="py-2 pr-3 tabular-nums">0.0625 in (1/16″)</td><td className="py-2 tabular-nums">2 mm</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">Rigid Box Paper Wrap</td><td className="py-2 pr-3 tabular-nums">15–20 mm</td><td className="py-2 pr-3 tabular-nums">0.625–0.75 in</td><td className="py-2 tabular-nums">6 mm</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">Large-Format Banners</td><td className="py-2 pr-3 tabular-nums">12–25 mm</td><td className="py-2 pr-3 tabular-nums">0.5–1.0 in</td><td className="py-2 tabular-nums">25–50 mm</td></tr>
               </tbody>
             </table>
           </div>
@@ -1121,109 +1148,86 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10 text-gray-200">
-                <tr><td className="py-2 pr-3 font-medium">US Business Card</td><td className="py-2 pr-3">3.5 × 2.0 in</td><td className="py-2 pr-3">3.75 × 2.25 in</td><td className="py-2 text-[#22D3EE] font-mono">1125 × 675 px</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">EU Business Card</td><td className="py-2 pr-3">85 × 55 mm</td><td className="py-2 pr-3">91 × 61 mm</td><td className="py-2 text-[#22D3EE] font-mono">1075 × 720 px</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">US Letter</td><td className="py-2 pr-3">8.5 × 11.0 in</td><td className="py-2 pr-3">8.75 × 11.25 in</td><td className="py-2 text-[#22D3EE] font-mono">2625 × 3375 px</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">US Tabloid</td><td className="py-2 pr-3">11.0 × 17.0 in</td><td className="py-2 pr-3">11.25 × 17.25 in</td><td className="py-2 text-[#22D3EE] font-mono">3375 × 5175 px</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">ISO A5</td><td className="py-2 pr-3">148 × 210 mm</td><td className="py-2 pr-3">154 × 216 mm</td><td className="py-2 text-[#22D3EE] font-mono">1819 × 2551 px</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">ISO A4</td><td className="py-2 pr-3">210 × 297 mm</td><td className="py-2 pr-3">216 × 303 mm</td><td className="py-2 text-[#22D3EE] font-mono">2551 × 3579 px</td></tr>
-                <tr><td className="py-2 pr-3 font-medium">ISO A3</td><td className="py-2 pr-3">297 × 420 mm</td><td className="py-2 pr-3">303 × 426 mm</td><td className="py-2 text-[#22D3EE] font-mono">3579 × 5031 px</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">US Business Card</td><td className="py-2 pr-3 tabular-nums">3.5 × 2.0 in</td><td className="py-2 pr-3 tabular-nums">3.75 × 2.25 in</td><td className="py-2 text-[#22D3EE] font-mono tabular-nums">1125 × 675 px</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">EU Business Card</td><td className="py-2 pr-3 tabular-nums">85 × 55 mm</td><td className="py-2 pr-3 tabular-nums">91 × 61 mm</td><td className="py-2 text-[#22D3EE] font-mono tabular-nums">1075 × 720 px</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">US Letter</td><td className="py-2 pr-3 tabular-nums">8.5 × 11.0 in</td><td className="py-2 pr-3 tabular-nums">8.75 × 11.25 in</td><td className="py-2 text-[#22D3EE] font-mono tabular-nums">2625 × 3375 px</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">US Tabloid</td><td className="py-2 pr-3 tabular-nums">11.0 × 17.0 in</td><td className="py-2 pr-3 tabular-nums">11.25 × 17.25 in</td><td className="py-2 text-[#22D3EE] font-mono tabular-nums">3375 × 5175 px</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">ISO A5</td><td className="py-2 pr-3 tabular-nums">148 × 210 mm</td><td className="py-2 pr-3 tabular-nums">154 × 216 mm</td><td className="py-2 text-[#22D3EE] font-mono tabular-nums">1819 × 2551 px</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">ISO A4</td><td className="py-2 pr-3 tabular-nums">210 × 297 mm</td><td className="py-2 pr-3 tabular-nums">216 × 303 mm</td><td className="py-2 text-[#22D3EE] font-mono tabular-nums">2551 × 3579 px</td></tr>
+                <tr><td className="py-2 pr-3 font-medium tabular-nums">ISO A3</td><td className="py-2 pr-3 tabular-nums">297 × 420 mm</td><td className="py-2 pr-3 tabular-nums">303 × 426 mm</td><td className="py-2 text-[#22D3EE] font-mono tabular-nums">3579 × 5031 px</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        {/* 4-Step Workflow & 4 Mistakes */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div className="bg-[#0F1020] border border-white/10 rounded-2xl p-6">
-            <h2 className="text-lg font-bold text-white mb-3">4-Step Prepress Bleed Workflow</h2>
-            <ol className="list-decimal list-inside space-y-2.5 text-sm text-gray-300">
-              <li><strong className="text-white">Pick your native unit first:</strong> Use inches for US presses (0.125 in bleed) and millimeters for ISO/European presses (3 mm bleed) so pixel and point conversions stay exact.</li>
-              <li><strong className="text-white">Match bleed to substrate:</strong> Standard commercial paper needs 3 mm; corrugated flutes need 6 mm; roll labels need 1.5 mm; rigid box paper wraps need 15–20 mm turn-in.</li>
-              <li><strong className="text-white">Export the 1:1 SVG or PDF template:</strong> Open the layered SVG in Illustrator/Inkscape or inspect the PDF boxes directly in Acrobat/PitStop.</li>
-              <li><strong className="text-white">Verify before sending to press:</strong> Upload your final PDF to our browser-local PDF Prepress Box Inspector to confirm TrimBox and BleedBox match to 0.01 mm.</li>
-            </ol>
-          </div>
-
-          <div className="bg-[#0F1020] border border-white/10 rounded-2xl p-6">
-            <h2 className="text-lg font-bold text-white mb-3">4 Common Bleed Mistakes That Cause Press Rejections</h2>
-            <ul className="list-disc list-inside space-y-2.5 text-sm text-gray-300">
-              <li><strong className="text-white">Mixing 3 mm and 0.125 in:</strong> 0.125 in equals 3.175 mm — a 0.175 mm per-edge delta that triggers automated JDF/PDF/X preflight errors on strict online print portals.</li>
-              <li><strong className="text-white">Putting white borders inside bleed:</strong> Adding extra canvas margin without extending background ink still produces white slivers after guillotine trim variance (±0.5–1.0 mm).</li>
-              <li><strong className="text-white">Crop marks sitting inside the bleed zone:</strong> Always offset trim marks outside the bleed edge so marks never show up if the cutter shifts.</li>
-              <li><strong className="text-white">Thin borders near the trim line:</strong> Narrow decorative frames within 3 mm of trim look visibly uneven when guillotined; keep borders at least 5–6 mm inside trim.</li>
-            </ul>
-          </div>
-        </section>
-
-        {/* FAQs */}
-        <section className="bg-[#0F1020] border border-white/10 rounded-2xl p-6 mb-8">
-          <h2 className="text-lg font-bold text-white mb-4">Frequently Asked Questions</h2>
-          <div className="space-y-4 text-sm text-gray-300">
-            <div>
-              <h3 className="font-bold text-white mb-1">What is the difference between 3 mm bleed and 0.125 inch bleed?</h3>
-              <p>0.125 in equals 3.175 mm, making North American 1/8-inch bleed 0.175 mm wider per edge (0.35 mm wider overall) than European 3 mm ISO bleed. Always match the unit system your print vendor&apos;s preflight profile expects.</p>
-            </div>
-            <div>
-              <h3 className="font-bold text-white mb-1">Why is US Letter with 0.125 in bleed 2625×3375 px at 300 DPI?</h3>
-              <p>Because 8.5 + 0.25 = 8.75 in and 11.0 + 0.25 = 11.25 in. Multiplying natively by 300 DPI yields 2625 × 3375 px with zero fractional rounding error.</p>
-            </div>
-            <div>
-              <h3 className="font-bold text-white mb-1">Does this tool upload my specs or files to any server?</h3>
-              <p>No. All dimension math, SVG template generation, and pure-JS PDF box creation run 100% locally in your browser with zero server uploads.</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Related Guide & Related Tools */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Link
-            href="/blog/print-bleed-trim-safe-zone-guide"
-            className="bg-[#6C3AFF]/15 border border-[#6C3AFF]/40 hover:border-[#6C3AFF] rounded-2xl p-5 transition block"
-          >
-            <div className="text-xs font-bold uppercase tracking-wider text-[#C4B5FD] mb-1">Related Prepress Guide</div>
-            <div className="text-base font-bold text-white mb-1">Print Bleed, Trim &amp; Safe Zone Engineering Guide →</div>
-            <p className="text-xs text-gray-300">Deep dive into 3 mm vs 0.125 in preflight tolerances, corrugated vs folding carton bleed, and PDF/X-4 export settings.</p>
-          </Link>
-
-          <div className="bg-[#0F1020] border border-white/10 rounded-2xl p-5">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#22D3EE] mb-2">Related Print &amp; Packaging Tools</div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/tools/pdf-prepress-box-inspector" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200">PDF Prepress Box Inspector</Link>
-              <Link href="/tools/print-sheet-imposition-calculator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200">Sheet Imposition Calculator</Link>
-              <Link href="/tools/packaging-dieline-generator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200">Packaging Dieline Generator</Link>
-              <Link href="/tools/scale-calculator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200">Scale Calculator</Link>
-            </div>
-          </div>
-        </section>
-
-          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8">
-            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
-              <h3 className="text-sm font-bold text-white mb-1">Pick a Preset or Trim Size</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Select EU/US Business Card, A4, US Letter, Packaging Carton, or enter custom trim dimensions in mm or inches.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
-              <h3 className="text-sm font-bold text-white mb-1">Choose Bleed & Safe Margin</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Use 3 mm (ISO), 1/8 in (US), 5 mm (packaging), or switch to 4-Edge Asymmetric bleed for book spines.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
-              <h3 className="text-sm font-bold text-white mb-1">Set Output DPI & Check Guides</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Pick 300 DPI (commercial) or 150 DPI (large format) to read exact pixel dimensions, CMYK MB payload, and Photoshop guide offsets.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
-              <h3 className="text-sm font-bold text-white mb-1">Export Layered SVG or 1:1 PDF</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Download a 1:1 layered SVG or PDF with explicit MediaBox, BleedBox, TrimBox, and offset crop marks.</p>
-            </div>
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-lg font-bold text-white mb-4">4 Common Bleed Mistakes That Cause Press Rejections</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">01</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Mixing 3 mm and 0.125 in</strong>
+                  0.125 in equals 3.175 mm — a 0.175 mm per-edge delta that triggers automated JDF/PDF/X preflight errors on strict online print portals.
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">02</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Putting white borders inside bleed</strong>
+                  Adding extra canvas margin without extending background ink still produces white slivers after guillotine trim variance (±0.5–1.0 mm).
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">03</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Crop marks sitting inside the bleed zone</strong>
+                  Always offset trim marks outside the bleed edge so marks never show up if the cutter shifts.
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">04</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Thin borders near the trim line</strong>
+                  Narrow decorative frames within 3 mm of trim look visibly uneven when guillotined; keep borders at least 5–6 mm inside trim.
+                </div>
+              </div>
             </div>
           </section>
 
-          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8 overflow-x-auto">
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-lg font-bold text-white mb-4">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+            <details open className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>What is the difference between 3 mm bleed and 0.125 inch bleed?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>0.125 in equals 3.175 mm, making North American 1/8-inch bleed 0.175 mm wider per edge (0.35 mm wider overall) than European 3 mm ISO bleed. Always match the unit system your print vendor&apos;s preflight profile expects.</p>
+              </div>
+            </details>
+            <details className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>Why is US Letter with 0.125 in bleed 2625×3375 px at 300 DPI?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>Because 8.5 + 0.25 = 8.75 in and 11.0 + 0.25 = 11.25 in. Multiplying natively by 300 DPI yields 2625 × 3375 px with zero fractional rounding error.</p>
+              </div>
+            </details>
+            <details className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>Does this tool upload my specs or files to any server?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>No. All dimension math, SVG template generation, and pure-JS PDF box creation run 100% locally in your browser with zero server uploads.</p>
+              </div>
+            </details>
+            </div>
+          </section>
+
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8 overflow-x-auto">
             <h2 className="text-lg font-bold text-white mb-3">PursTech Print Bleed Calculator vs. Competitors</h2>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
@@ -1235,14 +1239,38 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Price & Account</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">100% Free, No Login</td><td className="py-2.5 pr-3 text-gray-300">Free (web calculator only)</td><td className="py-2.5 pr-3 text-gray-300">Paid Pro / $20+/mo CC</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">4-Edge Asymmetric Spine Bleed</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (independent T/R/B/L)</td><td className="py-2.5 pr-3 text-gray-300">Uniform bleed only</td><td className="py-2.5 pr-3 text-gray-300">Manual guide math</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">1:1 Vector SVG & Box PDF Export</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (explicit TrimBox/BleedBox)</td><td className="py-2.5 pr-3 text-gray-300">No file export</td><td className="py-2.5 pr-3 text-gray-300">Photoshop lacks PDF TrimBox</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">300 DPI Pixels + CMYK MB Payload</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Live MP, MB & Guide px offsets</td><td className="py-2.5 pr-3 text-gray-300">Basic pixel readout</td><td className="py-2.5 pr-3 text-gray-300">Manual calculation</td></tr>
-                <tr><td className="py-2.5 pr-3 font-medium text-white">Client-Side Privacy</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">100% Local Browser</td><td className="py-2.5 pr-3 text-gray-300">Browser</td><td className="py-2.5 pr-3 text-gray-300">Cloud upload (Canva)</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Price & Account</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">100% Free, No Login</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Free (web calculator only)</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Paid Pro / $20+/mo CC</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">4-Edge Asymmetric Spine Bleed</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">Yes (independent T/R/B/L)</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Uniform bleed only</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Manual guide math</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">1:1 Vector SVG & Box PDF Export</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">Yes (explicit TrimBox/BleedBox)</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">No file export</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Photoshop lacks PDF TrimBox</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">300 DPI Pixels + CMYK MB Payload</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">Live MP, MB & Guide px offsets</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Basic pixel readout</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Manual calculation</td></tr>
+                <tr><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Client-Side Privacy</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">100% Local Browser</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Browser</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Cloud upload (Canva)</td></tr>
               </tbody>
             </table>
           </section>
+
+        {/* Related Guide & Related Tools */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Link
+            href="/blog/print-bleed-trim-safe-zone-guide"
+            className="bg-[#6C3AFF]/15 border border-[#6C3AFF]/40 hover:border-[#6C3AFF] rounded-2xl p-5 transition block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
+          >
+            <div className="text-xs font-bold uppercase tracking-wider text-[#C4B5FD] mb-1">Related Prepress Guide</div>
+            <div className="text-base font-bold text-white mb-1">Print Bleed, Trim &amp; Safe Zone Engineering Guide →</div>
+            <p className="text-xs text-gray-300">Deep dive into 3 mm vs 0.125 in preflight tolerances, corrugated vs folding carton bleed, and PDF/X-4 export settings.</p>
+          </Link>
+
+          <div className="bg-[#0F1020] border border-white/10 rounded-2xl p-5">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#22D3EE] mb-2">Related Print &amp; Packaging Tools</div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/tools/pdf-prepress-box-inspector" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">PDF Prepress Box Inspector</Link>
+              <Link href="/tools/print-sheet-imposition-calculator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Sheet Imposition Calculator</Link>
+              <Link href="/tools/packaging-dieline-generator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Packaging Dieline Generator</Link>
+              <Link href="/tools/scale-calculator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Scale Calculator</Link>
+            </div>
+          </div>
+        </section>
+
+
 
         <section className="mt-10 rounded-2xl bg-gradient-to-br from-[#6C3AFF]/15 to-[#00D4FF]/5 border border-[#6C3AFF]/30 p-5 md:p-6">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#00D4FF] mb-1.5">⚡ Quick Answer &amp; Key Takeaway</div>
@@ -1255,37 +1283,37 @@ export default function BleedCalculatorClient({ children }: { children?: React.R
           <div className="flex items-center gap-3">
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
             <div>
-              <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline">Mahad Ikram</Link></span>
+              <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Mahad Ikram</Link></span>
               <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)</span>
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
-            <Link href="/about" className="hover:text-white transition-colors">Editorial Standards</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Editorial Standards</Link>
             <span>·</span>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Architecture</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Privacy Architecture</Link>
           </div>
         </div>
       </div>
     </main>
-      <footer className="border-t border-white/5 mt-20 py-10 pb-20 sm:pb-12 text-center bg-[#0A0A14] w-full min-w-0">
+      <footer className="border-t border-white/5 mt-20 py-10 pb-24 sm:pb-14 text-center bg-[#0A0A14] w-full min-w-0">
         <div className="max-w-7xl mx-auto px-4">
-          <Link href="/" className="text-xl font-black tracking-tight text-white">
+          <Link href="/" className="text-xl font-black tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
             84+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
-            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
-            <Link href="/blog" className="hover:text-white transition-colors">Blog &amp; Guides</Link>
-            <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-            <Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link>
+            <Link href="/tools" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Blog &amp; Guides</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">About Us</Link>
+            <Link href="/contact" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Contact</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Terms of Service</Link>
+            <Link href="/disclaimer" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Disclaimer</Link>
           </div>
           <p className="text-gray-600 text-xs mt-4">
-            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-500 hover:text-gray-300">Mahad Ikram</Link>. All rights reserved.
+            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-500 hover:text-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Mahad Ikram</Link>. All rights reserved.
           </p>
         </div>
       </footer>

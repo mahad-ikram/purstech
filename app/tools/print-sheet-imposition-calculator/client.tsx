@@ -352,14 +352,14 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
       {/* Navbar */}
       <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
             Purs<span className="text-[#A78BFA]">Tech</span>
           </Link>
           <div className="flex items-center gap-4 sm:gap-6 text-sm">
-            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">All Tools</Link>
-            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
-            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">Blog</Link>
-            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">All Tools</Link>
+            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print &amp; Packaging</Link>
+            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Blog</Link>
+            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
               84+ Free Tools ⚡
             </Link>
           </div>
@@ -368,11 +368,11 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full min-w-0">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-4 flex items-center gap-2">
-          <Link href="/" className="hover:text-white">Home</Link>
+          <Link href="/" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Home</Link>
           <span>/</span>
-          <Link href="/tools" className="hover:text-white">Tools</Link>
+          <Link href="/tools" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Tools</Link>
           <span>/</span>
-          <Link href="/categories/print" className="hover:text-white">Print &amp; Packaging</Link>
+          <Link href="/categories/print" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print &amp; Packaging</Link>
           <span>/</span>
           <span className="text-gray-200">Print Sheet Imposition Calculator</span>
         </nav>
@@ -405,7 +405,7 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
             <div>
               <label className="block text-xs text-gray-300 font-semibold mb-1.5">Quick Finished Piece Preset</label>
               <select
-                className="w-full bg-[#0A0A14] border border-white/15 rounded-lg px-3 py-2 text-sm text-white"
+                className="w-full bg-[#0A0A14] border border-white/15 rounded-lg px-3 py-2 text-sm text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
                 onChange={(e) => {
                   const p = ITEM_PRESETS[Number(e.target.value)];
                   if (p) { setTrimW(p.w); setTrimH(p.h); }
@@ -700,14 +700,14 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
                 <button
                   type="button"
                   onClick={handleDownloadSvg}
-                  className="px-4 py-2 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2BE0] text-xs font-bold text-white transition-colors"
+                  className="px-4 py-2 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2BE0] text-xs font-bold text-white transition-colors cursor-pointer duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
                 >
                   Download 1:1 SVG
                 </button>
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors cursor-pointer duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
                 >
                   Download Press PDF
                 </button>
@@ -739,13 +739,13 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
                   onClick={() => setSelectedSheetId(row.sheet.id)}
                   className={`border-b border-white/5 cursor-pointer transition-colors ${row.sheet.id === active.sheet.id ? "bg-[#6C3AFF]/20" : "hover:bg-white/5"}`}
                 >
-                  <td className="py-2.5 pr-3 font-semibold text-white">{row.sheet.label}</td>
-                  <td className="py-2.5 pr-3 text-gray-400">{row.sheet.region}</td>
-                  <td className="py-2.5 pr-3 text-gray-300">{row.upright.count} up</td>
-                  <td className="py-2.5 pr-3 text-gray-300">{row.rotated.count} up</td>
-                  <td className="py-2.5 pr-3 font-bold text-[#22D3EE]">{row.best.count} up</td>
-                  <td className="py-2.5 pr-3 text-gray-300">{row.wastePct.toFixed(1)}%</td>
-                  <td className="py-2.5 font-semibold text-emerald-400">{row.sheetsNeeded.toLocaleString()}</td>
+                  <td className="py-2.5 pr-3 font-semibold text-white tabular-nums">{row.sheet.label}</td>
+                  <td className="py-2.5 pr-3 text-gray-400 tabular-nums">{row.sheet.region}</td>
+                  <td className="py-2.5 pr-3 text-gray-300 tabular-nums">{row.upright.count} up</td>
+                  <td className="py-2.5 pr-3 text-gray-300 tabular-nums">{row.rotated.count} up</td>
+                  <td className="py-2.5 pr-3 font-bold text-[#22D3EE] tabular-nums">{row.best.count} up</td>
+                  <td className="py-2.5 pr-3 text-gray-300 tabular-nums">{row.wastePct.toFixed(1)}%</td>
+                  <td className="py-2.5 font-semibold text-emerald-400 tabular-nums">{row.sheetsNeeded.toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -754,84 +754,25 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
 
         <AdSlot slot="1704266115" variant="display" className="my-10" />
 
-        {/* 6-Section Floor: Workflow, Mistakes, Reference Table, FAQs, Related Guides & Tools */}
-        <article className="space-y-10 text-sm text-gray-300">
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-[#131322] border border-white/10 rounded-2xl p-5">
-              <h2 className="text-lg font-bold text-white mb-3">4-Step Prepress Imposition Workflow</h2>
-              <ol className="list-decimal list-inside space-y-2 text-xs leading-relaxed">
-                <li><strong className="text-white">Enter exact trim dimensions:</strong> Select a preset or enter finished trim width and height in mm or inches.</li>
-                <li><strong className="text-white">Set press margins &amp; cut mode:</strong> Enter your press gripper edge (typically 10–15 mm on offset, 5 mm on digital) and choose Shared Cut Line vs. Individual Die-Cut.</li>
-                <li><strong className="text-white">Check grain direction lock:</strong> For folded brochures and cartons over 170 gsm, lock grain parallel to the primary fold to prevent fiber cracking.</li>
-                <li><strong className="text-white">Export 1:1 SVG or Press PDF:</strong> Download the exact-scale imposition sheet to verify crop-mark clearance before platemaking.</li>
-              </ol>
-            </div>
-            <div className="bg-[#131322] border border-white/10 rounded-2xl p-5">
-              <h2 className="text-lg font-bold text-white mb-3">4 Press-Rejection Mistakes This Prevents</h2>
-              <ul className="list-disc list-inside space-y-2 text-xs leading-relaxed">
-                <li><strong className="text-white">Forgetting the gripper bar:</strong> Offset presses need 10–15 mm of unprintable lead edge for mechanical sheet grippers.</li>
-                <li><strong className="text-white">Cross-grain folding:</strong> Rotating for 2 extra pieces per sheet can crack coated stock along the spine if fibers run perpendicular to the fold.</li>
-                <li><strong className="text-white">Double-counting bleed on shared cuts:</strong> On 50×50 mm stickers on SRA3, shared cut lines vs. 3 mm individual bleed can swing yield by over 30%.</li>
-                <li><strong className="text-white">Missing color bar clearance:</strong> Tail edges often require 8–12 mm for densitometer control strips.</li>
-              </ul>
-            </div>
-          </section>
-
-          <section className="bg-[#131322] border border-white/10 rounded-2xl p-5">
-            <h2 className="text-lg font-bold text-white mb-3">Frequently Asked Questions</h2>
-            <div className="space-y-4 text-xs">
-              <div>
-                <h3 className="font-bold text-white mb-1">When should I use Shared Cut Line vs. Individual Trim?</h3>
-                <p>Use <strong>Individual Trim</strong> whenever artwork has full-bleed color running to the edge or uses a custom steel-rule die (each item needs 2× bleed + gutter). Use <strong>Shared Cut Line</strong> only for white-margin jobs where one guillotine cut separates adjacent pieces.</p>
-              </div>
-              <div>
-                <h3 className="font-bold text-white mb-1">Why does SRA3 (320 × 450 mm) fit 2× A4 with bleed when A3 cannot?</h3>
-                <p>Standard A3 is exactly 297 × 420 mm—zero room left for 3 mm bleed, crop marks, or digital gripper margins. SRA3 adds 23 mm width and 30 mm height specifically to hold 2-up A4 with full bleed and trim marks.</p>
-              </div>
-              <div>
-                <h3 className="font-bold text-white mb-1">Are my dimensions or exported PDF layouts uploaded to a server?</h3>
-                <p>No. Every calculation, SVG wireframe, and PDF export executes 100% locally in your browser with zero server uploads.</p>
-              </div>
-            </div>
-          </section>
-
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link href="/blog/print-sheet-imposition-yield-guide" className="bg-[#131322] border border-white/10 hover:border-[#22D3EE]/50 rounded-2xl p-5 transition-colors">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3EE]">Related Guide</span>
-              <h3 className="text-sm font-bold text-white mt-1">Print Sheet Imposition &amp; Yield Guide: B1, B2, SRA3 &amp; Grain Direction</h3>
-              <p className="text-xs text-gray-400 mt-1">Step-by-step offset &amp; digital imposition formulas, gripper rules, and paper-waste reduction tactics.</p>
-            </Link>
-            <div className="bg-[#131322] border border-white/10 rounded-2xl p-5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD]">Related Print &amp; Prepress Tools</span>
-              <div className="flex flex-wrap gap-2 mt-2 text-xs">
-                <Link href="/tools/bleed-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Print Bleed Calculator</Link>
-                <Link href="/tools/pdf-prepress-box-inspector" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">PDF Prepress Box Inspector</Link>
-                <Link href="/tools/scale-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Scale Calculator</Link>
-                <Link href="/tools/packaging-dieline-generator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Packaging Dieline Studio</Link>
-              </div>
-            </div>
-          </section>
-        </article>
-
-          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8">
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
             <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
               <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
               <h3 className="text-sm font-bold text-white mb-1">Enter Finished Trim & Units</h3>
               <p className="text-xs text-gray-400 leading-relaxed">Type your trimmed piece width and height in mm or inches, or load a preset (A4, A5, EU/US Business Card).</p>
             </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
               <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
               <h3 className="text-sm font-bold text-white mb-1">Set Bleed, Gutter & Cut Mode</h3>
               <p className="text-xs text-gray-400 leading-relaxed">Choose Double-Cut (2× bleed) for full-bleed color jobs or Shared Cut Line for white-border sheets.</p>
             </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
               <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
               <h3 className="text-sm font-bold text-white mb-1">Configure Gripper & Grain Lock</h3>
               <p className="text-xs text-gray-400 leading-relaxed">Set asymmetric offset gripper vs. tail margins (e.g., 12 mm / 6 mm) and lock paper grain parallel to folds.</p>
             </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
               <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
               <h3 className="text-sm font-bold text-white mb-1">Compare & Export 1:1 Layout</h3>
               <p className="text-xs text-gray-400 leading-relaxed">Compare B1, B2, SRA3, SRA2, and US 12×18/13×19 yields side by side, then download 1:1 Vector SVG or Print PDF.</p>
@@ -839,7 +780,77 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
             </div>
           </section>
 
-          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8 overflow-x-auto">
+
+        {/* 6-Section Floor: Workflow, Mistakes, Reference Table, FAQs, Related Guides & Tools */}
+        <article className="space-y-10 text-sm text-gray-300">
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-lg font-bold text-white mb-4">4 Press-Rejection Mistakes This Prevents</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">01</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Forgetting the gripper bar</strong>
+                  Offset presses need 10–15 mm of unprintable lead edge for mechanical sheet grippers.
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">02</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Cross-grain folding</strong>
+                  Rotating for 2 extra pieces per sheet can crack coated stock along the spine if fibers run perpendicular to the fold.
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">03</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Double-counting bleed on shared cuts</strong>
+                  On 50×50 mm stickers on SRA3, shared cut lines vs. 3 mm individual bleed can swing yield by over 30%.
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">04</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Missing color bar clearance</strong>
+                  Tail edges often require 8–12 mm for densitometer control strips.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-lg font-bold text-white mb-4">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+            <details open className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>When should I use Shared Cut Line vs. Individual Trim?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>Use <strong>Individual Trim</strong> whenever artwork has full-bleed color running to the edge or uses a custom steel-rule die (each item needs 2× bleed + gutter). Use <strong>Shared Cut Line</strong> only for white-margin jobs where one guillotine cut separates adjacent pieces.</p>
+              </div>
+            </details>
+            <details className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>Why does SRA3 (320 × 450 mm) fit 2× A4 with bleed when A3 cannot?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>Standard A3 is exactly 297 × 420 mm—zero room left for 3 mm bleed, crop marks, or digital gripper margins. SRA3 adds 23 mm width and 30 mm height specifically to hold 2-up A4 with full bleed and trim marks.</p>
+              </div>
+            </details>
+            <details className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>Are my dimensions or exported PDF layouts uploaded to a server?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>No. Every calculation, SVG wireframe, and PDF export executes 100% locally in your browser with zero server uploads.</p>
+              </div>
+            </details>
+            </div>
+          </section>
+
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8 overflow-x-auto">
             <h2 className="text-lg font-bold text-white mb-3">PursTech Sheet Imposition Calculator vs. Competitors</h2>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
@@ -851,14 +862,34 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Price & Login</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">100% Free, No Login</td><td className="py-2.5 pr-3 text-gray-300">Free (upsells shop SaaS)</td><td className="py-2.5 pr-3 text-gray-300">$400–$800+ desktop license</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Asymmetric Gripper vs. Tail</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (exact leading-edge bite)</td><td className="py-2.5 pr-3 text-gray-300">Symmetric outer margin only</td><td className="py-2.5 pr-3 text-gray-300">Yes (complex setup)</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Paper Grain Direction Lock</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (Long/Short grain guard)</td><td className="py-2.5 pr-3 text-gray-300">Manual check only</td><td className="py-2.5 pr-3 text-gray-300">Yes</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Multi-Sheet Yield Matrix</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">7 ISO/US sheets simultaneously</td><td className="py-2.5 pr-3 text-gray-300">1 sheet at a time</td><td className="py-2.5 pr-3 text-gray-300">1 sheet per template</td></tr>
-                <tr><td className="py-2.5 pr-3 font-medium text-white">1:1 Vector SVG & Print PDF</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">1-click browser-local export</td><td className="py-2.5 pr-3 text-gray-300">Diagram preview only</td><td className="py-2.5 pr-3 text-gray-300">PDF output inside Acrobat</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Price & Login</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">100% Free, No Login</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Free (upsells shop SaaS)</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">$400–$800+ desktop license</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Asymmetric Gripper vs. Tail</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">Yes (exact leading-edge bite)</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Symmetric outer margin only</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Yes (complex setup)</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Paper Grain Direction Lock</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">Yes (Long/Short grain guard)</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Manual check only</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Yes</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Multi-Sheet Yield Matrix</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">7 ISO/US sheets simultaneously</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">1 sheet at a time</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">1 sheet per template</td></tr>
+                <tr><td className="py-2.5 pr-3 font-medium text-white tabular-nums">1:1 Vector SVG & Print PDF</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">1-click browser-local export</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Diagram preview only</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">PDF output inside Acrobat</td></tr>
               </tbody>
             </table>
           </section>
+
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Link href="/blog/print-sheet-imposition-yield-guide" className="bg-[#131322] border border-white/10 hover:border-[#22D3EE]/50 rounded-2xl p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3EE]">Related Guide</span>
+              <h3 className="text-sm font-bold text-white mt-1">Print Sheet Imposition &amp; Yield Guide: B1, B2, SRA3 &amp; Grain Direction</h3>
+              <p className="text-xs text-gray-400 mt-1">Step-by-step offset &amp; digital imposition formulas, gripper rules, and paper-waste reduction tactics.</p>
+            </Link>
+            <div className="bg-[#131322] border border-white/10 rounded-2xl p-5">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD]">Related Print &amp; Prepress Tools</span>
+              <div className="flex flex-wrap gap-2 mt-2 text-xs">
+                <Link href="/tools/bleed-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print Bleed Calculator</Link>
+                <Link href="/tools/pdf-prepress-box-inspector" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">PDF Prepress Box Inspector</Link>
+                <Link href="/tools/scale-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Scale Calculator</Link>
+                <Link href="/tools/packaging-dieline-generator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Packaging Dieline Studio</Link>
+              </div>
+            </div>
+          </section>
+        </article>
+
+
 
         <section className="mt-10 rounded-2xl bg-gradient-to-br from-[#6C3AFF]/15 to-[#00D4FF]/5 border border-[#6C3AFF]/30 p-5 md:p-6">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#00D4FF] mb-1.5">⚡ Quick Answer &amp; Key Takeaway</div>
@@ -871,36 +902,36 @@ export default function PrintSheetImpositionClient({ children }: { children?: Re
           <div className="flex items-center gap-3">
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
             <div>
-              <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline">Mahad Ikram</Link></span>
+              <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Mahad Ikram</Link></span>
               <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)</span>
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
-            <Link href="/about" className="hover:text-white transition-colors">Editorial Standards</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Editorial Standards</Link>
             <span>·</span>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Architecture</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Privacy Architecture</Link>
           </div>
         </div>
       </main>
-      <footer className="border-t border-white/5 mt-20 py-10 pb-20 sm:pb-12 text-center bg-[#0A0A14] w-full min-w-0">
+      <footer className="border-t border-white/5 mt-20 py-10 pb-24 sm:pb-14 text-center bg-[#0A0A14] w-full min-w-0">
         <div className="max-w-7xl mx-auto px-4">
-          <Link href="/" className="text-xl font-black tracking-tight text-white">
+          <Link href="/" className="text-xl font-black tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
             84+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
-            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
-            <Link href="/blog" className="hover:text-white transition-colors">Blog &amp; Guides</Link>
-            <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-            <Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link>
+            <Link href="/tools" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Blog &amp; Guides</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">About Us</Link>
+            <Link href="/contact" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Contact</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Terms of Service</Link>
+            <Link href="/disclaimer" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Disclaimer</Link>
           </div>
           <p className="text-gray-600 text-xs mt-4">
-            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-500 hover:text-gray-300">Mahad Ikram</Link>. All rights reserved.
+            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-500 hover:text-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Mahad Ikram</Link>. All rights reserved.
           </p>
         </div>
       </footer>

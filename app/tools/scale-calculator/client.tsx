@@ -398,14 +398,14 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
       {/* Navbar */}
       <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
             Purs<span className="text-[#A78BFA]">Tech</span>
           </Link>
           <div className="flex items-center gap-4 sm:gap-6 text-sm">
-            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">All Tools</Link>
-            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
-            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">Blog</Link>
-            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">All Tools</Link>
+            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print &amp; Packaging</Link>
+            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Blog</Link>
+            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
               84+ Free Tools ⚡
             </Link>
           </div>
@@ -413,13 +413,13 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
       </nav>
 
     <main className="py-8 px-4 sm:px-6 lg:px-8 flex-1 w-full min-w-0">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-4 flex items-center gap-2">
-          <Link href="/" className="hover:text-white">Home</Link>
+          <Link href="/" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Home</Link>
           <span>/</span>
-          <Link href="/tools" className="hover:text-white">Tools</Link>
+          <Link href="/tools" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Tools</Link>
           <span>/</span>
-          <Link href="/categories/print" className="hover:text-white">Print &amp; Packaging</Link>
+          <Link href="/categories/print" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print &amp; Packaging</Link>
           <span>/</span>
           <span className="text-gray-200">Architectural &amp; Print Scale Calculator</span>
         </nav>
@@ -585,7 +585,7 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
                   </label>
                 </div>
 
-                <div className="bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-gray-300 font-mono break-words">
+                <div className="bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-gray-300 font-mono tabular-nums break-words">
                   {conv.formula}
                 </div>
               </div>
@@ -786,7 +786,7 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
                 disabled={scaleBar.isClamped}
                 title={scaleBar.isClamped ? "Adjust Total Real Length so printed bar is 5–1000 mm for exact 1:1 SVG export" : "Download exact 1:1 vector SVG scale bar"}
                 onClick={handleDownloadScaleBarSvg}
-                className="flex items-center gap-2 bg-[#6C3AFF] hover:bg-[#5B2AEF] disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold text-xs px-4 py-2.5 rounded-xl transition"
+                className="flex items-center gap-2 bg-[#6C3AFF] hover:bg-[#5B2AEF] disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold text-xs px-4 py-2.5 rounded-xl transition cursor-pointer transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
               >
                 <Download className="w-4 h-4" />
                 {scaleBar.isClamped ? "Adjust Length for 1:1 SVG" : "Download 1:1 Vector SVG"}
@@ -870,6 +870,33 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
 
         <AdSlot slot="1704266115" variant="display" className="my-10" />
 
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Choose Your Scale Mode Tab</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Switch between Drawing ↔ Real conversion, Scale-to-Scale Print %, Scale Factor Finder, or 1:1 Graphic Scale Bar SVG.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Select Metric, Architect, or Engineer</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Pick ISO 5455 metric (1:50, 1:100), US Architect (1/4"=1'-0"), US Civil Engineer (1"=20'), or a custom 1:N ratio.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Enter Measured or Target Value</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Type lengths in mm, cm, m, decimal inches, or feet-inches to get instant linear, area (N²), and volume (N³) outputs.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Export 1:1 Vector Graphic Scale Bar</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Download an exact millimeter-true SVG graphic scale bar to drop into CAD, Illustrator, or Revit title blocks.</p>
+            </div>
+            </div>
+          </section>
+
+
         {/* 3 Standard Scale Reference Tables */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div className="bg-[#0F1020] border border-white/10 rounded-2xl p-5 overflow-x-auto">
@@ -883,13 +910,13 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10 text-gray-200">
-                <tr><td className="py-1.5 pr-2 font-mono">1:10</td><td className="py-1.5 pr-2">0.10 m</td><td className="py-1.5">Millwork &amp; details</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1:20</td><td className="py-1.5 pr-2">0.20 m</td><td className="py-1.5">Room layouts</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1:50</td><td className="py-1.5 pr-2">0.50 m</td><td className="py-1.5">Floor plans</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1:75</td><td className="py-1.5 pr-2">0.75 m</td><td className="py-1.5">A3/A2 plans</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1:100</td><td className="py-1.5 pr-2">1.00 m</td><td className="py-1.5">Elevations</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1:200</td><td className="py-1.5 pr-2">2.00 m</td><td className="py-1.5">Site plans</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1:500</td><td className="py-1.5 pr-2">5.00 m</td><td className="py-1.5">Master plans</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1:10</td><td className="py-1.5 pr-2 tabular-nums">0.10 m</td><td className="py-1.5 tabular-nums">Millwork &amp; details</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1:20</td><td className="py-1.5 pr-2 tabular-nums">0.20 m</td><td className="py-1.5 tabular-nums">Room layouts</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1:50</td><td className="py-1.5 pr-2 tabular-nums">0.50 m</td><td className="py-1.5 tabular-nums">Floor plans</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1:75</td><td className="py-1.5 pr-2 tabular-nums">0.75 m</td><td className="py-1.5 tabular-nums">A3/A2 plans</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1:100</td><td className="py-1.5 pr-2 tabular-nums">1.00 m</td><td className="py-1.5 tabular-nums">Elevations</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1:200</td><td className="py-1.5 pr-2 tabular-nums">2.00 m</td><td className="py-1.5 tabular-nums">Site plans</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1:500</td><td className="py-1.5 pr-2 tabular-nums">5.00 m</td><td className="py-1.5 tabular-nums">Master plans</td></tr>
               </tbody>
             </table>
           </div>
@@ -905,12 +932,12 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10 text-gray-200">
-                <tr><td className="py-1.5 pr-2 font-mono">1&quot; = 1&apos;</td><td className="py-1.5 pr-2">1:12</td><td className="py-1.5">Wall sections</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1/2&quot; = 1&apos;</td><td className="py-1.5 pr-2">1:24</td><td className="py-1.5">Interior elevations</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1/4&quot; = 1&apos;</td><td className="py-1.5 pr-2">1:48</td><td className="py-1.5">Residential plans</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">3/16&quot; = 1&apos;</td><td className="py-1.5 pr-2">1:64</td><td className="py-1.5">Medium commercial</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1/8&quot; = 1&apos;</td><td className="py-1.5 pr-2">1:96</td><td className="py-1.5">Commercial plans</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1/16&quot; = 1&apos;</td><td className="py-1.5 pr-2">1:192</td><td className="py-1.5">Site layouts</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1&quot; = 1&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:12</td><td className="py-1.5 tabular-nums">Wall sections</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1/2&quot; = 1&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:24</td><td className="py-1.5 tabular-nums">Interior elevations</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1/4&quot; = 1&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:48</td><td className="py-1.5 tabular-nums">Residential plans</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">3/16&quot; = 1&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:64</td><td className="py-1.5 tabular-nums">Medium commercial</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1/8&quot; = 1&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:96</td><td className="py-1.5 tabular-nums">Commercial plans</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1/16&quot; = 1&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:192</td><td className="py-1.5 tabular-nums">Site layouts</td></tr>
               </tbody>
             </table>
           </div>
@@ -926,109 +953,86 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10 text-gray-200">
-                <tr><td className="py-1.5 pr-2 font-mono">1&quot; = 10&apos;</td><td className="py-1.5 pr-2">1:120</td><td className="py-1.5">Utility details</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1&quot; = 20&apos;</td><td className="py-1.5 pr-2">1:240</td><td className="py-1.5">Lot surveys</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1&quot; = 30&apos;</td><td className="py-1.5 pr-2">1:360</td><td className="py-1.5">Street plans</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1&quot; = 40&apos;</td><td className="py-1.5 pr-2">1:480</td><td className="py-1.5">Site grading</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1&quot; = 50&apos;</td><td className="py-1.5 pr-2">1:600</td><td className="py-1.5">Road surveys</td></tr>
-                <tr><td className="py-1.5 pr-2 font-mono">1&quot; = 100&apos;</td><td className="py-1.5 pr-2">1:1200</td><td className="py-1.5">Parcel maps</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1&quot; = 10&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:120</td><td className="py-1.5 tabular-nums">Utility details</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1&quot; = 20&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:240</td><td className="py-1.5 tabular-nums">Lot surveys</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1&quot; = 30&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:360</td><td className="py-1.5 tabular-nums">Street plans</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1&quot; = 40&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:480</td><td className="py-1.5 tabular-nums">Site grading</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1&quot; = 50&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:600</td><td className="py-1.5 tabular-nums">Road surveys</td></tr>
+                <tr><td className="py-1.5 pr-2 font-mono tabular-nums">1&quot; = 100&apos;</td><td className="py-1.5 pr-2 tabular-nums">1:1200</td><td className="py-1.5 tabular-nums">Parcel maps</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        {/* 4-Step Workflow & 4 Common Scale Mistakes */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div className="bg-[#0F1020] border border-white/10 rounded-2xl p-6">
-            <h2 className="text-lg font-bold text-white mb-3">4-Step Print &amp; CAD Scale Workflow</h2>
-            <ol className="list-decimal list-inside space-y-2.5 text-sm text-gray-300">
-              <li><strong className="text-white">Select your standard scale preset:</strong> Pick an ISO 5455 metric, US Architect imperial, or Civil Engineer ratio, or type any custom A:B ratio.</li>
-              <li><strong className="text-white">Enter measurements natively:</strong> Type decimals (<code className="text-[#22D3EE]">12.5 m</code>) or architectural feet-and-inches (<code className="text-[#22D3EE]">12&apos;-6 1/2&quot;</code>) without manual unit conversion.</li>
-              <li><strong className="text-white">Check Print % before re-plotting:</strong> Use Tab 2 to compute exact copier/plotter enlargement or reduction percentages between scales.</li>
-              <li><strong className="text-white">Attach a vector Graphic Scale Bar:</strong> Export the 1:1 SVG bar in Tab 4 and place it on your title block so measurements survive half-size printing.</li>
-            </ol>
-          </div>
-
-          <div className="bg-[#0F1020] border border-white/10 rounded-2xl p-6">
-            <h2 className="text-lg font-bold text-white mb-3">4 Costly Scale Mistakes to Avoid</h2>
-            <ul className="list-disc list-inside space-y-2.5 text-sm text-gray-300">
-              <li><strong className="text-white">Printing with &quot;Fit to Page&quot; enabled:</strong> Printer drivers shrink sheets by 3%–6% to add hardware margins, silently invalidating every ruler measurement. Always print at 100% Actual Size.</li>
-              <li><strong className="text-white">Treating 1/4&quot;=1&apos; (1:48) as 1:50:</strong> They differ by 4.17% — enough to miscalculate doors, framing clearances, and material takeoffs.</li>
-              <li><strong className="text-white">Scaling Area linearly instead of by k²:</strong> At 1:100, 1 cm² on paper represents 10,000 cm² (1 m²), not 100 cm².</li>
-              <li><strong className="text-white">Omitting a Graphic Scale Bar:</strong> Text labels like &quot;1:50 at A1&quot; become wrong the moment someone prints a half-size A3 check set; a graphic bar scales proportionally with the sheet.</li>
-            </ul>
-          </div>
-        </section>
-
-        {/* FAQs */}
-        <section className="bg-[#0F1020] border border-white/10 rounded-2xl p-6 mb-8">
-          <h2 className="text-lg font-bold text-white mb-4">Frequently Asked Questions</h2>
-          <div className="space-y-4 text-sm text-gray-300">
-            <div>
-              <h3 className="font-bold text-white mb-1">How do I convert a 1:100 drawing to 1:50 on a photocopier or plotter?</h3>
-              <p>Divide the original scale denominator by the target denominator and multiply by 100: (100 ÷ 50) × 100 = 200%. Enlarging a 1:100 plan by 200% produces an exact 1:50 print.</p>
-            </div>
-            <div>
-              <h3 className="font-bold text-white mb-1">What is 1/4&quot; = 1&apos;-0&quot; as a metric ratio?</h3>
-              <p>Because 1 foot equals 12 inches, 1/4 inch represents 12 inches, which is 1 : (12 ÷ 0.25) = 1:48. It is close to 1:50, but 4.17% larger.</p>
-            </div>
-            <div>
-              <h3 className="font-bold text-white mb-1">Why should I include a graphic scale bar on printed architectural sheets?</h3>
-              <p>A graphic scale bar enlarges or shrinks alongside the drawing if a contractor prints a half-size set (e.g., ARCH D to 11×17 or A1 to A3), keeping on-site verification accurate.</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Related Guide & Related Tools */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Link
-            href="/blog/architectural-print-scale-conversion-guide"
-            className="bg-[#6C3AFF]/15 border border-[#6C3AFF]/40 hover:border-[#6C3AFF] rounded-2xl p-5 transition block"
-          >
-            <div className="text-xs font-bold uppercase tracking-wider text-[#C4B5FD] mb-1">Related Technical Guide</div>
-            <div className="text-base font-bold text-white mb-1">Architectural &amp; Print Scale Conversion Guide →</div>
-            <p className="text-xs text-gray-300">Complete breakdown of ISO 5455 vs US Architect scales, A-series 70.71% / 141.42% print ratios, and why Fit-to-Page breaks blueprints.</p>
-          </Link>
-
-          <div className="bg-[#0F1020] border border-white/10 rounded-2xl p-5">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#22D3EE] mb-2">Related Print &amp; Packaging Tools</div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/tools/bleed-calculator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200">Print Bleed Calculator</Link>
-              <Link href="/tools/print-sheet-imposition-calculator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200">Sheet Imposition Calculator</Link>
-              <Link href="/tools/pdf-prepress-box-inspector" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200">PDF Prepress Box Inspector</Link>
-              <Link href="/tools/packaging-dieline-generator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200">Packaging Dieline Generator</Link>
-            </div>
-          </div>
-        </section>
-
-          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8">
-            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
-              <h3 className="text-sm font-bold text-white mb-1">Choose Your Scale Mode Tab</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Switch between Drawing ↔ Real conversion, Scale-to-Scale Print %, Scale Factor Finder, or 1:1 Graphic Scale Bar SVG.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
-              <h3 className="text-sm font-bold text-white mb-1">Select Metric, Architect, or Engineer</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Pick ISO 5455 metric (1:50, 1:100), US Architect (1/4"=1'-0"), US Civil Engineer (1"=20'), or a custom 1:N ratio.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
-              <h3 className="text-sm font-bold text-white mb-1">Enter Measured or Target Value</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Type lengths in mm, cm, m, decimal inches, or feet-inches to get instant linear, area (N²), and volume (N³) outputs.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
-              <h3 className="text-sm font-bold text-white mb-1">Export 1:1 Vector Graphic Scale Bar</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Download an exact millimeter-true SVG graphic scale bar to drop into CAD, Illustrator, or Revit title blocks.</p>
-            </div>
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-lg font-bold text-white mb-4">4 Costly Scale Mistakes to Avoid</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">01</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Printing with "Fit to Page" enabled</strong>
+                  Printer drivers shrink sheets by 3%–6% to add hardware margins, silently invalidating every ruler measurement. Always print at 100% Actual Size.
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">02</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Treating 1/4"=1' (1:48) as 1:50</strong>
+                  They differ by 4.17% — enough to miscalculate doors, framing clearances, and material takeoffs.
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">03</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Scaling Area linearly instead of by k²</strong>
+                  At 1:100, 1 cm² on paper represents 10,000 cm² (1 m²), not 100 cm².
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#0A0B14]/80 border border-white/10 hover:border-amber-400/35 transition-colors duration-200 p-4 flex items-start gap-3">
+                <span className="inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-300 font-mono text-xs font-bold tabular-nums">04</span>
+                <div className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <strong className="text-white block mb-1">Omitting a Graphic Scale Bar</strong>
+                  Text labels like "1:50 at A1" become wrong the moment someone prints a half-size A3 check set; a graphic bar scales proportionally with the sheet.
+                </div>
+              </div>
             </div>
           </section>
 
-          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8 overflow-x-auto">
-            <h2 className="text-lg font-bold text-white mb-3">PursTech Architectural & Print Scale Calculator vs. Competitors</h2>
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-lg font-bold text-white mb-4">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+            <details open className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>How do I convert a 1:100 drawing to 1:50 on a photocopier or plotter?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>Divide the original scale denominator by the target denominator and multiply by 100: (100 ÷ 50) × 100 = 200%. Enlarging a 1:100 plan by 200% produces an exact 1:50 print.</p>
+              </div>
+            </details>
+            <details className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>What is 1/4" = 1'-0" as a metric ratio?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>Because 1 foot equals 12 inches, 1/4 inch represents 12 inches, which is 1 : (12 ÷ 0.25) = 1:48. It is close to 1:50, but 4.17% larger.</p>
+              </div>
+            </details>
+            <details className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>Why should I include a graphic scale bar on printed architectural sheets?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>A graphic scale bar enlarges or shrinks alongside the drawing if a contractor prints a half-size set (e.g., ARCH D to 11×17 or A1 to A3), keeping on-site verification accurate.</p>
+              </div>
+            </details>
+            </div>
+          </section>
+
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8 overflow-x-auto">
+            <h2 className="text-lg font-bold text-white mb-3">PursTech Architectural &amp; Print Scale Calculator vs. Competitors</h2>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-white/15 text-gray-400">
@@ -1039,14 +1043,38 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Metric + US Architect + Engineer</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">All 3 systems + custom 1:N</td><td className="py-2.5 pr-3 text-gray-300">Partial / split across pages</td><td className="py-2.5 pr-3 text-gray-300">Fixed 6–11 etched scales only</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Scale-to-Scale Print % (A1→A3)</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes + ISO 70.71% / 141.42%</td><td className="py-2.5 pr-3 text-gray-300">Separate tool or missing</td><td className="py-2.5 pr-3 text-gray-300">Manual calculator needed</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">Unknown Scale Recovery (Fit-to-Page)</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Yes (mixed units → nearest std)</td><td className="py-2.5 pr-3 text-gray-300">Basic ratio division</td><td className="py-2.5 pr-3 text-gray-300">Cannot measure distorted prints</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2.5 pr-3 font-medium text-white">1:1 Vector SVG Graphic Scale Bar</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">1-click physical-mm SVG export</td><td className="py-2.5 pr-3 text-gray-300">Not available</td><td className="py-2.5 pr-3 text-gray-300">Not applicable</td></tr>
-                <tr><td className="py-2.5 pr-3 font-medium text-white">Area (N²) & Volume (N³) Scaling</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold">Built-in live readout</td><td className="py-2.5 pr-3 text-gray-300">Linear only on most tools</td><td className="py-2.5 pr-3 text-gray-300">Manual squaring/cubing</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Metric + US Architect + Engineer</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">All 3 systems + custom 1:N</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Partial / split across pages</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Fixed 6–11 etched scales only</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Scale-to-Scale Print % (A1→A3)</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">Yes + ISO 70.71% / 141.42%</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Separate tool or missing</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Manual calculator needed</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Unknown Scale Recovery (Fit-to-Page)</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">Yes (mixed units → nearest std)</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Basic ratio division</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Cannot measure distorted prints</td></tr>
+                <tr className="border-b border-white/5 hover:bg-white/[0.02] transition-colors"><td className="py-2.5 pr-3 font-medium text-white tabular-nums">1:1 Vector SVG Graphic Scale Bar</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">1-click physical-mm SVG export</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Not available</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Not applicable</td></tr>
+                <tr><td className="py-2.5 pr-3 font-medium text-white tabular-nums">Area (N²) & Volume (N³) Scaling</td><td className="py-2.5 pr-3 text-emerald-400 font-semibold tabular-nums">Built-in live readout</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Linear only on most tools</td><td className="py-2.5 pr-3 text-gray-300 tabular-nums">Manual squaring/cubing</td></tr>
               </tbody>
             </table>
           </section>
+
+        {/* Related Guide & Related Tools */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Link
+            href="/blog/architectural-print-scale-conversion-guide"
+            className="bg-[#6C3AFF]/15 border border-[#6C3AFF]/40 hover:border-[#6C3AFF] rounded-2xl p-5 transition block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
+          >
+            <div className="text-xs font-bold uppercase tracking-wider text-[#C4B5FD] mb-1">Related Technical Guide</div>
+            <div className="text-base font-bold text-white mb-1">Architectural &amp; Print Scale Conversion Guide →</div>
+            <p className="text-xs text-gray-300">Complete breakdown of ISO 5455 vs US Architect scales, A-series 70.71% / 141.42% print ratios, and why Fit-to-Page breaks blueprints.</p>
+          </Link>
+
+          <div className="bg-[#0F1020] border border-white/10 rounded-2xl p-5">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#22D3EE] mb-2">Related Print &amp; Packaging Tools</div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/tools/bleed-calculator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print Bleed Calculator</Link>
+              <Link href="/tools/print-sheet-imposition-calculator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Sheet Imposition Calculator</Link>
+              <Link href="/tools/pdf-prepress-box-inspector" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">PDF Prepress Box Inspector</Link>
+              <Link href="/tools/packaging-dieline-generator" className="text-xs bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg px-3 py-1.5 text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Packaging Dieline Generator</Link>
+            </div>
+          </div>
+        </section>
+
+
 
         <section className="mt-10 rounded-2xl bg-gradient-to-br from-[#6C3AFF]/15 to-[#00D4FF]/5 border border-[#6C3AFF]/30 p-5 md:p-6">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#00D4FF] mb-1.5">⚡ Quick Answer &amp; Key Takeaway</div>
@@ -1059,37 +1087,37 @@ export default function ScaleCalculatorClient({ children }: { children?: React.R
           <div className="flex items-center gap-3">
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
             <div>
-              <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline">Mahad Ikram</Link></span>
+              <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Mahad Ikram</Link></span>
               <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)</span>
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
-            <Link href="/about" className="hover:text-white transition-colors">Editorial Standards</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Editorial Standards</Link>
             <span>·</span>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Architecture</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Privacy Architecture</Link>
           </div>
         </div>
       </div>
     </main>
-      <footer className="border-t border-white/5 mt-20 py-10 pb-20 sm:pb-12 text-center bg-[#0A0A14] w-full min-w-0">
+      <footer className="border-t border-white/5 mt-20 py-10 pb-24 sm:pb-14 text-center bg-[#0A0A14] w-full min-w-0">
         <div className="max-w-7xl mx-auto px-4">
-          <Link href="/" className="text-xl font-black tracking-tight text-white">
+          <Link href="/" className="text-xl font-black tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
             84+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
-            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
-            <Link href="/blog" className="hover:text-white transition-colors">Blog &amp; Guides</Link>
-            <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-            <Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link>
+            <Link href="/tools" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Blog &amp; Guides</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">About Us</Link>
+            <Link href="/contact" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Contact</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Terms of Service</Link>
+            <Link href="/disclaimer" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Disclaimer</Link>
           </div>
           <p className="text-gray-600 text-xs mt-4">
-            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-500 hover:text-gray-300">Mahad Ikram</Link>. All rights reserved.
+            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-500 hover:text-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Mahad Ikram</Link>. All rights reserved.
           </p>
         </div>
       </footer>

@@ -301,14 +301,14 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
       {/* Navbar */}
       <nav className="border-b border-white/5 px-4 h-16 sticky top-0 bg-[#0A0A14]/95 backdrop-blur-md z-40 flex items-center w-full">
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
-          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0">
+          <Link href="/" className="text-xl font-black tracking-tight flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
             Purs<span className="text-[#A78BFA]">Tech</span>
           </Link>
           <div className="flex items-center gap-4 sm:gap-6 text-sm">
-            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">All Tools</Link>
-            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5">Print &amp; Packaging</Link>
-            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5">Blog</Link>
-            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0">
+            <Link href="/tools" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">All Tools</Link>
+            <Link href="/categories/print" className="hidden sm:inline text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print &amp; Packaging</Link>
+            <Link href="/blog" className="text-gray-400 hover:text-white transition-colors font-medium py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Blog</Link>
+            <Link href="/tools" className="px-3.5 py-1.5 rounded-lg bg-[#6C3AFF] hover:bg-[#5B2EE0] text-white text-xs font-bold transition-all flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
               84+ Free Tools ⚡
             </Link>
           </div>
@@ -317,11 +317,11 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full min-w-0">
         <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-4 flex items-center gap-2">
-          <Link href="/" className="hover:text-white">Home</Link>
+          <Link href="/" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Home</Link>
           <span>/</span>
-          <Link href="/tools" className="hover:text-white">Tools</Link>
+          <Link href="/tools" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Tools</Link>
           <span>/</span>
-          <Link href="/categories/print" className="hover:text-white">Print &amp; Packaging</Link>
+          <Link href="/categories/print" className="hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print &amp; Packaging</Link>
           <span>/</span>
           <span className="text-gray-200">PDF Prepress Box Inspector</span>
         </nav>
@@ -339,12 +339,12 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
             <div className="flex flex-wrap items-center gap-3">
               <label className="cursor-pointer px-4 py-2.5 rounded-xl bg-[#6C3AFF] hover:bg-[#5B2BE0] text-xs font-bold text-white transition-colors">
                 Select Local PDF (≤ 100 MB)
-                <input type="file" accept="application/pdf,.pdf" onChange={handleFileChange} className="hidden" />
+                <input type="file" accept="application/pdf,.pdf" onChange={handleFileChange} className="hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]" />
               </label>
               <button
                 type="button"
                 onClick={handleLoadSample}
-                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition-colors cursor-pointer duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
               >
                 Load 2-Page Sample PDF
               </button>
@@ -352,7 +352,7 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
                 <button
                   type="button"
                   onClick={exportCsv}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors"
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors cursor-pointer duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]"
                 >
                   Export CSV Report
                 </button>
@@ -487,16 +487,16 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
                         { label: "/ArtBox", box: activePage.artBox, color: "text-violet-300" },
                       ].map((row) => (
                         <tr key={row.label} className="border-b border-white/5">
-                          <td className={`py-2 pr-3 font-mono font-bold ${row.color}`}>{row.label}</td>
-                          <td className="py-2 pr-3">
+                          <td className={`py-2 pr-3 font-mono tabular-nums font-bold ${row.color}`}>{row.label}</td>
+                          <td className="py-2 pr-3 tabular-nums">
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${row.box.explicit ? "bg-emerald-500/20 text-emerald-300" : "bg-white/10 text-gray-400"}`}>
                               {row.box.explicit ? "EXPLICIT" : "INHERITED"}
                             </span>
                           </td>
-                          <td className="py-2 pr-3 font-semibold text-white">
+                          <td className="py-2 pr-3 font-semibold text-white tabular-nums">
                             {fmtUnit(row.box.width, unit)} × {fmtUnit(row.box.height, unit)}
                           </td>
-                          <td className="py-2 text-gray-400 font-mono">
+                          <td className="py-2 text-gray-400 font-mono tabular-nums">
                             ({fmtUnit(row.box.x, unit)}, {fmtUnit(row.box.y, unit)})
                           </td>
                         </tr>
@@ -533,6 +533,33 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
 
         <AdSlot slot="1704266115" variant="display" className="my-10" />
 
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
+              <h3 className="text-sm font-bold text-white mb-1">Drop Any PDF (Zero Uploads)</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Drag and drop a local PDF or click Load 2-Page Sample PDF to test explicit vs. inherited boxes instantly.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
+              <h3 className="text-sm font-bold text-white mb-1">Set Target Bleed Threshold</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Enter your printer's required bleed (3.0 mm ISO, 3.175 mm / 0.125 in US, or 5.0 mm packaging).</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
+              <h3 className="text-sm font-bold text-white mb-1">Inspect All 5 Geometry Boxes</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Audit MediaBox, CropBox, BleedBox, TrimBox, and ArtBox coordinates with per-edge bleed deltas and ISO 15930 checks.</p>
+            </div>
+            <div className="rounded-xl bg-[#0A0A14] border border-white/10 hover:border-[#6C3AFF]/40 transition-colors p-4">
+              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
+              <h3 className="text-sm font-bold text-white mb-1">Export Multi-Page CSV Report</h3>
+              <p className="text-xs text-gray-400 leading-relaxed">Download a CWE-1236 sanitized CSV prepress audit log for your print vendor or client sign-off.</p>
+            </div>
+            </div>
+          </section>
+
+
         {/* Reference Tables & 6-Section Floor */}
         <article className="space-y-8 text-sm text-gray-300">
           <section className="bg-[#131322] border border-white/10 rounded-2xl p-5 overflow-x-auto">
@@ -547,11 +574,11 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono text-white">/MediaBox</td><td className="py-2 pr-3">Full physical sheet including bleed &amp; printer marks</td><td className="py-2 pr-3">Required (inherited from page tree)</td><td className="py-2">Must enclose all other page boxes</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono text-sky-300">/CropBox</td><td className="py-2 pr-3">Visible viewport in PDF viewers (Acrobat/Chrome)</td><td className="py-2 pr-3">Defaults to /MediaBox</td><td className="py-2">Must not clip /BleedBox or /TrimBox</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono text-red-300">/BleedBox</td><td className="py-2 pr-3">Clipping boundary for background artwork (trim + 3 mm / 0.125&quot;)</td><td className="py-2 pr-3">Defaults to /CropBox</td><td className="py-2">Must enclose /TrimBox and fit inside /MediaBox</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono text-[#22D3EE]">/TrimBox</td><td className="py-2 pr-3">Final finished physical dimensions after guillotine trim</td><td className="py-2 pr-3">Defaults to /CropBox</td><td className="py-2">Required unless /ArtBox is used (never both)</td></tr>
-                <tr><td className="py-2 pr-3 font-mono text-violet-300">/ArtBox</td><td className="py-2 pr-3">Meaningful artwork bounding box for ad placement</td><td className="py-2 pr-3">Defaults to /CropBox</td><td className="py-2">Mutually exclusive with /TrimBox in PDF/X</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono tabular-nums text-white">/MediaBox</td><td className="py-2 pr-3 tabular-nums">Full physical sheet including bleed &amp; printer marks</td><td className="py-2 pr-3 tabular-nums">Required (inherited from page tree)</td><td className="py-2 tabular-nums">Must enclose all other page boxes</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono tabular-nums text-sky-300">/CropBox</td><td className="py-2 pr-3 tabular-nums">Visible viewport in PDF viewers (Acrobat/Chrome)</td><td className="py-2 pr-3 tabular-nums">Defaults to /MediaBox</td><td className="py-2 tabular-nums">Must not clip /BleedBox or /TrimBox</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono tabular-nums text-red-300">/BleedBox</td><td className="py-2 pr-3 tabular-nums">Clipping boundary for background artwork (trim + 3 mm / 0.125&quot;)</td><td className="py-2 pr-3 tabular-nums">Defaults to /CropBox</td><td className="py-2 tabular-nums">Must enclose /TrimBox and fit inside /MediaBox</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-mono tabular-nums text-[#22D3EE]">/TrimBox</td><td className="py-2 pr-3 tabular-nums">Final finished physical dimensions after guillotine trim</td><td className="py-2 pr-3 tabular-nums">Defaults to /CropBox</td><td className="py-2 tabular-nums">Required unless /ArtBox is used (never both)</td></tr>
+                <tr><td className="py-2 pr-3 font-mono tabular-nums text-violet-300">/ArtBox</td><td className="py-2 pr-3 tabular-nums">Meaningful artwork bounding box for ad placement</td><td className="py-2 pr-3 tabular-nums">Defaults to /CropBox</td><td className="py-2 tabular-nums">Mutually exclusive with /TrimBox in PDF/X</td></tr>
               </tbody>
             </table>
           </section>
@@ -566,7 +593,7 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
               <p className="text-gray-300">
                 PDF coordinates use PostScript points where <strong className="text-white">1 inch = 72 pt</strong> and <strong className="text-white">1 mm = 72 / 25.4 ≈ 2.8346457 pt</strong>. A properly constructed A4 (210 × 297 mm) press-ready PDF with 3 mm bleed on all four edges and a 10 mm printer-mark slug encodes:
               </p>
-              <ul className="list-disc pl-5 space-y-1 text-gray-300 font-mono">
+              <ul className="list-disc pl-5 space-y-1 text-gray-300 font-mono tabular-nums">
                 <li>/MediaBox [0, 0, 668.98, 915.59] → 236.00 × 323.00 mm (full sheet + crop marks)</li>
                 <li>/BleedBox [28.35, 28.35, 640.63, 887.24] → 216.00 × 303.00 mm (trim + 3 mm/edge)</li>
                 <li>/TrimBox  [36.85, 36.85, 632.13, 878.74] → 210.00 × 297.00 mm (exact finished A4)</li>
@@ -587,29 +614,29 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
               </thead>
               <tbody>
                 <tr className="border-b border-white/5">
-                  <td className="py-2.5 pr-3 font-semibold text-amber-300">TrimBox = Inherited</td>
-                  <td className="py-2.5 pr-3">Exported via Print-to-PDF, Word, or Figma without PDF/X preset</td>
-                  <td className="py-2.5">Re-export from InDesign or Illustrator using <strong>PDF/X-4:2008</strong> or <strong>PDF/X-1a:2001</strong> with Document Bleed Settings enabled.</td>
+                  <td className="py-2.5 pr-3 font-semibold text-amber-300 tabular-nums">TrimBox = Inherited</td>
+                  <td className="py-2.5 pr-3 tabular-nums">Exported via Print-to-PDF, Word, or Figma without PDF/X preset</td>
+                  <td className="py-2.5 tabular-nums">Re-export from InDesign or Illustrator using <strong>PDF/X-4:2008</strong> or <strong>PDF/X-1a:2001</strong> with Document Bleed Settings enabled.</td>
                 </tr>
                 <tr className="border-b border-white/5">
-                  <td className="py-2.5 pr-3 font-semibold text-red-300">Bleed Delta &lt; 3.00 mm (or 0.125&quot;)</td>
-                  <td className="py-2.5 pr-3">Bleed checked in export dialog, but document bleed left at 0 mm</td>
-                  <td className="py-2.5">Set Document Setup bleed to 3 mm (ISO) or 0.125 in (US), extend background frames to the red bleed guide, and re-export.</td>
+                  <td className="py-2.5 pr-3 font-semibold text-red-300 tabular-nums">Bleed Delta &lt; 3.00 mm (or 0.125&quot;)</td>
+                  <td className="py-2.5 pr-3 tabular-nums">Bleed checked in export dialog, but document bleed left at 0 mm</td>
+                  <td className="py-2.5 tabular-nums">Set Document Setup bleed to 3 mm (ISO) or 0.125 in (US), extend background frames to the red bleed guide, and re-export.</td>
                 </tr>
                 <tr className="border-b border-white/5">
-                  <td className="py-2.5 pr-3 font-semibold text-red-300">Both /TrimBox and /ArtBox Present</td>
-                  <td className="py-2.5 pr-3">Legacy PDF converter wrote both keys simultaneously</td>
-                  <td className="py-2.5">Violates ISO 15930-1 §6.1.12; strip /ArtBox in Acrobat Preflight (&quot;Remove ArtBox&quot;) or re-save as clean PDF/X-4.</td>
+                  <td className="py-2.5 pr-3 font-semibold text-red-300 tabular-nums">Both /TrimBox and /ArtBox Present</td>
+                  <td className="py-2.5 pr-3 tabular-nums">Legacy PDF converter wrote both keys simultaneously</td>
+                  <td className="py-2.5 tabular-nums">Violates ISO 15930-1 §6.1.12; strip /ArtBox in Acrobat Preflight (&quot;Remove ArtBox&quot;) or re-save as clean PDF/X-4.</td>
                 </tr>
                 <tr className="border-b border-white/5">
-                  <td className="py-2.5 pr-3 font-semibold text-amber-300">/TrimBox Extends Outside /BleedBox</td>
-                  <td className="py-2.5 pr-3">Corrupted imposition script or manual Acrobat Set Page Boxes edit</td>
-                  <td className="py-2.5">Verify nesting order: <code className="text-white">/TrimBox ⊆ /BleedBox ⊆ /MediaBox</code>. Reset BleedBox margins outward from TrimBox.</td>
+                  <td className="py-2.5 pr-3 font-semibold text-amber-300 tabular-nums">/TrimBox Extends Outside /BleedBox</td>
+                  <td className="py-2.5 pr-3 tabular-nums">Corrupted imposition script or manual Acrobat Set Page Boxes edit</td>
+                  <td className="py-2.5 tabular-nums">Verify nesting order: <code className="text-white">/TrimBox ⊆ /BleedBox ⊆ /MediaBox</code>. Reset BleedBox margins outward from TrimBox.</td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 pr-3 font-semibold text-sky-300">Non-Zero /Rotate (90°/180°/270°)</td>
-                  <td className="py-2.5 pr-3">Page rotated in viewer instead of rotating artboard in source app</td>
-                  <td className="py-2.5">Check Top/Bottom vs. Left/Right bleed deltas in unrotated PDF user space; flatten page rotation before automatic imposition.</td>
+                  <td className="py-2.5 pr-3 font-semibold text-sky-300 tabular-nums">Non-Zero /Rotate (90°/180°/270°)</td>
+                  <td className="py-2.5 pr-3 tabular-nums">Page rotated in viewer instead of rotating artboard in source app</td>
+                  <td className="py-2.5 tabular-nums">Check Top/Bottom vs. Left/Right bleed deltas in unrotated PDF user space; flatten page rotation before automatic imposition.</td>
                 </tr>
               </tbody>
             </table>
@@ -627,38 +654,58 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-medium text-white">Price &amp; Account</td><td className="py-2 pr-3 text-emerald-400 font-semibold">100% Free, No Login</td><td className="py-2 pr-3">$20+/mo subscription</td><td className="py-2">Freemium / $15+ paywall</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-medium text-white">Client-File Privacy</td><td className="py-2 pr-3 text-emerald-400 font-semibold">100% Local Browser (0 uploads)</td><td className="py-2 pr-3">Local desktop</td><td className="py-2 text-amber-300">Uploads confidential PDF to server</td></tr>
-                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-medium text-white">Explicit vs. Inherited Audit</td><td className="py-2 pr-3 text-emerald-400 font-semibold">Yes (per-page + per-edge delta)</td><td className="py-2 pr-3">Buried in Preflight Syntax tree</td><td className="py-2">Partial (often hides fallbacks)</td></tr>
-                <tr><td className="py-2 pr-3 font-medium text-white">Multi-Page CSV Prepress Report</td><td className="py-2 pr-3 text-emerald-400 font-semibold">1-Click CWE-1236 Safe CSV</td><td className="py-2 pr-3">Manual XML/PDF report</td><td className="py-2">Usually paid tier only</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-medium text-white tabular-nums">Price &amp; Account</td><td className="py-2 pr-3 text-emerald-400 font-semibold tabular-nums">100% Free, No Login</td><td className="py-2 pr-3 tabular-nums">$20+/mo subscription</td><td className="py-2 tabular-nums">Freemium / $15+ paywall</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-medium text-white tabular-nums">Client-File Privacy</td><td className="py-2 pr-3 text-emerald-400 font-semibold tabular-nums">100% Local Browser (0 uploads)</td><td className="py-2 pr-3 tabular-nums">Local desktop</td><td className="py-2 text-amber-300 tabular-nums">Uploads confidential PDF to server</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-3 font-medium text-white tabular-nums">Explicit vs. Inherited Audit</td><td className="py-2 pr-3 text-emerald-400 font-semibold tabular-nums">Yes (per-page + per-edge delta)</td><td className="py-2 pr-3 tabular-nums">Buried in Preflight Syntax tree</td><td className="py-2 tabular-nums">Partial (often hides fallbacks)</td></tr>
+                <tr><td className="py-2 pr-3 font-medium text-white tabular-nums">Multi-Page CSV Prepress Report</td><td className="py-2 pr-3 text-emerald-400 font-semibold tabular-nums">1-Click CWE-1236 Safe CSV</td><td className="py-2 pr-3 tabular-nums">Manual XML/PDF report</td><td className="py-2 tabular-nums">Usually paid tier only</td></tr>
               </tbody>
             </table>
           </section>
 
-          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 space-y-4">
-            <h2 className="text-lg font-bold text-white">Frequently Asked Questions — PDF Page Boxes &amp; Prepress Preflight</h2>
-            <div className="space-y-3 text-xs text-gray-300">
-              <div>
-                <h3 className="text-sm font-bold text-white">How do I check PDF TrimBox and BleedBox without Adobe Acrobat?</h3>
-                <p className="mt-1 leading-relaxed">Drop your PDF into the PursTech PDF Prepress Box Inspector above. It parses the raw PDF page dictionary locally in your browser using PostScript point math (72 pt/in) and flags every explicit and inherited box, per-edge bleed delta in mm and inches, and ISO 15930 PDF/X violation in under a second with zero server uploads.</p>
+          <section className="bg-[#111222]/90 backdrop-blur-sm border border-[#232542] shadow-[0_8px_30px_rgba(0,0,0,0.28)] rounded-2xl p-6 mt-8 mb-8">
+            <h2 className="text-lg font-bold text-white mb-4">Frequently Asked Questions — PDF Page Boxes &amp; Prepress Preflight</h2>
+            <div className="space-y-3">
+            <details open className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>How do I check PDF TrimBox and BleedBox without Adobe Acrobat?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>Drop your PDF into the PursTech PDF Prepress Box Inspector above. It parses the raw PDF page dictionary locally in your browser using PostScript point math (72 pt/in) and flags every explicit and inherited box, per-edge bleed delta in mm and inches, and ISO 15930 PDF/X violation in under a second with zero server uploads.</p>
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-white">What is the difference between MediaBox, CropBox, BleedBox, and TrimBox?</h3>
-                <p className="mt-1 leading-relaxed">MediaBox is the full physical canvas including crop marks and slug; CropBox defines what PDF viewers display on screen; BleedBox marks the outer edge of full-bleed background ink (typically TrimBox + 3 mm or 0.125 in per side); and TrimBox defines the exact final cut size after guillotine trimming.</p>
+            </details>
+            <details className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>What is the difference between MediaBox, CropBox, BleedBox, and TrimBox?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>MediaBox is the full physical canvas including crop marks and slug; CropBox defines what PDF viewers display on screen; BleedBox marks the outer edge of full-bleed background ink (typically TrimBox + 3 mm or 0.125 in per side); and TrimBox defines the exact final cut size after guillotine trimming.</p>
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-white">Why does ISO 15930 (PDF/X) forbid having both TrimBox and ArtBox on the same page?</h3>
-                <p className="mt-1 leading-relaxed">Automated imposition engines use either TrimBox (for finished pages) or ArtBox (for placed ads) to calculate step-and-repeat placement on a press sheet. Having both creates ambiguity about which rectangle governs the cut line, so ISO 15930 requires one or the other—never both simultaneously.</p>
+            </details>
+            <details className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>Why does ISO 15930 (PDF/X) forbid having both TrimBox and ArtBox on the same page?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>Automated imposition engines use either TrimBox (for finished pages) or ArtBox (for placed ads) to calculate step-and-repeat placement on a press sheet. Having both creates ambiguity about which rectangle governs the cut line, so ISO 15930 requires one or the other—never both simultaneously.</p>
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-white">Does inspecting a confidential packaging or book PDF upload it anywhere?</h3>
-                <p className="mt-1 leading-relaxed">No. All byte parsing happens inside your local browser tab via JavaScript. Your PDF never leaves your device, making it safe for embargoed packaging artwork, pharmaceutical inserts, and NDA client files.</p>
+            </details>
+            <details className="group rounded-xl border border-white/10 bg-[#0A0B14]/75 transition-colors duration-200 hover:border-[#6C3AFF]/45 open:border-[#6C3AFF]/40">
+              <summary className="flex items-center justify-between gap-4 px-4 py-3.5 min-h-[44px] cursor-pointer list-none font-semibold text-sm text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] rounded-xl [&::-webkit-details-marker]:hidden">
+                <span>Does inspecting a confidential packaging or book PDF upload it anywhere?</span>
+                <svg aria-hidden="true" className="w-4 h-4 shrink-0 text-[#C4B5FD] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+              </summary>
+              <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/5">
+                <p>No. All byte parsing happens inside your local browser tab via JavaScript. Your PDF never leaves your device, making it safe for embargoed packaging artwork, pharmaceutical inserts, and NDA client files.</p>
               </div>
+            </details>
             </div>
           </section>
 
           <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link href="/blog/pdf-trimbox-bleedbox-prepress-guide" className="bg-[#131322] border border-white/10 hover:border-[#22D3EE]/50 rounded-2xl p-5 transition-colors">
+            <Link href="/blog/pdf-trimbox-bleedbox-prepress-guide" className="bg-[#131322] border border-white/10 hover:border-[#22D3EE]/50 rounded-2xl p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#22D3EE]">Related Guide</span>
               <h3 className="text-sm font-bold text-white mt-1">PDF TrimBox, BleedBox &amp; MediaBox Prepress Guide (ISO 15930)</h3>
               <p className="text-xs text-gray-400 mt-1">How RIPs interpret missing TrimBox fallbacks and how to fix clipped PDF/X boxes in Illustrator &amp; InDesign.</p>
@@ -666,40 +713,15 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
             <div className="bg-[#131322] border border-white/10 rounded-2xl p-5">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD]">Related Print &amp; Prepress Tools</span>
               <div className="flex flex-wrap gap-2 mt-2 text-xs">
-                <Link href="/tools/bleed-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Print Bleed Calculator</Link>
-                <Link href="/tools/print-sheet-imposition-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Sheet Imposition Calculator</Link>
-                <Link href="/tools/prepress-qc-inspector" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Prepress QC Inspector</Link>
-                <Link href="/tools/scale-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white">Scale Calculator</Link>
+                <Link href="/tools/bleed-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Print Bleed Calculator</Link>
+                <Link href="/tools/print-sheet-imposition-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Sheet Imposition Calculator</Link>
+                <Link href="/tools/prepress-qc-inspector" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Prepress QC Inspector</Link>
+                <Link href="/tools/scale-calculator" className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Scale Calculator</Link>
               </div>
             </div>
           </section>
         </article>
 
-          <section className="bg-[#131322] border border-white/10 rounded-2xl p-6 mb-8">
-            <h2 className="text-xl font-extrabold text-white mb-5">How to Use This Tool (4 Quick Steps)</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">1</div>
-              <h3 className="text-sm font-bold text-white mb-1">Drop Any PDF (Zero Uploads)</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Drag and drop a local PDF or click Load 2-Page Sample PDF to test explicit vs. inherited boxes instantly.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">2</div>
-              <h3 className="text-sm font-bold text-white mb-1">Set Target Bleed Threshold</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Enter your printer's required bleed (3.0 mm ISO, 3.175 mm / 0.125 in US, or 5.0 mm packaging).</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">3</div>
-              <h3 className="text-sm font-bold text-white mb-1">Inspect All 5 Geometry Boxes</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Audit MediaBox, CropBox, BleedBox, TrimBox, and ArtBox coordinates with per-edge bleed deltas and ISO 15930 checks.</p>
-            </div>
-            <div className="rounded-xl bg-[#0A0A14] border border-white/10 p-4">
-              <div className="w-6 h-6 rounded-full bg-[#6C3AFF]/20 text-[#00D4FF] text-xs font-black flex items-center justify-center mb-2">4</div>
-              <h3 className="text-sm font-bold text-white mb-1">Export Multi-Page CSV Report</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">Download a CWE-1236 sanitized CSV prepress audit log for your print vendor or client sign-off.</p>
-            </div>
-            </div>
-          </section>
 
         <section className="mt-10 rounded-2xl bg-gradient-to-br from-[#6C3AFF]/15 to-[#00D4FF]/5 border border-[#6C3AFF]/30 p-5 md:p-6">
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#00D4FF] mb-1.5">⚡ Quick Answer &amp; Key Takeaway</div>
@@ -712,36 +734,36 @@ export default function PdfPrepressBoxClient({ children }: { children?: React.Re
           <div className="flex items-center gap-3">
             <span className="w-8 h-8 rounded-full bg-[#6C3AFF]/20 border border-[#6C3AFF]/40 flex items-center justify-center text-[#00D4FF] font-bold flex-shrink-0">MI</span>
             <div>
-              <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline">Mahad Ikram</Link></span>
+              <span className="text-white font-semibold">Engineered &amp; Verified by <Link href="/about" className="text-[#00D4FF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Mahad Ikram</Link></span>
               <span className="block text-[11px] text-gray-500">Founder &amp; Lead Developer at PursTech · 100% Client-Side Browser Execution Verified (Dec 2026)</span>
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-gray-500 flex-shrink-0">
-            <Link href="/about" className="hover:text-white transition-colors">Editorial Standards</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Editorial Standards</Link>
             <span>·</span>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Architecture</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Privacy Architecture</Link>
           </div>
         </div>
       </main>
-      <footer className="border-t border-white/5 mt-20 py-10 pb-20 sm:pb-12 text-center bg-[#0A0A14] w-full min-w-0">
+      <footer className="border-t border-white/5 mt-20 py-10 pb-24 sm:pb-14 text-center bg-[#0A0A14] w-full min-w-0">
         <div className="max-w-7xl mx-auto px-4">
-          <Link href="/" className="text-xl font-black tracking-tight text-white">
+          <Link href="/" className="text-xl font-black tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">
             Purs<span className="text-[#6C3AFF]">Tech</span>
           </Link>
           <p className="text-xs text-gray-500 mt-1.5">
             84+ Free Browser-Based Online Tools — No Login, No Uploads, 100% Client-Side Privacy.
           </p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400">
-            <Link href="/tools" className="hover:text-white transition-colors">All Tools</Link>
-            <Link href="/blog" className="hover:text-white transition-colors">Blog &amp; Guides</Link>
-            <Link href="/about" className="hover:text-white transition-colors">About Us</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-            <Link href="/disclaimer" className="hover:text-white transition-colors">Disclaimer</Link>
+            <Link href="/tools" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">All Tools</Link>
+            <Link href="/blog" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Blog &amp; Guides</Link>
+            <Link href="/about" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">About Us</Link>
+            <Link href="/contact" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Contact</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Terms of Service</Link>
+            <Link href="/disclaimer" className="hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Disclaimer</Link>
           </div>
           <p className="text-gray-600 text-xs mt-4">
-            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-500 hover:text-gray-300">Mahad Ikram</Link>. All rights reserved.
+            © 2026 PursTech · Engineered by <Link href="/about" className="text-gray-500 hover:text-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3AFF] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0A0B14]">Mahad Ikram</Link>. All rights reserved.
           </p>
         </div>
       </footer>
