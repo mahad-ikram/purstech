@@ -2,7 +2,7 @@
   "serverInfo": {
     "name": "purstech-mcp-server",
     "title": "PursTech Free Browser Utilities MCP Server",
-    "version": "1.4.1",
+    "version": "1.4.2",
     "websiteUrl": "https://www.purstech.com"
   },
   "protocolVersion": "2025-06-18",
@@ -12,7 +12,7 @@
     "2025-03-26",
     "2024-11-05"
   ],
-  "description": "Zero-auth Streamable HTTP Model Context Protocol server exposing 10 callable stateless remote tools (text/number arguments only, never stored) and catalog discovery across 80+ free 100% browser-local utilities on PursTech.com.",
+  "description": "Zero-auth Streamable HTTP Model Context Protocol server exposing 10 callable stateless remote tools (text/number arguments only, never stored) and catalog discovery across 84+ free 100% browser-local utilities on PursTech.com.",
   "documentationUrl": "https://www.purstech.com/llms.txt",
   "transport": {
     "type": "streamable-http",

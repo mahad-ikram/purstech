@@ -1,12 +1,12 @@
 {
   "name": "PursTech AI Agent",
-  "description": "Privacy-first browser utility agent providing 80+ free online tools across 9 categories (Print & Packaging CAD dielines, 5,145-color D50 Pantone/CMYK conversion, Amazon FNSKU & GS1 2D barcodes, prepress TAC QC, SynthID & C2PA removal, AI background removal, 4x upscaling, PDF, SEO, Finance & Developer utilities) at https://www.purstech.com.",
+  "description": "Privacy-first browser utility agent providing 84+ free online tools across 9 categories (Print & Packaging CAD dielines, 5,145-color D50 Pantone/CMYK conversion, Amazon FNSKU & GS1 2D barcodes, prepress TAC QC, sheet imposition, PDF TrimBox/BleedBox inspection, print bleed & architectural scale, SynthID & C2PA removal, AI background removal, 4x upscaling, PDF, SEO, Finance & Developer utilities) at https://www.purstech.com.",
   "url": "https://www.purstech.com/api/a2a",
   "provider": {
     "organization": "PursTech",
     "url": "https://www.purstech.com"
   },
-  "version": "1.4.1",
+  "version": "1.4.2",
   "documentationUrl": "https://www.purstech.com/llms.txt",
   "capabilities": {
     "streaming": false,
