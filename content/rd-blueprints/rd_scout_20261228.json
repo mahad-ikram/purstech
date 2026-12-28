@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-28T21:19:22.682410+00:00",
+  "existing_count": 84,
+  "ideas": [
+    {
+      "slug": "seo-audit-checker",
+      "name": "Free SEO Audit Checker",
+      "category": "SEO/Marketing",
+      "target_keyword": "free SEO audit tool",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "SEO services and tools have some of the highest CPC rates; an on\u2011page audit that runs entirely in the browser attracts steady organic traffic from marketers and site owners looking for quick, no\u2011install checks.",
+      "core_features": [
+        "Paste URL or HTML source",
+        "Analyze meta tags, title length, and description",
+        "Check heading hierarchy (H1\u2011H6)",
+        "Identify missing alt attributes and broken internal links",
+        "Report on page size, word count, and keyword density",
+        "Export findings as CSV or copy to clipboard"
+      ]
+    },
+    {
+      "slug": "sql-query-builder",
+      "name": "Online SQL Query Builder",
+      "category": "Developer",
+      "target_keyword": "online SQL query builder",
+      "estimated_rpm_tier": "medium-high",
+      "why_it_wins": "Database administrators and developers constantly search for quick query\u2011building utilities; the tool\u2019s high\u2011intent audience yields strong ad bids from cloud DB providers, monitoring services, and training platforms.",
+      "core_features": [
+        "Drag\u2011and\u2011drop visual query composer",
+        "Live syntax validation for MySQL, PostgreSQL, SQLite",
+        "Sample schema library for testing",
+        "Result preview with mock data",
+        "Export query as SQL file or copy to clipboard",
+        "Save and load queries in local storage"
+      ]
+    },
+    {
+      "slug": "video-thumbnail-extractor",
+      "name": "Video Thumbnail Extractor",
+      "category": "Creator/Image/Video",
+      "target_keyword": "extract video thumbnail online",
+      "estimated_rpm_tier": "medium",
+      "why_it_wins": "Content creators need eye\u2011catching thumbnails for YouTube, TikTok, and other platforms; this evergreen need drives consistent search volume and attracts high\u2011value video\u2011editing and marketing advertisers.",
+      "core_features": [
+        "Upload MP4/WEBM files (max 500\u202fMB)",
+        "Select any timestamp via slider or input seconds",
+        "Generate high\u2011resolution PNG/JPEG thumbnail",
+        "Batch extraction for multiple timestamps",
+        "Download single image or ZIP of all thumbnails",
+        "Client\u2011side processing \u2013 no server upload, privacy\u2011first"
+      ]
+    }
+  ]
+}
