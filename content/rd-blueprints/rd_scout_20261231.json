@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-31T18:21:55.962695+00:00",
+  "existing_count": 84,
+  "ideas": [
+    {
+      "slug": "ai-prompt-optimizer",
+      "name": "AI Prompt Optimizer",
+      "category": "AI",
+      "target_keyword": "AI prompt optimizer",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Rides the explosive growth of generative AI; marketers and creators search for ways to improve prompt performance, a niche with premium ad bids.",
+      "core_features": [
+        "Real\u2011time prompt analysis",
+        "Keyword and tone suggestions",
+        "Prompt length & token estimator",
+        "One\u2011click copy to clipboard",
+        "Export to markdown"
+      ]
+    },
+    {
+      "slug": "financial-ratio-calculator",
+      "name": "Financial Ratio Calculator",
+      "category": "Finance/Business Calculator",
+      "target_keyword": "financial ratio calculator",
+      "estimated_rpm_tier": "high",
+      "why_it_wins": "Business professionals and students frequently look for quick ratio calculations; finance\u2011related keywords command strong CPMs and the tool requires no external APIs.",
+      "core_features": [
+        "Calculate liquidity, profitability, solvency ratios",
+        "Multi\u2011year trend charts",
+        "CSV export of results",
+        "Custom ratio builder",
+        "Responsive UI for desktop and mobile"
+      ]
+    }
+  ]
+}
