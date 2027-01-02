@@ -1,0 +1,13 @@
+{
+  "slug": "pdf-trimbox-bleedbox-prepress-guide",
+  "heroImage": "/blog/pdf-trimbox-bleedbox-prepress-guide.webp",
+  "heroAlt": "PDF Page Boxes Explained (ISO 15930): MediaBox, CropBox, BleedBox, TrimBox & ArtBox \u2014 PursTech visual guide",
+  "heroSource": "in_house_custom",
+  "infographicImage": "/blog/pdf-trimbox-bleedbox-prepress-guide-workflow.webp",
+  "infographicAlt": "Step-by-step workflow for PDF Page Boxes Explained (ISO 15930): MediaBox, CropBox, BleedBox, TrimBox & ArtBox",
+  "relatedToolSlug": "pdf-prepress-box-inspector",
+  "capturedToolSlug": null,
+  "videoEmbed": null,
+  "discoverScore": 90,
+  "updatedISO": "2026-12-26T13:36:44.252321+00:00"
+}
